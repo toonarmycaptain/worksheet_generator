@@ -87,8 +87,10 @@ WHOLE_STORY_SHARE = 0.4  # of sharing questions, those about a whole, when one c
 GROUP_ROW = 8  # the most objects in a row of a group
 WHOLE_GRID_ROWS = 4  # the most rows of a whole cut as a grid, such as a wall
 # Objects a group shows when it's named or shaded: all but the musical triangle, whose name
-# would read as the shape
-GROUP_KINDS = tuple(kind for kind in DrawnObject if kind is not DrawnObject.MUSICAL_TRIANGLE)
+# would read as the shape, and the seat, which shows a child in it where others are shaded
+GROUP_KINDS = tuple(
+    kind for kind in DrawnObject if kind not in (DrawnObject.MUSICAL_TRIANGLE, DrawnObject.SEAT)
+)
 SHARED_KINDS = objects_for(ObjectUse.SHARING)
 
 

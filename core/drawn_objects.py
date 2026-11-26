@@ -55,6 +55,7 @@ class DrawnObject(StrEnum):
     RABBIT = "rabbit"  # its face
     ROUND_CAKE = "round_cake"  # from the side, its top an oval
     SANDWICH = "sandwich"  # a square sandwich from above
+    SEAT = "seat"  # a theater seat from the front; filled in, a child sits in it
     SNAIL = "snail"  # from the side, facing right
     SQUARE_CAKE = "square_cake"  # from above, with icing round its edge
     SQUARE_GIFT = "square_gift"  # a gift as high as it's wide
@@ -118,6 +119,7 @@ OBJECT_NAMES: dict[DrawnObject, tuple[str, str]] = {
     DrawnObject.RABBIT: ("rabbit", "rabbits"),
     DrawnObject.ROUND_CAKE: ("cake", "cakes"),
     DrawnObject.SANDWICH: ("sandwich", "sandwiches"),
+    DrawnObject.SEAT: ("seat", "seats"),
     DrawnObject.SNAIL: ("snail", "snails"),
     DrawnObject.SQUARE_CAKE: ("cake", "cakes"),
     DrawnObject.SQUARE_GIFT: ("gift", "gifts"),
