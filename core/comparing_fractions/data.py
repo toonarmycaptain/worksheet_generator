@@ -11,8 +11,8 @@ from enum import StrEnum
 
 from core.fraction_models import answers
 from core.fraction_models.area_models import AreaModel, FractionWall
-from core.fraction_models.number_lines import FractionLine, LengthUnit
-from core.fraction_models.object_groups import ObjectGroup
+from core.fraction_models.number_lines import LengthUnit
+from core.fraction_models.pictures import Picture
 from core.question import FreeResponse, MultipleChoice, Question, QuestionData
 from core.written_numbers import UnreducedFraction
 
@@ -26,9 +26,6 @@ CANT_TELL = "can't tell"  # a word problem's answer when the wholes are differen
 ALL_OF_THESE = "All of these"  # a choice, right when every other choice is
 ALL_OF_THEM, NONE_OF_THEM = "all of them", "none of them"  # the answers to "which of these are"
 
-# A picture of one fraction: a whole cut into parts, a group of objects, or a number line
-type Picture = AreaModel | ObjectGroup | FractionLine
-
 
 class QuestionType(StrEnum):
     """A kind of comparing fractions question. Values are stable identifiers for the API and
@@ -40,20 +37,6 @@ class QuestionType(StrEnum):
     LESS_GREATER = "less_greater"  # ways of showing a fraction less or greater than a model's
     DRAW = "draw"  # divide and shade two wholes, then compare
     GREATEST = "greatest"  # the greatest or least of three or four fractions
-
-
-class Representation(StrEnum):
-    """The pictures a question's fractions are shown with. Values are stable identifiers for the
-    API and storage."""
-
-    STRIP = "strip"
-    GRID = "grid"  # a rectangle cut into rows and columns
-    CIRCLE = "circle"  # cut from its centre
-    OTHER_SHAPE = "other_shape"  # a regular polygon or a concave octagon cut from its centre
-    GROUP = "group"  # of objects
-    LINE = "line"  # a number line for each fraction, one above another
-    WALL = "wall"  # a fraction wall (fraction strip chart), unlabelled, with the fractions printed
-    NONE = "none"  # the fractions alone
 
 
 class Shared(StrEnum):

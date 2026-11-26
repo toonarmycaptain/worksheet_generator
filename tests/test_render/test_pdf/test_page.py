@@ -9,7 +9,7 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
 from core.question import BLANK, CIRCLE
-from core.written_numbers import FractionStyle, Piece, Pieces, UnreducedFraction
+from core.written_numbers import FractionBlank, FractionStyle, Piece, Pieces, UnreducedFraction
 from render.pdf.page import (
     BOLD_FONT,
     FONT,
@@ -181,6 +181,9 @@ def test_a_written_fraction_is_drawn_as_written() -> None:
         (UnreducedFraction(2, 8), True),
         (UnreducedFraction(2, 8, FractionStyle.SLASH), False),
         (UnreducedFraction(2, 8, FractionStyle.SLANTED), False),
+        (FractionBlank(None, 8), True),
+        (FractionBlank(None, 8, FractionStyle.SLASH), False),
+        (FractionBlank(None, 8, FractionStyle.SLANTED), False),
         ("x = ", False),
     ],
 )
@@ -214,6 +217,35 @@ def test_a_slanted_fraction_raises_its_numerator_beside_a_slanting_slash() -> No
         1,
         fraction_width(fraction, 10),
     )
+
+
+@pytest.mark.parametrize(
+    ("blank", "numbers", "boxes"),
+    [
+        # stacked: a box the text's size over 8, or 4 over a box
+        (FractionBlank(None, 8), ["8"], [(2, 3.85, 10, 10)]),
+        (FractionBlank(4, None), ["4"], [(2, -7.85, 10, 10)]),
+        # slanted: a smaller box raised before the slash, or on the baseline after it
+        (FractionBlank(None, 8, FractionStyle.SLANTED), ["8"], [(0.5, 4.2, 7.5, 7.5)]),
+        (FractionBlank(4, None, FractionStyle.SLANTED), ["4"], [(5.45, 0, 7.5, 7.5)]),
+        # with a slash: the text before the square, none, then a square as wide as the text's size
+        # and /8
+        (FractionBlank(None, 8, FractionStyle.SLASH), ["", "/8"], [(0, -1.5, 10, 10)]),
+    ],
+)
+def test_a_fraction_blank_draws_a_box_for_the_number_left_out(
+    blank: FractionBlank, numbers: list[str], boxes: list[tuple[float, ...]]
+) -> None:
+    """A number left out of a fraction is an empty box, and the fraction takes the width
+    ``fraction_width`` gives."""
+    pdf = create_autospec(Canvas, instance=True)
+    end = draw_fraction(pdf, 0, 0, blank, 10)
+    drawn = pdf.drawCentredString.call_args_list + pdf.drawString.call_args_list
+    assert (
+        [each.args[2] for each in drawn],
+        [tuple(round(number, 2) for number in each.args[:4]) for each in pdf.rect.call_args_list],
+        end,
+    ) == (numbers, boxes, fraction_width(blank, 10))
 
 
 def test_draw_pieces_draws_a_blank_as_a_square() -> None:

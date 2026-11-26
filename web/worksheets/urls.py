@@ -91,6 +91,12 @@ urlpatterns = [
         name="fraction_number_lines",
     ),
     path(
+        "fractions/equivalent-fractions/",
+        views.sheet,
+        {"kind": "equivalent_fractions"},
+        name="equivalent_fractions",
+    ),
+    path(
         "fractions/comparing-fractions/",
         views.sheet,
         {"kind": "comparing_fractions"},

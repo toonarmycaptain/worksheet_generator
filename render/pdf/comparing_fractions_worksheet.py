@@ -28,7 +28,6 @@ from core.comparing_fractions.data import (
     GreatestQuestionData,
     LessGreaterForm,
     LessGreaterQuestionData,
-    Picture,
     WordQuestionData,
 )
 from core.comparing_fractions.representation import (
@@ -43,6 +42,7 @@ from core.comparing_fractions.representation import (
 from core.fraction_models.area_models import AreaModel, FractionWall, Grid, Strip
 from core.fraction_models.number_lines import FractionLine
 from core.fraction_models.object_groups import ObjectGroup
+from core.fraction_models.pictures import Picture
 from core.question import FreeResponse, MultipleChoice
 from core.written_numbers import Pieces
 from render.pdf.graphics.fractions import (

@@ -14,10 +14,10 @@ from core.comparing_fractions.data import (
     WordAsked,
     WordQuestionData,
 )
-from core.comparing_fractions.pictures import GROUP_KINDS
 from core.comparing_fractions.questions import asks_more_or_less
 from core.comparing_fractions.representation import question, solution, story_choice_pieces, work
 from core.comparing_fractions.stories import GROUP_STORIES, LENGTH_STORIES, WHOLE_STORIES
+from core.fraction_models.pictures import GROUP_KINDS
 from core.written_numbers import UnreducedFraction, inline
 
 THIRD, FOURTH = UnreducedFraction(1, 3), UnreducedFraction(1, 4)

@@ -5,6 +5,7 @@ from fractions import Fraction
 import pytest
 
 from core.written_numbers import (
+    FractionBlank,
     FractionStyle,
     NumberStyle,
     Pieces,
@@ -90,6 +91,22 @@ def test_unreduced_fraction(fraction: UnreducedFraction, value: Fraction, text: 
         text,
         f"x = {text}",
     )
+
+
+@pytest.mark.parametrize(
+    ("blank", "text"),
+    [
+        (FractionBlank(None, 8), "2/4 = \N{WHITE SQUARE}/8"),
+        (FractionBlank(4, None), "2/4 = 4/\N{WHITE SQUARE}"),
+        # on one line, every style is written the same
+        (FractionBlank(None, 8, FractionStyle.SLANTED), "2/4 = \N{WHITE SQUARE}/8"),
+    ],
+)
+def test_a_fraction_blank_is_written_inline_with_a_white_square(
+    blank: FractionBlank, text: str
+) -> None:
+    """A number left out of a fraction is a white square in one line of text."""
+    assert inline(("2/4 = ", blank)) == text
 
 
 def test_unreduced_fractions_are_equal_only_when_both_numbers_are() -> None:

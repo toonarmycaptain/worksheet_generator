@@ -33,7 +33,6 @@ from core.comparing_fractions.data import (
     PartSize,
     PartsOf,
     Pick,
-    Picture,
     Reason,
     SameCount,
     StoryChoice,
@@ -72,6 +71,7 @@ from core.fraction_models.area_models import (
 )
 from core.fraction_models.number_lines import FractionLine, LengthUnit
 from core.fraction_models.object_groups import ObjectGroup
+from core.fraction_models.pictures import Picture
 from core.question import CIRCLE
 from core.self_check_tiles import TileQuestion
 from core.written_numbers import Pieces, UnreducedFraction

@@ -11,18 +11,6 @@ from collections.abc import Collection, Sequence
 
 import pytest
 
-from core.comparing_fractions.data import Picture, Representation
-from core.comparing_fractions.pictures import (
-    blank,
-    blank_like,
-    can_draw_like,
-    can_show,
-    largest_showable,
-    like,
-    model_options,
-    show,
-    wall,
-)
 from core.drawn_objects import DrawnObject
 from core.fraction_models.area_models import (
     AreaModel,
@@ -38,6 +26,19 @@ from core.fraction_models.area_models import (
 )
 from core.fraction_models.number_lines import FractionLine, LengthUnit, LinePoint
 from core.fraction_models.object_groups import ObjectGroup
+from core.fraction_models.pictures import (
+    Picture,
+    Representation,
+    blank,
+    blank_like,
+    can_draw_like,
+    can_show,
+    largest_showable,
+    like,
+    model_options,
+    show,
+    wall,
+)
 from core.written_numbers import UnreducedFraction
 from tests.helpers import choose_last, sample_first
 

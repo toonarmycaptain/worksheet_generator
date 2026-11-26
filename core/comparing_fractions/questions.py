@@ -43,8 +43,6 @@ from core.comparing_fractions.data import (
     LessGreaterForm,
     LessGreaterQuestion,
     LessGreaterQuestionData,
-    Picture,
-    Representation,
     Shared,
     StoryForm,
     StoryKind,
@@ -53,7 +51,13 @@ from core.comparing_fractions.data import (
     WordQuestionData,
 )
 from core.comparing_fractions.picks import Need, can_pick, pick
-from core.comparing_fractions.pictures import (
+from core.comparing_fractions.stories import GROUP_STORIES, LENGTH_STORIES, WHOLE_STORIES
+from core.fraction_models.answers import WRONG_OPTIONS, Asked, NameAnswer
+from core.fraction_models.area_models import WALL_LIMITS, AreaModel, FractionWall
+from core.fraction_models.number_lines import FractionLine, LengthUnit
+from core.fraction_models.pictures import (
+    Picture,
+    Representation,
     blank,
     blank_like,
     can_draw_like,
@@ -62,10 +66,6 @@ from core.comparing_fractions.pictures import (
     show,
     wall,
 )
-from core.comparing_fractions.stories import GROUP_STORIES, LENGTH_STORIES, WHOLE_STORIES
-from core.fraction_models.answers import WRONG_OPTIONS, Asked, NameAnswer
-from core.fraction_models.area_models import WALL_LIMITS, AreaModel, FractionWall
-from core.fraction_models.number_lines import FractionLine, LengthUnit
 from core.names import NameDealer
 from core.question import FreeResponse, MultipleChoice, Question, multiple_choice
 from core.written_numbers import FractionStyle, UnreducedFraction
