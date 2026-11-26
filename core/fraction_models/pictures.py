@@ -62,8 +62,11 @@ type Picture = AreaModel | ObjectGroup | FractionLine
 
 GROUP_ROW = 8  # the most objects in a row of a group
 WALL_MOST_ROWS = 6  # the most rows of parts a fraction wall shows, below its whole
-# Objects a group shows: all but the musical triangle, whose name would read as the shape
-GROUP_KINDS = tuple(kind for kind in DrawnObject if kind is not DrawnObject.MUSICAL_TRIANGLE)
+# Objects a group shows: all but the musical triangle, whose name would read as the shape, and
+# the seat, which shows a child in it where others are shaded
+GROUP_KINDS = tuple(
+    kind for kind in DrawnObject if kind not in (DrawnObject.MUSICAL_TRIANGLE, DrawnObject.SEAT)
+)
 # The shapes other than circles that compared models can be, cut from their centres into parts
 # of one shape
 OTHER_OUTLINES: tuple[RegularPolygon | ConcaveOctagon, ...] = (*POLYGONS, ConcaveOctagon())

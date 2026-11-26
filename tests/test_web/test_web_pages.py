@@ -505,6 +505,28 @@ def test_pages(client: Client) -> None:
                 b"tile_pattern",
             ],
         ),
+        (
+            "/worksheets/fractions/unit-fractions/",
+            [b"/api/worksheets/unit_fractions.pdf"],
+            [
+                b"title",
+                b"label",
+                b"name_line",
+                b"problems",
+                *[b"question_types"] * 5,  # a checkbox for each type
+                *[b"representations"] * 6,  # and each representation
+                b"denominators",
+                b"fraction_styles",  # a checkbox for each style
+                b"fraction_styles",
+                b"fraction_styles",
+                b"black_and_white",
+                b"multiple_choice",
+                b"answer_key",
+                b"self_check_tiles",
+                b"tile_pattern",  # a radio button for each pattern
+                b"tile_pattern",
+            ],
+        ),
     ],
 )
 def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], client: Client) -> None:
@@ -540,6 +562,7 @@ def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], clien
         "/worksheets/factors-and-primes/prime-and-composite-numbers/",
         "/worksheets/fractions/naming-fractions/",
         "/worksheets/fractions/fractions-on-a-number-line/",
+        "/worksheets/fractions/unit-fractions/",
         "/worksheets/fractions/equivalent-fractions/",
         "/worksheets/fractions/comparing-fractions/",
         # the footer
@@ -630,6 +653,11 @@ def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], clien
         ),
         (
             "/worksheets/fractions/equivalent-fractions/",
+            "tile_pattern",
+            [(b"simple", b" checked", b"simple"), (b"complex", b"", b"complex")],
+        ),
+        (
+            "/worksheets/fractions/unit-fractions/",
             "tile_pattern",
             [(b"simple", b" checked", b"simple"), (b"complex", b"", b"complex")],
         ),
@@ -1179,6 +1207,34 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             ],
             True,
         ),
+        # every type and representation by default, each with an All box
+        (
+            "/worksheets/fractions/unit-fractions/",
+            b"/api/worksheets/unit_fractions.pdf",
+            "question_types",
+            [
+                (b"one_part", b" checked", b"Name one part"),
+                (b"claim", b" checked", b"Check a claim"),
+                (b"statement", b" checked", b"Choose the true statement"),
+                (b"sum", b" checked", b"Sums of unit fractions"),
+                (b"equal_shares", b" checked", b"Equal shares of shapes"),
+            ],
+            True,
+        ),
+        (
+            "/worksheets/fractions/unit-fractions/",
+            b"/api/worksheets/unit_fractions.pdf",
+            "representations",
+            [
+                (b"strip", b" checked", b"Strips"),
+                (b"grid", b" checked", b"Grids"),
+                (b"circle", b" checked", b"Circles"),
+                (b"other_shape", b" checked", b"Other shapes"),
+                (b"group", b" checked", b"Groups of objects"),
+                (b"none", b" checked", b"No picture"),
+            ],
+            True,
+        ),
         # every type of question by default, with an All box for the three
         (
             "/worksheets/basic-operations/base-ten-blocks/",
@@ -1271,6 +1327,7 @@ def test_a_checkbox_group_sends_each_ticked_choice_s_id_and_shows_its_name(
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
+        ("/worksheets/fractions/unit-fractions/", False),
         ("/worksheets/legacy/", False),
     ],
 )
@@ -1306,6 +1363,7 @@ def test_the_place_value_page_keeps_from_and_to_different(
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
+        ("/worksheets/fractions/unit-fractions/", False),
         ("/worksheets/legacy/", False),
     ],
 )
@@ -1343,6 +1401,7 @@ def test_the_input_output_tables_page_swaps_fields_for_multiple_choice(
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
+        ("/worksheets/fractions/unit-fractions/", False),
         ("/worksheets/legacy/", False),
     ],
 )
@@ -1379,6 +1438,7 @@ def test_the_slope_and_intercepts_page_shows_intercepts_as_only_for_an_intercept
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
+        ("/worksheets/fractions/unit-fractions/", False),
         ("/worksheets/legacy/", False),
     ],
 )
@@ -1415,6 +1475,7 @@ def test_the_line_pages_show_blank_grids_only_with_two_points(
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
+        ("/worksheets/fractions/unit-fractions/", False),
         ("/worksheets/legacy/", False),
     ],
 )
@@ -1476,6 +1537,12 @@ def test_the_writing_page_shows_statements_only_with_vertical_or_horizontal_line
             "/worksheets/fractions/equivalent-fractions/",
             b'<script id="tile-types" type="application/json">["show", "find", "two"]</script>',
         ),
+        (
+            # one part, sums and equal shares: the types with one answer
+            "/worksheets/fractions/unit-fractions/",
+            b'<script id="tile-types" type="application/json">'
+            b'["one_part", "sum", "equal_shares"]</script>',
+        ),
         ("/worksheets/legacy/", None),
     ],
 )
@@ -1518,6 +1585,7 @@ def test_the_tile_types_script_greys_out_types_tiles_cant_ask(
         ("/worksheets/fractions/fractions-on-a-number-line/", True, False, False),
         ("/worksheets/fractions/comparing-fractions/", True, False, False),
         ("/worksheets/fractions/equivalent-fractions/", True, False, False),
+        ("/worksheets/fractions/unit-fractions/", True, False, False),
         ("/worksheets/legacy/", False, False, False),
     ],
 )
@@ -1619,6 +1687,8 @@ def test_ticking_self_check_tiles_asks_for_12_questions(
         ("/worksheets/fractions/equivalent-fractions/", "representation-operations", None),
         ("/worksheets/fractions/comparing-fractions/", "choice-titles", None),
         ("/worksheets/fractions/equivalent-fractions/", "choice-titles", None),
+        ("/worksheets/fractions/unit-fractions/", "representation-operations", None),
+        ("/worksheets/fractions/unit-fractions/", "choice-titles", None),
     ],
 )
 def test_the_representation_script_s_data(
@@ -1703,6 +1773,10 @@ def test_the_representation_script_s_data(
         (
             "/worksheets/fractions/equivalent-fractions/",
             [(b"/api/worksheets/equivalent_fractions.pdf", b" data-check-first")],
+        ),
+        (
+            "/worksheets/fractions/unit-fractions/",
+            [(b"/api/worksheets/unit_fractions.pdf", b" data-check-first")],
         ),
         (
             "/worksheets/legacy/",
@@ -2035,6 +2109,7 @@ def test_legacy_page(client: Client) -> None:
         "/worksheets/factors-and-primes/prime-and-composite-numbers/",
         "/worksheets/fractions/naming-fractions/",
         "/worksheets/fractions/fractions-on-a-number-line/",
+        "/worksheets/fractions/unit-fractions/",
         "/worksheets/fractions/equivalent-fractions/",
         "/worksheets/fractions/comparing-fractions/",
         # the footer
@@ -2092,6 +2167,7 @@ def test_group_and_old_paths_redirect(client: Client, url: str, location: str) -
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
+        ("/worksheets/fractions/unit-fractions/", False),
         ("/worksheets/legacy/", False),
     ],
 )
@@ -2203,6 +2279,7 @@ def test_the_steps_radios_show_for_the_representations_with_two_steps(client: Cl
         "/worksheets/fractions/fractions-on-a-number-line/",
         "/worksheets/fractions/comparing-fractions/",
         "/worksheets/fractions/equivalent-fractions/",
+        "/worksheets/fractions/unit-fractions/",
     ],
 )
 def test_fraction_style_labels_show_each_fraction_drawn(client: Client, url: str) -> None:

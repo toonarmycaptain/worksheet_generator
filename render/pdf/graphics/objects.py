@@ -986,6 +986,33 @@ def _draw_sandwich(pdf: Canvas, fill: Color) -> None:
     _draw_lines(pdf, (0.1, 0.9, 0.9, 0.1))
 
 
+def _draw_seat(pdf: Canvas, fill: Color) -> None:
+    """
+    Draw a theater seat from the front: its back, its armrests, its cushion and two legs, always
+    white. Filled with any colour but white, a child sits in it, drawn in that colour: shoulders
+    in front of the seat's back, and a round head above it.
+    """
+    pdf.setFillColor(white)
+    pdf.rect(0.24, 0.04, 0.06, 0.12, stroke=1, fill=1)
+    pdf.rect(0.7, 0.04, 0.06, 0.12, stroke=1, fill=1)
+    pdf.roundRect(0.18, 0.3, 0.64, 0.42, 0.08, stroke=1, fill=1)
+    pdf.roundRect(0.06, 0.16, 0.12, 0.34, 0.04, stroke=1, fill=1)
+    pdf.roundRect(0.82, 0.16, 0.12, 0.34, 0.04, stroke=1, fill=1)
+    pdf.roundRect(0.14, 0.16, 0.72, 0.18, 0.05, stroke=1, fill=1)
+    if fill == white:
+        return
+    pdf.setFillColor(fill)
+    shoulders = pdf.beginPath()
+    shoulders.moveTo(0.27, 0.34)
+    shoulders.lineTo(0.27, 0.5)
+    shoulders.curveTo(0.27, 0.6, 0.38, 0.63, 0.5, 0.63)
+    shoulders.curveTo(0.62, 0.63, 0.73, 0.6, 0.73, 0.5)
+    shoulders.lineTo(0.73, 0.34)
+    shoulders.close()
+    pdf.drawPath(shoulders, stroke=1, fill=1)
+    pdf.circle(0.5, 0.77, 0.13, stroke=1, fill=1)
+
+
 def _draw_square_cake(pdf: Canvas, fill: Color) -> None:
     """Draw a square cake from above: a bead of icing round its edge and a cherry on top."""
     pdf.rect(0.08, 0.08, 0.84, 0.84, stroke=1, fill=1)
@@ -1044,6 +1071,7 @@ _OBJECT_DRAWERS: dict[DrawnObject, Callable[[Canvas, Color], None]] = {
     DrawnObject.SNAIL: _draw_snail,
     DrawnObject.ROUND_CAKE: _draw_round_cake,
     DrawnObject.SANDWICH: _draw_sandwich,
+    DrawnObject.SEAT: _draw_seat,
     DrawnObject.SQUARE_CAKE: _draw_square_cake,
     DrawnObject.SQUARE_GIFT: _draw_square_gift,
     DrawnObject.STAR: _draw_star,

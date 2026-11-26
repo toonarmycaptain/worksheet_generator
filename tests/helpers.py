@@ -68,6 +68,7 @@ from core.placevalue.data import PlaceValueQuestionData
 from core.prime_composite.data import PrimeCompositeQuestion
 from core.question import FreeResponse, Question, QuestionData, multiple_choice
 from core.self_check_tiles import TileQuestion
+from core.unit_fractions.data import UnitFractionsQuestion
 from render.pdf.base_ten_blocks_worksheet import render_base_ten_blocks_worksheet
 from render.pdf.basic_operations_worksheet import (
     render_basic_operations_worksheet,
@@ -88,6 +89,7 @@ from render.pdf.place_value_worksheet import render_place_value_worksheet
 from render.pdf.prime_composite_worksheet import render_prime_composite_worksheet
 from render.pdf.self_check_tiles_worksheet import render_self_check_tiles_worksheet
 from render.pdf.strip_choice_worksheet import render_strip_choice_worksheet
+from render.pdf.unit_fractions_worksheet import render_unit_fractions_worksheet
 from render.pdf.word_problems_worksheet import render_word_problems_worksheet
 
 GOLDENS = Path(__file__).parent / "goldens"
@@ -766,6 +768,28 @@ def render_naming_fractions(
     """Render the naming fractions sheet, its questions given with their responses."""
     out = BytesIO()
     render_naming_fractions_worksheet(
+        questions=questions,
+        path=out,
+        header=Header(title=title, label=label, name_line=name_line),
+        answer_key=answer_key,
+        slot_of=slot_of,
+        black_and_white=black_and_white,
+    )
+    return out.getvalue()
+
+
+def render_unit_fractions(
+    questions: Sequence[UnitFractionsQuestion],
+    slot_of: tuple[int, ...] | None,
+    answer_key: bool,
+    title: str,
+    label: str,
+    name_line: bool = True,
+    black_and_white: bool = False,
+) -> bytes:
+    """Render the unit fractions sheet, its questions given with their responses."""
+    out = BytesIO()
+    render_unit_fractions_worksheet(
         questions=questions,
         path=out,
         header=Header(title=title, label=label, name_line=name_line),

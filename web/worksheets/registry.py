@@ -265,6 +265,22 @@ from core.prime_composite.generator import (
 from core.prime_composite.generator import generate_prime_composite_questions
 from core.prime_composite.representation import PRIME_COMPOSITE_NAME, QUESTION_TYPE_NAMES
 from core.self_check_tiles import SLOTS, TileQuestion, conventional_slot_of, random_slot_of
+from core.unit_fractions.data import QuestionType as UnitFractionsType
+from core.unit_fractions.data import Representation as UnitFractionsRepresentation
+from core.unit_fractions.generator import DEFAULT_DENOMINATORS as UNIT_FRACTIONS_DENOMINATORS
+from core.unit_fractions.generator import TILE_TYPES as UNIT_FRACTIONS_TILE_TYPES
+from core.unit_fractions.generator import (
+    count_possible_answers as count_possible_unit_fractions_answers,
+)
+from core.unit_fractions.generator import generate_unit_fractions_questions
+from core.unit_fractions.generator import unaskable_types as unaskable_unit_fractions_types
+from core.unit_fractions.representation import (
+    QUESTION_TYPE_NAMES as UNIT_FRACTIONS_TYPE_NAMES,
+)
+from core.unit_fractions.representation import (
+    REPRESENTATION_NAMES as UNIT_FRACTIONS_REPRESENTATION_NAMES,
+)
+from core.unit_fractions.representation import UNIT_FRACTIONS_NAME
 from core.written_numbers import FractionStyle, NumberStyle
 from core.wrong_answers import WRONG_ANSWER_COUNT
 from render.pdf.base_ten_blocks_worksheet import render_base_ten_blocks_worksheet
@@ -287,6 +303,7 @@ from render.pdf.place_value_worksheet import render_place_value_worksheet
 from render.pdf.prime_composite_worksheet import render_prime_composite_worksheet
 from render.pdf.self_check_tiles_worksheet import render_self_check_tiles_worksheet
 from render.pdf.strip_choice_worksheet import render_strip_choice_worksheet
+from render.pdf.unit_fractions_worksheet import render_unit_fractions_worksheet
 from render.pdf.word_problems_worksheet import render_word_problems_worksheet
 from worksheet_generator._imported import generate_block_word_problems as block
 from worksheet_generator._imported import generate_data_graph_mc_word_problems as data_graph_mc
@@ -481,6 +498,19 @@ EQUIVALENT_FRACTIONS_TYPE_LABELS: dict[str, JsonValue] = {
 EQUIVALENT_FRACTIONS_REPRESENTATION_LABELS: dict[str, JsonValue] = {
     representation.value: name
     for representation, name in EQUIVALENT_FRACTIONS_REPRESENTATION_NAMES.items()
+}
+# a unit fractions QuestionType value
+UnitFractionsTypeChoice = Literal["one_part", "claim", "statement", "sum", "equal_shares"]
+UNIT_FRACTIONS_TYPE_LABELS: dict[str, JsonValue] = {
+    question_type.value: name for question_type, name in UNIT_FRACTIONS_TYPE_NAMES.items()
+}
+# a unit fractions Representation value
+UnitFractionsRepresentationChoice = Literal[
+    "strip", "grid", "circle", "other_shape", "group", "none"
+]
+UNIT_FRACTIONS_REPRESENTATION_LABELS: dict[str, JsonValue] = {
+    representation.value: name
+    for representation, name in UNIT_FRACTIONS_REPRESENTATION_NAMES.items()
 }
 # a FractionStyle value
 FractionStyleChoice = Literal["stacked", "slash", "slanted"]
@@ -2181,6 +2211,143 @@ def _equivalent_fractions_stuck(question_type: EquivalentFractionsType, tiles: b
             )
 
 
+class UnitFractionsOptions(HeaderOptions):
+    """
+    Options for the unit fractions kind, built on the core. There is no seed: every sheet is new.
+    """
+
+    title: Title = UNIT_FRACTIONS_NAME
+    problems: Problems = 10
+    # The problems are shared evenly among the ticked types. A tiles sheet leaves out the types
+    # with no single answer; the page greys them out while tiles are ticked.
+    question_types: list[UnitFractionsTypeChoice] = Field(
+        [question_type.value for question_type in UnitFractionsType],
+        min_length=1,
+        title="Question types",
+        json_schema_extra={"labels": UNIT_FRACTIONS_TYPE_LABELS},
+    )
+    # The pictures each question shows, as its type allows. Equal shares draws squares and
+    # rectangles for Grids or Strips, triangles and hexagons for Other shapes, and circles for
+    # Circles; No picture writes a sum alone or tells it as a story.
+    representations: list[UnitFractionsRepresentationChoice] = Field(
+        [representation.value for representation in UnitFractionsRepresentation],
+        min_length=1,
+        title="Representations",
+        json_schema_extra={"labels": UNIT_FRACTIONS_REPRESENTATION_LABELS},
+    )
+    denominators: str = Field(
+        UNIT_FRACTIONS_DENOMINATORS,
+        max_length=200,
+        title="Denominators",
+        description=DENOMINATORS_HINT,
+    )
+    fraction_styles: list[FractionStyleChoice] = Field(
+        [style.value for style in FractionStyle],
+        min_length=1,
+        title="Fraction style",
+        json_schema_extra={"labels": FRACTION_STYLE_LABELS, "markup": True},
+    )
+    black_and_white: bool = Field(False, title="Black and white pictures")  # for photocopying
+    multiple_choice: bool = Field(
+        False,
+        title="Multiple choice",
+        description="Lettered choices instead of answer lines: fractions, sums, statements or "
+        "pictures to choose from. The wrong ones are common mistakes, such as counting the "
+        "unshaded parts: 1/3 for 1 of 4 equal parts.",
+    )
+    answer_key: AnswerKey = False
+    self_check_tiles: SelfCheckTiles = False
+    tile_pattern: TilePattern = "simple"
+
+    @model_validator(mode="after")
+    def _tiles_are_available(self) -> Self:
+        # Not built for multiple choice: each choice's letter would need coding as a number. The
+        # page hides multiple choice while tiles are ticked, and greys out the tiles while it is.
+        # Runs first, so a request with both is told so before anything else.
+        if self.self_check_tiles and self.multiple_choice:
+            raise ValueError("self_check_tiles: not available with multiple choice")
+        return self
+
+    @model_validator(mode="after")
+    def _questions_can_be_made(self) -> Self:
+        try:
+            denominators = parse_denominators(self.denominators)
+        except ValueError as error:
+            raise ValueError(f"denominators: {error}") from None
+        types = self.ticked_types()
+        representations = self.ticked_representations()
+        tiles = self.self_check_tiles
+        if tiles and not any(each in UNIT_FRACTIONS_TILE_TYPES for each in types):
+            left_out = [UNIT_FRACTIONS_TYPE_NAMES[each] for each in types]
+            raise ValueError(
+                f"question_types: {_listed(left_out)} {'has' if len(left_out) == 1 else 'have'}"
+                " no single answer for a tile. Tick another question type, or untick "
+                "Self-check tile answers."
+            )
+        stuck = unaskable_unit_fractions_types(
+            types,
+            representations,
+            denominators,
+            multiple_choice=self.multiple_choice,
+            distinct_answers=tiles,
+        )
+        if stuck:
+            raise ValueError(f"question_types: {_unit_fractions_stuck(stuck[0], tiles)}")
+        if tiles:
+            _at_most_one_question_per_tile(self.problems)
+            possible = count_possible_unit_fractions_answers(types, representations, denominators)
+            if self.problems > possible:
+                raise _too_many_problems(
+                    possible,
+                    "repeated answers",
+                    "choice of question types, representations and denominators",
+                    {},
+                )
+        return self
+
+    def ticked_types(self) -> list[UnitFractionsType]:
+        """The ticked question types, each once, in the order of ``QuestionType``."""
+        return [each for each in UnitFractionsType if each.value in self.question_types]
+
+    def ticked_representations(self) -> list[UnitFractionsRepresentation]:
+        """The ticked representations, each once, in the order of ``Representation``."""
+        return [each for each in UnitFractionsRepresentation if each.value in self.representations]
+
+
+def _unit_fractions_stuck(question_type: UnitFractionsType, tiles: bool) -> str:
+    """Return why no question of ``question_type`` can be made, and what would allow one."""
+    name = UNIT_FRACTIONS_TYPE_NAMES[question_type]
+    match question_type:
+        case UnitFractionsType.SUM if tiles:
+            return (
+                f"{name} on a tiles sheet needs No picture ticked and a denominator up to 12: its "
+                "answer is the fraction a sum, written alone or in a story, makes. Tick No "
+                f"picture, untick Self-check tile answers, or untick {name}."
+            )
+        case UnitFractionsType.SUM:
+            return (
+                f"{name} needs a denominator up to 12, and No picture or a ticked representation "
+                f"that can show it. Change them, or untick {name}."
+            )
+        case UnitFractionsType.STATEMENT:
+            return (
+                f"{name} needs Strips, Grids, Circles or Other shapes ticked, and a denominator "
+                "up to 12 they can show cut into equal parts and into unequal parts. Change "
+                f"them, or untick {name}."
+            )
+        case UnitFractionsType.EQUAL_SHARES:
+            return (
+                f"{name} needs Grids, Strips, Circles or Other shapes ticked (squares and "
+                "rectangles, circles, triangles and hexagons), and a denominator from 2 to 8 "
+                f"that one of them can be cut into. Change them, or untick {name}."
+            )
+        case _:
+            return (
+                f"{name} needs Strips, Grids, Circles, Other shapes or Groups of objects ticked, "
+                f"with a denominator they can show. Change them, or untick {name}."
+            )
+
+
 class ComparingFractionsOptions(HeaderOptions):
     """
     Options for the comparing fractions kind, built on the core. There is no seed: every sheet
@@ -3047,6 +3214,7 @@ def _tile_slots(
     | FractionNumberLinesOptions
     | ComparingFractionsOptions
     | EquivalentFractionsOptions
+    | UnitFractionsOptions
     | OrderOfOperationsOptions
     | SlopeAndInterceptsOptions
     | WritingLinearEquationsOptions
@@ -3305,6 +3473,25 @@ def _comparing_fractions(options: ComparingFractionsOptions, out: BinaryIO) -> N
 def _equivalent_fractions(options: EquivalentFractionsOptions, out: BinaryIO) -> None:
     render_equivalent_fractions_worksheet(
         questions=generate_equivalent_fractions_questions(
+            options.problems,
+            options.ticked_types(),
+            options.ticked_representations(),
+            parse_denominators(options.denominators),
+            styles=[style for style in FractionStyle if style.value in options.fraction_styles],
+            multiple_choice=options.multiple_choice,
+            distinct_answers=options.self_check_tiles,
+        ),
+        path=out,
+        header=options.header(),
+        answer_key=options.answer_key,
+        slot_of=_tile_slots(options) if options.self_check_tiles else None,
+        black_and_white=options.black_and_white,
+    )
+
+
+def _unit_fractions(options: UnitFractionsOptions, out: BinaryIO) -> None:
+    render_unit_fractions_worksheet(
+        questions=generate_unit_fractions_questions(
             options.problems,
             options.ticked_types(),
             options.ticked_representations(),
@@ -3633,6 +3820,7 @@ CORE_KINDS: dict[str, CoreKind[Any]] = {
     "prime_composite": CoreKind(PrimeCompositeOptions, _prime_composite),
     "naming_fractions": CoreKind(NamingFractionsOptions, _naming_fractions),
     "fraction_number_lines": CoreKind(FractionNumberLinesOptions, _fraction_number_lines),
+    "unit_fractions": CoreKind(UnitFractionsOptions, _unit_fractions),
     "equivalent_fractions": CoreKind(EquivalentFractionsOptions, _equivalent_fractions),
     "comparing_fractions": CoreKind(ComparingFractionsOptions, _comparing_fractions),
     "order_of_operations": CoreKind(OrderOfOperationsOptions, _order_of_operations),

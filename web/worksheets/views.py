@@ -46,6 +46,8 @@ from core.order_of_operations.representation import ORDER_OF_OPERATIONS_NAME
 from core.prime_composite.data import TILE_TYPES
 from core.prime_composite.representation import PRIME_COMPOSITE_NAME
 from core.self_check_tiles import SLOTS
+from core.unit_fractions.generator import TILE_TYPES as UNIT_FRACTIONS_TILE_TYPES
+from core.unit_fractions.representation import UNIT_FRACTIONS_NAME
 
 from .registry import CORE_KINDS, LEGACY_KINDS, CoreKind, Kind
 
@@ -100,10 +102,12 @@ BUILDERS: list[dict[str, Any]] = [
     {
         "title": "Fractions",
         "description": "Name the fraction a picture shows, shade one, and share equally. Find "
-        "fractions and distances on a number line. Find equivalent fractions. Compare fractions.",
+        "fractions and distances on a number line. Build fractions from unit fractions. Find "
+        "equivalent fractions. Compare fractions.",
         "sheets": [
             "naming_fractions",
             "fraction_number_lines",
+            "unit_fractions",
             "equivalent_fractions",
             "comparing_fractions",
         ],
@@ -122,6 +126,7 @@ HEADINGS = {
     "prime_composite": PRIME_COMPOSITE_NAME,
     "naming_fractions": NAMING_FRACTIONS_NAME,
     "fraction_number_lines": FRACTION_NUMBER_LINES_NAME,
+    "unit_fractions": UNIT_FRACTIONS_NAME,
     "equivalent_fractions": EQUIVALENT_FRACTIONS_NAME,
     "comparing_fractions": COMPARING_FRACTIONS_NAME,
     "order_of_operations": ORDER_OF_OPERATIONS_NAME,
@@ -281,6 +286,9 @@ SCRIPT_DATA: dict[str, dict[str, Any]] = {
     },
     "fraction_number_lines": {
         "tile_types": [question_type.value for question_type in FRACTION_NUMBER_LINES_TILE_TYPES]
+    },
+    "unit_fractions": {
+        "tile_types": [question_type.value for question_type in UNIT_FRACTIONS_TILE_TYPES]
     },
     "equivalent_fractions": {
         "tile_types": [question_type.value for question_type in EQUIVALENT_FRACTIONS_TILE_TYPES]
