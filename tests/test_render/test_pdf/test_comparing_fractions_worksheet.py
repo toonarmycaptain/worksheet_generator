@@ -38,7 +38,6 @@ from core.comparing_fractions.data import (
     PartSize,
     PartsOf,
     Pick,
-    Picture,
     SameCount,
     StoryChoice,
     StoryForm,
@@ -63,6 +62,7 @@ from core.fraction_models.area_models import (
 )
 from core.fraction_models.number_lines import FractionLine, LengthUnit, LinePoint
 from core.fraction_models.object_groups import ObjectGroup
+from core.fraction_models.pictures import Picture
 from core.question import FreeResponse, MultipleChoice, Question
 from core.written_numbers import FractionStyle, UnreducedFraction
 from tests.helpers import GOLDENS, pdf_text, read_sections, render_comparing_fractions

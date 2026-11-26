@@ -16,6 +16,7 @@ from fractions import Fraction
 from typing import assert_never
 
 MINUS = "\N{MINUS SIGN}"
+WHITE_SQUARE = "\N{WHITE SQUARE}"  # a number left out of a fraction, written inline
 
 
 class NumberStyle(StrEnum):
@@ -70,18 +71,39 @@ class UnreducedFraction:
         return f"{self.numerator}/{self.denominator}"
 
 
+@dataclass(frozen=True)
+class FractionBlank:
+    """
+    A fraction as written with one of its numbers left out, a box for the student to write it
+    in: □/8, with ``numerator`` ``None``, or 4/□, with ``denominator`` ``None``. ``style`` says
+    how it's drawn, as an ``UnreducedFraction``'s does.
+    """
+
+    numerator: int | None
+    denominator: int | None
+    style: FractionStyle = FractionStyle.STACKED
+
+
 # A piece of written maths: text, or a fraction: a ``Fraction``, positive and not whole, drawn
-# stacked, or an ``UnreducedFraction``, drawn in its style
-type Piece = str | Fraction | UnreducedFraction
+# stacked, or an ``UnreducedFraction`` or a ``FractionBlank``, drawn in its style
+type Piece = str | Fraction | UnreducedFraction | FractionBlank
 type Pieces = tuple[Piece, ...]
 
 
 def inline(pieces: Iterable[Piece]) -> str:
-    """Return ``pieces`` as one line of text, each fraction written as 3/4."""
+    """Return ``pieces`` as one line of text, each fraction written as 3/4, and a number left
+    out as a white square: □/8."""
     return "".join(
-        piece if isinstance(piece, str) else f"{piece.numerator}/{piece.denominator}"
+        piece
+        if isinstance(piece, str)
+        else f"{_number(piece.numerator)}/{_number(piece.denominator)}"
         for piece in pieces
     )
+
+
+def _number(number: int | None) -> str:
+    """Return a fraction's number as text, or a white square for one left out."""
+    return WHITE_SQUARE if number is None else str(number)
 
 
 def number_pieces(value: Fraction | int, style: NumberStyle) -> Pieces:

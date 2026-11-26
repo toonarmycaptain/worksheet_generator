@@ -1,6 +1,7 @@
 """
-The pictures comparing fractions questions show: one for each fraction, all the same shape and
-size, or a fraction wall; and wholes left uncut for the student to divide.
+The pictures fractions questions show their fractions with, chosen by the sheet's
+representations: one for each fraction, all the same shape and size, or a fraction wall; and
+wholes left uncut for the student to divide.
 
 Every picture shades its parts from the first, as compared models are: a strip from the left, a
 circle clockwise from the top, a grid along its rows from the top left. Each is small enough to
@@ -9,9 +10,9 @@ be one of several side by side.
 
 import random
 from collections.abc import Collection, Sequence
+from enum import StrEnum
 from math import ceil
 
-from core.comparing_fractions.data import Picture, Representation
 from core.drawn_objects import DrawnObject
 from core.fraction_models.area_models import (
     CIRCLE_LIMITS,
@@ -39,6 +40,25 @@ from core.fraction_models.number_lines import (
 from core.fraction_models.object_groups import GROUP_LIMITS, ObjectGroup
 from core.fraction_models.splits import POLYGONS
 from core.written_numbers import UnreducedFraction
+
+
+class Representation(StrEnum):
+    """The pictures a question's fractions are shown with. Values are stable identifiers for the
+    API and storage."""
+
+    STRIP = "strip"
+    GRID = "grid"  # a rectangle cut into rows and columns
+    CIRCLE = "circle"  # cut from its centre
+    OTHER_SHAPE = "other_shape"  # a regular polygon or a concave octagon cut from its centre
+    GROUP = "group"  # of objects
+    LINE = "line"  # a number line for each fraction, one above another
+    WALL = "wall"  # a fraction wall (fraction strip chart), unlabelled, with the fractions printed
+    NONE = "none"  # the fractions alone
+
+
+# A picture of one fraction: a whole cut into parts, a group of objects, or a number line
+type Picture = AreaModel | ObjectGroup | FractionLine
+
 
 GROUP_ROW = 8  # the most objects in a row of a group
 WALL_MOST_ROWS = 6  # the most rows of parts a fraction wall shows, below its whole

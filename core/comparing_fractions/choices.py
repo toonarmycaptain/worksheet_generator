@@ -25,7 +25,6 @@ from core.comparing_fractions.data import (
     PartSize,
     PartsOf,
     Pick,
-    Picture,
     Reason,
     SameCount,
     Shared,
@@ -36,6 +35,7 @@ from core.comparing_fractions.data import (
 )
 from core.fraction_models.answers import WRONG_OPTIONS
 from core.fraction_models.number_lines import FractionLine
+from core.fraction_models.pictures import Picture
 from core.written_numbers import UnreducedFraction
 
 type Pair = tuple[UnreducedFraction, UnreducedFraction]

@@ -17,12 +17,10 @@ from functools import cache
 from core.comparing_fractions.data import (
     ComparingFractionsQuestion,
     GreatestQuestion,
-    Representation,
     Shared,
 )
 from core.comparing_fractions.data import QuestionType as Type
 from core.comparing_fractions.picks import Need, can_pick, pick
-from core.comparing_fractions.pictures import AREA_REPRESENTATIONS, can_show
 from core.comparing_fractions.questions import (
     EQUAL_SHARE,
     StorySettings,
@@ -48,6 +46,7 @@ from core.comparing_fractions.tiles import (
     plan_groups,
 )
 from core.fraction_models.answers import name_answers
+from core.fraction_models.pictures import AREA_REPRESENTATIONS, Representation, can_show
 from core.names import NAMES, NameDealer
 from core.written_numbers import FractionStyle, UnreducedFraction
 

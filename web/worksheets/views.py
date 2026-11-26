@@ -30,6 +30,8 @@ from core.comparing_fractions.generator import TILE_TYPES as COMPARING_FRACTIONS
 from core.comparing_fractions.representation import COMPARING_FRACTIONS_NAME
 from core.discrete_data.data import DataDisplay
 from core.discrete_data.generator import SHEET_DISPLAYS, available_parts
+from core.equivalent_fractions.generator import TILE_TYPES as EQUIVALENT_FRACTIONS_TILE_TYPES
+from core.equivalent_fractions.representation import EQUIVALENT_FRACTIONS_NAME
 from core.fraction_number_lines.generator import TILE_TYPES as FRACTION_NUMBER_LINES_TILE_TYPES
 from core.fraction_number_lines.representation import FRACTION_NUMBER_LINES_NAME
 from core.input_output_tables.representation import INPUT_OUTPUT_TABLES_NAME
@@ -98,8 +100,13 @@ BUILDERS: list[dict[str, Any]] = [
     {
         "title": "Fractions",
         "description": "Name the fraction a picture shows, shade one, and share equally. Find "
-        "fractions and distances on a number line. Compare fractions.",
-        "sheets": ["naming_fractions", "fraction_number_lines", "comparing_fractions"],
+        "fractions and distances on a number line. Find equivalent fractions. Compare fractions.",
+        "sheets": [
+            "naming_fractions",
+            "fraction_number_lines",
+            "equivalent_fractions",
+            "comparing_fractions",
+        ],
     },
 ]
 
@@ -115,6 +122,7 @@ HEADINGS = {
     "prime_composite": PRIME_COMPOSITE_NAME,
     "naming_fractions": NAMING_FRACTIONS_NAME,
     "fraction_number_lines": FRACTION_NUMBER_LINES_NAME,
+    "equivalent_fractions": EQUIVALENT_FRACTIONS_NAME,
     "comparing_fractions": COMPARING_FRACTIONS_NAME,
     "order_of_operations": ORDER_OF_OPERATIONS_NAME,
     "slope_and_intercepts": SLOPE_AND_INTERCEPTS_NAME,
@@ -273,6 +281,9 @@ SCRIPT_DATA: dict[str, dict[str, Any]] = {
     },
     "fraction_number_lines": {
         "tile_types": [question_type.value for question_type in FRACTION_NUMBER_LINES_TILE_TYPES]
+    },
+    "equivalent_fractions": {
+        "tile_types": [question_type.value for question_type in EQUIVALENT_FRACTIONS_TILE_TYPES]
     },
     "comparing_fractions": {
         "tile_types": [question_type.value for question_type in COMPARING_FRACTIONS_TILE_TYPES]

@@ -38,7 +38,6 @@ from core.comparing_fractions.data import (
     PartSize,
     PartsOf,
     Pick,
-    Picture,
     Reason,
     SameCount,
     Shared,
@@ -49,6 +48,7 @@ from core.comparing_fractions.data import (
 )
 from core.fraction_models.area_models import AreaModel, Strip, equal_sizes
 from core.fraction_models.number_lines import FractionLine
+from core.fraction_models.pictures import Picture
 from core.written_numbers import UnreducedFraction
 from tests.helpers import choose_last, random_always_returns, reverse_shuffle, sample_first
 

@@ -8,9 +8,9 @@ a bank, so their wording stays the same.
 
 from dataclasses import dataclass
 
-from core.comparing_fractions.data import Representation
 from core.drawn_objects import DrawnObject
 from core.fraction_models.number_lines import LengthUnit
+from core.fraction_models.pictures import Representation
 
 
 @dataclass(frozen=True)

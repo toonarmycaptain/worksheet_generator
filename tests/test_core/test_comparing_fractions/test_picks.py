@@ -10,8 +10,9 @@ from collections.abc import Sequence
 
 import pytest
 
-from core.comparing_fractions.data import Representation, Shared
+from core.comparing_fractions.data import Shared
 from core.comparing_fractions.picks import Need, can_pick, pick, showing
+from core.fraction_models.pictures import Representation
 from core.written_numbers import FractionStyle, UnreducedFraction
 from tests.helpers import choose_last, reverse_shuffle, sample_first
 

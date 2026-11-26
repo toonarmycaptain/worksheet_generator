@@ -21,7 +21,14 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
 from core.question import BLANK, CIRCLE, MultipleChoice
-from core.written_numbers import FractionStyle, Piece, Pieces, UnreducedFraction, merge_pieces
+from core.written_numbers import (
+    FractionBlank,
+    FractionStyle,
+    Piece,
+    Pieces,
+    UnreducedFraction,
+    merge_pieces,
+)
 
 PAGE_WIDTH, PAGE_HEIGHT = letter
 MARGIN = 54
@@ -46,6 +53,11 @@ SLANTED_SCALE = 0.62
 SLANTED_RAISE = 0.42
 SLASH_RISE = 0.8
 SLASH_RUN = 0.32
+BOX_SCALE = 1.0  # a box for a number left out of a stacked fraction, by the text's size
+SLANTED_BOX_SCALE = 0.75  # the same, of a slanted fraction
+
+# A fraction as ``draw_fraction`` draws it
+type WrittenFraction = Fraction | UnreducedFraction | FractionBlank
 
 # A word with its preceding whitespace. A bracketed term, such as (3 x 10,000), is one word.
 _WORD = re.compile(r"(\s*)(\([^)]*\)|\S+)")
@@ -77,9 +89,7 @@ def draw_text(
             x += stringWidth(piece, FONT, size)
 
 
-def draw_fraction(
-    pdf: Canvas, x: float, y: float, fraction: Fraction | UnreducedFraction, size: float
-) -> float:
+def draw_fraction(pdf: Canvas, x: float, y: float, fraction: WrittenFraction, size: float) -> float:
     """
     Draw ``fraction`` from ``x`` beside text on baseline ``y`` in ``FONT`` at ``size``, and
     return the x after it. The fraction is drawn as given, so a sign goes in the text before it.
@@ -89,56 +99,80 @@ def draw_fraction(
     ``FRACTION_SCALE`` of ``size``. With a slash, it's text: 3/4. Slanted, like ¾, a small
     numerator is raised before a slanting slash, and a small denominator sits on the baseline
     after it.
+
+    A ``FractionBlank``'s missing number is an empty box: ``BOX_SCALE`` of ``size`` stacked,
+    ``SLANTED_BOX_SCALE`` slanted, or with a slash, a ``BLANK`` as wide as ``size``.
     """
-    style = fraction.style if isinstance(fraction, UnreducedFraction) else FractionStyle.STACKED
+    style = _style(fraction)
     if style is FractionStyle.SLASH:
         text = _slash_text(fraction)
-        pdf.drawString(x, y, text)
-        return x + stringWidth(text, FONT, size)
+        draw_text(pdf, x, y, text, size, blank_side=size)
+        return x + text_width(text, size, blank_side=size)
     if style is FractionStyle.SLANTED:
         return _draw_slanted(pdf, x, y, fraction, size)
     small = size * FRACTION_SCALE
-    numerator, denominator = f"{fraction.numerator:,}", f"{fraction.denominator:,}"
     width = fraction_width(fraction, size)
     middle = x + width / 2
     bar = y + size * 0.3
     gap = small * 0.2  # between the bar and each number
+    box = size * BOX_SCALE
     pdf.setFont(FONT, small)
-    pdf.drawCentredString(middle, bar + gap, numerator)
-    pdf.drawCentredString(middle, bar - gap - small * 0.72, denominator)  # 0.72: a digit's height
+    if fraction.numerator is None:
+        pdf.rect(middle - box / 2, bar + gap * 0.5, box, box, stroke=1, fill=0)
+    else:
+        pdf.drawCentredString(middle, bar + gap, f"{fraction.numerator:,}")
+    if fraction.denominator is None:
+        pdf.rect(middle - box / 2, bar - gap * 0.5 - box, box, box, stroke=1, fill=0)
+    else:  # 0.72: a digit's height
+        pdf.drawCentredString(middle, bar - gap - small * 0.72, f"{fraction.denominator:,}")
     pdf.line(x + size * 0.1, bar, x + width - size * 0.1, bar)
     pdf.setFont(FONT, size)
     return x + width
 
 
-def fraction_width(fraction: Fraction | UnreducedFraction, size: float) -> float:
+def fraction_width(fraction: WrittenFraction, size: float) -> float:
     """Return the width ``draw_fraction`` takes for ``fraction`` beside text at ``size``."""
-    style = fraction.style if isinstance(fraction, UnreducedFraction) else FractionStyle.STACKED
+    style = _style(fraction)
     if style is FractionStyle.SLASH:
-        return float(stringWidth(_slash_text(fraction), FONT, size))
+        return text_width(_slash_text(fraction), size, blank_side=size)
     if style is FractionStyle.SLANTED:
         return _slanted_layout(fraction, size)[3]
     small = size * FRACTION_SCALE
-    numbers = (f"{fraction.numerator:,}", f"{fraction.denominator:,}")
-    return max(stringWidth(number, FONT, small) for number in numbers) + size * 0.4
+    numbers = (fraction.numerator, fraction.denominator)
+    return max(_number_width(number, small, size) for number in numbers) + size * 0.4
+
+
+def _style(fraction: WrittenFraction) -> FractionStyle:
+    """Return how a fraction is drawn: a ``Fraction`` stacked, the others in their style."""
+    if isinstance(fraction, UnreducedFraction | FractionBlank):
+        return fraction.style
+    return FractionStyle.STACKED
+
+
+def _number_width(number: int | None, small: float, size: float) -> float:
+    """Return the width of a fraction's number at ``small``, or of the box for one left out,
+    ``BOX_SCALE`` of the text's ``size``."""
+    return size * BOX_SCALE if number is None else float(stringWidth(f"{number:,}", FONT, small))
 
 
 def stacked(piece: Piece) -> bool:
     """Return whether ``piece`` is a fraction drawn stacked, which needs room above and below
     its line."""
-    if isinstance(piece, UnreducedFraction):
+    if isinstance(piece, UnreducedFraction | FractionBlank):
         return piece.style is FractionStyle.STACKED
     return isinstance(piece, Fraction)
 
 
-def _slash_text(fraction: Fraction | UnreducedFraction) -> str:
-    """Return ``fraction`` written on the line with a slash: 3/4."""
-    return f"{fraction.numerator:,}/{fraction.denominator:,}"
+def _slash_text(fraction: WrittenFraction) -> str:
+    """Return ``fraction`` written on the line with a slash: 3/4, or □/8 with a number left
+    out."""
+    numerator, denominator = fraction.numerator, fraction.denominator
+    top = BLANK if numerator is None else f"{numerator:,}"
+    bottom = BLANK if denominator is None else f"{denominator:,}"
+    return f"{top}/{bottom}"
 
 
-def _slanted_layout(
-    fraction: Fraction | UnreducedFraction, size: float
-) -> tuple[float, float, float, float]:
+def _slanted_layout(fraction: WrittenFraction, size: float) -> tuple[float, float, float, float]:
     """
     Return where a slanted fraction's parts go, from its left edge, beside text at ``size``: the
     numerator's left, the slash's bottom, the denominator's left, and the whole width.
@@ -147,8 +181,9 @@ def _slanted_layout(
     denominator starts clear of the slash at its top's height, so each number tucks in beside it.
     """
     small = size * SLANTED_SCALE
-    numerator = stringWidth(f"{fraction.numerator:,}", FONT, small)
-    denominator = stringWidth(f"{fraction.denominator:,}", FONT, small)
+    box = size * SLANTED_BOX_SCALE / BOX_SCALE  # so that _number_width's box is the slanted one
+    numerator = _number_width(fraction.numerator, small, box)
+    denominator = _number_width(fraction.denominator, small, box)
     margin = size * 0.05
     run_per_rise = SLASH_RUN / SLASH_RISE
     # where the slash is level with the numerator's baseline, and with the denominator's top
@@ -157,15 +192,22 @@ def _slanted_layout(
     return margin, slash, denominator_left, denominator_left + denominator + margin
 
 
-def _draw_slanted(
-    pdf: Canvas, x: float, y: float, fraction: Fraction | UnreducedFraction, size: float
-) -> float:
-    """Draw ``fraction`` slanted, like ¾, and return the x after it."""
+def _draw_slanted(pdf: Canvas, x: float, y: float, fraction: WrittenFraction, size: float) -> float:
+    """Draw ``fraction`` slanted, like ¾, and return the x after it, a number left out as a
+    box."""
     numerator_left, slash, denominator_left, width = _slanted_layout(fraction, size)
     small = size * SLANTED_SCALE
+    box = size * SLANTED_BOX_SCALE
     pdf.setFont(FONT, small)
-    pdf.drawString(x + numerator_left, y + size * SLANTED_RAISE, f"{fraction.numerator:,}")
-    pdf.drawString(x + denominator_left, y, f"{fraction.denominator:,}")
+    raised = y + size * SLANTED_RAISE
+    if fraction.numerator is None:
+        pdf.rect(x + numerator_left, raised, box, box, stroke=1, fill=0)
+    else:
+        pdf.drawString(x + numerator_left, raised, f"{fraction.numerator:,}")
+    if fraction.denominator is None:
+        pdf.rect(x + denominator_left, y, box, box, stroke=1, fill=0)
+    else:
+        pdf.drawString(x + denominator_left, y, f"{fraction.denominator:,}")
     pdf.saveState()
     pdf.setLineWidth(size / 16)
     pdf.line(x + slash, y, x + slash + size * SLASH_RUN, y + size * SLASH_RISE)

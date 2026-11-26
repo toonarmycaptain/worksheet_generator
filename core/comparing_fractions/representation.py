@@ -31,10 +31,8 @@ from core.comparing_fractions.data import (
     PartSize,
     PartsOf,
     Pick,
-    Picture,
     QuestionType,
     Reason,
-    Representation,
     SameCount,
     Shared,
     StoryChoice,
@@ -51,6 +49,7 @@ from core.fraction_models.area_models import AreaModel, Circle, Grid, RadialPart
 from core.fraction_models.denominators import part_name
 from core.fraction_models.number_lines import UNIT_NAMES, FractionLine
 from core.fraction_models.object_groups import ObjectGroup
+from core.fraction_models.pictures import Picture, Representation
 from core.question import CIRCLE
 from core.self_check_tiles import TileQuestion
 from core.written_numbers import Piece, Pieces, UnreducedFraction, inline, merge_pieces

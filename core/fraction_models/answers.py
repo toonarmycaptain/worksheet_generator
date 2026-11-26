@@ -24,12 +24,19 @@ def pick_answer(answers: Sequence[UnreducedFraction], whole_share: float) -> Unr
     """
     Return one of ``answers``, its denominator drawn first, each with even chance, then a
     numerator. A whole, such as 4/4, is drawn only ``whole_share`` of the time while there are
-    others, so that a picture all shaded doesn't come up as often as one half shaded.
+    others, so that a picture all shaded doesn't come up as often as one half shaded: a
+    denominator with only its whole left, as a self-check tiles sheet uses up the others, isn't
+    drawn while another denominator has a fraction short of a whole.
     """
     by_denominator: dict[int, list[UnreducedFraction]] = defaultdict(list)
     for answer in answers:
         by_denominator[answer.denominator].append(answer)
-    drawn = by_denominator[random.choice(sorted(by_denominator))]
+    short = [
+        parts
+        for parts in sorted(by_denominator)
+        if any(answer.numerator != answer.denominator for answer in by_denominator[parts])
+    ]
+    drawn = by_denominator[random.choice(short or sorted(by_denominator))]
     wholes = [answer for answer in drawn if answer.numerator == answer.denominator]
     parts = [answer for answer in drawn if answer.numerator != answer.denominator]
     if wholes and parts:

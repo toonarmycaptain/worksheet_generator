@@ -11,9 +11,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import combinations
 
-from core.comparing_fractions.data import Representation, Shared
-from core.comparing_fractions.pictures import can_show
+from core.comparing_fractions.data import Shared
 from core.fraction_models.area_models import WALL_LIMITS
+from core.fraction_models.pictures import Representation, can_show
 from core.written_numbers import FractionStyle, UnreducedFraction
 
 # Denominators past this aren't listed with every set of fractions they can make: a sheet's

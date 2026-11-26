@@ -16,8 +16,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from itertools import combinations, islice
 
-from core.comparing_fractions.data import Representation, Shared
-from core.comparing_fractions.pictures import can_show, largest_showable
+from core.comparing_fractions.data import Shared
+from core.fraction_models.pictures import Representation, can_show, largest_showable
 from core.written_numbers import UnreducedFraction
 
 SAMPLED_DENOMINATORS = 12  # the most denominators a tiles sheet draws its fractions from
