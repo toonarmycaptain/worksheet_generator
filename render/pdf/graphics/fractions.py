@@ -19,6 +19,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfgen.pathobject import PDFPathObject
 
 from core.drawn_objects import DrawnObject
+from core.figures.lattice import Lattice
 from core.fraction_models.area_models import (
     AreaModel,
     Circle,
@@ -26,7 +27,6 @@ from core.fraction_models.area_models import (
     CutShape,
     FractionWall,
     Grid,
-    Lattice,
     RadialPartition,
     Rectangle,
     RegularPolygon,
