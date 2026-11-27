@@ -4,7 +4,9 @@ alone or in a row, figures cut into numbered sections, and dot grids, each drawn
 description in ``core.figures`` and turned as its pose says.
 
 A figure is measured in lattice steps and drawn at a scale in points per step, so figures in a
-row keep their sizes against each other. Curved edges are drawn as many short straight lines.
+row keep their sizes against each other. Curved edges are drawn as many short straight lines. A
+box or a row can hold solids too, drawn by ``solids``, and real objects, drawn by
+``real_objects``.
 """
 
 from collections.abc import Sequence
@@ -21,9 +23,14 @@ from core.figures.flat import (
     LatticePolygon,
     RegularPolygon,
     ShownFigure,
+    regular_corners,
 )
 from core.figures.lattice import on_page
+from core.figures.real_objects import ShownObject
+from core.figures.solid_views import ShownSolid
 from render.pdf.graphics.common import OUTLINE_COLOUR, Point, draw_polygon
+from render.pdf.graphics.real_objects import draw_real_object, real_object_size
+from render.pdf.graphics.solids import draw_solid, solid_size
 from render.pdf.page import FONT
 
 FIGURE_LINE_WIDTH = 1.2
@@ -57,19 +64,35 @@ CRESCENT_INNER_RADIUS = 0.9  # in outer radii
 ARC_BAND_INNER_RADIUS = 0.55  # in outer radii
 
 
-def figure_size(shown: ShownFigure, step: float) -> tuple[float, float]:
-    """Return how wide and high ``shown`` is drawn, in its pose, at ``step`` points per lattice
-    step."""
+def figure_size(shown: ShownFigure | ShownSolid | ShownObject, step: float) -> tuple[float, float]:
+    """Return how wide and high ``shown``, a flat figure, a solid or a real object, is drawn,
+    in its pose, at ``step`` points per lattice step."""
+    if isinstance(shown, ShownSolid):
+        return solid_size(shown, step)
+    if isinstance(shown, ShownObject):
+        return real_object_size(shown, step)
     (left, bottom), (right, top) = _box(_outlines(shown)[0])
     return (right - left) * step, (top - bottom) * step
 
 
-def draw_figure(pdf: Canvas, x: float, top: float, shown: ShownFigure, step: float) -> None:
+def draw_figure(
+    pdf: Canvas,
+    x: float,
+    top: float,
+    shown: ShownFigure | ShownSolid | ShownObject,
+    step: float,
+) -> None:
     """
-    Draw ``shown`` in its pose, with the top-left corner of the box round it at (``x``,
-    ``top``), at ``step`` points per lattice step: a cut figure's sections each with its number
-    in its middle.
+    Draw ``shown``, a flat figure, a solid or a real object, in its pose, with the top-left
+    corner of the box round it at (``x``, ``top``), at ``step`` points per lattice step: a cut
+    figure's sections each with its number in its middle.
     """
+    if isinstance(shown, ShownSolid):
+        draw_solid(pdf, x, top, shown, step)
+        return
+    if isinstance(shown, ShownObject):
+        draw_real_object(pdf, x, top, shown, step)
+        return
     outlines = _outlines(shown)
     (left, _), (_, upper) = _box(outlines[0])
 
@@ -93,10 +116,15 @@ def draw_figure(pdf: Canvas, x: float, top: float, shown: ShownFigure, step: flo
 
 
 def draw_figure_in_box(
-    pdf: Canvas, x: float, top: float, shown: ShownFigure, width: float, height: float
+    pdf: Canvas,
+    x: float,
+    top: float,
+    shown: ShownFigure | ShownSolid | ShownObject,
+    width: float,
+    height: float,
 ) -> None:
-    """Draw ``shown`` as large as fits in a box ``width`` by ``height`` with its top-left corner
-    at (``x``, ``top``), in its middle."""
+    """Draw ``shown``, a flat figure, a solid or a real object, as large as fits in a box
+    ``width`` by ``height`` with its top-left corner at (``x``, ``top``), in its middle."""
     unit_width, unit_height = figure_size(shown, 1)
     step = min(width / unit_width, height / unit_height)
     drawn_width, drawn_height = unit_width * step, unit_height * step
@@ -115,15 +143,16 @@ def draw_figures_in_a_row(
     top: float,
     width: float,
     height: float,
-    figures: Sequence[ShownFigure],
+    figures: Sequence[ShownFigure | ShownSolid | ShownObject],
     labels: Sequence[str] | None = None,
 ) -> None:
     """
-    Draw ``figures`` side by side, with the top-left corner at (``x``, ``top``), ``width`` wide
-    and ``row_height(height, labels is not None)`` high: each in the middle of an equal share of
-    the width, ``height`` high, with a gap between, and its label, if any, centred under its
-    share. Every figure is drawn at the same scale, as large as lets each fit its share, up to
-    ``MOST_STEP`` points a step, so a larger figure looks larger.
+    Draw ``figures``, flat figures, solids or real objects, side by side, with the top-left
+    corner at (``x``, ``top``), ``width`` wide and ``row_height(height, labels is not None)``
+    high: each in the middle of an equal share of the width, ``height`` high, with a gap
+    between, and its label, if any, centred under its share. Every figure is drawn at the same
+    scale, as large as lets each fit its share, up to ``MOST_STEP`` points a step, so a larger
+    figure looks larger.
     """
     count = len(figures)
     share = (width - (count - 1) * ROW_GAP) / count
@@ -196,7 +225,7 @@ def _outlines(shown: ShownFigure) -> list[list[Point]]:
         case LatticePolygon():
             unposed = [[_upwards(on_page(corner, figure.lattice)) for corner in figure.corners]]
         case RegularPolygon():
-            unposed = [_regular_polygon(figure)]
+            unposed = [regular_corners(figure)]
         case CurvedShape():
             unposed = [_curved_shape(figure)]
     turn = radians(pose.turn)
@@ -232,20 +261,6 @@ def _middle(points: Sequence[Point]) -> Point:
         middle_x += (x + next_x) * step
         middle_y += (y + next_y) * step
     return middle_x / (3 * twice_area), middle_y / (3 * twice_area)
-
-
-def _regular_polygon(polygon: RegularPolygon) -> list[Point]:
-    """Return a regular polygon's corners, standing on a side, across the circle through them
-    its size."""
-    sides, radius = polygon.sides, polygon.size / 2
-    first = -90 - 180 / sides  # the left corner of the side it stands on
-    return [
-        (
-            radius * cos(radians(first + 360 * index / sides)),
-            radius * sin(radians(first + 360 * index / sides)),
-        )
-        for index in range(sides)
-    ]
 
 
 def _arc(centre: Point, radius: float, start: float, end: float, count: int) -> list[Point]:

@@ -3,7 +3,7 @@ Small objects that pictures share, to count, to make a set, or to go with a stor
 in code as an outline in a square.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from math import cos, hypot, pi, sin
 
 from reportlab.lib.colors import Color, white
@@ -11,10 +11,20 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
 from core.drawn_objects import DrawnObject
+from core.figures.real_objects import (
+    OBJECT_BODIES,
+    OBJECT_POSES,
+    ObjectPath,
+    PathStyle,
+    ShownObject,
+    object_paths,
+)
 from render.pdf.graphics.common import OUTLINE_COLOUR, Point, draw_cake_from_the_side, draw_polygon
 from render.pdf.page import BOLD_FONT
 
 OBJECT_LINE_WIDTH = 1
+DETAIL_SHARE = 0.6  # a detail line on an object shaped like a solid: its width, of an edge's
+SHAPED_SHARE = 0.92  # an object shaped like a solid: the most of its square's side it takes
 # Objects drawn facing left, which a picture of something going right draws mirrored
 FACING_LEFT = frozenset({DrawnObject.ANT, DrawnObject.FISH})
 # Where an object's number goes, in a square of side 1 from its bottom-left corner: the middle of
@@ -94,15 +104,105 @@ def draw_object(
     pdf.setStrokeColor(OUTLINE_COLOUR)
     colour = white if fill is None else fill
     pdf.setFillColor(colour)
-    _OBJECT_DRAWERS[kind](pdf, colour)
+    if kind in OBJECT_BODIES:
+        _draw_shaped(pdf, kind, colour, OBJECT_LINE_WIDTH / size)
+    else:
+        _OBJECT_DRAWERS[kind](pdf, colour)
     if number is not None:
-        middle_x, middle_y, height, width = _NUMBER_SPOTS.get(kind, _NUMBER_SPOT)
+        if kind in OBJECT_BODIES:
+            middle_x, middle_y, height, width = _shaped_number_spot(kind)
+        else:
+            middle_x, middle_y, height, width = _NUMBER_SPOTS.get(kind, _NUMBER_SPOT)
         text = f"{number:,}"
         font_size = min(height / 0.72, width / stringWidth(text, BOLD_FONT, 1))  # 0.72: a digit
         pdf.setFillColor("black")
         pdf.setFont(BOLD_FONT, font_size)
         pdf.drawCentredString(middle_x, middle_y - font_size * 0.36, text)
     pdf.restoreState()
+
+
+def draw_object_paths(
+    pdf: Canvas,
+    paths: Sequence[ObjectPath],
+    placed: Callable[[Point], Point],
+    line_width: float,
+    fill: Color = white,
+) -> None:
+    """
+    Draw ``paths``, an object shaped like a solid, each point where ``placed`` puts it: its body
+    and parts filled with ``fill``, its edges and parts' outlines ``line_width`` wide, its details
+    thinner, and its dark marks filled dark.
+    """
+    pdf.saveState()
+    pdf.setLineJoin(1)  # round
+    pdf.setLineCap(1)  # round
+    pdf.setStrokeColor(OUTLINE_COLOUR)
+    for object_path in paths:
+        path = pdf.beginPath()
+        first, *rest = (placed(point) for point in object_path.points)
+        path.moveTo(*first)
+        for point in rest:
+            path.lineTo(*point)
+        if object_path.closed:
+            path.close()
+        match object_path.style:
+            case PathStyle.BODY:
+                pdf.setFillColor(fill)
+                pdf.drawPath(path, stroke=0, fill=1)
+            case PathStyle.EDGE | PathStyle.DETAIL:
+                detail = object_path.style is PathStyle.DETAIL
+                pdf.setLineWidth(line_width * DETAIL_SHARE if detail else line_width)
+                pdf.drawPath(path, stroke=1, fill=0)
+            case PathStyle.PART:
+                pdf.setFillColor(fill)
+                pdf.setLineWidth(line_width)
+                pdf.drawPath(path, stroke=1, fill=1)
+            case PathStyle.DARK:
+                pdf.setFillColor(OUTLINE_COLOUR)
+                pdf.drawPath(path, stroke=0, fill=1)
+    pdf.restoreState()
+
+
+def _draw_shaped(pdf: Canvas, kind: DrawnObject, fill: Color, line_width: float) -> None:
+    """Draw an object of ``kind`` shaped like a solid, in the first of its positions, as large as
+    fits ``SHAPED_SHARE`` of the square of side 1, in its middle, with lines ``line_width``
+    wide."""
+    paths, placed = _shaped(kind)
+    draw_object_paths(pdf, paths, placed, line_width, fill)
+
+
+def _shaped_number_spot(kind: DrawnObject) -> tuple[float, float, float, float]:
+    """Return where a number goes on an object of ``kind`` shaped like a solid, as
+    ``_NUMBER_SPOTS`` gives it: the middle of the box round its body, as high as half the box and
+    as wide as most of it, up to ``_NUMBER_SPOT``'s height and width."""
+    paths, placed = _shaped(kind)
+    body = [
+        placed(point) for path in paths if path.style is PathStyle.BODY for point in path.points
+    ]
+    xs, ys = [x for x, _ in body], [y for _, y in body]
+    _, _, most_height, most_width = _NUMBER_SPOT
+    return (
+        (max(xs) + min(xs)) / 2,
+        (max(ys) + min(ys)) / 2,
+        min(most_height, (max(ys) - min(ys)) / 2),
+        min(most_width, (max(xs) - min(xs)) * 0.7),
+    )
+
+
+def _shaped(kind: DrawnObject) -> tuple[tuple[ObjectPath, ...], Callable[[Point], Point]]:
+    """Return the paths that draw an object of ``kind`` shaped like a solid, in the first of its
+    positions, and where each point goes to fit ``SHAPED_SHARE`` of the square of side 1, in its
+    middle."""
+    paths = object_paths(ShownObject(kind, OBJECT_POSES[kind][0]))
+    xs = [x for path in paths for x, _ in path.points]
+    ys = [y for path in paths for _, y in path.points]
+    scale = SHAPED_SHARE / max(max(xs) - min(xs), max(ys) - min(ys))
+    middle_x, middle_y = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+
+    def placed(point: Point) -> Point:
+        return 0.5 + (point[0] - middle_x) * scale, 0.5 + (point[1] - middle_y) * scale
+
+    return paths, placed
 
 
 def _draw_curve(

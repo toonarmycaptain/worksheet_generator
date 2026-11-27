@@ -131,6 +131,21 @@ def _angles(points: Sequence[tuple[float, float]]) -> list[float]:
     return [180 - way * turn for turn in turns]
 
 
+def is_regular(figure: Figure) -> bool:
+    """Whether ``figure`` is a regular polygon: its sides all the same length and its angles all
+    the same size, such as a square or a triangle with equal sides."""
+    match figure:
+        case CurvedShape():
+            return False
+        case RegularPolygon():
+            return True
+        case LatticePolygon():
+            if figure.dents or not attributes(figure).congruent_sides:
+                return False
+            angles = _angles([on_page(corner, figure.lattice) for corner in figure.corners])
+            return max(angles) - min(angles) < 1e-6
+
+
 def figure_name(figure: Figure) -> FigureName | None:
     """Return what ``figure`` is called, or ``None`` for a curved shape without a name: a bean,
     a crescent, a half circle or an arc band."""

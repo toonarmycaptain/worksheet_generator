@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from fractions import Fraction
 from itertools import combinations
+from math import cos, radians, sin
 
 from core.figures.lattice import Corner, Lattice, area, cross, signed_area
 
@@ -125,6 +126,20 @@ class RegularPolygon:
                 f"A regular polygon has 3 or more sides and a positive size, not {self.sides} "
                 f"and {self.size}."
             )
+
+
+def regular_corners(polygon: RegularPolygon) -> list[tuple[float, float]]:
+    """Return ``polygon``'s corners, across and up from its middle in lattice steps, in order
+    anticlockwise from the left end of the side it stands on."""
+    sides, radius = polygon.sides, polygon.size / 2
+    first = -90 - 180 / sides  # the left corner of the side it stands on
+    return [
+        (
+            radius * cos(radians(first + 360 * index / sides)),
+            radius * sin(radians(first + 360 * index / sides)),
+        )
+        for index in range(sides)
+    ]
 
 
 class Curve(StrEnum):
