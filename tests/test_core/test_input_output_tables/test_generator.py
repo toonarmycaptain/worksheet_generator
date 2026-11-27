@@ -19,6 +19,7 @@ functions:
   smaller than the correct one, and ``random.randint`` how many inputs are left out.
 - ``random.shuffle`` reverses the list, so contexts are dealt from the start of their tuple, a
   multiple-choice question's correct option is last, and so on, as each test says.
+- ``random.random`` returns 0.99, so no choices end in "None of these".
 """
 
 from typing import Any
@@ -41,7 +42,9 @@ from core.question import FreeResponse, MultipleChoice, Question
 from tests.data import NAMES, ORANGES, READING, SALE, SOCKS, TABLE_CONTEXTS
 from tests.helpers import (
     choice_returns,
+    marked_last,
     randint_returns,
+    random_always_returns,
     randrange_returns,
     reverse_shuffle,
     sample_returns,
@@ -234,6 +237,7 @@ def test_tables_to_complete(
     randrange_returns(monkeypatch, ranged)
     randint_returns(monkeypatch, drawn)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(count, operations, blanks=blanks)
 
@@ -333,6 +337,7 @@ def test_distinct_answers_leave_out_one_unused_number(
     offered = choice_returns(monkeypatch, chosen)
     sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(
         count, operations, blanks=blanks, distinct_answers=True
@@ -515,6 +520,7 @@ def test_tables_to_choose(
     randrange_returns(monkeypatch, ranged)
     sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(1, operations, choice_types=[TABLE])
 
@@ -588,6 +594,7 @@ def test_new_numbers_for_a_table_to_choose_keep_its_look_and_size(
     randrange_returns(monkeypatch, ranged)
     sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(1, [MULTIPLY], choice_types=[TABLE])
 
@@ -743,6 +750,7 @@ def test_questions_asking_for_the_rule(
     randrange_returns(monkeypatch, ranged)
     sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(count, operations, choice_types=choice_types)
 
@@ -781,6 +789,7 @@ def test_the_smaller_quantities_a_question_asking_for_the_rule_draws_from(
     randrange_returns(monkeypatch, [0])
     populations = sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     generate_input_output_table_questions(1, operations, choice_types=choice_types)
 
@@ -852,3 +861,24 @@ def test_generate_input_output_table_questions_errors(
 def test_count_possible_answers(operations: list[Operation], blanks: Blanks, possible: int) -> None:
     """The count is the number of different numbers a table's one blank can hold."""
     assert count_possible_answers(operations, blanks) == possible
+
+
+@pytest.mark.parametrize("right_share", [0.0, 1.0])
+@pytest.mark.parametrize("choice_type", list(ChoiceType))
+def test_last_choices(
+    choice_type: ChoiceType, right_share: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    With a last choice on every question, each ends in "None of these" after three different
+    tables or rules, marked right as often as ``EVERY_RIGHT_SHARE`` says.
+    """
+    monkeypatch.setattr("core.question.EVERY_SHARE", 1.0)
+    monkeypatch.setattr("core.question.EVERY_RIGHT_SHARE", right_share)
+
+    questions = generate_input_output_table_questions(
+        12, list(Operation), choice_types=[choice_type]
+    )
+
+    assert {
+        (marked_last(question), len(set(question.response.options))) for question in questions
+    } == {(bool(right_share), 4)}

@@ -23,6 +23,7 @@ from core.arithmetic_expressions.data import Number
 from core.arithmetic_expressions.representation import parse
 from core.basic_operations.data import Operation
 from core.order_of_operations.data import (
+    ALL_HAVE,
     ErrorChoice,
     FindErrorQuestionData,
     FirstChoice,
@@ -165,6 +166,28 @@ CHOICES: list[OrderOfOperationsQuestion] = [
     ),
 ]
 
+# Ending in a written choice: "None of these", right and wrong, and a question asking which does
+# NOT has the value, with the three that have it before its own words
+LAST_CHOICES: list[OrderOfOperationsQuestion] = [
+    Question(VALUE, MultipleChoice((1134, 198, 1206, "None of these"), frozenset({3}))),
+    Question(
+        HasValueQuestionData(STAAR_24[1:], 24, False, True, STAAR_24[0]),
+        MultipleChoice((*STAAR_24[1:], ALL_HAVE), frozenset({3})),
+    ),
+    Question(
+        FIND_ERROR,
+        MultipleChoice(
+            (
+                ErrorChoice(1, (Pair(2, ADD, 4),)),
+                ErrorChoice(2, (Pair(2, ADD, 8),)),
+                ErrorChoice(3, (Pair(12, ADD, 8),)),
+                "None of these",
+            ),
+            frozenset({1}),
+        ),
+    ),
+]
+
 # Twelve tiles forms with different answers, as a tiles sheet asks them
 TILES: list[OrderOfOperationsQuestion] = [
     Question(VALUE, FreeResponse()),
@@ -203,6 +226,7 @@ EXPECTED = GOLDENS / "order_of_operations_worksheet_pdf_expecteds.txt"
         ("written", WRITTEN, None, False, "Order of Operations", "Sheet A"),
         ("written_answer_key", WRITTEN, None, True, "Order of Operations", "Sheet A"),
         ("choices_answer_key", CHOICES, None, True, "Order of Operations", "Sheet A"),
+        ("last_choices_answer_key", LAST_CHOICES, None, True, "Order of Operations", "Sheet A"),
         ("tiles_answer_key", TILES, REAL_CASE_SLOTS, True, "Order of Operations", "Sheet A"),
         ("other_title_and_label", WRITTEN[:2], None, False, "Simplify", "Day 2"),
     ],

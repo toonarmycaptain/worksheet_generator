@@ -124,5 +124,6 @@ def _draw_question(
     column_width = TEXT_WIDTH / len(question.response.options)
     for column, value in enumerate(question.response.options):
         x = MARGIN + TEXT_INDENT + column * column_width
-        pdf.drawString(x, y - 6, f"{choice_label(column)} {value:,}")
+        shown = value if isinstance(value, str) else f"{value:,}"
+        pdf.drawString(x, y - 6, f"{choice_label(column)} {shown}")
     return y - OPTIONS_HEIGHT

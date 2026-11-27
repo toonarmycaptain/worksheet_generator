@@ -62,7 +62,7 @@ from core.naming_fractions.data import (
     ShareQuestionData,
 )
 from core.naming_fractions.stories import GROUP_STORIES, WHOLE_STORIES, WholeStory
-from core.question import FreeResponse, Question, multiple_choice
+from core.question import FreeResponse, Question, with_every
 from core.written_numbers import FractionStyle, UnreducedFraction
 
 UNSHADED_SHARE = 0.2  # of name questions, those asking what fraction is NOT shaded
@@ -446,7 +446,7 @@ def _name_question(
     wrong = wrong_fractions(
         answer, [(other, parts)], [*rest, (parts, asked)], ANSWER_ON_TOP_SHARES[QuestionType.NAME]
     )
-    return Question(data, multiple_choice((answer,), wrong))
+    return Question(data, with_every(answer, wrong))
 
 
 def _shade_question(
@@ -472,7 +472,12 @@ def _shade_question(
     data = ShadeQuestionData(answer, _without_shading(shown), False, shown)
     if not choices:
         return Question(data, FreeResponse())
-    return Question(data, multiple_choice((shown,), _wrong_pictures(shown, rep, answer)))
+    # beside a wrong "All of these", wrong pictures of as many parts as the right ones, so that
+    # telling them apart takes counting the shaded parts; without two, no "All of these"
+    like = _like_wrong_pictures(shown, rep, answer)
+    more = _more_pictures(shown, rep, answer) if len(like) == 2 else ()
+    response = with_every(shown, _wrong_pictures(shown, rep, answer), more, beside_all=like)
+    return Question(data, response)
 
 
 def _share_question(
@@ -513,13 +518,8 @@ def _share_question(
         case _:
             first = [(share, total)]  # the share, not what's left
             rest = [(count - 1, count), (1, count), (count - 1, total), (total - share, share)]
-    return Question(
-        data,
-        multiple_choice(
-            (answer,),
-            wrong_fractions(answer, first, rest, ANSWER_ON_TOP_SHARES[QuestionType.SHARE]),
-        ),
-    )
+    wrong = wrong_fractions(answer, first, rest, ANSWER_ON_TOP_SHARES[QuestionType.SHARE])
+    return Question(data, with_every(answer, wrong))
 
 
 def _draw_question(
@@ -551,7 +551,52 @@ def _draw_question(
         rest = [(1, count), (count - together, count), (together, count + 1), (count, together)]
         rest.append((1, together))
     wrong = wrong_fractions(answer, first, rest, ANSWER_ON_TOP_SHARES[QuestionType.DRAW_SHARES])
-    return Question(data, multiple_choice((answer,), wrong))
+    return Question(data, with_every(answer, wrong))
+
+
+def _more_pictures(
+    shown: Picture, rep: Representation, answer: UnreducedFraction
+) -> tuple[Picture, ...]:
+    """
+    Return two more pictures that show ``answer`` shaded in ``rep``, for "All of these", each
+    unlike ``shown`` and the other: a group of the same objects with other ones shaded, or a whole
+    cut any way ``rep`` cuts it with other parts shaded. Shaded parts run side by side, from any
+    part. Fewer when there aren't two, as for a whole group shaded.
+    """
+    parts, shaded = answer.denominator, answer.numerator
+    runs = [frozenset(range(start, start + shaded)) for start in range(parts - shaded + 1)]
+    found: list[Picture]
+    if isinstance(shown, ObjectGroup):
+        found = [replace(shown, shaded=run) for run in runs]
+    else:
+        splits = _equal_splits(rep, parts, _Room.COLUMN)
+        found = [AreaModel(split, run) for split in splits for run in runs]
+    found = [picture for picture in found if picture != shown]
+    return tuple(random.sample(found, min(2, len(found))))
+
+
+def _like_wrong_pictures(
+    shown: Picture, rep: Representation, answer: UnreducedFraction
+) -> tuple[Picture, ...]:
+    """
+    Return two pictures that don't show ``answer``, each of its number of parts, in ``rep``, a
+    group of the same objects as ``shown``: equal parts with the shaded and unshaded parts
+    swapped, or one part more or less shaded, drawn in a random order, then the same number shaded
+    of a whole cut unequally. Fewer when there aren't two, as for 1/2 of a group.
+    """
+    parts, shaded = answer.denominator, answer.numerator
+    kind = shown.kind if isinstance(shown, ObjectGroup) else None
+    counts = [parts - shaded, shaded + 1, shaded - 1]
+    counts = [count for count in dict.fromkeys(counts) if 1 <= count <= parts and count != shaded]
+    found = [
+        _picture(rep, parts, count, _Room.COLUMN, kind)
+        for count in random.sample(counts, len(counts))
+    ]
+    if len(found) < 2 and 2 <= parts <= _most(CIRCLE_LIMITS, _Room.COLUMN):
+        split = _unequal_split(rep, parts)
+        if split is not None:
+            found.append(AreaModel(split, _shade(parts, shaded)))
+    return tuple(found[:2])
 
 
 def _people(count: int, nouns: Sequence[tuple[str, str]]) -> People:

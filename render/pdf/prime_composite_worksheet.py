@@ -41,7 +41,7 @@ from core.prime_composite.representation import (
     solution,
     verdict_text,
 )
-from core.question import FreeResponse, MultipleChoice
+from core.question import ALL_OF_THESE, NONE_OF_THESE, FreeResponse, MultipleChoice
 from render.pdf.page import (
     BOLD_FONT,
     CONTENT_WIDTH,
@@ -195,7 +195,10 @@ def _choice_texts(each: PrimeCompositeQuestion) -> list[str]:
 
 
 def _option_text(data: Any, option: Any) -> str:
-    """Return a choice as written: a factor pair in the question's look, a verdict, a list."""
+    """Return a choice as written: a factor pair in the question's look, a verdict, a list, or
+    "All of these" or "None of these". A verdict is a str too, so the two are named."""
+    if option in (ALL_OF_THESE, NONE_OF_THESE):
+        return str(option)
     if isinstance(data, FactorPairQuestionData):
         return pair_text(data, option)
     if isinstance(data, WhoIsCorrectQuestionData):

@@ -17,6 +17,7 @@ The PDF tests replace these functions:
   from its call's population.
 - ``random.shuffle`` reverses the list, so the pairs of a given and what is asked are dealt in
   their order, and a multiple-choice question's correct option is last.
+- ``random.random`` returns 0.99, so no choices end in "None of these".
 - ``conventional_slot_of``, which gives the slots of the simple tile pattern, returns the slots
   of a real case.
 """
@@ -34,6 +35,7 @@ from tests.helpers import (
     choice_returns,
     conventional_slot_of_returns,
     pdf_text,
+    random_always_returns,
     refused,
     render_line_questions,
     reverse_shuffle,
@@ -271,6 +273,7 @@ def test_graphing_linear_equations_pdf(
     choice_returns(monkeypatch, chosen)
     sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     conventional_slot_of_returns(monkeypatch, REAL_CASE_SLOTS)
 
     response = client.get(url)

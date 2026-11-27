@@ -36,7 +36,7 @@ from core.discrete_data.data import (
     Swap,
     WrongScale,
 )
-from core.question import MultipleChoice, multiple_choice
+from core.question import MultipleChoice, multiple_choice, with_every
 
 SCALED_DISPLAYS = (DataDisplay.PICTOGRAPH, DataDisplay.BAR_GRAPH)  # the displays with a scale
 # the displays whose marks each stand for 1
@@ -84,21 +84,23 @@ def display_choices(data: SummarizeDataQuestionData) -> MultipleChoice[DisplayCh
     Return four displays to choose from, drawn as the question's target, in a random order: the
     data set's own, one for each of two mistakes, and one with both (see ``_square``).
     """
-    return _square(_Setting(data.dataset, data.given, data.target))
+    correct, wrong = _square(_Setting(data.dataset, data.given, data.target))
+    return multiple_choice((correct,), wrong)
 
 
-def count_choices(data: ReadCountsQuestionData) -> MultipleChoice[DisplayChoice]:
+def count_choices(data: ReadCountsQuestionData) -> MultipleChoice[DisplayChoice | str]:
     """
     Return four lists of counts to choose from, read from the question's given display, in a
     random order: the right one, one for each of two mistakes, and one with both (see
-    ``_square``).
+    ``_square``), or now and then three of them before "None of these" (see ``with_every``).
     """
-    return _square(_Setting(data.dataset, data.given, None))
+    correct, wrong = _square(_Setting(data.dataset, data.given, None))
+    return with_every(correct, wrong)
 
 
-def _square(setting: _Setting) -> MultipleChoice[DisplayChoice]:
+def _square(setting: _Setting) -> tuple[DisplayChoice, tuple[DisplayChoice, ...]]:
     """
-    Return the right choice, one for each of two mistakes, and one with both, shuffled.
+    Return the right choice, and one for each of two mistakes and one with both, unshuffled.
 
     The two mistakes' kinds are drawn at random from the pairs that fit the data set, then the
     mistakes, from ``_mistakes``. The four choices must fit how they're shown and look
@@ -128,7 +130,7 @@ def _square(setting: _Setting) -> MultipleChoice[DisplayChoice]:
             made = [choice for choice in choices if choice is not None]
             if len(made) == len(choices) and len({_looks(setting, each) for each in made}) == 4:
                 correct, *wrong = made
-                return multiple_choice((correct,), tuple(wrong))
+                return correct, tuple(wrong)
     raise ValueError("No two mistakes fit the data set.")
 
 
@@ -330,7 +332,7 @@ def doesnt_match_choices(
     return multiple_choice((displays[wrong],), rest)
 
 
-def error_choices(data: FindErrorQuestionData) -> MultipleChoice[ErrorChoice]:
+def error_choices(data: FindErrorQuestionData) -> MultipleChoice[ErrorChoice | str]:
     """
     Return four statements of the error to choose from, shuffled. The right one names the wrong
     display, the category or number in error, and its right count.
@@ -361,7 +363,7 @@ def error_choices(data: FindErrorQuestionData) -> MultipleChoice[ErrorChoice]:
             ErrorChoice(data.wrong, other_index, _away(counts[other_index], None, -step)),
         ]
     correct, *wrong = statements
-    return multiple_choice((correct,), tuple(wrong))
+    return with_every(correct, wrong)
 
 
 def _readable(data: FindErrorQuestionData, index: int) -> bool:
@@ -405,7 +407,7 @@ def _away(count: int, avoid: int | None, step: int) -> int:
 
 def number_choices(
     data: CategoricalDataProblemData | NumericalDataProblemData,
-) -> MultipleChoice[int]:
+) -> MultipleChoice[int | str]:
     """
     Return the problem's answer and three wrong numbers, shuffled. The wrong numbers come from
     ``_number_mistakes``, padded with numbers near the answer when they run short.
@@ -436,7 +438,7 @@ def number_choices(
         wrong = (*lower, *higher)
         if not _points_out(answer, wrong):
             break
-    return multiple_choice((answer,), wrong)
+    return with_every(answer, wrong)
 
 
 def _near(answer: int, taken: set[int]) -> list[int]:

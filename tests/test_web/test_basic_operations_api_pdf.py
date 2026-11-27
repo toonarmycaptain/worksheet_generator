@@ -17,6 +17,7 @@ The PDF tests replace these functions:
   also shows the limits of the operation and of ``max_number``.
 - ``random.shuffle`` reverses the list: the options of each question, or the equations on a
   missing-number sheet.
+- ``random.random`` returns 0.99, so no choices end in "None of these".
 
 A request without a ``sheet`` token is redirected to a URL with one, so every PDF URL here
 carries a token. The redirect is tested in ``test_sheet_redirect``.
@@ -38,6 +39,7 @@ from tests.helpers import (
     choices_in_turn,
     pdf_text,
     randint_returns,
+    random_always_returns,
     refused,
     render_basic_operations,
     render_missing_numbers,
@@ -645,6 +647,7 @@ def test_basic_operations_pdf(
     choices_in_turn(monkeypatch)
     sample_last(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     response = client.get(url)
 

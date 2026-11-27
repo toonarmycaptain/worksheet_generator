@@ -325,6 +325,46 @@ FIND_ERROR = [
         two_step=_written(CLASSES_AT_LEAST),
     ),
 ]
+# Ending in "None of these": counts to read, right, with a word problem's numbers, right; then
+# statements of an error, wrong
+LAST_CHOICES = [
+    DiscreteDataProblem(
+        dataset=CANS_DATA,
+        given=BAR_GRAPH,
+        summarize=Question(
+            ReadCountsQuestionData(CANS_DATA, BAR_GRAPH, (30, 15, 25, 10)),
+            MultipleChoice(
+                (
+                    DisplayChoice((30, 20, 10, 25), 5, (Swap(2, 3), Off(1, 20))),
+                    DisplayChoice((30, 20, 25, 10), 5, (Off(1, 20),)),
+                    DisplayChoice((30, 15, 10, 25), 5, (Swap(2, 3),)),
+                    "None of these",
+                ),
+                frozenset({3}),
+            ),
+        ),
+        one_step=Question(CANS_FEWER, MultipleChoice((5, 15, 20, "None of these"), frozenset({3}))),
+        two_step=_written(CANS_ALL_BUT),
+    ),
+    DiscreteDataProblem(
+        dataset=FRUIT_DATA,
+        given=TABLE,
+        summarize=Question(
+            FindErrorQuestionData(FRUIT_DATA, TABLE, PICTOGRAPH, BAR_GRAPH, 1, 7, 5),
+            MultipleChoice(
+                (
+                    ErrorChoice(BAR_GRAPH, 3, 5),
+                    ErrorChoice(BAR_GRAPH, 1, 4),
+                    ErrorChoice(PICTOGRAPH, 1, 5),
+                    "None of these",
+                ),
+                frozenset({2}),
+            ),
+        ),
+        one_step=_written(FRUIT_MORE),
+        two_step=_written(FRUIT_ALL),
+    ),
+]
 # Counts in sixes, shown four ways: a bar graph with apples and bananas switched, a pictograph
 # keyed 12, a tally table and a bar graph counting by 3
 SIXES_DATA = CategoricalData(
@@ -410,6 +450,7 @@ EXPECTED = GOLDENS / "data_graphs_worksheet_pdf_expecteds.txt"
         ("choose_displays", CHOOSE_DISPLAYS, GRID, None, True, TITLE, "Sheet A"),
         ("read_counts", READ_COUNTS, GRID, None, True, TITLE, "Sheet A"),
         ("find_error", FIND_ERROR, GRID, None, True, TITLE, "Sheet A"),
+        ("last_choices", LAST_CHOICES, GRID, None, True, TITLE, "Sheet A"),
         ("doesnt_match", DOESNT_MATCH, GRID, None, True, TITLE, "Sheet A"),
         ("tallies_and_bars_across", TALLIES_AND_BARS_ACROSS, GRID, None, False, TITLE, "Sheet A"),
         ("word_problems_only", WORD_PROBLEMS_ONLY, GRID, None, True, TITLE, "Sheet A"),

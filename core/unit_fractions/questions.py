@@ -22,12 +22,16 @@ from core.fraction_models.area_models import (
     equal_sizes,
     uneven_sizes,
 )
-from core.question import FreeResponse, MultipleChoice, Question, multiple_choice
+from core.question import (
+    NONE_OF_THESE,
+    FreeResponse,
+    MultipleChoice,
+    Question,
+    with_every,
+)
 from core.unit_fractions.data import (
     ALL_CAN,
-    ALL_OF_THESE,
     NONE_CAN,
-    NONE_OF_THESE,
     ClaimForm,
     ClaimKind,
     ClaimQuestion,
@@ -77,8 +81,6 @@ from core.unit_fractions.pictures import (
 from core.written_numbers import FractionStyle, UnreducedFraction
 
 ON_TOP_SHARE = 0.25  # see ``wrong_fractions``: the answer as often on top as any choice
-EVERY_SHARE = 0.1  # of multiple-choice questions, those ending in "All of these" or "None of these"
-EVERY_RIGHT_SHARE = 0.5  # of those, the ones it answers
 UNEQUAL_NOT_SHARE = 2 / 3  # of models statements, those whose true one is about unequal parts
 THREE_MODELS_SHARE = 1 / 3  # of models statements, those of three models, not two
 # Letters that label two models, or three, none of them a choice's letter
@@ -118,32 +120,6 @@ def part_not_unit(split: Split) -> int:
         return random.randrange(split.parts)
     unit = Fraction(1, split.parts)
     return random.choice([index for index, size in enumerate(split.sizes) if size != unit])
-
-
-def with_every[Option](
-    right: Option,
-    wrong: Sequence[Option],
-    more_right: Sequence[Option] = (),
-    last: tuple[str, str] = (ALL_OF_THESE, NONE_OF_THESE),
-) -> MultipleChoice[Option | str]:
-    """
-    Return ``right`` and ``wrong``, three of them, as choices, shuffled. ``EVERY_SHARE`` of the
-    time, three choices come first and a last one follows: the second of ``last``, "None of
-    these", or with two more right choices in ``more_right``, half the time the first, "All of
-    these". The last answers the question ``EVERY_RIGHT_SHARE`` of the time, three of ``wrong``
-    before "None of these", or ``right`` and two of ``more_right`` before "All of these";
-    otherwise ``right`` is the only right choice, beside two of ``wrong`` at random.
-    """
-    if random.random() >= EVERY_SHARE:
-        return multiple_choice((right,), tuple(wrong))
-    all_last = len(more_right) >= 2 and random.random() < 0.5
-    every = last[0] if all_last else last[1]
-    if random.random() < EVERY_RIGHT_SHARE:
-        shown = [right, *more_right[:2]] if all_last else list(wrong[:3])
-        random.shuffle(shown)
-        return MultipleChoice((*shown, every), frozenset({len(shown)}))
-    shuffled = multiple_choice((right,), tuple(random.sample(list(wrong), 2)))
-    return MultipleChoice((*shuffled.options, every), shuffled.correct_indexes)
 
 
 # --- one part

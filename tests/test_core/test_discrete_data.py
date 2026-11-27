@@ -1568,13 +1568,13 @@ def test_most_tile_problems(
         ),
         # With multiple choice, a second display of another kind beside it: the pictograph is
         # first in the deck, and the bar graph is picked. Its choices take the last pick, a
-        # second category, and the draws of 0.5.
+        # second category, and the draws of 0.5; 0.99 ends them without "None of these".
         (
             (TABLE, PICTOGRAPH, BAR_GRAPH),
             FIND_ERROR,
             True,
             [4],
-            [0.5] * 4,
+            [0.5, 0.5, 0.5, 0.5, 0.99],
             [BAR_GRAPH, "Eve", (1, 4), 2],
             TABLE,
             FindErrorQuestionData(GENERATED_FRUIT, TABLE, PICTOGRAPH, BAR_GRAPH, 1, 4, 2),

@@ -102,7 +102,7 @@ class MissingNumberQuestionData(QuestionData[int]):
 
 # An arithmetic question as presented: chosen from lettered numbers
 type BasicOperationMultipleChoiceQuestion = Question[
-    BasicOperationQuestionData, MultipleChoice[int]
+    BasicOperationQuestionData, MultipleChoice[int | str]
 ]
 # A missing-number equation as presented: the number written in its square
 type MissingNumberFreeResponseQuestion = Question[MissingNumberQuestionData, FreeResponse]

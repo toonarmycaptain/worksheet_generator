@@ -327,12 +327,12 @@ type SummarizeData = (
 )
 type SummarizeResponse = (
     FreeResponse
-    | MultipleChoice[DisplayChoice]
-    | MultipleChoice[ErrorChoice]
+    | MultipleChoice[DisplayChoice | str]
+    | MultipleChoice[ErrorChoice | str]
     | MultipleChoice[ShownDisplay]
 )
 type DataProblemQuestion = Question[
-    CategoricalDataProblemData | NumericalDataProblemData, FreeResponse | MultipleChoice[int]
+    CategoricalDataProblemData | NumericalDataProblemData, FreeResponse | MultipleChoice[int | str]
 ]
 
 

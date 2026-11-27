@@ -10664,3 +10664,257 @@ BT /F1 14 Tf 16.8 TL ET
 BT 1 0 0 1 54 588 Tm (7.) Tj T* ET
 BT 1 0 0 1 82 588 Tm (14 + 26 = 40,  40 + 9 = 49    \(D\)) Tj T* ET
 
+=== number_line_last_choices_answer_key ===
+title: Word Problems \204 Number Line multiple choice
+media boxes: 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Word Problems \227 Number Line multiple choice) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (Each number line starts at 0 and shows both numbers as jumps. Circle the correct one.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 652 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 652 Tm (Maria collected 47 stickers. Jamal collected 25 stickers. How many stickers) Tj T* ET
+BT 1 0 0 1 82 632 Tm (did they collect altogether?) Tj T* ET
+BT /F3 11 Tf 13.2 TL ET
+.501961 .501961 .501961 rg
+0 0 0 rg
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 573 Tm (A\)) Tj T* ET
+q
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1.2 w
+n 115 578 m 301 578 l S
+n 108 578 m 115 582 l 115 574 l h
+f*
+n 308 578 m 301 582 l 301 574 l h
+f*
+n 123 574 m 123 582 l S
+n 208 574 m 208 582 l S
+n 293 574 m 293 582 l S
+0 0 0 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 120.498 565 Tm (0) Tj T* ET
+BT 1 0 0 1 202.996 565 Tm (47) Tj T* ET
+BT 1 0 0 1 287.996 565 Tm (99) Tj T* ET
+.168627 .423529 .690196 RG
+.168627 .423529 .690196 rg
+1.3 w
+n 123 578 m 144.25 588 186.75 588 200.7615 581.4064 c
+S
+n 208 578 m 202.2517 584.5732 l 199.2712 578.2395 l h
+f*
+BT 1 0 0 1 156.617 588.5 Tm (+ 47) Tj T* ET
+n 208 578 m 229.25 588 271.75 588 285.7615 581.4064 c
+S
+n 293 578 m 287.2517 584.5732 l 284.2712 578.2395 l h
+f*
+BT 1 0 0 1 241.617 588.5 Tm (+ 52) Tj T* ET
+Q
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 332 573 Tm (B\)) Tj T* ET
+q
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1.2 w
+n 365 578 m 551 578 l S
+n 358 578 m 365 582 l 365 574 l h
+f*
+n 558 578 m 551 582 l 551 574 l h
+f*
+n 373 574 m 373 582 l S
+n 458 574 m 458 582 l S
+n 543 574 m 543 582 l S
+0 0 0 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 370.498 565 Tm (0) Tj T* ET
+BT 1 0 0 1 452.996 565 Tm (47) Tj T* ET
+BT 1 0 0 1 537.996 565 Tm (62) Tj T* ET
+.168627 .423529 .690196 RG
+.168627 .423529 .690196 rg
+1.3 w
+n 373 578 m 394.25 588 436.75 588 450.7615 581.4064 c
+S
+n 458 578 m 452.2517 584.5732 l 449.2712 578.2395 l h
+f*
+BT 1 0 0 1 406.617 588.5 Tm (+ 47) Tj T* ET
+n 458 578 m 479.25 588 521.75 588 535.7615 581.4064 c
+S
+n 543 578 m 537.2517 584.5732 l 534.2712 578.2395 l h
+f*
+BT 1 0 0 1 491.617 588.5 Tm (+ 25) Tj T* ET
+Q
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 509 Tm (C\)) Tj T* ET
+q
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1.2 w
+n 115 514 m 301 514 l S
+n 108 514 m 115 518 l 115 510 l h
+f*
+n 308 514 m 301 518 l 301 510 l h
+f*
+n 123 510 m 123 518 l S
+n 208 510 m 208 518 l S
+n 293 510 m 293 518 l S
+0 0 0 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 120.498 501 Tm (0) Tj T* ET
+BT 1 0 0 1 202.996 501 Tm (22) Tj T* ET
+BT 1 0 0 1 287.996 501 Tm (47) Tj T* ET
+.168627 .423529 .690196 RG
+.168627 .423529 .690196 rg
+1.3 w
+n 123 514 m 165.5 554 250.5 554 287.1744 519.4829 c
+S
+n 293 514 m 289.5732 522.0316 l 284.7756 516.9342 l h
+f*
+BT 1 0 0 1 199.117 547 Tm (+ 47) Tj T* ET
+n 293 514 m 271.75 524 229.25 524 215.2385 517.4064 c
+S
+n 208 514 m 216.7288 514.2395 l 213.7483 520.5732 l h
+f*
+BT 1 0 0 1 241.7745 524.5 Tm /F4 9 Tf 10.8 TL (-) Tj /F2 9 Tf 10.8 TL ( 25) Tj T* ET
+Q
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 332 509 Tm (D\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 358 509 Tm (None of these) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 477 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 477 Tm (Priya had 72 marbles and used 25. How many marbles are left?) Tj T* ET
+BT /F3 11 Tf 13.2 TL ET
+.501961 .501961 .501961 rg
+0 0 0 rg
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 418 Tm (A\)) Tj T* ET
+q
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1.2 w
+n 115 423 m 301 423 l S
+n 108 423 m 115 427 l 115 419 l h
+f*
+n 308 423 m 301 427 l 301 419 l h
+f*
+n 123 419 m 123 427 l S
+n 208 419 m 208 427 l S
+n 293 419 m 293 427 l S
+0 0 0 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 120.498 410 Tm (0) Tj T* ET
+BT 1 0 0 1 202.996 410 Tm (37) Tj T* ET
+BT 1 0 0 1 287.996 410 Tm (72) Tj T* ET
+.168627 .423529 .690196 RG
+.168627 .423529 .690196 rg
+1.3 w
+n 123 423 m 165.5 463 250.5 463 287.1744 428.4829 c
+S
+n 293 423 m 289.5732 431.0316 l 284.7756 425.9342 l h
+f*
+BT 1 0 0 1 199.117 456 Tm (+ 72) Tj T* ET
+n 293 423 m 271.75 433 229.25 433 215.2385 426.4064 c
+S
+n 208 423 m 216.7288 423.2395 l 213.7483 429.5732 l h
+f*
+BT 1 0 0 1 241.7745 433.5 Tm /F4 9 Tf 10.8 TL (-) Tj /F2 9 Tf 10.8 TL ( 25) Tj T* ET
+Q
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 332 418 Tm (B\)) Tj T* ET
+q
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1.2 w
+n 365 423 m 551 423 l S
+n 358 423 m 365 427 l 365 419 l h
+f*
+n 558 423 m 551 427 l 551 419 l h
+f*
+n 373 419 m 373 427 l S
+n 458 419 m 458 427 l S
+n 543 419 m 543 427 l S
+0 0 0 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 370.498 410 Tm (0) Tj T* ET
+BT 1 0 0 1 452.996 410 Tm (72) Tj T* ET
+BT 1 0 0 1 537.996 410 Tm (97) Tj T* ET
+.168627 .423529 .690196 RG
+.168627 .423529 .690196 rg
+1.3 w
+n 373 423 m 394.25 433 436.75 433 450.7615 426.4064 c
+S
+n 458 423 m 452.2517 429.5732 l 449.2712 423.2395 l h
+f*
+BT 1 0 0 1 406.617 433.5 Tm (+ 72) Tj T* ET
+n 458 423 m 479.25 433 521.75 433 535.7615 426.4064 c
+S
+n 543 423 m 537.2517 429.5732 l 534.2712 423.2395 l h
+f*
+BT 1 0 0 1 491.617 433.5 Tm (+ 25) Tj T* ET
+Q
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 354 Tm (C\)) Tj T* ET
+q
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1.2 w
+n 115 359 m 301 359 l S
+n 108 359 m 115 363 l 115 355 l h
+f*
+n 308 359 m 301 363 l 301 355 l h
+f*
+n 123 355 m 123 363 l S
+n 208 355 m 208 363 l S
+n 293 355 m 293 363 l S
+0 0 0 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 120.498 346 Tm (0) Tj T* ET
+BT 1 0 0 1 202.996 346 Tm (47) Tj T* ET
+BT 1 0 0 1 287.996 346 Tm (72) Tj T* ET
+.168627 .423529 .690196 RG
+.168627 .423529 .690196 rg
+1.3 w
+n 123 359 m 165.5 399 250.5 399 287.1744 364.4829 c
+S
+n 293 359 m 289.5732 367.0316 l 284.7756 361.9342 l h
+f*
+BT 1 0 0 1 199.117 392 Tm (+ 72) Tj T* ET
+n 293 359 m 271.75 369 229.25 369 215.2385 362.4064 c
+S
+n 208 359 m 216.7288 359.2395 l 213.7483 365.5732 l h
+f*
+BT 1 0 0 1 241.7745 369.5 Tm /F4 9 Tf 10.8 TL (-) Tj /F2 9 Tf 10.8 TL ( 25) Tj T* ET
+Q
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 332 354 Tm (D\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 358 354 Tm (None of these) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Word Problems \227 Number Line multiple choice: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (47 + 25 = 72    \(D\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (72 ) Tj /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 25 = 47    \(C\)) Tj T* ET
+

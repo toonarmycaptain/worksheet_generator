@@ -191,11 +191,13 @@ class ListFactorsQuestionData(QuestionData[FactorList]):
 # look writes them; a row of numbers, as multiple choice, has the three words to circle under
 # each number, each a choice of its own.
 type FactorPairQuestion = Question[
-    FactorPairQuestionData, FreeResponse | MultipleChoice[FactorPair]
+    FactorPairQuestionData, FreeResponse | MultipleChoice[FactorPair | str]
 ]
-type CountQuestion = Question[CountQuestionData, FreeResponse | MultipleChoice[int]]
+type CountQuestion = Question[CountQuestionData, FreeResponse | MultipleChoice[int | str]]
 type ChooseTwoQuestion = Question[ChooseTwoQuestionData, FreeResponse | MultipleChoice[int]]
-type MissingPrimeQuestion = Question[MissingPrimeQuestionData, FreeResponse | MultipleChoice[int]]
+type MissingPrimeQuestion = Question[
+    MissingPrimeQuestionData, FreeResponse | MultipleChoice[int | str]
+]
 type WhoseNumberQuestion = Question[WhoseNumberQuestionData, FreeResponse | MultipleChoice[str]]
 type WhoIsCorrectQuestion = Question[
     WhoIsCorrectQuestionData, FreeResponse | MultipleChoice[Verdict]
@@ -204,7 +206,7 @@ type EachNumberQuestion = Question[
     EachNumberQuestionData, FreeResponse | tuple[MultipleChoice[Primality], ...]
 ]
 type ListFactorsQuestion = Question[
-    ListFactorsQuestionData, FreeResponse | MultipleChoice[FactorList]
+    ListFactorsQuestionData, FreeResponse | MultipleChoice[FactorList | str]
 ]
 # The counting forms a self-check tiles sheet asks, always written
 type FactorPairCountQuestion = Question[FactorPairCountQuestionData, FreeResponse]

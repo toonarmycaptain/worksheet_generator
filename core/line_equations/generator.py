@@ -44,7 +44,7 @@ from core.line_equations.data import (
     line_from,
 )
 from core.line_equations.wrong_answers import mistake_sets, wrong_answers, wrong_lines
-from core.question import FreeResponse, Question, multiple_choice
+from core.question import FreeResponse, Question, with_every
 from core.written_numbers import NumberStyle, terminates
 
 DEFAULT_LARGEST_COORDINATE = 10  # STAAR's grids mostly run to ±9 or ±10
@@ -741,7 +741,8 @@ def _questions[P](
     answer, the first other pair it returns a question for is used instead; the caller has
     counted that there is one. With a non-zero ``wrong_answer_count``, each question is multiple
     choice among its answer and that many wrong answers, which ``choose`` makes, setting the
-    question out for them.
+    question out for them; when a wrong "None of these" leaves one out, a wrong table sharing a
+    row with the answer's stays.
     """
     taken: set[LineAnswer] = set()
     deck: list[P] = []
@@ -763,7 +764,15 @@ def _questions[P](
         taken.add(answer)
         if wrong_answer_count:
             data, wrong = choose(data, wrong_answer_count)
-            questions.append(Question(data, multiple_choice((answer,), wrong)))
+            # a wrong table sharing a row with the answer's stays, so one row can't tell them apart
+            kept = [
+                choice
+                for choice in wrong
+                if isinstance(choice, Equation)
+                and choice.form is LineForm.TABLE
+                and _shared_rows(data.answer, [choice.line], set(data.table_xs))
+            ][:1]
+            questions.append(Question(data, with_every(answer, wrong, kept=kept)))
         else:
             questions.append(Question(data, FreeResponse()))
     return questions

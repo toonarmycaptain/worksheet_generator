@@ -373,6 +373,14 @@ def _choice_lines(question: LineQuestion) -> list[Line]:
     return [option.line for option in response.options if isinstance(option, Equation)]
 
 
+def _written_last(question: LineQuestion) -> str | None:
+    """Return the written choice after a question's graphs or tables, such as "None of these",
+    or ``None`` without one."""
+    response = question.response
+    assert isinstance(response, MultipleChoice)  # only multiple choice has choices
+    return next((option for option in response.options if isinstance(option, str)), None)
+
+
 def _choices_height(question: LineQuestion) -> float:
     """
     Return the height of a question's graphs or tables to choose, with the gap after them, as
@@ -385,7 +393,9 @@ def _choices_height(question: LineQuestion) -> float:
         return rows * _choice_graph_height(data) + (rows - 1) * CHOICE_ROW_GAP + PICTURE_AFTER
     height = _choice_table_height(question)
     if data.table_across:
-        return count * height + (count - 1) * CHOICE_TABLE_GAP + PICTURE_AFTER
+        # a written last choice, one line under the last table
+        written = CHOICE_TABLE_GAP + TEXT_SIZE if _written_last(question) else 0
+        return count * height + (count - 1) * CHOICE_TABLE_GAP + written + PICTURE_AFTER
     return height + PICTURE_AFTER
 
 
@@ -433,6 +443,8 @@ def _draw_choices(pdf: Canvas, question: LineQuestion, y: float) -> float:
     """
     data = question.data
     lines = _choice_lines(question)
+    last = _written_last(question)
+    slots = len(lines) + (last is not None)
     left = MARGIN + TEXT_INDENT
     pdf.setFont(FONT, TEXT_SIZE)
     if data.asked is LineForm.GRAPH:
@@ -446,6 +458,12 @@ def _draw_choices(pdf: Canvas, question: LineQuestion, y: float) -> float:
             pdf.setFont(FONT, TEXT_SIZE)
             pdf.drawString(x, baseline, choice_label(index))
             _draw_bare_line(pdf, line, grid, GRID_WIDTH, x, baseline - CHOICE_GRID_DROP)
+        if last is not None:  # in the next graph's place
+            row, column = divmod(len(lines), 2)
+            x = left + column * (PICTURE_WIDTH + PICTURE_GAP)
+            pdf.setFont(FONT, TEXT_SIZE)
+            pdf.drawString(x, y - row * pitch, choice_label(len(lines)))
+            pdf.drawString(x + CHOICE_INDENT, y - row * pitch, last)
         return y - _choices_height(question)
     height = _choice_table_height(question)
     row_height = (height if data.table_across else height - TABLE_ROW_HEIGHT) / (
@@ -458,7 +476,7 @@ def _draw_choices(pdf: Canvas, question: LineQuestion, y: float) -> float:
             x = left
         else:
             top = y + PICTURE_RAISE
-            x = left + index * TEXT_WIDTH / len(lines)
+            x = left + index * TEXT_WIDTH / slots
         pdf.setFont(FONT, TEXT_SIZE)
         pdf.drawString(x, top - PICTURE_RAISE, choice_label(index))
         table_left = x + CHOICE_INDENT
@@ -477,7 +495,7 @@ def _draw_choices(pdf: Canvas, question: LineQuestion, y: float) -> float:
                 body_size=TABLE_SIZE,
             )
             continue
-        width = min(TABLE_COLUMN_WIDTH, (TEXT_WIDTH / len(lines) - CHOICE_INDENT - 8) / 2)
+        width = min(TABLE_COLUMN_WIDTH, (TEXT_WIDTH / slots - CHOICE_INDENT - 8) / 2)
         draw_table(
             pdf,
             table_left,
@@ -489,6 +507,16 @@ def _draw_choices(pdf: Canvas, question: LineQuestion, y: float) -> float:
             heading_size=TABLE_SIZE,
             body_size=TABLE_SIZE,
         )
+    if last is not None:  # in the next table's place: under the last, or beside it
+        if data.table_across:
+            baseline = y - len(lines) * (height + CHOICE_TABLE_GAP)
+            x = left
+        else:
+            baseline = y
+            x = left + len(lines) * TEXT_WIDTH / slots
+        pdf.setFont(FONT, TEXT_SIZE)
+        pdf.drawString(x, baseline, choice_label(len(lines)))
+        pdf.drawString(x + CHOICE_INDENT, baseline, last)
     return y - _choices_height(question)
 
 
@@ -673,9 +701,10 @@ def _solution(question: LineQuestion) -> Pieces | LineQuestionData:
     if isinstance(response, MultipleChoice):
         (correct,) = response.correct_indexes
         answer = response.options[correct]
+        # a statement written short, and after "None of these", the answer it stands for
         option = (
             answer_pieces(question.data)
-            if isinstance(answer, Stated)
+            if isinstance(answer, Stated | str)
             else choice_pieces(question.data, answer)
         )
         return (f"{correct_letters(response)}) ", *option)

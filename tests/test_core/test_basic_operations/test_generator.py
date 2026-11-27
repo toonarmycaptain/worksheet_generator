@@ -71,15 +71,17 @@ from core.basic_operations.representation import (
     two_step_strip_choices,
 )
 from core.basic_operations.word_problems import OBJECTS, TEMPLATES
-from core.question import FreeResponse, MultipleChoice, Question
+from core.question import NONE_OF_THESE, FreeResponse, MultipleChoice, Question
 from tests.helpers import (
     LAST,
     choice_returns,
     choices_in_turn,
     choices_returns,
     choose_last,
+    marked_last,
     randint_returns,
     randint_returns_low,
+    random_always_returns,
     reverse_shuffle,
     sample_first,
     sample_last,
@@ -532,6 +534,7 @@ def test_questions_from_scripted_draws(
     bounds = randint_returns(monkeypatch, drawn)
     sample_last(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_basic_operation_questions(
         len(expected), [operation], low=low, high=high, wrong_answer_count=wrong_answer_count
@@ -936,6 +939,7 @@ def test_dealt_questions_from_scripted_draws(
     bounds = randint_returns(monkeypatch, drawn)
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_basic_operation_questions(
         len(expected), operations, high=high, wrong_answer_count=0, distinct_answers=True
@@ -1134,6 +1138,7 @@ def test_division_from_scripted_draws(
     asked = randint_returns(monkeypatch, drawn)
     sample_last(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_basic_operation_questions(
         len(expected), [Operation.DIVIDE], low=low, high=high, largest_divisor=largest_divisor
@@ -1297,6 +1302,7 @@ def test_missing_number_questions_from_scripted_draws(
     sample_first(monkeypatch)
     choose_last(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_missing_number_questions(
         len(expected),
@@ -2411,6 +2417,7 @@ def test_strip_choice_problems_from_scripted_draws(
     drawn_from = randint_returns(monkeypatch, drawn)
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     choose_last(monkeypatch)
 
     questions = generate_strip_choice_problems(
@@ -2803,6 +2810,7 @@ def test_equation_choice_problems_from_scripted_draws(
     drawn_from = randint_returns(monkeypatch, drawn)
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     choose_last(monkeypatch)
 
     questions = generate_equation_choice_problems(
@@ -3063,6 +3071,7 @@ def test_number_line_choice_problems_from_scripted_draws(
     drawn_from = randint_returns(monkeypatch, drawn)
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     choose_last(monkeypatch)
 
     questions = generate_number_line_choice_problems(
@@ -3248,6 +3257,7 @@ def test_multiplication_model_problems_from_scripted_draws(
     choose_last(monkeypatch)
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_multiplication_model_problems(
         count, largest_factor=largest_factor, largest_product=largest_product
@@ -4465,6 +4475,7 @@ def test_two_step_strip_choice_problems_from_scripted_draws(
     choice_returns(monkeypatch, chosen)
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_two_step_strip_choice_problems(
         count,
@@ -4753,6 +4764,7 @@ def test_two_step_equation_choice_problems_from_scripted_draws(
     choice_returns(monkeypatch, chosen)
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     questions = generate_two_step_equation_choice_problems(len(expected), operations)
 
@@ -5116,6 +5128,61 @@ def test_random_mixed_word_problem_sheets_can_always_be_finished(
     )
 
 
+@pytest.mark.parametrize("right_share", [0.0, 1.0])
+@pytest.mark.parametrize("two_steps", [False, True])
+def test_last_choices_on_word_problems(
+    two_steps: bool, right_share: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    With a last choice on every question, every kind answered by choosing ends in one: four
+    different choices, the last marked right as often as ``EVERY_RIGHT_SHARE`` says, and a
+    number to choose is the answer, unless "None of these" is marked and the answer isn't shown.
+    """
+    monkeypatch.setattr("core.question.EVERY_SHARE", 1.0)
+    monkeypatch.setattr("core.question.EVERY_RIGHT_SHARE", right_share)
+    kinds = [
+        (Representation.STRIP, Response.MULTIPLE_CHOICE),
+        (Representation.NUMBER_LINE, Response.MULTIPLE_CHOICE),
+        (Representation.EQUATION, Response.MULTIPLE_CHOICE),
+        (Representation.NONE, Response.NUMBER_CHOICE),
+    ]
+
+    sheet = generate_mixed_word_problems(20, list(Operation), kinds, two_steps=two_steps)
+
+    broken = []
+    for representation, question in sheet:
+        assert isinstance(question.response, MultipleChoice)
+        options = question.response.options
+        right = [options[index] for index in question.response.correct_indexes]
+        numbers_wrong = representation is Representation.NONE and (
+            question.data.answer in options
+        ) == (right == [NONE_OF_THESE])
+        if (
+            len(set(options)) != 4
+            or marked_last(question) is not bool(right_share)
+            or numbers_wrong
+        ):
+            broken.append((representation, question))
+    assert broken == []
+
+
+@pytest.mark.parametrize("right_share", [0.0, 1.0])
+def test_last_choices_on_arithmetic(right_share: float, monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    With a last choice on every question, each ends in "None of these", marked right as often
+    as ``EVERY_RIGHT_SHARE`` says, and then only without the answer among the numbers.
+    """
+    monkeypatch.setattr("core.question.EVERY_SHARE", 1.0)
+    monkeypatch.setattr("core.question.EVERY_RIGHT_SHARE", right_share)
+
+    questions = generate_basic_operation_questions(20, list(Operation), high=10)
+
+    assert {
+        (marked_last(question), question.data.answer in question.response.options)
+        for question in questions
+    } == {(bool(right_share), not right_share)}
+
+
 @pytest.mark.parametrize(
     ("operations", "two_steps"),
     [
@@ -5129,8 +5196,9 @@ def test_random_mixed_word_problem_sheets_can_always_be_finished(
 )
 def test_random_number_choices(operations: list[Operation], two_steps: bool) -> None:
     """
-    Each problem whose answer is chosen from numbers has four different whole numbers from 0 up,
-    its answer one of them, and the right one marked.
+    Each problem whose answer is chosen from numbers has four different choices, whole numbers
+    from 0 up and now and then a last "None of these", and the right one marked: the answer, or
+    "None of these" when the answer isn't among the numbers.
     """
     kinds = [(Representation.NONE, Response.NUMBER_CHOICE)]
     sheet = generate_mixed_word_problems(20, operations, kinds, two_steps=two_steps)
@@ -5138,12 +5206,12 @@ def test_random_number_choices(operations: list[Operation], two_steps: bool) -> 
     for _, question in sheet:
         assert isinstance(question.response, MultipleChoice)
         options = question.response.options
+        numbers = [option for option in options if option != NONE_OF_THESE]
         assert len(set(options)) == 4 and all(
-            isinstance(option, int) and option >= 0 for option in options
+            isinstance(number, int) and number >= 0 for number in numbers
         )
-        assert [options[index] for index in question.response.correct_indexes] == [
-            question.data.answer
-        ]
+        right = question.data.answer if question.data.answer in numbers else NONE_OF_THESE
+        assert [options[index] for index in question.response.correct_indexes] == [right]
 
 
 @pytest.mark.parametrize(

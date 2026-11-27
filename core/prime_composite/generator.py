@@ -41,7 +41,16 @@ from core.prime_composite.factors import (
     primality,
 )
 from core.prime_composite.representation import tile_answer
-from core.question import FreeResponse, MultipleChoice, Question, multiple_choice
+from core.question import (
+    EVERY_RIGHT_SHARE,
+    EVERY_SHARE,
+    NONE_OF_THESE,
+    FreeResponse,
+    MultipleChoice,
+    Question,
+    multiple_choice,
+    with_every,
+)
 
 LARGEST_NUMBER = 100  # the default largest number a student judges prime or composite
 # A factor-pair question's number is up to this times the largest number: its pairs hold it with
@@ -166,11 +175,14 @@ def _factor_pair_question(largest: int, choices: bool) -> PrimeCompositeQuestion
 
     With even chance, the plain look asks for a pair of the number, chosen from four with
     ``choices`` or written; the story look has a person list the four pairs, in random order,
-    and the student finds the one, chosen in that order or written.
+    and the student finds the one, chosen in that order or written. Choices can end in "None of
+    these", or "All of these" when the number has three pairs of composites, leaving three pairs
+    to list.
 
     The numbers alone don't give the answer away:
     - when the pair's numbers are both even, the number's pair with 2 is among the wrong ones,
-      so the only pair of even numbers isn't the answer: 2 is even and prime;
+      so the only pair of even numbers isn't the answer: 2 is even and prime. It stays when a
+      wrong last choice leaves a wrong pair out;
     - how many wrong pairs are closer together than the answer, from 0 to 3, is drawn first,
       with even chance among those some number allows, then the number, the pair and the wrong
       pairs that give it. Pairs with only composites are mostly near the middle of a number's
@@ -195,18 +207,27 @@ def _factor_pair_question(largest: int, choices: bool) -> PrimeCompositeQuestion
     else:
         wrong += random.sample(further, WRONG_OPTIONS - rank)
     composite = tuple(pair for pair in factor_pairs(number) if _only_composites(pair))
-    if random.choice((False, True)):
+    listing = random.choice((False, True))
+    if not choices:
+        if not listing:
+            return Question(FactorPairQuestionData(number, composite), FreeResponse())
         listed = [correct, *wrong]
         random.shuffle(listed)
         data = FactorPairQuestionData(number, composite, random.choice(NAMES), tuple(listed))
-        if not choices:
-            return Question(data, FreeResponse())
-        options = MultipleChoice(tuple(listed), frozenset({listed.index(correct)}))
-        return Question(data, options)
-    plain = FactorPairQuestionData(number, composite)
-    if not choices:
-        return Question(plain, FreeResponse())
-    return Question(plain, multiple_choice((correct,), tuple(wrong)))
+        return Question(data, FreeResponse())
+    # the other pairs of only composite numbers are right too, for "All of these"
+    others = [pair for pair in composite if pair != correct]
+    # beside a pair of even numbers, the pair with 2 stays when a wrong last choice leaves one out
+    evens = correct[0] % 2 == 0 and correct[1] % 2 == 0
+    kept = [(2, number // 2)] if evens else []
+    response = with_every(correct, wrong, random.sample(others, len(others)), kept=kept)
+    if not listing:
+        return Question(FactorPairQuestionData(number, composite), response)
+    # the person's list is the pairs to choose from
+    shown = tuple(pair for pair in response.options if not isinstance(pair, str))
+    return Question(
+        FactorPairQuestionData(number, composite, random.choice(NAMES), shown), response
+    )
 
 
 def _count_question(largest: int, choices: bool) -> PrimeCompositeQuestion:
@@ -223,6 +244,8 @@ def _count_question(largest: int, choices: bool) -> PrimeCompositeQuestion:
     data = CountQuestionData(numbers, asked, answer)
     if not choices:
         return Question(data, FreeResponse())
+    if random.random() < EVERY_SHARE:
+        return Question(data, _counts_before_none(answer))
     first = random.choice(
         [
             low
@@ -232,6 +255,33 @@ def _count_question(largest: int, choices: bool) -> PrimeCompositeQuestion:
     )
     counts = range(first, first + WRONG_OPTIONS + 1)
     return Question(data, multiple_choice((answer,), tuple(c for c in counts if c != answer)))
+
+
+def _counts_before_none(answer: int) -> MultipleChoice[int | str]:
+    """
+    Return three consecutive counts from 0 to ``COUNT_LENGTH`` and "None of these", shuffled
+    before it: right ``EVERY_RIGHT_SHARE`` of the time, the three just above or below ``answer``,
+    with even chance where both fit; else three with ``answer`` at any place among them. The
+    counts run on either way, so a gap can't show that the answer was left out.
+    """
+    size = WRONG_OPTIONS
+    beside = [
+        start for start in (answer + 1, answer - size) if 0 <= start <= COUNT_LENGTH - size + 1
+    ]
+    if random.random() < EVERY_RIGHT_SHARE:
+        start = random.choice(beside)
+        counts = random.sample(range(start, start + size), size)
+        return MultipleChoice((*counts, NONE_OF_THESE), frozenset({size}))
+    around = [
+        start
+        for start in range(answer - size + 1, answer + 1)
+        if 0 <= start <= COUNT_LENGTH - size + 1
+    ]
+    start = random.choice(around)
+    shuffled = multiple_choice(
+        (answer,), tuple(c for c in range(start, start + size) if c != answer)
+    )
+    return MultipleChoice((*shuffled.options, NONE_OF_THESE), shuffled.correct_indexes)
 
 
 def _choose_two_question(largest: int, choices: bool) -> PrimeCompositeQuestion:
@@ -301,7 +351,7 @@ def _missing_prime_question(largest: int, choices: bool) -> PrimeCompositeQuesti
             preferred.append(_around((low, high, prime), prime, [n for n in odd if n % 5]))
     (low, high, answer), wrong = _ranked_pick(every, preferred)
     data = MissingPrimeQuestionData(random.choice(NAMES), low, high, answer)
-    return Question(data, multiple_choice((answer,), tuple(wrong)))
+    return Question(data, with_every(answer, wrong))
 
 
 def _whose_number_question(largest: int, choices: bool) -> PrimeCompositeQuestion:
@@ -326,15 +376,25 @@ def _whose_number_question(largest: int, choices: bool) -> PrimeCompositeQuestio
         for width in WHOSE_NUMBER_WIDTHS
     )
     (low, high, correct), wrong = _ranked_pick(narrow + wide, narrow)
-    numbers = [correct, *wrong]
-    random.shuffle(numbers)
-    names = random.sample(NAMES, PEOPLE)
-    people = tuple(zip(names, numbers, strict=True))
-    answer = names[numbers.index(correct)]
-    data = WhoseNumberQuestionData(low, high, people, asked, answer)
     if not choices:
-        return Question(data, FreeResponse())
-    return Question(data, MultipleChoice(tuple(names), frozenset({names.index(answer)})))
+        numbers = [correct, *wrong]
+        random.shuffle(numbers)
+        names = random.sample(NAMES, PEOPLE)
+        people = tuple(zip(names, numbers, strict=True))
+        answer = names[numbers.index(correct)]
+        return Question(WhoseNumberQuestionData(low, high, people, asked, answer), FreeResponse())
+    # the other numbers of the kind asked, for "All of these"; the people are those whose names
+    # are choices, three of them when the last choice is "None of these" or "All of these"
+    pools = _whose_number_pools(low, high, asked)
+    others = [number for number in pools[0] if number != correct] if pools else []
+    by_number = with_every(correct, wrong, random.sample(others, len(others)))
+    numbers = [each for each in by_number.options if not isinstance(each, str)]
+    names = random.sample(NAMES, len(numbers))
+    people = tuple(zip(names, numbers, strict=True))
+    last = [each for each in by_number.options if isinstance(each, str)]
+    right = [(names + last)[index] for index in by_number.correct_indexes]
+    data = WhoseNumberQuestionData(low, high, people, asked, right[0])
+    return Question(data, MultipleChoice((*names, *last), by_number.correct_indexes))
 
 
 def _who_is_correct_question(largest: int, choices: bool) -> PrimeCompositeQuestion:
@@ -438,7 +498,7 @@ def _list_factors_question(largest: int, choices: bool) -> PrimeCompositeQuestio
     data = ListFactorsQuestionData(number, answer)
     if not choices:
         return Question(data, FreeResponse())
-    return Question(data, multiple_choice((answer,), _wrong_factor_lists(number)))
+    return Question(data, with_every(answer, _wrong_factor_lists(number)))
 
 
 def _wrong_factor_lists(number: int) -> tuple[FactorList, ...]:

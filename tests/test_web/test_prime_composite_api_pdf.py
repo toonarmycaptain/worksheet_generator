@@ -16,6 +16,7 @@ functions:
   describes, and raise ``ValueError`` for one not among its call's items.
 - ``random.shuffle`` reverses the list, so the question types are dealt from the last ticked,
   and a multiple-choice question's correct option is last.
+- ``random.random`` returns 0.99, so no choices end in "None of these" and no row has 1.
 - ``conventional_slot_of``, which gives the slots of the simple tile pattern, returns the slots
   of a real case.
 """
@@ -38,6 +39,7 @@ from tests.helpers import (
     conventional_slot_of_returns,
     pdf_text,
     randint_returns,
+    random_always_returns,
     refused,
     render_prime_composite,
     reverse_shuffle,
@@ -254,6 +256,7 @@ def test_prime_composite_pdf(
     sample_returns(monkeypatch, sampled)
     randint_returns(monkeypatch, drawn)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     conventional_slot_of_returns(monkeypatch, REAL_CASE_SLOTS)
 
     response = client.get(url)

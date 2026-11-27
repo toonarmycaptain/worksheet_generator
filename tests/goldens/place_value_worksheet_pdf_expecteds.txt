@@ -376,3 +376,60 @@ BT /F1 14 Tf 16.8 TL ET
 BT 1 0 0 1 54 628 Tm (5.) Tj T* ET
 BT 1 0 0 1 82 628 Tm (D\) one hundred one thousand, one hundred one) Tj T* ET
 
+=== last_choices_answer_key ===
+title: Place Value
+media boxes: 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Place Value) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 678 Tm (Which is this number in expanded form?) Tj T* ET
+BT 1 0 0 1 82 658 Tm (50,421) Tj T* ET
+BT 1 0 0 1 82 638 Tm (A\)) Tj T* ET
+BT 1 0 0 1 104 638 Tm (50,000 + 400 + 10 + 2) Tj T* ET
+BT 1 0 0 1 82 618 Tm (B\)) Tj T* ET
+BT 1 0 0 1 104 618 Tm (50,000 + 4,000 + 20 + 1) Tj T* ET
+BT 1 0 0 1 82 598 Tm (C\)) Tj T* ET
+BT 1 0 0 1 104 598 Tm (5,000 + 400 + 20 + 1) Tj T* ET
+BT 1 0 0 1 82 578 Tm (D\)) Tj T* ET
+BT 1 0 0 1 104 578 Tm (None of these) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 540 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 540 Tm (Which is this number in word form?) Tj T* ET
+BT 1 0 0 1 82 520 Tm (101,101) Tj T* ET
+BT 1 0 0 1 82 500 Tm (A\)) Tj T* ET
+BT 1 0 0 1 104 500 Tm (one hundred ten thousand, one hundred one) Tj T* ET
+BT 1 0 0 1 82 480 Tm (B\)) Tj T* ET
+BT 1 0 0 1 104 480 Tm (one hundred one thousand, one hundred one) Tj T* ET
+BT 1 0 0 1 82 460 Tm (C\)) Tj T* ET
+BT 1 0 0 1 104 460 Tm (eleven thousand, one hundred one) Tj T* ET
+BT 1 0 0 1 82 440 Tm (D\)) Tj T* ET
+BT 1 0 0 1 104 440 Tm (None of these) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Place Value: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (D\) 50,000 + 400 + 20 + 1) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (B\) one hundred one thousand, one hundred one) Tj T* ET
+

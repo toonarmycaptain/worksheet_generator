@@ -17,6 +17,7 @@ The PDF tests replace these functions:
   the first two names and the templates of each operation or shape from last to first.
 - ``random.shuffle`` reverses the list: the problems on the sheet, and the choices of each
   problem.
+- ``random.random`` returns 0.99, so no choices end in "None of these".
 - ``random.choice`` returns the ``chosen`` values listed in the test case, and raises
   ``ValueError`` for a value its call did not offer. They are, for each two-step problem, the
   number its first step carries and then each step, followed by the object of each problem.
@@ -38,6 +39,7 @@ from tests.helpers import (
     choice_returns,
     pdf_text,
     randint_returns,
+    random_always_returns,
     refused,
     render_strip_choice,
     reverse_shuffle,
@@ -659,6 +661,7 @@ def test_strip_choice_pdf(
     randint_returns(monkeypatch, drawn)
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     choice_returns(monkeypatch, chosen)
 
     response = client.get(url)

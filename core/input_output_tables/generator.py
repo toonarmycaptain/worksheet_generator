@@ -22,7 +22,7 @@ from core.input_output_tables.data import (
 )
 from core.input_output_tables.representation import SMALLER_FIRST, missing_numbers
 from core.names import NAMES
-from core.question import FreeResponse, Question, multiple_choice
+from core.question import FreeResponse, Question, with_every
 
 PAIRS = 4  # the number pairs in a table
 BLANK_PAIRS = 3  # the pairs a table to complete leaves a number out of, so one pair stays whole
@@ -248,12 +248,12 @@ def _question(
         if wrong_tables is None:
             return None
         table = InputOutputTableQuestionData(context, name, operation, number, pairs)
-        return Question(table, multiple_choice((pairs,), wrong_tables))
+        return Question(table, with_every(pairs, wrong_tables))
     wrong_rules = _wrong_rules(operation, number, plan.pattern, plan.rank)
     if wrong_rules is None:
         return None
     rule_data = InputOutputRuleQuestionData(context, name, pairs, (operation, number), plan.form)
-    return Question(rule_data, multiple_choice(((operation, number),), wrong_rules))
+    return Question(rule_data, with_every((operation, number), wrong_rules))
 
 
 def _smaller_population(relation: Operation, number: int) -> range:

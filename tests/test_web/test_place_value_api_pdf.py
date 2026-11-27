@@ -16,6 +16,7 @@ The PDF tests replace these functions:
 - ``random.choice`` returns the last item, so a mixed-form question takes the last form offered,
   which shows the forms it was chosen from.
 - ``random.shuffle`` reverses the list.
+- ``random.random`` returns 0.99, so no choices end in "None of these".
 - ``conventional_slot_of``, which gives the slots of the simple tile pattern, returns the slots
   of a real case in the self-check tiles test.
 """
@@ -35,6 +36,7 @@ from tests.helpers import (
     choose_last,
     conventional_slot_of_returns,
     pdf_text,
+    random_always_returns,
     refused,
     render_place_value,
     render_tiles,
@@ -383,6 +385,7 @@ def test_place_value_pdf(
     sample_returns_then_last(monkeypatch, drawn)
     choose_last(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     response = client.get(url)
 
@@ -496,6 +499,7 @@ def test_place_value_pdf_for_self_check_tiles(
     sample_returns_then_last(monkeypatch, drawn)
     choose_last(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     conventional_slot_of_returns(monkeypatch, REAL_CASE_SLOTS)
 
     response = client.get(url)

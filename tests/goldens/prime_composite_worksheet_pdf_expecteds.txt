@@ -999,3 +999,149 @@ BT 1 0 0 1 78 603 Tm (pairs contains only composite numbers?) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
 n 78 569 m 558 569 l S
 
+=== last_choices_answer_key ===
+title: Prime and Composite Numbers
+media boxes: 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Prime and Composite Numbers) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Seth wrote three factor pairs for 132: 11 \327 12, 3 \327 44, 2 \327 66. Which of Seth's factor pairs) Tj T* ET
+BT 1 0 0 1 78 663 Tm (contains only composite numbers?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 641 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 641 Tm (11 \327 12) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 198 641 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 222 641 Tm (3 \327 44) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 641 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 342 641 Tm (2 \327 66) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 641 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 462 641 Tm (None of these) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 612 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 612 Tm (Which factor pair of 144 contains only composite numbers?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 590 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 590 Tm (36 and 4) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 198 590 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 222 590 Tm (18 and 8) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 590 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 342 590 Tm (16 and 9) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 590 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 462 590 Tm (All of these) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 561 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 561 Tm (A list of numbers is shown: 51, 52, 53, 54, 55. How many numbers in the list are) Tj T* ET
+BT 1 0 0 1 78 546 Tm (composite numbers?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 524 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 524 Tm (3) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 198 524 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 222 524 Tm (4) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 524 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 342 524 Tm (5) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 524 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 462 524 Tm (None of these) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 495 Tm (4.) Tj T* ET
+BT 1 0 0 1 78 495 Tm (Jaylen was told to list all the prime numbers between 30 and 50: 31, 37, 41, 47. Which) Tj T* ET
+BT 1 0 0 1 78 480 Tm (prime number is missing from Jaylen's list?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 458 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 458 Tm (49) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 198 458 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 222 458 Tm (43) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 458 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 342 458 Tm (39) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 458 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 462 458 Tm (None of these) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 429 Tm (5.) Tj T* ET
+BT 1 0 0 1 78 429 Tm (Three students each wrote down a number between 30 and 40. Elly wrote 35, Ulysses) Tj T* ET
+BT 1 0 0 1 78 414 Tm (wrote 39 and Palmer wrote 33. Which student wrote down a prime number?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 392 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 392 Tm (Elly) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 198 392 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 222 392 Tm (Ulysses) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 392 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 342 392 Tm (Palmer) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 392 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 462 392 Tm (None of these) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Prime and Composite Numbers: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (D\) 4 \327 33, or 6 \327 22) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (D\) 36 and 4, or 24 and 6, or 18 and 8, or 16 and 9, or 12 and 12) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 668 Tm (B\) 4: 51, 52, 54 and 55) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 648 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 648 Tm (B\) 43) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 628 Tm (5.) Tj T* ET
+BT 1 0 0 1 82 628 Tm (D\) None of these. 35 = 5 \327 7; 39 = 3 \327 13; 33 = 3 \327 11.) Tj T* ET
+

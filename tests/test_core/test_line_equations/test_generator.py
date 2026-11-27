@@ -69,9 +69,15 @@ from core.line_equations.generator import (
     generate_graphing_questions,
     generate_line_questions,
 )
-from core.question import FreeResponse, MultipleChoice
+from core.question import NONE_OF_THESE, FreeResponse, MultipleChoice
 from core.written_numbers import terminates
-from tests.helpers import choice_returns, reverse_shuffle, sample_returns
+from tests.helpers import (
+    choice_returns,
+    marked_last,
+    marks_right,
+    reverse_shuffle,
+    sample_returns,
+)
 
 SLOPE, RATE_OF_CHANGE, Y_INTERCEPT, X_INTERCEPT, ZERO, SLOPE_AND_Y_INTERCEPT = LineFeature
 (
@@ -355,9 +361,10 @@ def broken_rules(
     """Return the rules ``generate_line_questions`` promises that ``question`` breaks."""
     data, response = question.data, question.response
     choices = response.options if isinstance(response, MultipleChoice) else ()
+    shown = [choice for choice in choices if choice != NONE_OF_THESE]
     choice_numbers = [
         value
-        for choice in choices
+        for choice in shown
         if choice is not None
         for value in (choice if isinstance(choice, tuple) else (choice,))
     ]
@@ -415,7 +422,11 @@ def broken_rules(
         and (
             len(choices) != wrong_answer_count + 1
             or len(set(choices)) != len(choices)
-            or [choices[index] for index in response.correct_indexes] != [answer_of(data)]
+            or not marks_right(
+                [choices[index] for index in response.correct_indexes],
+                [choice for choice in shown if choice == answer_of(data)],
+                shown,
+            )
         ),
         "a choice whose decimal doesn't terminate": (
             data.numbers is DECIMAL and not all(terminates(value) for value in choice_numbers)
@@ -1011,6 +1022,7 @@ def broken_equation_rules(
     """Return the rules ``generate_equation_questions`` promises that ``question`` breaks."""
     data, response = question.data, question.response
     choices = response.options if isinstance(response, MultipleChoice) else ()
+    shown_choices = [choice for choice in choices if choice != NONE_OF_THESE]
     line, reference, relation = data.answer, data.reference, data.relation
     given = relation or data.given
     shown = [line] if reference is None else [line, reference]
@@ -1095,7 +1107,11 @@ def broken_equation_rules(
         and (
             len(choices) != wrong_answer_count + 1
             or len(set(choices)) != len(choices)
-            or [choices[index] for index in response.correct_indexes] != [answer_of(data)]
+            or not marks_right(
+                [choices[index] for index in response.correct_indexes],
+                [choice for choice in shown_choices if choice == answer_of(data)],
+                shown_choices,
+            )
         ),
         "a wrong choice that is an equation of the answer's line": any(
             isinstance(choice, Equation) and choice.line == line
@@ -1107,7 +1123,7 @@ def broken_equation_rules(
             not isinstance(choice, Equation)
             or choice.form not in LEVEL_FORMS.get(data.asked, (data.asked,))
             or (data.numbers is DECIMAL and not all(terminates(value) for value in shows(choice)))
-            for choice in choices
+            for choice in shown_choices
         ),
         **shown_rules(data, largest_coordinate),
     }
@@ -1718,7 +1734,8 @@ def test_graphing_questions_meet_the_rules(
 def broken_choice_rules(question: LineQuestion, largest_coordinate: int) -> list[str]:
     """
     Return the rules a graph or table to choose breaks: four different choices in the form
-    asked, the answer among them once; graphs on one grid fitted to them all, each crossing the
+    asked, or three and "None of these", the answer among them once, or "None of these" marked
+    when it isn't; graphs on one grid fitted to them all, each crossing the
     axis inside it; tables of 3 to 6 rows at shared x-values, whole numbers or halves inside the
     coordinates, one wrong table sharing a row with the answer's, unless the answer is y = b
     with b a half, and no blanks.
@@ -1726,27 +1743,39 @@ def broken_choice_rules(question: LineQuestion, largest_coordinate: int) -> list
     data, response = question.data, question.response
     if not isinstance(response, MultipleChoice):
         return ["not multiple choice"]
-    lines = [option.line for option in response.options if isinstance(option, Equation)]
+    options = response.options
+    shown = [option for option in options if option != NONE_OF_THESE]
+    lines = [option.line for option in shown if isinstance(option, Equation)]
     answer = data.answer
     step = next(step for step in (1, 2, 5, 10, 20, 50) if largest_coordinate <= 12 * step)
     edge = ceil(largest_coordinate / step) * step
     rules = {
         "not chosen": not data.chosen,
-        "not four different choices in the form asked": len(set(lines)) != 4
+        "not four choices: different ones in the form asked, then maybe None of these": len(options)
+        != 4
+        or len(set(lines)) != len(shown)
         or any(
-            not isinstance(option, Equation) or option.form is not data.asked
-            for option in response.options
+            not isinstance(option, Equation) or option.form is not data.asked for option in shown
+        )
+        or options[len(shown) :] not in ((), (NONE_OF_THESE,)),
+        "the answer not among them once, where marked": not marks_right(
+            [options[index] for index in response.correct_indexes],
+            [option for option in shown if isinstance(option, Equation) and option.line == answer],
+            shown,
         ),
-        "the answer not among them once, where marked": [
-            index for index, line in enumerate(lines) if line == answer
-        ]
-        != sorted(response.correct_indexes),
     }
     if data.asked is GRAPH:
-        heights = [abs(line.y_intercept) for line in lines if line.y_intercept is not None]
+        # fitted to the answer and the wrong lines; a wrong one may be left out beside the answer
+        drawn = {answer, *lines}
+        heights = [abs(line.y_intercept) for line in drawn if line.y_intercept is not None]
         needed = max(Fraction(largest_coordinate, 2), max(heights, default=Fraction(0)) + 2 * step)
-        rules["a grid not fitted to the four lines"] = data.grid != Grid(
-            edge, min(edge, ceil(needed / step) * step), step
+        fitted = Grid(edge, min(edge, ceil(needed / step) * step), step)
+        rules["a grid not fitted to the four lines"] = (
+            data.grid != fitted
+            if len(drawn) == 4
+            else data.grid is None
+            or (data.grid.largest_x, data.grid.step) != (edge, step)
+            or not fitted.largest_y <= data.grid.largest_y <= edge
         )
         rules["a graph crossing its axis outside the coordinates"] = any(
             abs(crossing) > largest_coordinate
@@ -1811,6 +1840,36 @@ def test_graph_and_table_choices_meet_the_rules(
     assert len({question.data.answer for question in questions}) == count
 
 
+@pytest.mark.parametrize("right_share", [0.0, 1.0])
+def test_last_choices_meet_the_rules(right_share: float, monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    With a last choice on every question, feature, equation, graph and table questions keep
+    their rules, and every one ends in "None of these", marked right as often as
+    ``EVERY_RIGHT_SHARE`` says.
+    """
+    monkeypatch.setattr("core.question.EVERY_SHARE", 1.0)
+    monkeypatch.setattr("core.question.EVERY_RIGHT_SHARE", right_share)
+    limits = {"largest_coordinate": 10, "largest_denominator": 5, "wrong_answer_count": 3}
+
+    features = generate_line_questions(20, list(FEATURE_GIVENS), list(LineFeature), **limits)
+    equations = generate_equation_questions(
+        20, list(EQUATION_GIVENS), list(EQUATION_FORMS), **limits
+    )
+    graphs = generate_graphing_questions(20, list(GRAPHING_GIVENS), list(GRAPHING_ASKED), **limits)
+
+    broken = [
+        *(
+            rule
+            for each in features
+            for rule in broken_rules(each, list(FEATURE_GIVENS), 10, 5, False, 3)
+        ),
+        *(rule for each in equations for rule in broken_equation_rules(each, 10, 5, False, 3)),
+        *(rule for each in graphs for rule in broken_choice_rules(each, 10)),
+    ]
+    marked = {marked_last(each) for each in (*features, *equations, *graphs)}
+    assert (broken, marked) == ([], {bool(right_share)})
+
+
 def test_graphing_tiles_questions() -> None:
     """
     On a tiles sheet, every graph or table is found, so chosen: graphs keep their grid, tables
@@ -1844,7 +1903,7 @@ def test_statements_meet_the_rules(
     """
     Only x = a and y = b ask a statement, about half of them; never the slope when a point and
     slope give it, nor the direction when an axis gives it. Multiple choice offers four
-    statements, the answer among them.
+    statements, the answer among them, or now and then three and "None of these".
     """
     questions = [
         question
@@ -1868,7 +1927,10 @@ def test_statements_meet_the_rules(
             or not isinstance(answer_of(question.data), Stated)
             or (
                 isinstance(question.response, MultipleChoice)
-                and not all(isinstance(option, Stated) for option in question.response.options)
+                and not all(
+                    isinstance(option, Stated) or option == NONE_OF_THESE
+                    for option in question.response.options
+                )
             )
         )
     ]

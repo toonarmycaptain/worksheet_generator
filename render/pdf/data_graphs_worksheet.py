@@ -220,7 +220,10 @@ def _wrap_text(problem: DiscreteDataProblem) -> _Text:
 
 
 def _choice_text(data: ReadCountsQuestionData | FindErrorQuestionData, option: object) -> str:
-    """Return a written choice's text: a list of counts, or a statement of an error."""
+    """Return a written choice's text: a list of counts, a statement of an error, or words,
+    such as "None of these"."""
+    if isinstance(option, str):
+        return option
     if isinstance(data, ReadCountsQuestionData) and isinstance(option, DisplayChoice):
         return counts_text(data.dataset, option.counts)
     if isinstance(data, FindErrorQuestionData) and isinstance(option, ErrorChoice):

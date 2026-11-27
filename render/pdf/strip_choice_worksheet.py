@@ -28,6 +28,7 @@ from core.basic_operations.representation import (
 from render.pdf.graphics.strips import STRIP_BAR_HEIGHT, STRIP_HEIGHT, draw_strip_diagram
 from render.pdf.page import (
     BOLD_FONT,
+    FONT,
     LINE_HEIGHT,
     MARGIN,
     TEXT_INDENT,
@@ -102,20 +103,26 @@ def _solved(data: BasicOperationQuestionData | TwoStepQuestionData) -> str:
 
 def _draw_choices(
     pdf: Canvas,
-    options: Sequence[StripDiagram | EqualStripDiagram | TwoStepStripDiagram],
+    options: Sequence[StripDiagram | EqualStripDiagram | TwoStepStripDiagram | str],
     top: float,
 ) -> float:
     """
-    Draw the strips to choose from, ``CHOICE_COLUMNS`` to a row, each with its letter, from
-    ``top`` down, and return the next problem's baseline.
+    Draw the strips to choose from, ``CHOICE_COLUMNS`` to a row, each with its letter, and any
+    written last choice, such as "None of these", in its place, from ``top`` down, and return the
+    next problem's baseline.
     """
     for index, strip in enumerate(options):
         row, column = divmod(index, CHOICE_COLUMNS)
         x = MARGIN + TEXT_INDENT + column * (CHOICE_LETTER_WIDTH + CHOICE_WIDTH + CHOICE_GAP)
         row_top = top - row * CHOICE_ROW_HEIGHT
         # the letter level with the strip's numbers, in the middle of its bar
+        baseline = row_top - STRIP_HEIGHT + STRIP_BAR_HEIGHT / 2 - 5
         pdf.setFont(BOLD_FONT, TEXT_SIZE)
-        pdf.drawString(x, row_top - STRIP_HEIGHT + STRIP_BAR_HEIGHT / 2 - 5, choice_label(index))
-        draw_strip_diagram(pdf, x + CHOICE_LETTER_WIDTH, row_top, strip, CHOICE_WIDTH)
+        pdf.drawString(x, baseline, choice_label(index))
+        if isinstance(strip, str):
+            pdf.setFont(FONT, TEXT_SIZE)
+            pdf.drawString(x + CHOICE_LETTER_WIDTH, baseline, strip)
+        else:
+            draw_strip_diagram(pdf, x + CHOICE_LETTER_WIDTH, row_top, strip, CHOICE_WIDTH)
     last_row = (len(options) - 1) // CHOICE_COLUMNS
     return top - last_row * CHOICE_ROW_HEIGHT - STRIP_HEIGHT - PROBLEM_GAP

@@ -20,6 +20,7 @@ replace these functions:
   left out.
 - ``random.shuffle`` reverses the list, so contexts are dealt from the start of their tuple, the
   question types in reverse, and a multiple-choice question's correct option is last.
+- ``random.random`` returns 0.99, so no choices end in "None of these".
 - ``conventional_slot_of``, which gives the slots of the simple tile pattern, returns the slots
   of a real case.
 """
@@ -41,6 +42,7 @@ from tests.helpers import (
     conventional_slot_of_returns,
     pdf_text,
     randint_returns,
+    random_always_returns,
     randrange_returns,
     refused,
     render_input_output_tables,
@@ -410,6 +412,7 @@ def test_input_output_tables_pdf(
     randrange_returns(monkeypatch, ranged)
     randint_returns(monkeypatch, drawn)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     conventional_slot_of_returns(monkeypatch, REAL_CASE_SLOTS)
 
     response = client.get(url)

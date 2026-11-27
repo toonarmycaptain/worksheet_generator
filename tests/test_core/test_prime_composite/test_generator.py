@@ -11,7 +11,8 @@ and these functions are replaced:
 - ``random.choice`` returns the picks listed in the case, in order. For each question:
   - factor pairs: how many wrong pairs are closer together than the answer, the number, the
     pair, then whether it's the story look, then the story's name;
-  - count: whether it asks for primes or composites, then with choices, the first count;
+  - count: whether it asks for primes or composites, then with choices, the first count, or
+    before "None of these", the first of its three counts in a row;
   - choose two: whether it asks for primes or composites, then the even composite shown beside
     2;
   - missing prime, written: the range, then the prime; with choices, how many wrong options are
@@ -27,7 +28,9 @@ and these functions are replaced:
   A pick that is not among its call's items raises ``ValueError``.
 - ``random.sample`` returns the samples listed, in order, and ``random.randint`` the numbers
   drawn: the first of a list to count, and the number whose factors are listed.
-  ``random.random`` decides whether a row has 1 in it, below a third.
+  ``random.random`` decides whether a row has 1 in it, below a third, and whether a
+  multiple-choice question ends in "None of these", below a tenth, and if so whether it's
+  right, below a half.
 
 ``test_questions_meet_the_rules`` runs the generator for real and checks every question against
 the rules it promises.
@@ -59,10 +62,12 @@ from core.prime_composite.generator import (
     generate_prime_composite_questions,
 )
 from core.prime_composite.representation import tile_answer
-from core.question import FreeResponse, MultipleChoice, Question
+from core.question import ALL_OF_THESE, NONE_OF_THESE, FreeResponse, MultipleChoice, Question
 from tests.data import NAMES
 from tests.helpers import (
     choice_returns,
+    marked_last,
+    marks_right,
     randint_returns,
     random_returns,
     reverse_shuffle,
@@ -110,9 +115,9 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             100,
             True,
             [1, 184, (4, 46), False],
-            [[(8, 23)], [(1, 184)]],
+            [[(8, 23)], [(1, 184)], []],
             [],
-            [],
+            [0.99],
             [
                 Question(
                     FactorPairQuestionData(184, ((4, 46),)),
@@ -141,6 +146,44 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             ],
         ),
         (
+            # a wrong "None of these" leaves out a wrong pair, never (2, 92) beside a pair of
+            # even numbers: the pair with 2 is kept, and (1, 184) is drawn from the others
+            [FACTOR_PAIRS],
+            1,
+            100,
+            True,
+            [1, 184, (4, 46), False],
+            [[(8, 23)], [(1, 184)], [], [(1, 184)]],
+            [],
+            [0.0, 0.99],
+            [
+                Question(
+                    FactorPairQuestionData(184, ((4, 46),)),
+                    MultipleChoice(((1, 184), (2, 92), (4, 46), "None of these"), frozenset({2})),
+                )
+            ],
+        ),
+        (
+            # the story look before a right "None of these": the person wrote three pairs, the
+            # choices, and neither pair of composites is among them
+            [FACTOR_PAIRS],
+            1,
+            100,
+            True,
+            [1, 132, (6, 22), True, "Ana"],
+            [[(11, 12)], [(3, 44)], [(4, 33)]],
+            [],
+            [0.0, 0.0],
+            [
+                Question(
+                    FactorPairQuestionData(
+                        132, ((4, 33), (6, 22)), "Ana", ((3, 44), (2, 66), (11, 12))
+                    ),
+                    MultipleChoice(((3, 44), (2, 66), (11, 12), "None of these"), frozenset({3})),
+                )
+            ],
+        ),
+        (
             # STAAR 2024 Q13, with the counts 1 to 4 to choose from
             [COUNT],
             1,
@@ -149,7 +192,7 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             [COMPOSITE, 1],
             [],
             [51],
-            [],
+            [0.99],
             [
                 Question(
                     CountQuestionData((51, 52, 53, 54, 55), COMPOSITE, 4),
@@ -167,6 +210,57 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             [51],
             [],
             [Question(CountQuestionData((51, 52, 53, 54, 55), PRIME, 1), FreeResponse())],
+        ),
+        (
+            # "None of these", right: the three counts just above 0
+            [COUNT],
+            1,
+            100,
+            True,
+            [PRIME, 1],
+            [[3, 1, 2]],
+            [24],
+            [0.0, 0.0],
+            [
+                Question(
+                    CountQuestionData((24, 25, 26, 27, 28), PRIME, 0),
+                    MultipleChoice((3, 1, 2, "None of these"), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            # and just below 5
+            [COUNT],
+            1,
+            100,
+            True,
+            [COMPOSITE, 2],
+            [[4, 2, 3]],
+            [24],
+            [0.0, 0.0],
+            [
+                Question(
+                    CountQuestionData((24, 25, 26, 27, 28), COMPOSITE, 5),
+                    MultipleChoice((4, 2, 3, "None of these"), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            # "None of these", wrong: 4 among three counts in a row, from 3
+            [COUNT],
+            1,
+            100,
+            True,
+            [COMPOSITE, 3],
+            [],
+            [51],
+            [0.0, 0.99],
+            [
+                Question(
+                    CountQuestionData((51, 52, 53, 54, 55), COMPOSITE, 4),
+                    MultipleChoice((5, 3, 4, "None of these"), frozenset({2})),
+                )
+            ],
         ),
         (
             # STAAR 2023 Q26's 4 and 22 are both even, so composites are drawn again
@@ -206,7 +300,7 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             [2, (30, 50, 43), "Ben"],
             [[39, 33], [49]],
             [],
-            [],
+            [0.99],
             [
                 Question(
                     MissingPrimeQuestionData("Ben", 30, 50, 43),
@@ -232,15 +326,34 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             40,
             True,
             [PRIME, 2, (30, 40, 37)],
-            [[35, 33], [39], ["Eve", "Dot", "Cy", "Ben"]],
+            [[35, 33], [39], [31], ["Eve", "Dot", "Cy", "Ben"]],
             [],
-            [],
+            [0.99],
             [
                 Question(
                     WhoseNumberQuestionData(
                         30, 40, (("Eve", 39), ("Dot", 33), ("Cy", 35), ("Ben", 37)), PRIME, "Ben"
                     ),
                     MultipleChoice(("Eve", "Dot", "Cy", "Ben"), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            # a right "None of these" beside three people, the wrong numbers; it is the answer
+            [WHOSE_NUMBER],
+            1,
+            40,
+            True,
+            [PRIME, 2, (30, 40, 37)],
+            [[35, 33], [39], [31], ["Eve", "Dot", "Cy"]],
+            [],
+            [0.0, 0.0],
+            [
+                Question(
+                    WhoseNumberQuestionData(
+                        30, 40, (("Eve", 39), ("Dot", 33), ("Cy", 35)), PRIME, "None of these"
+                    ),
+                    MultipleChoice(("Eve", "Dot", "Cy", "None of these"), frozenset({3})),
                 )
             ],
         ),
@@ -342,7 +455,7 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             [1],
             [[((1, 3, 7, 17, 51), COMPOSITE)], [((1, 51), PRIME), ((1, 3, 17, 51), PRIME)]],
             [51],
-            [],
+            [0.99],
             [
                 Question(
                     ListFactorsQuestionData(51, ((1, 3, 17, 51), COMPOSITE)),
@@ -368,7 +481,7 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             [2],
             [[((1, 3, 37), COMPOSITE), ((1, 2, 37), COMPOSITE)], [((37,), NEITHER)]],
             [37],
-            [],
+            [0.99],
             [
                 Question(
                     ListFactorsQuestionData(37, ((1, 37), PRIME)),
@@ -553,6 +666,30 @@ def test_questions_meet_the_rules(
     assert broken == []
 
 
+@pytest.mark.parametrize("right_share", [0.0, 1.0])
+@pytest.mark.parametrize(
+    "question_type", [FACTOR_PAIRS, COUNT, BETWEEN, WHOSE_NUMBER, LIST_FACTORS]
+)
+def test_last_choices_meet_the_rules(
+    question_type: QuestionType, right_share: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    With a last choice wherever one fits, each type that has one keeps its rules, and every
+    question ends in it, marked right as often as ``EVERY_RIGHT_SHARE`` says.
+    """
+    # the count question draws its own, with the shares it imports
+    for module in ("core.question", "core.prime_composite.generator"):
+        monkeypatch.setattr(f"{module}.EVERY_SHARE", 1.0)
+        monkeypatch.setattr(f"{module}.EVERY_RIGHT_SHARE", right_share)
+
+    questions = generate_prime_composite_questions(
+        40, [question_type], largest_number=100, multiple_choice=True
+    )
+
+    broken = [(each, rule) for each in questions for rule in _broken_rules(each, 100, True)]
+    assert (broken, {marked_last(each) for each in questions}) == ([], {bool(right_share)})
+
+
 @pytest.mark.parametrize("largest_number", [20, 100, 1000])
 def test_tiles_questions_meet_the_rules(largest_number: int) -> None:
     questions = generate_prime_composite_questions(
@@ -663,6 +800,9 @@ def _broken_rules(each: PrimeCompositeQuestion, largest: int, multiple_choice: b
         assert isinstance(response, MultipleChoice)
         if len(set(response.options)) != len(response.options):
             broken.append("options repeat")
+        last = [option for option in response.options if option in (ALL_OF_THESE, NONE_OF_THESE)]
+        if last and last != [response.options[-1]]:
+            broken.append("last choice")
     match data:
         case FactorPairQuestionData():
             pairs = factor_pairs(data.number)
@@ -670,12 +810,24 @@ def _broken_rules(each: PrimeCompositeQuestion, largest: int, multiple_choice: b
                 pair for pair in pairs if all(primality(n) is COMPOSITE for n in pair)
             ):
                 broken.append("number or answer")
-            shown = response.options if isinstance(response, MultipleChoice) else data.listed
+            choices = response.options if isinstance(response, MultipleChoice) else data.listed
+            shown = tuple(pair for pair in choices if not isinstance(pair, str))
             right = [pair for pair in shown if pair in data.answer]
-            if shown and (len(right) != 1 or len(shown) != 4 or not set(shown) <= set(pairs)):
+            marked = (
+                [choices[index] for index in response.correct_indexes]
+                if isinstance(response, MultipleChoice)
+                else right
+            )
+            if shown and (
+                len(choices) != 4
+                or not set(shown) <= set(pairs)
+                or not marks_right(marked, right, shown)
+            ):
                 broken.append("pairs shown")
+            if data.listed and data.listed != shown:
+                broken.append("listed pairs aren't the choices")
             if (
-                shown
+                len(right) == 1
                 and right[0][0] % 2 == 0
                 and right[0][1] % 2 == 0
                 and (2, data.number // 2) not in shown
@@ -686,12 +838,17 @@ def _broken_rules(each: PrimeCompositeQuestion, largest: int, multiple_choice: b
                 broken.append("numbers")
             if data.answer != sum(primality(n) is data.asked for n in data.numbers):
                 broken.append("answer")
-            if isinstance(response, MultipleChoice) and (
-                sorted(response.options)
-                != list(range(min(response.options), min(response.options) + 4))
-                or max(response.options) > 5
-            ):
-                broken.append("counts")
+            if isinstance(response, MultipleChoice):
+                counts = [count for count in response.options if count != NONE_OF_THESE]
+                marked = [response.options[index] for index in response.correct_indexes]
+                right = [count for count in counts if count == data.answer]
+                if (
+                    sorted(counts) != list(range(min(counts), min(counts) + len(counts)))
+                    or max(counts) > 5
+                    or len(response.options) != 4
+                    or not marks_right(marked, right, counts)
+                ):
+                    broken.append("counts")
         case ChooseTwoQuestionData():
             right = [n for n in data.numbers if primality(n) is data.asked]
             if tuple(right) != data.answer or max(data.numbers) > largest:
@@ -705,17 +862,31 @@ def _broken_rules(each: PrimeCompositeQuestion, largest: int, multiple_choice: b
             between = [n for n in range(data.low + 1, data.high) if primality(n) is PRIME]
             if sorted((*data.listed, data.answer)) != between or data.high > largest:
                 broken.append("list")
-            if isinstance(response, MultipleChoice) and any(
-                n % 2 == 0 or primality(n) is PRIME or not data.low < n < data.high
-                for n in response.options
-                if n != data.answer
-            ):
-                broken.append("wrong options")
+            if isinstance(response, MultipleChoice):
+                shown = [n for n in response.options if n != NONE_OF_THESE]
+                marked = [response.options[index] for index in response.correct_indexes]
+                right = [n for n in shown if n == data.answer]
+                if not marks_right(marked, right, shown) or any(
+                    n % 2 == 0 or primality(n) is PRIME or not data.low < n < data.high
+                    for n in shown
+                    if n != data.answer
+                ):
+                    broken.append("wrong options")
         case WhoseNumberQuestionData():
+            names = tuple(name for name, _ in data.people)
             numbers = [number for _, number in data.people]
             asked = [name for name, number in data.people if primality(number) is data.asked]
+            choices = response.options if isinstance(response, MultipleChoice) else names
+            marked = (
+                [choices[index] for index in response.correct_indexes]
+                if isinstance(response, MultipleChoice)
+                else [data.answer]
+            )
             if (
-                asked != [data.answer]
+                not marks_right(marked, asked, names)
+                or marked != [data.answer]
+                or len(choices) != 4
+                or choices[: len(names)] != names
                 or any(n % 2 == 0 or not data.low < n < data.high for n in numbers)
                 or data.high > largest
             ):

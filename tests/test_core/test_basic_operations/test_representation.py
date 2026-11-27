@@ -17,6 +17,7 @@ from core.basic_operations.data import (
     Unknown,
 )
 from core.basic_operations.representation import (
+    _LETTER,
     EqualStripDiagram,
     Prompt,
     Representation,
@@ -25,6 +26,10 @@ from core.basic_operations.representation import (
     TwoJumpLine,
     TwoStepStripDiagram,
     WordProblemKind,
+    _Equation,
+    _equation_text,
+    _Joined,
+    _related_equations,
     basic_operation_tile_question,
     equation_choices,
     has_fair_equation_choices,
@@ -48,7 +53,13 @@ from core.basic_operations.representation import (
 )
 from core.question import BLANK, MultipleChoice
 from core.self_check_tiles import TileQuestion
-from tests.helpers import choice_indexes, choice_returns, reverse_shuffle, sample_first
+from tests.helpers import (
+    choice_indexes,
+    choice_returns,
+    random_always_returns,
+    reverse_shuffle,
+    sample_first,
+)
 
 
 @pytest.mark.parametrize(
@@ -324,6 +335,7 @@ def test_strip_choices(
     of ``Operation``'s order, and the problem's own is last.
     """
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     assert strip_choices(data) == expected
 
 
@@ -427,6 +439,7 @@ def test_two_step_strip_choices(
     ``shuffle`` reverses, so the wrong strips come last first, and the problem's own is last.
     """
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     assert two_step_strip_choices(data) == expected
 
 
@@ -707,8 +720,70 @@ def test_equation_choices(
     """
     offered = choice_indexes(monkeypatch, picks)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     assert equation_choices(data, operations) == expected
     assert len(offered[0]) == groups
+
+
+M, X = "\N{MINUS SIGN}", "\N{MULTIPLICATION SIGN}"
+
+
+@pytest.mark.parametrize(
+    ("right", "expected"),
+    [
+        (
+            _Equation(_Joined(Operation.ADD, 47, 25), _LETTER),
+            [
+                "25 + 47 = \N{WHITE SQUARE}",
+                f"\N{WHITE SQUARE} {M} 47 = 25",
+                f"\N{WHITE SQUARE} {M} 25 = 47",
+            ],
+        ),
+        (
+            _Equation(_Joined(Operation.SUBTRACT, 47, 25), _LETTER),
+            [
+                f"47 {M} \N{WHITE SQUARE} = 25",
+                "\N{WHITE SQUARE} + 25 = 47",
+                "25 + \N{WHITE SQUARE} = 47",
+            ],
+        ),
+        (
+            _Equation(_Joined(Operation.MULTIPLY, 6, 4), _LETTER),
+            [
+                f"4 {X} 6 = \N{WHITE SQUARE}",
+                "\N{WHITE SQUARE} \N{DIVISION SIGN} 6 = 4",
+                "\N{WHITE SQUARE} \N{DIVISION SIGN} 4 = 6",
+            ],
+        ),
+        (
+            _Equation(_Joined(Operation.DIVIDE, 24, 4), _LETTER),
+            [
+                f"\N{WHITE SQUARE} {X} 4 = 24",
+                f"4 {X} \N{WHITE SQUARE} = 24",
+                "24 \N{DIVISION SIGN} \N{WHITE SQUARE} = 6",
+            ],
+        ),
+        # turned round, 2 + 2 = □ is itself, and □ - 2 = 2 comes both ways, once
+        (_Equation(_Joined(Operation.ADD, 2, 2), _LETTER), [f"\N{WHITE SQUARE} {M} 2 = 2"]),
+        # never □ ÷ 0, nor 0 ÷ □ = 0, whose □ can be any number
+        (
+            _Equation(_Joined(Operation.DIVIDE, 0, 5), _LETTER),
+            [f"\N{WHITE SQUARE} {X} 5 = 0", f"5 {X} \N{WHITE SQUARE} = 0"],
+        ),
+        (
+            _Equation(_Joined(Operation.MULTIPLY, 0, 5), _LETTER),
+            [f"5 {X} 0 = \N{WHITE SQUARE}", "\N{WHITE SQUARE} \N{DIVISION SIGN} 5 = 0"],
+        ),
+        # none for two steps
+        (
+            _Equation(_Joined(Operation.ADD, _Joined(Operation.SUBTRACT, 24, 6), 5), _LETTER),
+            [],
+        ),
+    ],
+)
+def test_related_equations(right: _Equation, expected: list[str]) -> None:
+    """The other equations of a fact family whose □ works out the same, for "All of these"."""
+    assert [_equation_text(each, BLANK) for each in _related_equations(right)] == expected
 
 
 # (24 - 6) + 5, and 4 shared into (12 shared into 6 groups) groups
@@ -1087,6 +1162,7 @@ def test_two_step_equation_choices(
     """
     offered = choice_indexes(monkeypatch, picks)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     assert two_step_equation_choices(data, "s", operations) == expected
     assert len(offered[0]) == groups
 
@@ -1199,6 +1275,7 @@ def test_number_choices(
     offered = choice_indexes(monkeypatch, [pick])
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     assert number_choices(data, operations) == expected
     assert len(offered[0]) == sets
 
@@ -1745,6 +1822,7 @@ def test_number_line_choices(
     """
     choice_returns(monkeypatch, [side])
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     assert number_line_choices(data) == expected
 
 

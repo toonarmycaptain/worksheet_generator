@@ -94,11 +94,22 @@ def test_sentence(
                 ["times 10", "divided by 10", "times 8", "divided by 8"],
             ),
         ),
+        # beside "None of these", the rules shown share times, which the sentence states though
+        # the table divides
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8_SWAPPED, (DIVIDE, 8), SENTENCE),
+            ((MULTIPLY, 10), (MULTIPLY, 9), (MULTIPLY, 8), "None of these"),
+            (
+                "Choose the number that completes the sentence.",
+                "The number of socks times ______ is equal to the number of packages.",
+                ["10", "9", "8", "None of these"],
+            ),
+        ),
     ],
 )
 def test_sentence_with_its_choices(
     data: InputOutputRuleQuestionData,
-    options: tuple[Rule, ...],
+    options: tuple[Rule | str, ...],
     expected: tuple[str, str, list[str]],
 ) -> None:
     """A sentence to complete has its instruction, the sentence with a blank, and its choices."""
@@ -146,9 +157,15 @@ def test_sentence_with_its_choices(
             "The sale price of each book is $9 less than the regular price, because the sale "
             "price minus 9 equals the regular price.",
         ),
+        # a written last choice, as it is
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), EXPLAINED),
+            "None of these",
+            "None of these",
+        ),
     ],
 )
-def test_statement(data: InputOutputRuleQuestionData, option: Rule, expected: str) -> None:
+def test_statement(data: InputOutputRuleQuestionData, option: Rule | str, expected: str) -> None:
     assert statement(data, option) == expected
 
 

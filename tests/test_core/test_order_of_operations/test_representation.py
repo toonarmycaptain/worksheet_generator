@@ -324,6 +324,9 @@ def test_circled(data: OrderOfOperationsQuestionData, choices: bool, expected: l
             ErrorChoice(3, (Pair(5, ADD, Decimal("1.2")),), Decimal("6.2")),
             "Step 3, because 5 + 1.2 = 6.2",
         ),
+        # a written last choice, as it is
+        (FIND_ERROR, "None of these", "None of these"),
+        (STATEMENT, "None of them have this value", "None of them have this value"),
     ],
 )
 def test_option(data: OrderOfOperationsQuestionData, option: Option, expected: str) -> None:

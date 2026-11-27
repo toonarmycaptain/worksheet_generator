@@ -127,6 +127,32 @@ CHOICES: list[PrimeCompositeQuestion] = [
 ]
 
 # Twelve counting questions with different answers, as a tiles sheet asks them
+# Ending in "All of these" or "None of these", right or wrong: three pairs a person wrote, three
+# students, and the key's pairs of composites when none is shown
+LAST_CHOICES: list[PrimeCompositeQuestion] = [
+    Question(
+        FactorPairQuestionData(132, ((4, 33), (6, 22)), "Seth", ((11, 12), (3, 44), (2, 66))),
+        MultipleChoice(((11, 12), (3, 44), (2, 66), "None of these"), frozenset({3})),
+    ),
+    Question(
+        FactorPairQuestionData(144, ((4, 36), (6, 24), (8, 18), (9, 16), (12, 12))),
+        MultipleChoice(((4, 36), (8, 18), (9, 16), "All of these"), frozenset({3})),
+    ),
+    Question(
+        CountQuestionData((51, 52, 53, 54, 55), COMPOSITE, 4),
+        MultipleChoice((3, 4, 5, "None of these"), frozenset({1})),
+    ),
+    Question(
+        MissingPrimeQuestionData("Jaylen", 30, 50, 43),
+        MultipleChoice((49, 43, 39, "None of these"), frozenset({1})),
+    ),
+    Question(
+        WhoseNumberQuestionData(
+            30, 40, (("Elly", 35), ("Ulysses", 39), ("Palmer", 33)), PRIME, "None of these"
+        ),
+        MultipleChoice(("Elly", "Ulysses", "Palmer", "None of these"), frozenset({3})),
+    ),
+]
 TILES: list[PrimeCompositeQuestion] = [
     Question(
         EachNumberQuestionData(
@@ -165,6 +191,14 @@ EXPECTED = GOLDENS / "prime_composite_worksheet_pdf_expecteds.txt"
         ("written", WRITTEN, None, False, "Prime and Composite Numbers", "Sheet A"),
         ("written_answer_key", WRITTEN, None, True, "Prime and Composite Numbers", "Sheet A"),
         ("choices_answer_key", CHOICES, None, True, "Prime and Composite Numbers", "Sheet A"),
+        (
+            "last_choices_answer_key",
+            LAST_CHOICES,
+            None,
+            True,
+            "Prime and Composite Numbers",
+            "Sheet A",
+        ),
         (
             "tiles_answer_key",
             TILES,

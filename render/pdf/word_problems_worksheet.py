@@ -279,7 +279,7 @@ def _response(question: WordProblemQuestion) -> Response:
     return Response.FREE_RESPONSE
 
 
-def _chooses_number(response: object) -> TypeIs[MultipleChoice[int]]:
+def _chooses_number(response: object) -> TypeIs[MultipleChoice[int | str]]:
     """Return whether ``response`` is an answer to choose from numbers."""
     return isinstance(response, MultipleChoice) and isinstance(response.options[0], int)
 
@@ -420,12 +420,14 @@ def _line_drop(representation: Representation, height: float) -> float:
     return DRAWING_GAP
 
 
-def _draw_number_choices(pdf: Canvas, options: Sequence[int], baseline: float) -> None:
-    """Draw the numbers to choose an answer from in a row on ``baseline``, each after its letter."""
+def _draw_number_choices(pdf: Canvas, options: Sequence[int | str], baseline: float) -> None:
+    """Draw the numbers to choose an answer from in a row on ``baseline``, each after its letter,
+    and any written last choice, such as "None of these"."""
     pdf.setFont(FONT, TEXT_SIZE)
     for index, option in enumerate(options):
         x = MARGIN + TEXT_INDENT + index * TEXT_WIDTH / NUMBER_CHOICE_COLUMNS
-        draw_text(pdf, x, baseline, f"{choice_label(index)} {option:,}", TEXT_SIZE)
+        shown = option if isinstance(option, str) else f"{option:,}"
+        draw_text(pdf, x, baseline, f"{choice_label(index)} {shown}", TEXT_SIZE)
 
 
 def _draw_labelled_line(pdf: Canvas, x: float, baseline: float, label: str, length: float) -> None:
@@ -504,14 +506,16 @@ def _one_step(
     return data
 
 
-def _draw_choices(pdf: Canvas, options: Sequence[str | TwoJumpLine], top: float) -> float:
+def _draw_choices(pdf: Canvas, options: Sequence[int | str | TwoJumpLine], top: float) -> float:
     """
     Draw the options to choose from, equations or number lines, ``CHOICE_COLUMNS`` to a row, each
-    after its letter, from ``top`` down, and return the bottom of the last row.
+    after its letter, from ``top`` down, and return the bottom of the last row. Number lines can
+    have a written last choice after them, such as "None of these".
     """
     lines = [option for option in options if isinstance(option, TwoJumpLine)]
-    if lines:  # a problem's options are all of one kind
-        return _draw_line_choices(pdf, lines, top)
+    if lines:  # a problem's options are all of one kind, but a written last choice
+        written = [option for option in options if isinstance(option, str)]
+        return _draw_line_choices(pdf, lines, written, top)
     pdf.setFont(FONT, TEXT_SIZE)
     first_baseline = top - CHOICE_DROP
     for index, option in enumerate(options):
@@ -523,12 +527,16 @@ def _draw_choices(pdf: Canvas, options: Sequence[str | TwoJumpLine], top: float)
     return first_baseline - last_row * CHOICE_ROW_HEIGHT - CHOICE_DESCENT
 
 
-def _draw_line_choices(pdf: Canvas, lines: Sequence[TwoJumpLine], top: float) -> float:
+def _draw_line_choices(
+    pdf: Canvas, lines: Sequence[TwoJumpLine], written: Sequence[str], top: float
+) -> float:
     """
     Draw the number lines to choose from, ``CHOICE_COLUMNS`` to a row, each with its letter level
-    with its line, from ``top`` down, and return the bottom of the last row.
+    with its line, then any ``written`` choices in their places, from ``top`` down, and return the
+    bottom of the last row.
     """
-    for index, line in enumerate(lines):
+    choices: list[TwoJumpLine | str] = [*lines, *written]
+    for index, line in enumerate(choices):
         row, column = divmod(index, CHOICE_COLUMNS)
         x = (
             MARGIN
@@ -536,10 +544,15 @@ def _draw_line_choices(pdf: Canvas, lines: Sequence[TwoJumpLine], top: float) ->
             + column * (LINE_CHOICE_LETTER_WIDTH + LINE_CHOICE_WIDTH + LINE_CHOICE_GAP)
         )
         row_top = top - row * LINE_CHOICE_ROW_HEIGHT
+        baseline = row_top - TWO_JUMP_LINE_DROP - 5
         pdf.setFont(BOLD_FONT, TEXT_SIZE)
-        pdf.drawString(x, row_top - TWO_JUMP_LINE_DROP - 5, choice_label(index))
-        draw_two_jump_line(pdf, x + LINE_CHOICE_LETTER_WIDTH, row_top, line, LINE_CHOICE_WIDTH)
-    last_row = (len(lines) - 1) // CHOICE_COLUMNS
+        pdf.drawString(x, baseline, choice_label(index))
+        if isinstance(line, str):
+            pdf.setFont(FONT, TEXT_SIZE)
+            pdf.drawString(x + LINE_CHOICE_LETTER_WIDTH, baseline, line)
+        else:
+            draw_two_jump_line(pdf, x + LINE_CHOICE_LETTER_WIDTH, row_top, line, LINE_CHOICE_WIDTH)
+    last_row = (len(lines) + len(written) - 1) // CHOICE_COLUMNS
     return top - last_row * LINE_CHOICE_ROW_HEIGHT - TWO_JUMP_LINE_HEIGHT
 
 

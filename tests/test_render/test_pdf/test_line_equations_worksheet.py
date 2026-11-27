@@ -32,6 +32,7 @@ from core.line_equations.data import (
     Stated,
     Statement,
 )
+from core.question import MultipleChoice
 from core.written_numbers import NumberStyle
 from tests.helpers import GOLDENS, pdf_text, read_sections, render_line_questions, reverse_shuffle
 
@@ -445,6 +446,38 @@ STATEMENTS = [
     ),
 ]
 
+# Ending in "None of these": graphs, right; tables down, wrong, and across, right; then a slope
+# and a statement, right, whose key shows the real answer
+LAST_CHOICES = [
+    (
+        GRAPH_AND_TABLE_CHOICES[0][0],
+        MultipleChoice((*GRAPH_AND_TABLE_CHOICES[0][1], "None of these"), frozenset({3})),
+    ),
+    (
+        GRAPH_AND_TABLE_CHOICES[1][0],
+        MultipleChoice(
+            (
+                Equation(Line(2, 1, -3), TABLE),
+                Equation(Line(2, -1, 3), TABLE),
+                Equation(Line(2, 1, 3), TABLE),
+                "None of these",
+            ),
+            frozenset({1}),
+        ),
+    ),
+    (
+        GRAPH_AND_TABLE_CHOICES[2][0],
+        MultipleChoice((*GRAPH_AND_TABLE_CHOICES[2][1], "None of these"), frozenset({3})),
+    ),
+    (
+        LineQuestionData(Line(3, 4, 8), STANDARD, SLOPE),
+        MultipleChoice(
+            (Fraction(-4, 3), Fraction(3, 4), Fraction(4, 3), "None of these"), frozenset({3})
+        ),
+    ),
+    (STATEMENTS[2][0], MultipleChoice((*STATEMENTS[2][1], "None of these"), frozenset({3}))),
+]
+
 # A tiles sheet of graphs and tables to find: the bank draws each on its own grid, or filled in
 GRAPHING_TILES = [
     (
@@ -569,6 +602,14 @@ EXPECTED = GOLDENS / "line_equations_worksheet_pdf_expecteds.txt"
         (
             "graph_and_table_choices_answer_key",
             GRAPH_AND_TABLE_CHOICES,
+            True,
+            None,
+            "Graphing Linear Equations",
+            "Sheet A",
+        ),
+        (
+            "last_choices_answer_key",
+            LAST_CHOICES,
             True,
             None,
             "Graphing Linear Equations",
