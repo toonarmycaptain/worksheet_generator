@@ -2,7 +2,14 @@
 
 import pytest
 
-from core.figures.attributes import FigureAttributes, FigureName, attributes, figure_name, is_clear
+from core.figures.attributes import (
+    FigureAttributes,
+    FigureName,
+    attributes,
+    figure_name,
+    is_clear,
+    is_regular,
+)
 from core.figures.flat import Curve, CurvedShape, Figure, LatticePolygon, RegularPolygon
 from core.figures.lattice import Corner, Lattice
 
@@ -127,3 +134,23 @@ def test_figure_name(figure: Figure, name: FigureName | None) -> None:
 def test_is_clear(corners: tuple[Corner, ...], lattice: Lattice, clear: bool) -> None:
     """A polygon is clear when nothing about it is nearly something it isn't."""
     assert is_clear(corners, lattice) is clear
+
+
+@pytest.mark.parametrize(
+    ("figure", "regular"),
+    [
+        (SQUARE, True),
+        (TURNED_SQUARE, True),
+        (LatticePolygon(((2, 0), (2, 2), (0, 2)), Lattice.TRIANGLE), True),
+        (HEXAGON, True),
+        (RegularPolygon(7), True),
+        (RECTANGLE, False),  # its angles the same, its sides not
+        (RHOMBUS, False),  # its sides the same, its angles not
+        (RIGHT_TRIANGLE, False),
+        (PLUS, False),  # its sides the same, with dents
+        (CurvedShape(Curve.CIRCLE), False),
+    ],
+)
+def test_is_regular(figure: Figure, regular: bool) -> None:
+    """A regular polygon's sides are all the same length and its angles all the same size."""
+    assert is_regular(figure) is regular

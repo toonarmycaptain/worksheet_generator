@@ -1,9 +1,11 @@
 """Tests for the pools of random flat figures and random poses."""
 
+from collections.abc import Callable
+
 import pytest
 
-from core.figures.attributes import FigureName, figure_name, is_clear
-from core.figures.flat import Curve, CurvedShape, LatticePolygon, Pose, RegularPolygon
+from core.figures.attributes import FigureName, figure_name, is_clear, is_regular
+from core.figures.flat import Curve, CurvedShape, Figure, LatticePolygon, Pose, RegularPolygon
 from core.figures.shapes import (
     CURVED_SHAPES,
     TURNS,
@@ -14,7 +16,7 @@ from core.figures.shapes import (
     random_polygon,
     random_pose,
 )
-from tests.helpers import LAST, choice_returns
+from tests.helpers import LAST, choice_indexes, choice_returns, random_returns
 
 
 @pytest.mark.parametrize(
@@ -81,6 +83,49 @@ def test_random_polygon(monkeypatch: pytest.MonkeyPatch) -> None:
     offered = choice_returns(monkeypatch, [RegularPolygon(9, 4)])
     assert random_polygon(9) == RegularPolygon(9, 4)
     assert offered == [polygons_with_sides(9)]
+
+
+REGULAR = {(True, False)}
+IRREGULAR = {(False, False), (False, True)}  # with dents and without
+
+
+@pytest.mark.parametrize(
+    ("pick", "drawn", "count", "kinds"),
+    [
+        (lambda: random_figure(FigureName.PENTAGON), [0.2], 78, IRREGULAR),
+        (lambda: random_figure(FigureName.PENTAGON), [0.3], 3, REGULAR),
+        (lambda: random_figure(FigureName.PENTAGON, 0.5), [0.3], 78, IRREGULAR),
+        (lambda: random_figure(FigureName.PENTAGON, 0.0), [0.0], 3, REGULAR),
+        (lambda: random_figure(FigureName.PENTAGON, dents=False), [0.2], 67, {(False, False)}),
+        (lambda: random_figure(FigureName.POLYGON), [0.1], 2, {(False, True)}),
+        # every heptagon without dents is regular: no chance drawn
+        (lambda: random_figure(FigureName.HEPTAGON, dents=False), [], 3, REGULAR),
+        # triangles and quadrilaterals aren't split
+        (lambda: random_figure(FigureName.TRIANGLE), [], 43, {(True, False), (False, False)}),
+        (lambda: random_polygon(8), [0.1], 47, IRREGULAR),
+        (lambda: random_polygon(8), [0.9], 3, REGULAR),
+        (lambda: random_polygon(8, dents=False), [0.1], 3, {(False, False)}),
+        (lambda: random_polygon(4), [], 198, {(True, False), *IRREGULAR}),
+        (lambda: random_polygon(4, dents=False), [], 189, {(True, False), (False, False)}),
+    ],
+)
+def test_regular_or_irregular(
+    monkeypatch: pytest.MonkeyPatch,
+    pick: Callable[[], Figure],
+    drawn: list[float],
+    count: int,
+    kinds: set[tuple[bool, bool]],
+) -> None:
+    """A polygon of 5 or more sides is picked irregular by chance, from the figures with dents
+    unless they're left out."""
+    random_returns(monkeypatch, drawn)
+    offered = choice_indexes(monkeypatch, [0])
+    pick()
+    assert len(offered[0]) == count
+    assert {
+        (is_regular(figure), isinstance(figure, LatticePolygon) and bool(figure.dents))
+        for figure in offered[0]
+    } == kinds
 
 
 def test_random_curved_shape(monkeypatch: pytest.MonkeyPatch) -> None:

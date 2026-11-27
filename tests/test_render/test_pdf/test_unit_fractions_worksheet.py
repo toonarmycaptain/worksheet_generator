@@ -343,7 +343,7 @@ def test_pdf_draws_the_expected_text(
     )
 
     # to regenerate, uncomment:
-    from tests.helpers import write_section
+    # from tests.helpers import write_section
+    # write_section(EXPECTED, case_name, actual)
 
-    write_section(EXPECTED, case_name, actual)
     assert actual == read_sections(EXPECTED).get(case_name)

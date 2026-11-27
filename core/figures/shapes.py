@@ -2,7 +2,7 @@
 Random flat figures for questions to show, by name or by how many sides they have, and random
 poses to turn them in.
 
-Each pick is one choice from a pool of figures built once, every one clear, so no figure is
+Each pick comes from a pool of figures built once, every one clear, so no figure is
 nearly something it isn't, and every polygon on the square lattice at least 2 steps across or
 down. Triangles and quadrilaterals without dents are every one with corners on a small grid;
 pentagons and hexagons without dents are every one on a smaller grid. Families add the rest:
@@ -10,7 +10,8 @@ rhombuses, figures with dents (darts, notched pentagons, L shapes, chevrons, arr
 shapes and pluses), houses, octagons with cut corners, figures on the triangle lattice
 (triangles with equal sides, rhombuses, parallelograms, trapezoids and hexagons made of them),
 regular polygons that aren't on a lattice, and curved shapes. A pool keeps one of each shape,
-turned or mirrored, since a pose turns and mirrors it.
+turned or mirrored, since a pose turns and mirrors it. A polygon of 5 or more sides is picked
+regular most of the time and irregular by chance, and a pick can leave out figures with dents.
 """
 
 import random
@@ -18,7 +19,7 @@ from collections.abc import Iterator, Sequence
 from functools import cache
 from itertools import combinations, product
 
-from core.figures.attributes import FigureName, figure_name, is_clear
+from core.figures.attributes import FigureName, figure_name, is_clear, is_regular
 from core.figures.flat import Curve, CurvedShape, Figure, LatticePolygon, Pose, RegularPolygon
 from core.figures.lattice import Lattice
 
@@ -27,18 +28,79 @@ SMALL_GRID = 4  # pentagons' and hexagons' corners: 0 to 3 across and down
 SIZES = (2, 3, 4)  # regular polygons' and curved shapes' sizes, in lattice steps
 MOST_SIDES = 12
 TURNS = tuple(range(0, 360, 15))  # a pose's turns, in degrees
+# A polygon with this many sides or more is regular, unless it's picked irregular
+REGULAR_FROM_SIDES = 5
+IRREGULAR_SHARE = 0.25  # how often such a polygon is picked irregular, when it can be either
 
 type _Points = tuple[tuple[int, int], ...]
 
 
-def random_figure(name: FigureName) -> Figure:
-    """Return a random figure called ``name``."""
-    return random.choice(figures_named(name))
+def random_figure(
+    name: FigureName, irregular_share: float = IRREGULAR_SHARE, dents: bool = True
+) -> Figure:
+    """
+    Return a random figure called ``name``, never one with a dent unless ``dents``. A polygon
+    named by its sides, a pentagon or more, is irregular ``irregular_share`` of the time and
+    regular the rest, when its pool has both.
+
+    Raises ``IndexError`` for a name no figure without a dent has, when ``dents`` is False.
+    """
+    pool = figures_named(name) if dents else _without_dents(figures_named(name))
+    if name in _NAMED_BY_SIDES:
+        return _regular_or_not(pool, irregular_share)
+    return random.choice(pool)
 
 
-def random_polygon(sides: int) -> Figure:
-    """Return a random polygon with ``sides`` sides, 3 to 12."""
-    return random.choice(polygons_with_sides(sides))
+def random_polygon(
+    sides: int, irregular_share: float = IRREGULAR_SHARE, dents: bool = True
+) -> Figure:
+    """
+    Return a random polygon with ``sides`` sides, 3 to 12, never one with a dent unless
+    ``dents``. One with ``REGULAR_FROM_SIDES`` or more is irregular ``irregular_share`` of the
+    time and regular the rest, when its pool has both.
+    """
+    pool = polygons_with_sides(sides) if dents else _without_dents(polygons_with_sides(sides))
+    if sides >= REGULAR_FROM_SIDES:
+        return _regular_or_not(pool, irregular_share)
+    return random.choice(pool)
+
+
+# Names given by how many sides a polygon has, of REGULAR_FROM_SIDES or more
+_NAMED_BY_SIDES = frozenset(
+    {
+        FigureName.PENTAGON,
+        FigureName.HEXAGON,
+        FigureName.HEPTAGON,
+        FigureName.OCTAGON,
+        FigureName.POLYGON,
+    }
+)
+
+
+def _regular_or_not(pool: tuple[Figure, ...], irregular_share: float) -> Figure:
+    """Return a random figure from ``pool``: an irregular one ``irregular_share`` of the time and
+    a regular one the rest, or any one when the pool has only one kind."""
+    regular, irregular = _split_regular(pool)
+    if regular and irregular:
+        return random.choice(irregular if random.random() < irregular_share else regular)
+    return random.choice(pool)
+
+
+@cache
+def _without_dents(pool: tuple[Figure, ...]) -> tuple[Figure, ...]:
+    """Return ``pool``'s figures that have no dents."""
+    return tuple(
+        figure for figure in pool if not (isinstance(figure, LatticePolygon) and figure.dents)
+    )
+
+
+@cache
+def _split_regular(pool: tuple[Figure, ...]) -> tuple[tuple[Figure, ...], tuple[Figure, ...]]:
+    """Return ``pool``'s regular polygons, then the rest."""
+    return (
+        tuple(figure for figure in pool if is_regular(figure)),
+        tuple(figure for figure in pool if not is_regular(figure)),
+    )
 
 
 def random_curved_shape() -> CurvedShape:
