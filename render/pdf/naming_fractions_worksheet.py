@@ -20,11 +20,11 @@ from typing import BinaryIO, assert_never
 from reportlab.pdfgen.canvas import Canvas
 
 from core.drawn_objects import DrawnObject
+from core.figures.lattice import Lattice
 from core.fraction_models.area_models import (
     AreaModel,
     CutShape,
     Grid,
-    Lattice,
     RadialPartition,
     Rectangle,
     SlicedCircle,

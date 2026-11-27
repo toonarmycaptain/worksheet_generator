@@ -6,6 +6,7 @@ from fractions import Fraction
 import pytest
 
 from core.drawn_objects import DrawnObject
+from core.figures.lattice import Lattice
 from core.fraction_models.area_models import (
     EQUILATERAL_TRIANGLE,
     HALF_HEXAGON,
@@ -18,7 +19,6 @@ from core.fraction_models.area_models import (
     CutShape,
     FractionWall,
     Grid,
-    Lattice,
     Polygon,
     RadialPartition,
     Rectangle,

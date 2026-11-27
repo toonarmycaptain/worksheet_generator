@@ -10,11 +10,10 @@ parts, such as a pizza cut into slices.
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from enum import StrEnum
 from fractions import Fraction
-from itertools import pairwise
 
 from core.drawn_objects import DrawnObject
+from core.figures.lattice import Corner, Lattice, area, cross, crossing, signed_area
 from core.written_numbers import UnreducedFraction
 
 
@@ -301,45 +300,6 @@ class TriangleGrid:
         return True
 
 
-class Lattice(StrEnum):
-    """How a cut shape's corners are measured. Values are stable identifiers for the API and
-    storage."""
-
-    SQUARE = "square"  # across, and down at a right angle
-    # across, and down a line 60 degrees from across, so whole numbers make triangles with equal
-    # sides: rhombuses, hexagons and trapezoids made of them have corners at whole numbers
-    TRIANGLE = "triangle"
-
-
-# A corner: how far across from the left, and how far down from the top, on a lattice
-type Corner = tuple[Fraction | int, Fraction | int]
-
-
-def _cross(origin: Corner, first: Corner, second: Corner) -> Fraction:
-    """Return the cross product of the lines from ``origin`` to ``first`` and to ``second``:
-    positive, negative or 0 as ``second`` is to one side of the first line, the other, or on it."""
-    (x, y), (x1, y1), (x2, y2) = origin, first, second
-    return Fraction(x1 - x) * Fraction(y2 - y) - Fraction(y1 - y) * Fraction(x2 - x)
-
-
-def _signed_area(corners: Sequence[Corner]) -> Fraction:
-    """Return the area inside ``corners``, in order round a shape: positive one way round,
-    negative the other."""
-    origin = corners[0]
-    return (
-        sum(
-            (_cross(origin, first, second) for first, second in pairwise(corners[1:])),
-            Fraction(0),
-        )
-        / 2
-    )
-
-
-def _area(corners: Sequence[Corner]) -> Fraction:
-    """Return the area inside ``corners``, in order round a piece, either way round."""
-    return abs(_signed_area(corners))
-
-
 @dataclass(frozen=True)
 class Polygon:
     """
@@ -353,11 +313,11 @@ class Polygon:
     lattice: Lattice = Lattice.SQUARE
 
     def __post_init__(self) -> None:
-        if len(self.corners) < 3 or _signed_area(self.corners) == 0:
+        if len(self.corners) < 3 or signed_area(self.corners) == 0:
             raise ValueError(
                 f"An outline needs 3 or more corners round some area, not {self.corners}."
             )
-        way = _signed_area(self.corners) > 0
+        way = signed_area(self.corners) > 0
         turns = zip(
             self.corners,
             (*self.corners[1:], *self.corners[:1]),
@@ -365,17 +325,17 @@ class Polygon:
             strict=True,
         )
         if any(
-            _cross(first, second, third) != 0 and (_cross(first, second, third) > 0) != way
+            cross(first, second, third) != 0 and (cross(first, second, third) > 0) != way
             for first, second, third in turns
         ):
             raise ValueError(f"An outline has no dents, unlike {self.corners}.")
 
     def holds(self, corner: Corner) -> bool:
         """Whether ``corner`` is inside the outline or on its edge."""
-        way = _signed_area(self.corners) > 0
+        way = signed_area(self.corners) > 0
         sides = zip(self.corners, (*self.corners[1:], self.corners[0]), strict=True)
         return all(
-            _cross(start, end, corner) == 0 or (_cross(start, end, corner) > 0) == way
+            cross(start, end, corner) == 0 or (cross(start, end, corner) > 0) == way
             for start, end in sides
         )
 
@@ -418,11 +378,11 @@ class CutShape:
 
     def __post_init__(self) -> None:
         for piece in self.pieces:
-            if len(piece) < 3 or _area(piece) == 0:
+            if len(piece) < 3 or area(piece) == 0:
                 raise ValueError(f"A piece needs 3 or more corners round some area, not {piece}.")
             if not all(self.outline.holds(corner) for corner in piece):
                 raise ValueError(f"A piece's corners are in the outline, unlike {piece}'s.")
-        if sum(_area(piece) for piece in self.pieces) != _area(self.outline.corners):
+        if sum(area(piece) for piece in self.pieces) != area(self.outline.corners):
             raise ValueError("The pieces' areas add up to more or less than the outline's.")
 
     @property
@@ -433,8 +393,8 @@ class CutShape:
     @property
     def sizes(self) -> tuple[Fraction, ...]:
         """Each piece's share of the whole, in order."""
-        whole = _area(self.outline.corners)
-        return tuple(_area(piece) / whole for piece in self.pieces)
+        whole = area(self.outline.corners)
+        return tuple(area(piece) / whole for piece in self.pieces)
 
     @property
     def equal_parts(self) -> bool:
@@ -493,24 +453,12 @@ def quartered_by_diagonals(outline: Polygon) -> CutShape:
     Raises ``ValueError`` for a shape without 4 corners.
     """
     first, second, third, fourth = _four_corners(outline)
-    meet = _crossing(first, third, second, fourth)
+    meet = crossing(first, third, second, fourth)
     corners = (first, second, third, fourth)
     return CutShape(
         outline,
         tuple((corners[index], corners[(index + 1) % 4], meet) for index in range(4)),
     )
-
-
-def _crossing(start: Corner, end: Corner, other_start: Corner, other_end: Corner) -> Corner:
-    """Return where the line from ``start`` to ``end`` crosses the one from ``other_start`` to
-    ``other_end``."""
-    (x, y), (x2, y2), (u, v), (u2, v2) = start, end, other_start, other_end
-    run, rise = Fraction(x2 - x), Fraction(y2 - y)
-    other_run, other_rise = Fraction(u2 - u), Fraction(v2 - v)
-    along = (Fraction(u - x) * other_rise - Fraction(v - y) * other_run) / (
-        run * other_rise - rise * other_run
-    )
-    return x + along * run, y + along * rise
 
 
 def striped(outline: Polygon, count: int, side: int = 0) -> CutShape:
@@ -528,10 +476,10 @@ def striped(outline: Polygon, count: int, side: int = 0) -> CutShape:
             f"Stripes need a count of 1 or more and a side of the outline, not {count} and {side}."
         )
     start, end = corners[side], corners[(side + 1) % len(corners)]
-    way = 1 if _signed_area(corners) > 0 else -1
+    way = 1 if signed_area(corners) > 0 else -1
 
     def height(corner: Corner) -> Fraction:  # how far from the side, in its own units
-        return way * _cross(start, end, corner)
+        return way * cross(start, end, corner)
 
     top = max(height(corner) for corner in corners)
     pieces = []

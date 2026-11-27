@@ -404,7 +404,7 @@ def test_naming_fractions_tile_question(
         (RadialPartition(RegularPolygon(5), equal_sizes(5)), "pentagon"),
         (RadialPartition(RegularPolygon(6, on_corner=True), equal_sizes(6)), "hexagon"),
         (RadialPartition(RegularPolygon(8), equal_sizes(8)), "octagon"),
-        (RadialPartition(RegularPolygon(7), equal_sizes(7)), "figure"),
+        (RadialPartition(RegularPolygon(9), equal_sizes(9)), "figure"),
         (RadialPartition(ConcaveOctagon(), equal_sizes(8)), "figure"),
         (halved_by_diagonal(RHOMBUS), "rhombus"),
         (quartered_by_diagonals(PARALLELOGRAM), "parallelogram"),

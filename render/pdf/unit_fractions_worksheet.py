@@ -25,11 +25,11 @@ from typing import BinaryIO
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
+from core.figures.lattice import Lattice
 from core.fraction_models.area_models import (
     AreaModel,
     CutShape,
     Grid,
-    Lattice,
     RadialPartition,
     Rectangle,
     Strip,

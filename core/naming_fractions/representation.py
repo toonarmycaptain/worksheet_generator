@@ -6,6 +6,8 @@ the names of the wholes its pictures show, and on a self-check tiles sheet, its 
 from typing import assert_never
 
 from core.drawn_objects import OBJECT_NAMES
+from core.figures.attributes import POLYGON_NAMES
+from core.figures.lattice import Lattice
 from core.fraction_models.area_models import (
     HALF_HEXAGON,
     PARALLELOGRAM,
@@ -16,7 +18,6 @@ from core.fraction_models.area_models import (
     ConcaveOctagon,
     CutShape,
     Grid,
-    Lattice,
     RadialPartition,
     Rectangle,
     RegularPolygon,
@@ -58,8 +59,6 @@ REPRESENTATION_NAMES = {
 }
 CIRCLE_SHARE = "Circle each person's share."  # under a written sharing story's picture
 NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
-# The names of regular polygons, by their sides
-POLYGON_NAMES = {3: "triangle", 4: "square", 5: "pentagon", 6: "hexagon", 8: "octagon"}
 
 # A naming fractions question's answer as a tiles bank shows it: written, or a picture
 type TileAnswer = Pieces | Picture
@@ -178,6 +177,8 @@ def whole_name(split: Split) -> str:
                 case Rectangle():
                     return "rectangle"
                 case RegularPolygon():
+                    if outline.sides == 4:
+                        return "square"
                     return POLYGON_NAMES.get(outline.sides, "figure")
                 case ConcaveOctagon():
                     return "figure"
