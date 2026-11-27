@@ -25,7 +25,7 @@ from core.basic_operations.data import (
     Unknown,
 )
 from core.placevalue.representation import place_value_terms
-from core.question import BLANK, FreeResponse, MultipleChoice, Question, multiple_choice
+from core.question import BLANK, FreeResponse, MultipleChoice, Question, with_every
 from core.self_check_tiles import TileQuestion
 
 SYMBOLS = {
@@ -320,10 +320,12 @@ class TwoStepStripDiagram:
 
 # A word problem or equation as presented: its strip diagram chosen from lettered strips
 type StripChoiceQuestion = Question[
-    BasicOperationQuestionData, MultipleChoice[StripDiagram | EqualStripDiagram]
+    BasicOperationQuestionData, MultipleChoice[StripDiagram | EqualStripDiagram | str]
 ]
 # A two-step word problem or equation as presented: its strip diagram chosen from lettered strips
-type TwoStepStripChoiceQuestion = Question[TwoStepQuestionData, MultipleChoice[TwoStepStripDiagram]]
+type TwoStepStripChoiceQuestion = Question[
+    TwoStepQuestionData, MultipleChoice[TwoStepStripDiagram | str]
+]
 
 
 def strip_diagram(data: BasicOperationQuestionData) -> StripDiagram | EqualStripDiagram:
@@ -348,7 +350,7 @@ def two_step_strip(data: TwoStepQuestionData) -> TwoStepStripDiagram:
     return strip
 
 
-def two_step_strip_choices(data: TwoStepQuestionData) -> MultipleChoice[TwoStepStripDiagram]:
+def two_step_strip_choices(data: TwoStepQuestionData) -> MultipleChoice[TwoStepStripDiagram | str]:
     """
     Return the strip diagrams to choose from for a two-step question: its own, and three wrong
     choices.
@@ -363,7 +365,7 @@ def two_step_strip_choices(data: TwoStepQuestionData) -> MultipleChoice[TwoStepS
     a sheet of these choices leaves them out.
     """
     strip, wrong = _two_step_strips(data)
-    return multiple_choice((strip,), wrong)
+    return with_every(strip, wrong)
 
 
 def _two_step_strips(
@@ -421,7 +423,7 @@ def _two_step_strips(
 
 def strip_choices(
     data: BasicOperationQuestionData,
-) -> MultipleChoice[StripDiagram | EqualStripDiagram]:
+) -> MultipleChoice[StripDiagram | EqualStripDiagram | str]:
     """
     Return the strip diagrams to choose from for a question: its own, and as the wrong choices
     the strips of the other three operations on its numbers. So an addition's wrong choices
@@ -435,7 +437,7 @@ def strip_choices(
         for operation in Operation
         if operation is not data.operation
     )
-    return multiple_choice((strip_diagram(data),), wrong)
+    return with_every(strip_diagram(data), wrong)
 
 
 def _operation_strip(
@@ -493,7 +495,7 @@ type EquationChoiceQuestion = Question[BasicOperationQuestionData, MultipleChoic
 type TwoStepEquationChoiceQuestion = Question[TwoStepQuestionData, MultipleChoice[str]]
 # A word problem as presented, with one step or two: its answer chosen from lettered numbers
 type NumberChoiceQuestion = Question[
-    BasicOperationQuestionData | TwoStepQuestionData, MultipleChoice[int]
+    BasicOperationQuestionData | TwoStepQuestionData, MultipleChoice[int | str]
 ]
 # A word problem as presented: answered in writing, with one step or two, or its equation, with
 # one step or two, or number line chosen, or its answer chosen from numbers
@@ -509,7 +511,7 @@ type WordProblemQuestion = (
 
 def number_choices(
     data: BasicOperationQuestionData | TwoStepQuestionData, operations: Collection[Operation]
-) -> MultipleChoice[int]:
+) -> MultipleChoice[int | str]:
     """
     Return the numbers to choose a word problem's answer from, on a sheet of ``operations``: its
     answer and three wrong numbers, each what a mistake in working it out comes to, as
@@ -527,7 +529,7 @@ def number_choices(
     candidates = random.choice([lists for kinds_used, lists in sets if kinds_used == most])
     wrong = _distinct_pick([random.sample(each, len(each)) for each in candidates])
     assert wrong is not None  # each of ``sets`` has a pick
-    return multiple_choice((data.answer,), wrong)
+    return with_every(data.answer, wrong)
 
 
 def _wrong_number_sets(kinds: dict[str, set[int]]) -> list[tuple[int, list[list[int]]]]:
@@ -739,12 +741,18 @@ def equation_choices(
     operations, the other three on its numbers (47 - 25, 47 x 25 and 47 ÷ 25, each = □) are one
     more set to draw from.
 
+    The other equations of its fact family whose □ works out the same (25 + 47 = □,
+    □ - 47 = 25 and □ - 25 = 47), as ``_related_equations`` gives them, are right too, so they
+    can join it before "All of these".
+
     Raises ``ValueError`` if no set is fair.
     """
     right, wrong = _chosen_set(data, operations)
-    return multiple_choice(
-        (_equation_text(right, BLANK),),
+    related = _related_equations(right)
+    return with_every(
+        _equation_text(right, BLANK),
         tuple(_equation_text(equation, BLANK) for equation in wrong),
+        tuple(_equation_text(each, BLANK) for each in random.sample(related, len(related))),
     )
 
 
@@ -820,6 +828,52 @@ def _equation_text(equation: _Equation, letter: str) -> str:
     return f"{_term_text(equation.left, letter)} = {_term_text(equation.right, letter)}"
 
 
+def _related_equations(right: _Equation) -> list[_Equation]:
+    """
+    Return the other equations of a one-step equation's fact family whose letter works out the
+    same: 47 + 25 = □ has 25 + 47 = □, □ - 47 = 25 and □ - 25 = 47; 47 - 25 = □ has
+    47 - □ = 25, □ + 25 = 47 and 25 + □ = 47; multiplication and division alike. None for two
+    steps, and none that is the equation itself (2 + 2 = □ turned round), divides by 0, or leaves
+    the letter any number (0 ÷ □ = 0); none twice, as 2 + 2 = □ gives □ - 2 = 2 both ways.
+    """
+    joined = right.left
+    if not isinstance(joined, _Joined):
+        return []
+    first, second = joined.left, joined.right
+    if not (isinstance(first, int) and isinstance(second, int)):
+        return []
+    letter = _LETTER
+    match joined.sign:
+        case Operation.ADD:
+            found = [
+                _Equation(_Joined(Operation.ADD, second, first), letter),
+                _Equation(_Joined(Operation.SUBTRACT, letter, first), second),
+                _Equation(_Joined(Operation.SUBTRACT, letter, second), first),
+            ]
+        case Operation.SUBTRACT:
+            found = [
+                _Equation(_Joined(Operation.SUBTRACT, first, letter), second),
+                _Equation(_Joined(Operation.ADD, letter, second), first),
+                _Equation(_Joined(Operation.ADD, second, letter), first),
+            ]
+        case Operation.MULTIPLY:
+            found = [_Equation(_Joined(Operation.MULTIPLY, second, first), letter)]
+            if first:
+                found.append(_Equation(_Joined(Operation.DIVIDE, letter, first), second))
+            if second:
+                found.append(_Equation(_Joined(Operation.DIVIDE, letter, second), first))
+        case Operation.DIVIDE:
+            found = [
+                _Equation(_Joined(Operation.MULTIPLY, letter, second), first),
+                _Equation(_Joined(Operation.MULTIPLY, second, letter), first),
+            ]
+            if first:
+                found.append(_Equation(_Joined(Operation.DIVIDE, first, letter), first // second))
+        case _:
+            assert_never(joined.sign)
+    return [equation for equation in dict.fromkeys(found) if equation != right]
+
+
 def two_step_equation_choices(
     data: TwoStepQuestionData, unknown: str, operations: Collection[Operation]
 ) -> MultipleChoice[str]:
@@ -855,8 +909,8 @@ def two_step_equation_choices(
     Raises ``ValueError`` if no set is fair.
     """
     right, wrong = _chosen_set(data, operations)
-    return multiple_choice(
-        (_equation_text(right, unknown),),
+    return with_every(
+        _equation_text(right, unknown),
         tuple(_equation_text(equation, unknown) for equation in wrong),
     )
 
@@ -1479,13 +1533,15 @@ class TwoJumpLine:
 
 
 # A word problem as presented: its number line chosen from lettered number lines
-type NumberLineChoiceQuestion = Question[BasicOperationQuestionData, MultipleChoice[TwoJumpLine]]
+type NumberLineChoiceQuestion = Question[
+    BasicOperationQuestionData, MultipleChoice[TwoJumpLine | str]
+]
 
 # A wrong landing's distance from the answer, a ten miscounted, where the numbers leave room for it
 _LANDING_STEP = 10
 
 
-def number_line_choices(data: BasicOperationQuestionData) -> MultipleChoice[TwoJumpLine]:
+def number_line_choices(data: BasicOperationQuestionData) -> MultipleChoice[TwoJumpLine | str]:
     """
     Return the number lines to choose from for an addition or subtraction: its own, which jumps
     its first number and then its second, and three wrong lines, each with one mistake:
@@ -1527,7 +1583,7 @@ def number_line_choices(data: BasicOperationQuestionData) -> MultipleChoice[TwoJ
     lines = [right, wrong_way]
     lines.append(_first_new([*landings, pointing_back], lines))
     lines.append(_first_new(clear + misread, lines))
-    return multiple_choice((right,), tuple(lines[1:]))
+    return with_every(right, tuple(lines[1:]))
 
 
 def _landing_step(data: BasicOperationQuestionData) -> int:

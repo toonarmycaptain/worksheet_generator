@@ -88,6 +88,9 @@ class Improper:
     value: Fraction
 
 
+# A does-NOT question's last choices, said outright, since "None of these" would be a double
+# negative there: right when every expression shown has the value, or when none has it
+ALL_HAVE, NONE_HAVE = "All of them have this value", "None of them have this value"
 # A value as an option: written as a value is, or an improper fraction
 type ValueOption = NumberValue | Improper
 
@@ -289,16 +292,23 @@ class FindErrorQuestionData(QuestionData[ErrorChoice]):
 
 
 # Each kind of question as presented. The tile forms are always written.
-type ValueQuestion = Question[ValueQuestionData, FreeResponse | MultipleChoice[ValueOption]]
-type NextStepQuestion = Question[NextStepQuestionData, FreeResponse | MultipleChoice[Expression]]
-type HasValueQuestion = Question[HasValueQuestionData, FreeResponse | MultipleChoice[Expression]]
+# A multiple-choice question can end in a written choice, such as "None of these".
+type ValueQuestion = Question[ValueQuestionData, FreeResponse | MultipleChoice[ValueOption | str]]
+type NextStepQuestion = Question[
+    NextStepQuestionData, FreeResponse | MultipleChoice[Expression | str]
+]
+type HasValueQuestion = Question[
+    HasValueQuestionData, FreeResponse | MultipleChoice[Expression | str]
+]
 type FirstOperationQuestion = Question[
-    FirstOperationQuestionData, FreeResponse | MultipleChoice[FirstChoice]
+    FirstOperationQuestionData, FreeResponse | MultipleChoice[FirstChoice | str]
 ]
 type ParenthesesQuestion = Question[
-    ParenthesesQuestionData, FreeResponse | MultipleChoice[Statement]
+    ParenthesesQuestionData, FreeResponse | MultipleChoice[Statement | str]
 ]
-type FindErrorQuestion = Question[FindErrorQuestionData, FreeResponse | MultipleChoice[ErrorChoice]]
+type FindErrorQuestion = Question[
+    FindErrorQuestionData, FreeResponse | MultipleChoice[ErrorChoice | str]
+]
 type StepBlankQuestion = Question[StepBlankQuestionData, FreeResponse]
 type ValueCountQuestion = Question[ValueCountQuestionData, FreeResponse]
 type FirstResultQuestion = Question[FirstResultQuestionData, FreeResponse]

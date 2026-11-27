@@ -3,8 +3,9 @@ Tests for the word problems worksheet PDFs, rendered from hand-built questions.
 
 The question generator is not used. Questions are built by hand, with their wording, and have no
 wrong answers, except on multiple choice sheets, whose choices are those of ``equation_choices``
-or ``number_line_choices``. ``reverse_shuffle`` fixes their order by reversing them, and
-``choose_last`` makes each wrong landing try below the answer first.
+or ``number_line_choices``. ``reverse_shuffle`` fixes their order by reversing them,
+``choose_last`` makes each wrong landing try below the answer first, and ``random`` returning
+0.99 leaves out "None of these"; returning a case's ``drawn`` in turn adds it.
 
 Each case's output is stored as text decoded from the PDF, in one file with a section per case:
 ``goldens/word_problems_worksheet_pdf_expecteds.txt``. The text includes the instruction, the
@@ -29,6 +30,8 @@ from tests.helpers import (
     GOLDENS,
     choose_last,
     pdf_text,
+    random_always_returns,
+    random_returns,
     read_sections,
     render_word_problems,
     reverse_shuffle,
@@ -329,6 +332,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
         "answer_key",
         "title",
         "label",
+        "drawn",
     ),
     [
         (
@@ -343,6 +347,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "add_and_subtract_no_hints_answer_key",
@@ -356,6 +361,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "splits_at_their_limits",
@@ -369,6 +375,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "five_problems",
@@ -382,6 +389,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "multiply_and_divide",
@@ -395,6 +403,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "groups_at_their_limits",
@@ -408,6 +417,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             TITLE,
             "Sheet A",
+            0.99,
         ),
         # the key has each operation's equation
         (
@@ -422,6 +432,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             TITLE,
             "Sheet A",
+            0.99,
         ),
         # no answer lines, and the bank and pattern on a page of their own; the key has letters
         (
@@ -436,6 +447,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "other_title_and_label",
@@ -449,6 +461,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             "Story Problems",
             "Day 2",
+            0.99,
         ),
         # Text only: a box to show the work in, and no hints even with hints on. The key has
         # each operation's equation.
@@ -464,6 +477,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             TEXT_ONLY_TITLE,
             "Sheet A",
+            0.99,
         ),
         # four boxed problems of two lines each fill the first page, so the fifth starts a second
         (
@@ -478,6 +492,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             TEXT_ONLY_TITLE,
             "Sheet A",
+            0.99,
         ),
         # tiles: the boxes stay, and only the answer lines go
         (
@@ -492,6 +507,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             TEXT_ONLY_TITLE,
             "Sheet A",
+            0.99,
         ),
         # Without the work boxes, each answer line follows its problem's wording, and the
         # instruction doesn't mention a box.
@@ -507,6 +523,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             TEXT_ONLY_TITLE,
             "Sheet A",
+            0.99,
         ),
         # without the boxes, all five problems fit on the first page
         (
@@ -521,6 +538,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             TEXT_ONLY_TITLE,
             "Sheet A",
+            0.99,
         ),
         # tiles without the boxes: only the wording, then the bank and pattern
         (
@@ -535,6 +553,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             TEXT_ONLY_TITLE,
             "Sheet A",
+            0.99,
         ),
         # Number lines: jumps with a box under each landing, the last captioned "answer", so no
         # answer lines. The key has each equation, without the landings.
@@ -550,6 +569,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             NUMBER_LINE_TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "number_line_jumps_no_hints_answer_key",
@@ -563,6 +583,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             NUMBER_LINE_TITLE,
             "Sheet A",
+            0.99,
         ),
         # four number lines of two lines each fill the first page, so the fifth starts a second
         (
@@ -577,6 +598,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             NUMBER_LINE_TITLE,
             "Sheet A",
+            0.99,
         ),
         # tiles: the number lines are drawn as they are, followed by the bank and pattern
         (
@@ -591,6 +613,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             NUMBER_LINE_TITLE,
             "Sheet A",
+            0.99,
         ),
         # Base-ten blocks: the key under the instruction, "+" beside an addition's second
         # number, and a note beside a subtraction's blocks saying what to cross out
@@ -606,6 +629,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             BLOCKS_TITLE,
             "Sheet A",
+            0.99,
         ),
         # without the hints, the note goes too
         (
@@ -620,6 +644,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             BLOCKS_TITLE,
             "Sheet A",
+            0.99,
         ),
         # grey blocks, in the key too
         (
@@ -634,6 +659,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             BLOCKS_TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "blocks_at_their_limits",
@@ -647,6 +673,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             BLOCKS_TITLE,
             "Sheet A",
+            0.99,
         ),
         # two additions fill the first page, under the key, and two more each later page
         (
@@ -661,6 +688,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             BLOCKS_TITLE,
             "Sheet A",
+            0.99,
         ),
         # tiles: no answer lines, then the bank and pattern
         (
@@ -675,6 +703,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             BLOCKS_TITLE,
             "Sheet A",
+            0.99,
         ),
         # Equation multiple choice: each problem's four equations in rows of two, with no hint
         # even with hints on, and no box or answer line even with boxes on. The instruction's □
@@ -691,6 +720,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             EQUATION_CHOICE_TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "equation_choice_seven_problems",
@@ -704,6 +734,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             EQUATION_CHOICE_TITLE,
             "Sheet A",
+            0.99,
         ),
         # Equations, written: an equation line, then the answer line, with no hint. The key has
         # each equation solved.
@@ -719,6 +750,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             EQUATION_TITLE,
             "Sheet A",
+            0.99,
         ),
         # five fill the first page, so the sixth starts a second
         (
@@ -733,6 +765,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             EQUATION_TITLE,
             "Sheet A",
+            0.99,
         ),
         # tiles: the equation lines stay, the answer lines go, then the bank and pattern
         (
@@ -747,6 +780,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             EQUATION_TITLE,
             "Sheet A",
+            0.99,
         ),
         # Number line multiple choice: each problem's four lines from 0 in rows of two, with no
         # hint even with hints on. Each line's ticks are 0, its first landing and its end, in
@@ -765,6 +799,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             NUMBER_LINE_CHOICE_TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "number_line_choice_at_their_limits",
@@ -778,6 +813,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             NUMBER_LINE_CHOICE_TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "number_line_choice_seven_problems",
@@ -791,6 +827,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             NUMBER_LINE_CHOICE_TITLE,
             "Sheet A",
+            0.99,
         ),
         # Two steps with strip diagrams: one bar each, with its whole in a box over its parts,
         # and each shape's hint. The key has each step.
@@ -806,6 +843,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             TITLE,
             "Sheet A",
+            0.99,
         ),
         (
             "two_steps_strip_at_their_limits",
@@ -819,6 +857,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             TITLE,
             "Sheet A",
+            0.99,
         ),
         # text only: a box to show the work in, and the bank and pattern; the key has each step
         # and its letter
@@ -834,6 +873,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             TEXT_ONLY_TITLE,
             "Sheet A",
+            0.99,
         ),
         # Equations: written, an equation line under each problem, and the key has each step.
         (
@@ -848,6 +888,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             EQUATION_TITLE,
             "Sheet A",
+            0.99,
         ),
         # To choose from, in rows of two, with the letter instruction, each problem's letter
         # from its question (m for marbles), and no hint. With all four operations ticked the
@@ -864,6 +905,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             EQUATION_CHOICE_TITLE,
             "Sheet A",
+            0.99,
         ),
         # The widest equations, (999 - 879) ÷ 6 = b. With +, - and ÷ ticked, 1 - 2 and 1 ÷ 2 are
         # ruled out at a glance and moving the brackets gives the answer, so every choice has
@@ -880,6 +922,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             False,
             EQUATION_CHOICE_TITLE,
             "Sheet A",
+            0.99,
         ),
         # A mixed sheet: each problem its own representation, written or chosen. The instruction
         # has a line for each representation and way of answering, in Representation's order,
@@ -904,6 +947,7 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             TEXT_ONLY_TITLE,
             "Sheet A",
+            0.99,
         ),
         # Answers chosen from numbers, a row of four under each problem's representation, hints
         # kept: blocks, a number line, a strip, an equation with no line to write it on, and two
@@ -939,6 +983,23 @@ EXPECTED = GOLDENS / "word_problems_worksheet_pdf_expecteds.txt"
             True,
             TEXT_ONLY_TITLE,
             "Sheet A",
+            0.99,
+        ),
+        # the number lines ending in "None of these": right, then wrong beside the first two
+        # wrong number lines, its letter in the key
+        (
+            "number_line_last_choices_answer_key",
+            ADD_AND_SUBTRACT[:2],
+            Representation.NUMBER_LINE,
+            True,
+            True,
+            False,
+            True,
+            None,
+            True,
+            NUMBER_LINE_CHOICE_TITLE,
+            "Sheet A",
+            [0.0, 0.0, 0.0, 0.99],
         ),
     ],
 )
@@ -954,6 +1015,7 @@ def test_pdf_draws_the_expected_text(
     answer_key: bool,
     title: str,
     label: str,
+    drawn: float | list[float],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
@@ -965,6 +1027,10 @@ def test_pdf_draws_the_expected_text(
     bank and pattern, the answer key, the page breaks, and the title and label.
     """
     reverse_shuffle(monkeypatch)
+    if isinstance(drawn, list):
+        random_returns(monkeypatch, drawn)
+    else:
+        random_always_returns(monkeypatch, drawn)
     choose_last(monkeypatch)
     sample_first(monkeypatch)
     actual = pdf_text(

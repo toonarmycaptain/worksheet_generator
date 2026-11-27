@@ -21,7 +21,14 @@ from core.placevalue.generator import (
 from core.placevalue.representation import WRITTEN_FORMS
 from core.question import FreeResponse, MultipleChoice
 from tests.data import EXPANDED, EXPANDED_NOTATION, STANDARD, UNIT, WORD
-from tests.helpers import randint_returns, randint_returns_low, reverse_shuffle, sample_first
+from tests.helpers import (
+    marked_last,
+    randint_returns,
+    randint_returns_low,
+    random_always_returns,
+    reverse_shuffle,
+    sample_first,
+)
 
 
 @pytest.mark.parametrize(
@@ -178,10 +185,13 @@ def test_wrong_answers_come_from_the_range(
     expected: tuple[PlaceValueQuestionData, FreeResponse | MultipleChoice[int]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Each case is the complete question: its data and its response."""
+    """
+    Each case is the complete question: its data and its response, with no "None of these".
+    """
     randint_returns(monkeypatch, [drawn])
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     question = generate_place_value_question(
         [STANDARD], [EXPANDED], low=low, high=high, wrong_answer_count=wrong_answer_count
@@ -387,6 +397,25 @@ def test_a_sheet_s_numbers_are_drawn_together_so_none_repeats(
         PlaceValueQuestionData(10000, STANDARD, EXPANDED),
     ]
     assert draws[0] == (range(1000, 100_000), 3)
+
+
+@pytest.mark.parametrize("right_share", [0.0, 1.0])
+def test_last_choices(right_share: float, monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    With a last choice on every question, each of every form ends in "None of these", marked
+    right as often as ``EVERY_RIGHT_SHARE`` says, and then only without the number among the
+    choices.
+    """
+    monkeypatch.setattr("core.question.EVERY_SHARE", 1.0)
+    monkeypatch.setattr("core.question.EVERY_RIGHT_SHARE", right_share)
+    forms = list(PlaceValueForm)
+
+    questions = generate_place_value_questions(12, forms, forms, wrong_answer_count=3)
+
+    assert {
+        (marked_last(question), question.data.answer in question.response.options)
+        for question in questions
+    } == {(bool(right_share), not right_share)}
 
 
 def test_random_questions_have_different_numbers_and_forms() -> None:

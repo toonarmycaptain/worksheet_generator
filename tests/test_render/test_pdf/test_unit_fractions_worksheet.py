@@ -23,11 +23,9 @@ import pytest
 from core.drawn_objects import DrawnObject
 from core.fraction_models.area_models import AreaModel, Circle, RadialPartition, Split, Strip
 from core.fraction_models.object_groups import ObjectGroup
-from core.question import FreeResponse, MultipleChoice, Question
+from core.question import ALL_OF_THESE, NONE_OF_THESE, FreeResponse, MultipleChoice, Question
 from core.unit_fractions.data import (
-    ALL_OF_THESE,
     NONE_CAN,
-    NONE_OF_THESE,
     ClaimForm,
     ClaimKind,
     ClaimQuestionData,

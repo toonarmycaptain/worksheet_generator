@@ -6,7 +6,7 @@ The tests script ``random``: ``sample`` returns the picks listed, ``choice`` ret
 listed and records what it was offered, ``randint`` and ``random`` return the values listed,
 and ``shuffle`` reverses. So a question's options come out in reverse order of how they're
 made: for a display or a list, both mistakes, the second alone, the first alone, then the right
-one.
+one. A last ``random`` of 0.99 ends the choices without "All of these" or "None of these".
 
 A pair of mistakes is drawn last first: of the pairs of the kinds drawn, the one made from the
 last mistake of the first kind and the last of the second that changes other counts, unless its
@@ -52,6 +52,7 @@ from tests.data import CLASSES, FRUIT
 from tests.helpers import (
     choice_returns,
     randint_returns,
+    random_always_returns,
     random_returns,
     reverse_shuffle,
     sample_first,
@@ -239,36 +240,91 @@ def test_display_choices(
 ) -> None:
     """
     A display's four choices: the right one, each of two mistakes alone, and both, the pair's
-    kinds drawn first (``kinds``, in the order drawn).
+    kinds drawn first (``kinds``, in the order drawn). Never "None of these", though every "one
+    time in n" happens.
     """
     sample_returns(monkeypatch, [kinds])
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.0)
 
     assert display_choices(data) == expected
 
 
-def test_count_choices(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("drawn", "picks", "expected"),
+    [
+        (
+            0.99,
+            [],
+            MultipleChoice(
+                (
+                    DisplayChoice((60, 25, 20, 45), 10, (Swap(2, 3), WrongScale(10))),
+                    DisplayChoice((60, 25, 45, 20), 10, (WrongScale(10),)),
+                    DisplayChoice((12, 5, 4, 9), 2, (Swap(2, 3),)),
+                    FRUIT_ANSWER,
+                ),
+                frozenset({3}),
+            ),
+        ),
+        # "None of these", right: the three mistaken lists before it
+        (
+            0.0,
+            [],
+            MultipleChoice(
+                (
+                    DisplayChoice((60, 25, 20, 45), 10, (Swap(2, 3), WrongScale(10))),
+                    DisplayChoice((60, 25, 45, 20), 10, (WrongScale(10),)),
+                    DisplayChoice((12, 5, 4, 9), 2, (Swap(2, 3),)),
+                    "None of these",
+                ),
+                frozenset({3}),
+            ),
+        ),
+        # "None of these", wrong: the right list beside two of them
+        (
+            [0.0, 0.99],
+            [
+                [
+                    DisplayChoice((12, 5, 4, 9), 2, (Swap(2, 3),)),
+                    DisplayChoice((60, 25, 20, 45), 10, (Swap(2, 3), WrongScale(10))),
+                ]
+            ],
+            MultipleChoice(
+                (
+                    DisplayChoice((60, 25, 20, 45), 10, (Swap(2, 3), WrongScale(10))),
+                    DisplayChoice((12, 5, 4, 9), 2, (Swap(2, 3),)),
+                    FRUIT_ANSWER,
+                    "None of these",
+                ),
+                frozenset({2}),
+            ),
+        ),
+    ],
+)
+def test_count_choices(
+    drawn: float | list[float],
+    picks: list[list[DisplayChoice]],
+    expected: MultipleChoice[DisplayChoice | str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """
     A list of counts read from a pictograph is chosen the same way: grapes and pears switched,
-    and the key read as 10, not 2. A list shows no scale, so only its counts must differ.
+    and the key read as 10, not 2. A list shows no scale, so only its counts must differ. Now
+    and then three lists come before "None of these" (``picks``, those beside the right one).
     """
     sample_returns(
         monkeypatch,
-        [[(Swap, WrongScale), (Swap, Off), (Swap, Swap), (Off, Off), (Swap, RoundDown)]],
+        [[(Swap, WrongScale), (Swap, Off), (Swap, Swap), (Off, Off), (Swap, RoundDown)], *picks],
     )
     reverse_shuffle(monkeypatch)
+    if isinstance(drawn, list):
+        random_returns(monkeypatch, drawn)
+    else:
+        random_always_returns(monkeypatch, drawn)
 
     choices = count_choices(ReadCountsQuestionData(FRUIT_DATA, PICTOGRAPH, (12, 5, 9, 4)))
 
-    assert choices == MultipleChoice(
-        (
-            DisplayChoice((60, 25, 20, 45), 10, (Swap(2, 3), WrongScale(10))),
-            DisplayChoice((60, 25, 45, 20), 10, (WrongScale(10),)),
-            DisplayChoice((12, 5, 4, 9), 2, (Swap(2, 3),)),
-            FRUIT_ANSWER,
-        ),
-        frozenset({3}),
-    )
+    assert choices == expected
 
 
 @pytest.mark.parametrize(
@@ -279,7 +335,7 @@ def test_count_choices(monkeypatch: pytest.MonkeyPatch) -> None:
         # from 5 but not the 7 shown; grapes' are 10 and 8.
         (
             FindErrorQuestionData(FRUIT_DATA, TABLE, PICTOGRAPH, None, 1, 7, 5),
-            [],
+            [0.99],
             [2],
             MultipleChoice(
                 (
@@ -296,7 +352,7 @@ def test_count_choices(monkeypatch: pytest.MonkeyPatch) -> None:
         # count is a step from the right one, up for a draw under 0.5 and down otherwise.
         (
             FindErrorQuestionData(FRUIT_DATA, TABLE, PICTOGRAPH, BAR_GRAPH, 1, 7, 5),
-            [0.4, 0.6, 0.4],
+            [0.4, 0.6, 0.4, 0.99],
             [3],
             MultipleChoice(
                 (
@@ -309,10 +365,42 @@ def test_count_choices(monkeypatch: pytest.MonkeyPatch) -> None:
             ),
             [[0, 2, 3]],
         ),
+        # "None of these", right: the three wrong statements before it
+        (
+            FindErrorQuestionData(FRUIT_DATA, TABLE, PICTOGRAPH, None, 1, 7, 5),
+            [0.0, 0.0],
+            [2],
+            MultipleChoice(
+                (
+                    ErrorChoice(PICTOGRAPH, 2, 8),
+                    ErrorChoice(PICTOGRAPH, 2, 10),
+                    ErrorChoice(PICTOGRAPH, 1, 6),
+                    "None of these",
+                ),
+                frozenset({3}),
+            ),
+            [[0, 2, 3]],
+        ),
+        # "None of these", wrong: the right one beside the first two wrong ones
+        (
+            FindErrorQuestionData(FRUIT_DATA, TABLE, PICTOGRAPH, None, 1, 7, 5),
+            [0.0, 0.99],
+            [2],
+            MultipleChoice(
+                (
+                    ErrorChoice(PICTOGRAPH, 2, 10),
+                    ErrorChoice(PICTOGRAPH, 1, 6),
+                    ErrorChoice(PICTOGRAPH, 1, 5),
+                    "None of these",
+                ),
+                frozenset({2}),
+            ),
+            [[0, 2, 3]],
+        ),
         # On a number line, a number with no Xs isn't named, as both ways would give 1.
         (
             FindErrorQuestionData(CLASSES_DATA, LIST, NUMBER_LINE_DOT_PLOT, None, 0, 2, 3),
-            [],
+            [0.99],
             [3],
             MultipleChoice(
                 (
@@ -331,7 +419,7 @@ def test_error_choices(
     data: FindErrorQuestionData,
     randoms: list[float],
     picks: list[int],
-    expected: MultipleChoice[ErrorChoice],
+    expected: MultipleChoice[ErrorChoice | str],
     offered: list[list[int]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -343,6 +431,7 @@ def test_error_choices(
     random_returns(monkeypatch, randoms)
     offers = choice_returns(monkeypatch, picks)
     reverse_shuffle(monkeypatch)
+    sample_first(monkeypatch)
 
     assert (error_choices(data), offers) == (expected, offered)
 
@@ -460,5 +549,6 @@ def test_number_choices(
     calls = randint_returns(monkeypatch, drawn)
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
 
     assert (number_choices(data), calls) == (expected, bounds)

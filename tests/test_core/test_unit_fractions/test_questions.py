@@ -1,7 +1,6 @@
 """
-Tests for building unit fractions questions: "All of these" and "None of these" in each of
-their cases, one part's wrong fractions, claims of each kind, statements about two models and
-three, people's pieces, sums, and each form of equal shares.
+Tests for building unit fractions questions: one part's wrong fractions, claims of each kind,
+statements about two models and three, people's pieces, sums, and each form of equal shares.
 
 Where it's scripted, ``random.choice`` returns the last item, ``random.shuffle`` reverses the
 list, so a multiple-choice question's correct option is last, its wrong options in reverse,
@@ -64,7 +63,6 @@ from core.unit_fractions.questions import (
     total_question,
     two_ways,
     unit_sum,
-    with_every,
     wrong_sums,
 )
 from core.written_numbers import FractionStyle, UnreducedFraction
@@ -112,47 +110,6 @@ def _scripted(monkeypatch: pytest.MonkeyPatch) -> None:
     choose_last(monkeypatch)
     reverse_shuffle(monkeypatch)
     sample_first(monkeypatch)
-
-
-@pytest.mark.parametrize(
-    ("drawn", "more_right", "last", "expected"),
-    [
-        # no last choice: the right one and every wrong one
-        (0.99, [], None, MultipleChoice((3, 2, 1, 0), frozenset({3}))),
-        # "None of these", right: three wrong ones before it
-        (0.0, [], None, MultipleChoice((3, 2, 1, "None of these"), frozenset({3}))),
-        # "All of these", right, with two more right choices
-        (0.0, [4, 5], None, MultipleChoice((5, 4, 0, "All of these"), frozenset({3}))),
-        # "None of these", wrong: the right one beside the first two wrong ones
-        ([0.0, 0.99], [], None, MultipleChoice((2, 1, 0, "None of these"), frozenset({2}))),
-        # "All of these", wrong
-        ([0.0, 0.0, 0.99], [4, 5], None, MultipleChoice((2, 1, 0, "All of these"), frozenset({2}))),
-        # a cannot question's own words: the second, right when no choice is
-        (
-            [0.0, 0.99, 0.0],
-            [4, 5],
-            (NONE_CAN, ALL_CAN),
-            MultipleChoice((3, 2, 1, ALL_CAN), frozenset({3})),
-        ),
-    ],
-)
-def test_with_every(
-    drawn: float | list[float],
-    more_right: list[int],
-    last: tuple[str, str] | None,
-    expected: MultipleChoice[int | str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A last choice comes now and then, and answers the question half the time."""
-    if isinstance(drawn, list):
-        random_returns(monkeypatch, drawn)
-    else:
-        random_always_returns(monkeypatch, drawn)
-
-    if last is None:
-        assert with_every(0, [1, 2, 3], more_right) == expected
-    else:
-        assert with_every(0, [1, 2, 3], more_right, last) == expected
 
 
 @pytest.mark.parametrize(

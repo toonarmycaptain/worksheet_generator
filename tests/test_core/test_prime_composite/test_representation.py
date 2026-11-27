@@ -61,6 +61,10 @@ SETH = FactorPairQuestionData(
 STUDENTS = WhoseNumberQuestionData(
     30, 40, (("Elly", 35), ("Ulysses", 39), ("Maggie", 37), ("Palmer", 33)), PRIME, "Maggie"
 )
+# none of whom wrote a prime, so "None of these" is the answer
+THREE_STUDENTS = WhoseNumberQuestionData(
+    30, 40, (("Elly", 35), ("Ulysses", 39), ("Palmer", 33)), PRIME, "None of these"
+)
 ROW = EachNumberQuestionData(
     (1, 9, 17, 21, 2, 57), (NEITHER, COMPOSITE, PRIME, COMPOSITE, PRIME, COMPOSITE)
 )
@@ -95,6 +99,14 @@ ROW = EachNumberQuestionData(
             "11 \N{MULTIPLICATION SIGN} 12, 3 \N{MULTIPLICATION SIGN} 44, "
             "2 \N{MULTIPLICATION SIGN} 66. Which of Seth's factor pairs contains only composite "
             "numbers?",
+        ),
+        (
+            # three pairs, before "None of these"
+            FactorPairQuestionData(132, ((4, 33), (6, 22)), "Seth", ((11, 12), (3, 44), (2, 66))),
+            True,
+            "Seth wrote three factor pairs for 132: 11 \N{MULTIPLICATION SIGN} 12, "
+            "3 \N{MULTIPLICATION SIGN} 44, 2 \N{MULTIPLICATION SIGN} 66. Which of Seth's factor "
+            "pairs contains only composite numbers?",
         ),
         (
             FactorPairCountQuestionData(132, 2),
@@ -140,6 +152,13 @@ ROW = EachNumberQuestionData(
             "Four students each wrote down a number between 30 and 40. Elly wrote 35, Ulysses "
             "wrote 39, Maggie wrote 37 and Palmer wrote 33. Which student wrote down a prime "
             "number?",
+        ),
+        (
+            # three students, before "None of these"
+            THREE_STUDENTS,
+            True,
+            "Three students each wrote down a number between 30 and 40. Elly wrote 35, Ulysses "
+            "wrote 39 and Palmer wrote 33. Which student wrote down a prime number?",
         ),
         (
             BRENDA_AND_CARLA,
@@ -192,6 +211,11 @@ def test_question(data: PrimeCompositeQuestionData, choices: bool, expected: str
         (FactorPairQuestionData(132, ((4, 33), (6, 22))), "33 and 4, or 22 and 6"),
         # the story look: the one listed
         (SETH, "6 \N{MULTIPLICATION SIGN} 22"),
+        # none listed, so "None of these" is right: every pair of composites
+        (
+            FactorPairQuestionData(132, ((4, 33), (6, 22)), "Seth", ((11, 12), (3, 44), (2, 66))),
+            "4 \N{MULTIPLICATION SIGN} 33, or 6 \N{MULTIPLICATION SIGN} 22",
+        ),
         (
             FactorPairCountQuestionData(132, 2),
             "2: 4 \N{MULTIPLICATION SIGN} 33 and 6 \N{MULTIPLICATION SIGN} 22",
@@ -206,6 +230,11 @@ def test_question(data: PrimeCompositeQuestionData, choices: bool, expected: str
             STUDENTS,
             "Maggie. 35 = 5 \N{MULTIPLICATION SIGN} 7; 39 = 3 \N{MULTIPLICATION SIGN} 13; 37 is "
             "prime; 33 = 3 \N{MULTIPLICATION SIGN} 11.",
+        ),
+        (
+            THREE_STUDENTS,
+            "None of these. 35 = 5 \N{MULTIPLICATION SIGN} 7; 39 = 3 \N{MULTIPLICATION SIGN} 13; "
+            "33 = 3 \N{MULTIPLICATION SIGN} 11.",
         ),
         (
             WhoseNumberQuestionData(

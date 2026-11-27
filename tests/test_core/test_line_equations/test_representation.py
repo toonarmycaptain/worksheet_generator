@@ -744,9 +744,15 @@ def test_filled_table_cells() -> None:
             Equation(Line(1, 0, 3), VERTICAL),
             ("x = 3",),
         ),
+        # a written last choice, as it is
+        (
+            LineQuestionData(Line(0, 1, 7), POINT_AND_SLOPE, HORIZONTAL, ((3, 7),)),
+            "None of these",
+            ("None of these",),
+        ),
     ],
 )
-def test_choice_pieces(data: LineQuestionData, choice: LineAnswer, pieces: Pieces) -> None:
+def test_choice_pieces(data: LineQuestionData, choice: LineAnswer | str, pieces: Pieces) -> None:
     """A choice is written like an answer; a slope and y-intercept is a statement."""
     assert choice_pieces(data, choice) == pieces
 

@@ -3,7 +3,9 @@ Tests for the strip choice worksheet PDFs, rendered from hand-built questions.
 
 The question generator is not used. Questions are built by hand, with their wording, and each
 has the strip diagrams of ``strip_choices``, or for two steps ``two_step_strip_choices``.
-``reverse_shuffle`` fixes their order by reversing them, so the correct strip is always D.
+``reverse_shuffle`` fixes their order by reversing them, so the correct strip is always D;
+``random`` returning 0.99 leaves out "None of these", and in turn, a case's ``drawn``, adds it,
+with ``sample_first`` taking the first wrong strips beside the right one.
 
 Each case's output is stored as text decoded from the PDF, in one file with a section per case:
 ``goldens/strip_choice_worksheet_pdf_expecteds.txt``. The text includes the instruction, every
@@ -21,7 +23,16 @@ from core.basic_operations.data import (
     Unknown,
 )
 from core.basic_operations.representation import Prompt
-from tests.helpers import GOLDENS, pdf_text, read_sections, render_strip_choice, reverse_shuffle
+from tests.helpers import (
+    GOLDENS,
+    pdf_text,
+    random_always_returns,
+    random_returns,
+    read_sections,
+    render_strip_choice,
+    reverse_shuffle,
+    sample_first,
+)
 
 TITLE = "Strip Diagram multiple choice"
 
@@ -167,22 +178,30 @@ EXPECTED = GOLDENS / "strip_choice_worksheet_pdf_expecteds.txt"
 
 
 @pytest.mark.parametrize(
-    ("case_name", "questions", "prompt", "answer_key", "title", "label"),
+    ("case_name", "questions", "prompt", "answer_key", "title", "label", "drawn"),
     [
         # The instruction under the header, then each problem's wording and its strips, two to a
         # row, lettered A to D.
-        ("word_problem", FOUR_OPERATIONS, Prompt.WORD_PROBLEM, False, TITLE, "Sheet A"),
+        ("word_problem", FOUR_OPERATIONS, Prompt.WORD_PROBLEM, False, TITLE, "Sheet A", 0.99),
         # each problem's equation instead, followed by "= ?"
-        ("equation", FOUR_OPERATIONS, Prompt.EQUATION, False, TITLE, "Sheet A"),
+        ("equation", FOUR_OPERATIONS, Prompt.EQUATION, False, TITLE, "Sheet A", 0.99),
         # the wording, then the equation; the key gives each equation, answer and letter
-        ("both_answer_key", FOUR_OPERATIONS, Prompt.BOTH, True, TITLE, "Sheet A"),
-        ("at_their_limits", AT_THEIR_LIMITS, Prompt.WORD_PROBLEM, False, TITLE, "Sheet A"),
+        ("both_answer_key", FOUR_OPERATIONS, Prompt.BOTH, True, TITLE, "Sheet A", 0.99),
+        ("at_their_limits", AT_THEIR_LIMITS, Prompt.WORD_PROBLEM, False, TITLE, "Sheet A", 0.99),
         # the title and label are the ones given
-        ("title_and_label", FOUR_OPERATIONS, Prompt.WORD_PROBLEM, True, "Strip Practice", "Week 3"),
+        (
+            "title_and_label",
+            FOUR_OPERATIONS,
+            Prompt.WORD_PROBLEM,
+            True,
+            "Strip Practice",
+            "Week 3",
+            0.99,
+        ),
         # Two steps: each choice is one bar, with its whole in a box over its parts. The
         # equation has the first step in brackets, and the key has each step and the letter.
-        ("two_steps_both_answer_key", TWO_STEPS, Prompt.BOTH, True, TITLE, "Sheet A"),
-        ("two_steps_word_problem", TWO_STEPS, Prompt.WORD_PROBLEM, False, TITLE, "Sheet A"),
+        ("two_steps_both_answer_key", TWO_STEPS, Prompt.BOTH, True, TITLE, "Sheet A", 0.99),
+        ("two_steps_word_problem", TWO_STEPS, Prompt.WORD_PROBLEM, False, TITLE, "Sheet A", 0.99),
         (
             "two_steps_at_their_limits",
             TWO_STEPS_AT_THEIR_LIMITS,
@@ -190,6 +209,17 @@ EXPECTED = GOLDENS / "strip_choice_worksheet_pdf_expecteds.txt"
             False,
             TITLE,
             "Sheet A",
+            0.99,
+        ),
+        # ending in "None of these": right, then wrong beside two wrong strips
+        (
+            "last_choices_answer_key",
+            [FOUR_OPERATIONS[0], TWO_STEPS[0]],
+            Prompt.BOTH,
+            True,
+            TITLE,
+            "Sheet A",
+            [0.0, 0.0, 0.0, 0.99],
         ),
     ],
 )
@@ -200,6 +230,7 @@ def test_pdf_draws_the_expected_text(
     answer_key: bool,
     title: str,
     label: str,
+    drawn: float | list[float],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
@@ -209,6 +240,11 @@ def test_pdf_draws_the_expected_text(
     letters, the answer key, the page breaks, and the title and label.
     """
     reverse_shuffle(monkeypatch)
+    sample_first(monkeypatch)
+    if isinstance(drawn, list):
+        random_returns(monkeypatch, drawn)
+    else:
+        random_always_returns(monkeypatch, drawn)
     actual = pdf_text(render_strip_choice(questions, prompt, answer_key, title, label))
 
     # to regenerate, uncomment:

@@ -15,6 +15,7 @@ To regenerate sections after an intended change, uncomment the ``write_section``
 import pytest
 
 from core.placevalue.data import PlaceValueQuestionData
+from core.question import MultipleChoice
 from tests.data import EXPANDED, EXPANDED_NOTATION, STANDARD, UNIT, WORD
 from tests.helpers import GOLDENS, pdf_text, read_sections, render_place_value, reverse_shuffle
 
@@ -53,6 +54,18 @@ CHOICE_OF_EACH_FORM = [
     (PlaceValueQuestionData(101_101, STANDARD, WORD), (110_101, 101_011, 11101)),
 ]
 
+# Ending in "None of these": right, the number not among the choices, and wrong
+LAST_CHOICES: list[tuple[PlaceValueQuestionData, MultipleChoice[int | str]]] = [
+    (
+        PlaceValueQuestionData(50421, STANDARD, EXPANDED),
+        MultipleChoice((50412, 54021, 5421, "None of these"), frozenset({3})),
+    ),
+    (
+        PlaceValueQuestionData(101_101, STANDARD, WORD),
+        MultipleChoice((110_101, 101_101, 11101, "None of these"), frozenset({1})),
+    ),
+]
+
 
 EXPECTED = GOLDENS / "place_value_worksheet_pdf_expecteds.txt"
 
@@ -65,6 +78,7 @@ EXPECTED = GOLDENS / "place_value_worksheet_pdf_expecteds.txt"
         ("nine_questions_answer_key", NINE_QUESTIONS, True, "Place Value", "Sheet A"),
         ("other_title_and_label", EACH_FORM_SHOWN, False, "Number Forms", "Day 2"),
         ("choice_of_each_form_answer_key", CHOICE_OF_EACH_FORM, True, "Place Value", "Sheet A"),
+        ("last_choices_answer_key", LAST_CHOICES, True, "Place Value", "Sheet A"),
     ],
 )
 def test_pdf_draws_the_expected_text(

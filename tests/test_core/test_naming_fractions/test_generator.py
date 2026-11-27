@@ -21,6 +21,7 @@ the rules it promises.
 
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
@@ -33,6 +34,7 @@ from core.fraction_models.area_models import (
     Grid,
     RadialPartition,
     RegularPolygon,
+    Strip,
     equal_sizes,
     rectangle,
     striped,
@@ -50,14 +52,22 @@ from core.naming_fractions.data import (
     ShareQuestionData,
 )
 from core.naming_fractions.generator import (
+    _more_pictures,
     count_possible_answers,
     generate_naming_fractions_questions,
     unaskable_types,
 )
-from core.question import FreeResponse, MultipleChoice, Question
+from core.question import ALL_OF_THESE, NONE_OF_THESE, FreeResponse, MultipleChoice, Question
 from core.written_numbers import FractionStyle, UnreducedFraction
 from tests.data import NAMES
-from tests.helpers import choose_last, random_always_returns, reverse_shuffle, sample_first
+from tests.helpers import (
+    choose_last,
+    marked_last,
+    marks_right,
+    random_always_returns,
+    reverse_shuffle,
+    sample_first,
+)
 
 NAME, SHADE, SHARE, DRAW_SHARES = QuestionType
 STRIP, GRID, CIRCLE, OTHER_SHAPE, GROUP = Representation
@@ -141,7 +151,8 @@ SIXTHS = equal_sizes(6)
         ),
         (
             # wholes, a story about "Eve and three friends" sharing a whole, the last style, and
-            # four choices each; a shade question chooses from pictures
+            # four choices each; a shade question chooses from pictures. Each ends in a right "None
+            # of these", in the right choice's place
             "choices_every_time_in_n",
             0.0,
             4,
@@ -166,7 +177,7 @@ SIXTHS = equal_sizes(6)
                             UnreducedFraction(1, 3, SLANTED),  # 1 over the people asked
                             UnreducedFraction(4, 3, SLANTED),  # flipped
                             UnreducedFraction(3, 3, SLANTED),  # the cuts counted
-                            UnreducedFraction(3, 4, SLANTED),
+                            NONE_OF_THESE,
                         ),
                         frozenset({3}),
                     ),
@@ -187,7 +198,7 @@ SIXTHS = equal_sizes(6)
                             UnreducedFraction(2, 4, SLANTED),  # over the total, filling in
                             UnreducedFraction(3, 1, SLANTED),  # what's left over one share
                             UnreducedFraction(1, 4, SLANTED),  # one share, not what's left
-                            UnreducedFraction(3, 4, SLANTED),
+                            NONE_OF_THESE,
                         ),
                         frozenset({3}),
                     ),
@@ -206,7 +217,7 @@ SIXTHS = equal_sizes(6)
                             ObjectGroup(DrawnObject.XYLOPHONE, 4, 4, frozenset(range(3))),
                             ObjectGroup(DrawnObject.XYLOPHONE, 5, 5, frozenset(range(4))),
                             ObjectGroup(DrawnObject.XYLOPHONE, 8, 4, frozenset(range(4))),
-                            ObjectGroup(DrawnObject.XYLOPHONE, 4, 4, frozenset(range(4))),
+                            NONE_OF_THESE,
                         ),
                         frozenset({3}),
                     ),
@@ -222,7 +233,7 @@ SIXTHS = equal_sizes(6)
                             UnreducedFraction(4, 3, SLANTED),  # a part too few
                             UnreducedFraction(4, 5, SLANTED),  # a part too many
                             UnreducedFraction(1, 4, SLANTED),  # filling in
-                            UnreducedFraction(4, 4, SLANTED),
+                            NONE_OF_THESE,
                         ),
                         frozenset({3}),
                     ),
@@ -470,6 +481,58 @@ def test_questions(
     assert questions == expected
 
 
+XYLOPHONES = ObjectGroup(DrawnObject.XYLOPHONE, 4, 4)
+
+
+@pytest.mark.parametrize(
+    ("shown", "rep", "answer", "expected"),
+    [
+        # a group: the same objects, other ones shaded
+        (
+            replace(XYLOPHONES, shaded=frozenset({0})),
+            GROUP,
+            UnreducedFraction(1, 4, STACKED),
+            (
+                replace(XYLOPHONES, shaded=frozenset({1})),
+                replace(XYLOPHONES, shaded=frozenset({2})),
+            ),
+        ),
+        # a whole group shaded has no other
+        (
+            replace(XYLOPHONES, shaded=frozenset(range(4))),
+            GROUP,
+            UnreducedFraction(4, 4, STACKED),
+            (),
+        ),
+        # an area model: other parts side by side, from any part
+        (
+            AreaModel(Grid(2, 2), frozenset({0, 1})),
+            GRID,
+            UnreducedFraction(2, 4, STACKED),
+            (AreaModel(Grid(2, 2), frozenset({1, 2})), AreaModel(Grid(2, 2), frozenset({2, 3}))),
+        ),
+        # one half of a strip has only the other half
+        (
+            AreaModel(Strip(equal_sizes(2)), frozenset({0})),
+            STRIP,
+            UnreducedFraction(1, 2, STACKED),
+            (AreaModel(Strip(equal_sizes(2)), frozenset({1})),),
+        ),
+    ],
+)
+def test_more_pictures(
+    shown: AreaModel | ObjectGroup,
+    rep: Representation,
+    answer: UnreducedFraction,
+    expected: tuple[AreaModel | ObjectGroup, ...],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The pictures "All of these" adds beside ``shown``: two, the first found, or fewer."""
+    sample_first(monkeypatch)
+
+    assert _more_pictures(shown, rep, answer) == expected
+
+
 def _parts_and_shaded(picture: AreaModel | ObjectGroup) -> tuple[int, int, bool]:
     """Return a picture's parts, how many are shaded, and whether its parts are equal."""
     if isinstance(picture, ObjectGroup):
@@ -512,21 +575,31 @@ def _broken_rules(
         broken.append("its response doesn't match the sheet")
     if isinstance(response, MultipleChoice):
         options = response.options
-        if len(options) != 4 or len(response.correct_indexes) != 1:
-            broken.append("not four options with one correct")
-        correct = options[next(iter(response.correct_indexes))]
-        if correct != (data.answer if isinstance(data, ShadeQuestionData) else fraction):
-            broken.append("the correct option isn't the answer")
+        shown = [option for option in options if not isinstance(option, str)]
+        if len(options) != 4 or options[len(shown) :] not in (
+            (),
+            (NONE_OF_THESE,),
+            (ALL_OF_THESE,),
+        ):
+            broken.append("not four options, any written one last")
         values = (
             [
                 Fraction(shaded, parts) if equal else None
-                for parts, shaded, equal in map(_parts_and_shaded, options)
+                for parts, shaded, equal in map(_parts_and_shaded, shown)
             ]
             if isinstance(data, ShadeQuestionData)
-            else [option.value for option in options]
+            else [option.value for option in shown]
         )
-        if values.count(fraction.value) != 1:
-            broken.append("another option shows the answer's value")
+        right = [
+            option for option, value in zip(shown, values, strict=True) if value == fraction.value
+        ]
+        marked = [options[index] for index in response.correct_indexes]
+        if not marks_right(marked, right, shown):
+            broken.append("another option shows the answer's value, or the wrong one is marked")
+        if len(right) == 1 and right != [
+            data.answer if isinstance(data, ShadeQuestionData) else fraction
+        ]:
+            broken.append("the correct option isn't the answer")
     return broken
 
 
@@ -588,6 +661,28 @@ def test_questions_meet_the_rules(
         if distinct_answers and clash:
             broken.append(f"answers repeat on a tiles sheet: {written}, {pictures}")
     assert broken == []
+
+
+@pytest.mark.parametrize("right_share", [0.0, 1.0])
+def test_last_choices_meet_the_rules(right_share: float, monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    With a last choice on every question, over 10 sheets of every type and representation, the
+    rules hold and every question ends in it, marked right as often as ``EVERY_RIGHT_SHARE``
+    says.
+    """
+    monkeypatch.setattr("core.question.EVERY_SHARE", 1.0)
+    monkeypatch.setattr("core.question.EVERY_RIGHT_SHARE", right_share)
+
+    broken, marked = [], set()
+    for _ in range(10):
+        questions = generate_naming_fractions_questions(
+            12, ALL_TYPES, ALL_REPRESENTATIONS, (2, 3, 4, 6, 8), multiple_choice=True
+        )
+        for question in questions:
+            broken += _broken_rules(question, (2, 3, 4, 6, 8), True)
+            marked.add(marked_last(question))
+
+    assert (broken, marked) == ([], {bool(right_share)})
 
 
 @pytest.mark.parametrize(

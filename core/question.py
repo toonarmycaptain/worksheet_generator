@@ -1,11 +1,16 @@
 """Question data, the ways a student responds, and questions pairing the two."""
 
 import random
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
 BLANK = "\N{WHITE SQUARE}"  # in a question's text, where an empty square is drawn to write in
 CIRCLE = "\N{WHITE CIRCLE}"  # in a question's text, where an empty circle is drawn to write in
+# A last choice: right when every other choice is, or when none is
+ALL_OF_THESE, NONE_OF_THESE = "All of these", "None of these"
+EVERY_SHARE = 0.1  # of multiple-choice questions, those ending in "All of these" or "None of these"
+EVERY_RIGHT_SHARE = 0.5  # of those, the ones it answers
 
 
 class QuestionData[Answer]:
@@ -56,6 +61,48 @@ def multiple_choice[Option](
         options=tuple(option for option, _ in tagged),
         correct_indexes=frozenset(index for index, (_, correct) in enumerate(tagged) if correct),
     )
+
+
+def with_every[Option](
+    right: Option,
+    wrong: Sequence[Option],
+    more_right: Sequence[Option] = (),
+    last: tuple[str, str] = (ALL_OF_THESE, NONE_OF_THESE),
+    kept: Sequence[Option] = (),
+    beside_all: Sequence[Option] = (),
+) -> MultipleChoice[Option | str]:
+    """
+    Return ``right`` and ``wrong`` as choices, shuffled. ``EVERY_SHARE`` of the time, as many
+    choices as ``wrong`` holds come first and a last one follows: the second of ``last``, "None
+    of these", or with enough more right choices in ``more_right``, half the time the first,
+    "All of these". The last answers the question ``EVERY_RIGHT_SHARE`` of the time, all of
+    ``wrong`` before "None of these", or ``right`` and the first of ``more_right`` before "All of
+    these"; otherwise ``right`` is the only right choice, beside all of ``wrong`` but one, drawn
+    at random but for ``kept``, fewer of ``wrong`` than that, which always stay: a wrong choice
+    that stops a shortcut, such as a table sharing a row with the answer's. So a question has as
+    many choices either way. With fewer than two in ``wrong`` there is no last choice, since it
+    would stand beside one choice or none.
+
+    Beside a wrong "All of these", the wrong choices are drawn from ``beside_all`` instead, when
+    it holds enough: wrong choices that look like ``more_right``, which ``wrong`` need not hold,
+    so that how the choices look doesn't say whether "All of these" is right.
+    """
+    if len(wrong) < 2 or random.random() >= EVERY_SHARE:
+        return multiple_choice((right,), tuple(wrong))
+    others = len(wrong) - 1  # the choices beside the right one when the last is wrong
+    all_last = len(more_right) >= others and random.random() < 0.5
+    every = last[0] if all_last else last[1]
+    if random.random() < EVERY_RIGHT_SHARE:
+        shown = [right, *more_right[:others]] if all_last else list(wrong)
+        random.shuffle(shown)
+        return MultipleChoice((*shown, every), frozenset({len(shown)}))
+    if all_last and len(beside_all) >= others:
+        beside = tuple(random.sample(beside_all, others))
+    else:
+        left = [option for option in wrong if option not in kept]
+        beside = (*kept, *random.sample(left, others - len(kept)))
+    shuffled = multiple_choice((right,), beside)
+    return MultipleChoice((*shuffled.options, every), shuffled.correct_indexes)
 
 
 @dataclass(frozen=True)

@@ -352,4 +352,4 @@ def line_answer(line: Line, asked: LineFeature, as_point: bool) -> LineAnswer:
 
 # A question about a line as presented: the student writes the answer, or chooses it from the
 # answer and wrong answers
-type LineQuestion = Question[LineQuestionData, FreeResponse | MultipleChoice[LineAnswer]]
+type LineQuestion = Question[LineQuestionData, FreeResponse | MultipleChoice[LineAnswer | str]]

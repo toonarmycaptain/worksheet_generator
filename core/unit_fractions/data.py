@@ -14,9 +14,6 @@ from core.fraction_models.object_groups import ObjectGroup
 from core.question import FreeResponse, MultipleChoice, Question, QuestionData
 from core.written_numbers import FractionStyle, UnreducedFraction
 
-# A last choice: right when every other choice is, or when none is. A compare question ends in
-# "None of these", which is never right there.
-ALL_OF_THESE, NONE_OF_THESE = "All of these", "None of these"
 # A cannot question's last choices, said outright, since "None of these" would be a double
 # negative there: right when none of the figures is the odd one, or when all of them are
 ALL_CAN, NONE_CAN = "All of them can", "None of them can"

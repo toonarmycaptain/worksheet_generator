@@ -702,3 +702,50 @@ BT /F1 14 Tf 16.8 TL ET
 BT 1 0 0 1 54 268 Tm (23.) Tj T* ET
 BT 1 0 0 1 82 268 Tm (23    \(23 \367 23 = 1\)) Tj T* ET
 
+=== last_choices_answer_key ===
+title: Basic Operations
+media boxes: 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Basic Operations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 678 Tm (3 + 4 = ?) Tj T* ET
+BT 1 0 0 1 82 652 Tm (A\) 6) Tj T* ET
+BT 1 0 0 1 201 652 Tm (B\) 8) Tj T* ET
+BT 1 0 0 1 320 652 Tm (C\) 17) Tj T* ET
+BT 1 0 0 1 439 652 Tm (D\) None of these) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 602 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 602 Tm (6 \327 7 = ?) Tj T* ET
+BT 1 0 0 1 82 576 Tm (A\) 13) Tj T* ET
+BT 1 0 0 1 201 576 Tm (B\) 42) Tj T* ET
+BT 1 0 0 1 320 576 Tm (C\) 48) Tj T* ET
+BT 1 0 0 1 439 576 Tm (D\) None of these) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Basic Operations: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (3 + 4 = 7    \(D\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (6 \327 7 = 42    \(B\)) Tj T* ET
+

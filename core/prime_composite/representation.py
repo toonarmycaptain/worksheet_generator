@@ -67,6 +67,10 @@ type TileQuestionData = (
 )
 
 
+# The number of people or pairs listed, as a sentence writes it
+COUNT_WORDS = ("zero", "one", "two", "three", "four", "five", "six")
+
+
 def question(data: PrimeCompositeQuestionData, choices: bool) -> str:
     """
     Return the question, as STAAR words it where it asks it, worded for lettered choices with
@@ -78,7 +82,8 @@ def question(data: PrimeCompositeQuestionData, choices: bool) -> str:
             if data.name is not None:
                 listed = ", ".join(pair_text(data, pair) for pair in data.listed)
                 return (
-                    f"{data.name} wrote four factor pairs for {data.number}: {listed}. Which of "
+                    f"{data.name} wrote {COUNT_WORDS[len(data.listed)]} factor pairs for "
+                    f"{data.number}: {listed}. Which of "
                     f"{_possessive(data.name)} factor pairs contains only composite numbers?"
                 )
             if choices:
@@ -106,7 +111,8 @@ def question(data: PrimeCompositeQuestionData, choices: bool) -> str:
         case WhoseNumberQuestionData():
             people = _listed(f"{name} wrote {number}" for name, number in data.people)
             return (
-                f"Four students each wrote down a number between {data.low} and {data.high}. "
+                f"{COUNT_WORDS[len(data.people)].capitalize()} students each wrote down a number "
+                f"between {data.low} and {data.high}. "
                 f"{people}. Which student wrote down a {data.asked} number?"
             )
         case WhoIsCorrectQuestionData():

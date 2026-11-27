@@ -39,4 +39,4 @@ class PlaceValueQuestionData(QuestionData[int]):
 
 
 # A place-value question as presented: written in, or chosen from numbers in the asked form
-type PlaceValueQuestion = Question[PlaceValueQuestionData, FreeResponse | MultipleChoice[int]]
+type PlaceValueQuestion = Question[PlaceValueQuestionData, FreeResponse | MultipleChoice[int | str]]

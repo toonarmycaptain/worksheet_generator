@@ -17,6 +17,7 @@ The PDF tests replace these functions:
 - ``random.shuffle`` reverses the list. The complex tile pattern therefore runs from L to A, and
   a multiple choice sheet, whose operations are split evenly rather than picked, lists them in
   the reverse of the ticked order.
+- ``random.random`` returns 0.99, so no choices end in "None of these".
 - ``random.sample`` returns the first items, in order, so the wording uses the first two names
   and the templates of each operation or shape from last to first.
 - ``random.choice`` returns the ``chosen`` values listed in the test case, and raises
@@ -50,6 +51,7 @@ from tests.helpers import (
     conventional_slot_of_returns,
     pdf_text,
     randint_returns,
+    random_always_returns,
     refused,
     render_word_problems,
     reverse_shuffle,
@@ -1871,6 +1873,7 @@ def test_word_problems_pdf(
     choices_returns(monkeypatch, picks)
     randint_returns(monkeypatch, drawn)
     reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
     sample_first(monkeypatch)
     choice_returns(monkeypatch, chosen)
     conventional_slot_of_returns(monkeypatch, REAL_CASE_SLOTS)

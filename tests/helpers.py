@@ -66,7 +66,15 @@ from core.naming_fractions.data import NamingFractionsQuestion
 from core.order_of_operations.data import OrderOfOperationsQuestion
 from core.placevalue.data import PlaceValueQuestionData
 from core.prime_composite.data import PrimeCompositeQuestion
-from core.question import FreeResponse, Question, QuestionData, multiple_choice
+from core.question import (
+    ALL_OF_THESE,
+    NONE_OF_THESE,
+    FreeResponse,
+    MultipleChoice,
+    Question,
+    QuestionData,
+    multiple_choice,
+)
 from core.self_check_tiles import TileQuestion
 from core.unit_fractions.data import UnitFractionsQuestion
 from render.pdf.base_ten_blocks_worksheet import render_base_ten_blocks_worksheet
@@ -265,6 +273,38 @@ def random_always_returns(monkeypatch: pytest.MonkeyPatch, drawn: float) -> None
     monkeypatch.setattr(random, "random", lambda: drawn)
 
 
+def marked_last(question: Question[Any, Any]) -> bool | None:
+    """
+    Return whether a question's last choice, "All of these" or "None of these", is marked right,
+    or ``None`` when it ends in no such choice.
+    """
+    response = question.response
+    if not isinstance(response, MultipleChoice) or response.options[-1] not in (
+        ALL_OF_THESE,
+        NONE_OF_THESE,
+    ):
+        return None
+    return response.correct_indexes == {len(response.options) - 1}
+
+
+def marks_right(
+    marked: list[Any],
+    right: list[Any],
+    shown: Sequence[Any],
+    last: tuple[str, str] = (ALL_OF_THESE, NONE_OF_THESE),
+) -> bool:
+    """
+    Whether ``marked``, the choices marked right, are the one right choice of those ``shown``,
+    the second of ``last``, "None of these", when none is right, or the first, "All of these",
+    when every one is.
+    """
+    return (
+        (len(right) == 1 and marked == right)
+        or (not right and marked == [last[1]])
+        or (len(right) == len(shown) and marked == [last[0]])
+    )
+
+
 def randrange_returns(monkeypatch: pytest.MonkeyPatch, drawn: list[int]) -> None:
     """
     Make ``random.randrange(stop)`` return ``drawn`` in order.
@@ -342,17 +382,23 @@ def write_section(path: Path, name: str, text: str) -> None:
 
 
 def render_basic_operations(
-    cases: list[tuple[BasicOperationQuestionData, tuple[int, ...]]],
+    cases: list[tuple[BasicOperationQuestionData, tuple[int, ...] | MultipleChoice[int | str]]],
     answer_key: bool,
     title: str,
     label: str,
     name_line: bool = True,
 ) -> bytes:
+    """Render each case's question with its wrong answers, or with its choices as given."""
     out = BytesIO()
     render_basic_operations_worksheet(
         questions=[
-            Question(data, multiple_choice((data.answer,), wrong_answers))
-            for data, wrong_answers in cases
+            Question(
+                data,
+                wrong
+                if isinstance(wrong, MultipleChoice)
+                else multiple_choice((data.answer,), wrong),
+            )
+            for data, wrong in cases
         ],
         path=out,
         header=Header(title=title, label=label, name_line=name_line),
@@ -379,20 +425,26 @@ def render_missing_numbers(
 
 
 def render_place_value(
-    cases: list[tuple[PlaceValueQuestionData, tuple[int, ...]]],
+    cases: list[tuple[PlaceValueQuestionData, tuple[int, ...] | MultipleChoice[int | str]]],
     answer_key: bool,
     title: str,
     label: str,
     name_line: bool = True,
 ) -> bytes:
+    """Render each case's question with its wrong answers, written without any, or with its
+    choices as given."""
     out = BytesIO()
     render_place_value_worksheet(
         questions=[
             Question(
                 data,
-                multiple_choice((data.answer,), wrong_answers) if wrong_answers else FreeResponse(),
+                wrong
+                if isinstance(wrong, MultipleChoice)
+                else multiple_choice((data.answer,), wrong)
+                if wrong
+                else FreeResponse(),
             )
-            for data, wrong_answers in cases
+            for data, wrong in cases
         ],
         path=out,
         header=Header(title=title, label=label, name_line=name_line),
@@ -609,7 +661,7 @@ def render_data_graphs(
 
 
 def render_input_output_tables(
-    questions: Sequence[tuple[InputOutputQuestionData, tuple[Any, ...]]],
+    questions: Sequence[tuple[InputOutputQuestionData, tuple[Any, ...] | MultipleChoice[Any]]],
     slot_of: tuple[int, ...] | None,
     answer_key: bool,
     title: str,
@@ -618,8 +670,8 @@ def render_input_output_tables(
 ) -> bytes:
     """
     Render the input-output tables sheet. Each question is multiple choice among its answer, a
-    table or a rule, and its wrong options; with none, it is free response: a table to complete,
-    or a sentence to complete with the rule.
+    table or a rule, and its wrong options, or among the choices given; with none, it is free
+    response: a table to complete, or a sentence to complete with the rule.
     """
     out = BytesIO()
     render_input_output_tables_worksheet(
@@ -633,16 +685,18 @@ def render_input_output_tables(
 
 
 def _input_output_question(
-    data: InputOutputQuestionData, wrong: tuple[Any, ...]
+    data: InputOutputQuestionData, wrong: tuple[Any, ...] | MultipleChoice[Any]
 ) -> InputOutputQuestion:
     """Pair an input-output question with its response, as ``render_input_output_tables`` says."""
+    if isinstance(wrong, MultipleChoice):
+        return Question(data, wrong)
     if isinstance(data, InputOutputRuleQuestionData):
         return Question(data, multiple_choice((data.answer,), wrong) if wrong else FreeResponse())
     return Question(data, multiple_choice((data.answer,), wrong) if wrong else FreeResponse())
 
 
 def render_line_questions(
-    cases: Sequence[tuple[LineQuestionData, tuple[LineAnswer, ...]]],
+    cases: Sequence[tuple[LineQuestionData, tuple[LineAnswer, ...] | MultipleChoice[Any]]],
     answer_key: bool,
     title: str,
     label: str,
@@ -651,14 +705,19 @@ def render_line_questions(
 ) -> bytes:
     """
     Render a line sheet: slope and intercepts, or writing linear equations. Each question is
-    multiple choice among its answer and its wrong answers; with none, it is free response.
+    multiple choice among its answer and its wrong answers, or among the choices given; with
+    none, it is free response.
     """
     out = BytesIO()
     render_line_equations_worksheet(
         questions=[
             Question(
                 data,
-                multiple_choice((answer_of(data),), wrong) if wrong else FreeResponse(),
+                wrong
+                if isinstance(wrong, MultipleChoice)
+                else multiple_choice((answer_of(data),), wrong)
+                if wrong
+                else FreeResponse(),
             )
             for data, wrong in cases
         ],

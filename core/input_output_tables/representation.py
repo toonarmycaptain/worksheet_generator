@@ -98,29 +98,34 @@ def sentence(data: InputOutputRuleQuestionData) -> tuple[str, str]:
     return _capitalized(input_noun), f"is equal to {output_noun}."
 
 
-def sentence_with_blank(data: InputOutputRuleQuestionData, options: Sequence[Rule]) -> str:
+def sentence_with_blank(data: InputOutputRuleQuestionData, options: Sequence[Rule | str]) -> str:
     """
     Return the sentence to complete with one of ``options``, with a blank where it goes: the
-    rule's operation and number, or when the options share one operation, which the sentence
-    states, its number only, as in "The number of cookies minus ______ is equal to the number of
-    muffins."
+    rule's operation and number, or when the rules among the options share one operation, which
+    the sentence states, its number only, as in "The number of cookies minus ______ is equal to
+    the number of muffins." That operation is theirs, so beside "None of these" it can be one
+    the table doesn't follow.
     """
     start, end = sentence(data)
     if _one_operation(options):
-        start = f"{start} {OPERATION_WORDS[data.operation]}"
+        (operation, _), *_ = _rules(options)
+        start = f"{start} {OPERATION_WORDS[operation]}"
     return f"{start} {SENTENCE_BLANK} {end}"
 
 
-def sentence_choice(option: Rule, options: Sequence[Rule]) -> str:
+def sentence_choice(option: Rule | str, options: Sequence[Rule | str]) -> str:
     """
     Return how ``option`` completes the sentence: its operation and number, as in "divided by 7",
-    or when the options share one operation, its number only.
+    or when the options share one operation, its number only; words, such as "None of these", as
+    they are.
     """
+    if isinstance(option, str):
+        return option
     operation, number = option
     return str(number) if _one_operation(options) else f"{OPERATION_WORDS[operation]} {number}"
 
 
-def sentence_instruction(options: Sequence[Rule]) -> str:
+def sentence_instruction(options: Sequence[Rule | str]) -> str:
     """
     Return the instruction above a sentence to complete: with the operation and number, or when
     the options share one operation, the number only.
@@ -134,13 +139,16 @@ def completed_sentence(data: InputOutputRuleQuestionData) -> str:
     return f"{start} {OPERATION_WORDS[data.operation]} {data.number} {end}"
 
 
-def statement(data: InputOutputRuleQuestionData, option: Rule) -> str:
+def statement(data: InputOutputRuleQuestionData, option: Rule | str) -> str:
     """
     Return the statement that the table follows the rule ``option``, worded as ``data.form``
     asks: the completed sentence, or for ``RuleForm.EXPLAINED``, the context's rule with the
     option's number and the sentence as its reason, as in "There are 8 socks in each package,
-    because the number of packages times 8 equals the number of socks."
+    because the number of packages times 8 equals the number of socks." Words, such as "None of
+    these", are returned as they are.
     """
+    if isinstance(option, str):
+        return option
     operation, number = option
     input_noun, output_noun = nouns(data)
     reason = f"{input_noun} {OPERATION_WORDS[operation]} {number}"
@@ -206,9 +214,15 @@ def _fill(text: str, number: int, name: str | None) -> str:
     return agreeing.format(n=number, name=name)
 
 
-def _one_operation(options: Sequence[Rule]) -> bool:
-    """Return whether the options all have the same operation, so differ only in number."""
-    return len({operation for operation, _ in options}) == 1
+def _rules(options: Sequence[Rule | str]) -> list[Rule]:
+    """Return the rules among ``options``, without a written one, such as "None of these"."""
+    return [option for option in options if not isinstance(option, str)]
+
+
+def _one_operation(options: Sequence[Rule | str]) -> bool:
+    """Return whether the rules among the options all have the same operation, so differ only
+    in number."""
+    return len({operation for operation, _ in _rules(options)}) == 1
 
 
 def _capitalized(text: str) -> str:

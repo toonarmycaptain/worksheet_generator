@@ -65,6 +65,7 @@ from render.pdf.page import (
     draw_answer_key,
     draw_pieces,
     new_pdf,
+    pieces_width,
     stacked,
     start_page,
     wrap_pieces,
@@ -102,8 +103,8 @@ class _Block:
 
     lines: list[Pieces]
     picture: Picture | None
-    fractions: tuple[UnreducedFraction, ...]  # lettered fractions to choose from
-    pictures: tuple[Picture, ...]  # lettered pictures to choose from
+    fractions: tuple[UnreducedFraction | str, ...]  # lettered fractions to choose from
+    pictures: tuple[Picture | str, ...]  # lettered pictures, and any written last choice
     answer_line: bool
     wide: bool  # whether it takes the page's width, not a column
 
@@ -177,8 +178,12 @@ def _block(each: NamingFractionsQuestion, tiles: bool) -> _Block:
     lines = wrap_pieces(question(data, choices, tiles), QUESTION_SIZE, text_width)
     picture = None if shade and (choices or tiles) else data.picture
     options = response.options if isinstance(response, MultipleChoice) else ()
-    fractions = tuple(option for option in options if isinstance(option, UnreducedFraction))
-    pictures = tuple(option for option in options if not isinstance(option, UnreducedFraction))
+    drawn = not all(isinstance(option, UnreducedFraction | str) for option in options)
+    written = tuple(option for option in options if isinstance(option, UnreducedFraction | str))
+    fractions = () if drawn else written
+    pictures = (
+        tuple(each for each in options if not isinstance(each, UnreducedFraction)) if drawn else ()
+    )
     answer_line = isinstance(response, FreeResponse) and not (tiles or shade)
     return _Block(lines, picture, fractions, pictures, answer_line, wide)
 
@@ -220,7 +225,7 @@ def _height(block: _Block) -> float:
     if block.picture is not None:
         height += BELOW_GAP + _picture_size(block.picture, *_picture_room(block))[1]
     if block.fractions:
-        height += BELOW_GAP + CHOICE_ROW_HEIGHT
+        height += BELOW_GAP + CHOICE_ROW_HEIGHT * ceil(len(block.fractions) / _per_row(block))
     if block.pictures:
         height += BELOW_GAP + _picture_choices_height(block.pictures)
     if block.answer_line:
@@ -238,9 +243,18 @@ def _choice_width() -> float:
     return (CONTENT_WIDTH - NUMBER_WIDTH - PICTURE_CHOICE_GAP) / 2 - LETTER_WIDTH
 
 
-def _picture_choices_height(pictures: Sequence[Picture]) -> float:
-    """Return the height of pictures to choose from, two to a row."""
-    heights = [_picture_size(each, _choice_width(), CHOICE_PICTURE_HEIGHT)[1] for each in pictures]
+def _per_row(block: _Block) -> int:
+    """Return how many of a problem's written choices go in a row: all of them, or two when
+    one, such as "None of these", is too wide for an even share of the row."""
+    share = _text_width(block) / len(block.fractions)
+    widths = (pieces_width((option,), QUESTION_SIZE) for option in block.fractions)
+    return len(block.fractions) if all(LETTER_WIDTH + w <= share for w in widths) else 2
+
+
+def _picture_choices_height(pictures: Sequence[Picture | str]) -> float:
+    """Return the height of pictures to choose from, two to a row, a written last choice in
+    its place among them."""
+    heights = [_choice_size(each)[1] for each in pictures]
     rows = [max(heights[start : start + 2]) for start in range(0, len(heights), 2)]
     return sum(rows) + (len(rows) - 1) * PICTURE_CHOICE_GAP
 
@@ -266,10 +280,13 @@ def _draw_block(
         top -= height
     if block.fractions:
         top -= BELOW_GAP
-        share = _text_width(block) / len(block.fractions)
-        baseline = top - FRACTION_ROOM - QUESTION_SIZE * 0.85
+        per_row = _per_row(block)
+        share = _text_width(block) / per_row
         for index, option in enumerate(block.fractions):
-            option_x = left + index * share
+            if index and not index % per_row:
+                top -= CHOICE_ROW_HEIGHT
+            option_x = left + index % per_row * share
+            baseline = top - FRACTION_ROOM - QUESTION_SIZE * 0.85
             pdf.setFont(BOLD_FONT, QUESTION_SIZE)
             pdf.drawString(option_x, baseline, choice_label(index))
             draw_pieces(pdf, option_x + LETTER_WIDTH, baseline, (option,), QUESTION_SIZE)
@@ -283,12 +300,24 @@ def _draw_block(
         pdf.line(left, line_y, left + min(ANSWER_LINE_LENGTH, _text_width(block)), line_y)
 
 
+def _choice_size(choice: Picture | str) -> tuple[float, float]:
+    """Return the size of a picture to choose from, or of a written choice among them."""
+    if isinstance(choice, str):
+        return pieces_width((choice,), QUESTION_SIZE), QUESTION_SIZE
+    return _picture_size(choice, _choice_width(), CHOICE_PICTURE_HEIGHT)
+
+
 def _draw_picture_choices(
-    pdf: Canvas, pictures: Sequence[Picture], left: float, top: float, colours: FractionColours
+    pdf: Canvas,
+    pictures: Sequence[Picture | str],
+    left: float,
+    top: float,
+    colours: FractionColours,
 ) -> None:
-    """Draw pictures to choose from, two to a row, each after its letter, from ``top`` down."""
+    """Draw pictures to choose from, two to a row, each after its letter, from ``top`` down; a
+    written last choice, such as "None of these", in its place among them."""
     width = _choice_width()
-    sizes = [_picture_size(each, width, CHOICE_PICTURE_HEIGHT) for each in pictures]
+    sizes = [_choice_size(each) for each in pictures]
     for start in range(0, len(pictures), 2):
         for index in range(start, min(start + 2, len(pictures))):
             column_x = left + (index - start) * (LETTER_WIDTH + width + PICTURE_CHOICE_GAP)
@@ -296,9 +325,14 @@ def _draw_picture_choices(
             pdf.setFont(BOLD_FONT, QUESTION_SIZE)
             pdf.drawString(column_x, top - QUESTION_SIZE, choice_label(index))
             picture_width, picture_height = sizes[index]
+            choice = pictures[index]
+            if isinstance(choice, str):
+                pdf.setFont(FONT, QUESTION_SIZE)
+                pdf.drawString(column_x + LETTER_WIDTH, top - QUESTION_SIZE, choice)
+                continue
             _draw_picture(
                 pdf,
-                pictures[index],
+                choice,
                 column_x + LETTER_WIDTH,
                 top,
                 picture_width,

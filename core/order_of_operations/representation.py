@@ -108,7 +108,7 @@ type TileQuestionData = (
     ValueQuestionData | StepBlankQuestionData | ValueCountQuestionData | FirstResultQuestionData
 )
 # An option of any question
-type Option = ValueOption | Expression | FirstChoice | Statement | ErrorChoice
+type Option = ValueOption | Expression | FirstChoice | Statement | ErrorChoice | str
 
 
 def question(data: OrderOfOperationsQuestionData, choices: bool) -> str:
@@ -212,6 +212,8 @@ def option_pieces(data: OrderOfOperationsQuestionData, option: Option) -> Pieces
     one it comes from, an expression in the question's symbols, or a sentence.
     """
     match option:
+        case str():  # a written last choice, such as "None of these"
+            return (option,)
         case Improper():
             return (option.value,)
         case int() | Decimal() | Fraction():

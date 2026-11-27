@@ -87,7 +87,7 @@ def _choice_lines(
         return []
     lines: list[tuple[str, str]] = []
     for index, option in enumerate(response.options):
-        text = format_number(option, question.data.asked)
+        text = option if isinstance(option, str) else format_number(option, question.data.asked)
         first, *more = wrap(text, TEXT_SIZE, TEXT_WIDTH - CHOICE_INDENT)
         lines.append((choice_label(index), first))
         lines += [("", line) for line in more]

@@ -2376,3 +2376,304 @@ n 258 457 m 258 393 l S
 n 88 425 m 284 425 l S
 Q
 
+=== last_choices_answer_key ===
+title: Input-Output Tables
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Input-Output Tables) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (There are 8 socks in each package. Which table shows this relationship?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 658 Tm (A\)) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 159.7 658 Tm (Packages of Socks) Tj T* ET
+.929412 .94902 .968627 rg
+n 117 620 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 136 639 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 137.93 627 Tm (Packages) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 224 639 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 234.27 627 Tm (Socks) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 154.884 607 Tm (32) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 245.942 607 Tm (4) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 154.884 587 Tm (56) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 245.942 587 Tm (7) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 154.884 567 Tm (72) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 245.942 567 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 154.884 547 Tm (80) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 242.884 547 Tm (10) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 117 540 176 112 re S
+n 205 652 m 205 540 l S
+n 117 620 m 293 620 l S
+n 117 600 m 293 600 l S
+n 117 580 m 293 580 l S
+n 117 560 m 293 560 l S
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 658 Tm (B\)) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 411.7 658 Tm (Packages of Socks) Tj T* ET
+.929412 .94902 .968627 rg
+n 369 620 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 388 639 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 389.93 627 Tm (Packages) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 476 639 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 486.27 627 Tm (Socks) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 406.884 607 Tm (30) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 494.884 607 Tm (38) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 406.884 587 Tm (41) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 494.884 587 Tm (49) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 406.884 567 Tm (57) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 494.884 567 Tm (65) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 406.884 547 Tm (60) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 494.884 547 Tm (68) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 369 540 176 112 re S
+n 457 652 m 457 540 l S
+n 369 620 m 545 620 l S
+n 369 600 m 545 600 l S
+n 369 580 m 545 580 l S
+n 369 560 m 545 560 l S
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 514 Tm (C\)) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 159.7 514 Tm (Packages of Socks) Tj T* ET
+.929412 .94902 .968627 rg
+n 117 476 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 136 495 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 137.93 483 Tm (Packages) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 224 495 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 234.27 483 Tm (Socks) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 154.884 463 Tm (38) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 242.884 463 Tm (30) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 154.884 443 Tm (49) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 242.884 443 Tm (41) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 154.884 423 Tm (65) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 242.884 423 Tm (57) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 154.884 403 Tm (68) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 242.884 403 Tm (60) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 117 396 176 112 re S
+n 205 508 m 205 396 l S
+n 117 476 m 293 476 l S
+n 117 456 m 293 456 l S
+n 117 436 m 293 436 l S
+n 117 416 m 293 416 l S
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 514 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 356 514 Tm (None of these) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 368 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 368 Tm (Choose the number that completes the sentence.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 293.825 348 Tm (Book Sale) Tj T* ET
+.929412 .94902 .968627 rg
+n 220 302 92 40 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 226.265 329 Tm (Regular Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 318.884 329 Tm (18) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 344.884 329 Tm (25) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 370.884 329 Tm (33) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 329 Tm (39) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 234.595 309 Tm (Sale Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 318.884 309 Tm (12) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 344.884 309 Tm (19) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 370.884 309 Tm (27) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 309 Tm (33) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 220 302 196 40 re S
+n 312 342 m 312 302 l S
+n 338 342 m 338 302 l S
+n 364 342 m 364 302 l S
+n 390 342 m 390 302 l S
+n 220 322 m 416 322 l S
+Q
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 276 Tm (The regular price plus ______ is equal to the sale price.) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 255 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 255 Tm (6) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 198 255 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 224 255 Tm (9) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 255 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 344 255 Tm (12) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 255 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 464 255 Tm (None of these) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Input-Output Tables) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Based on the table, which statement is true?) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 272.7 658 Tm (Packages of Socks) Tj T* ET
+.929412 .94902 .968627 rg
+n 230 620 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 249 639 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 250.93 627 Tm (Packages) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 337 639 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 347.27 627 Tm (Socks) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 270.942 607 Tm (4) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 607 Tm (32) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 270.942 587 Tm (7) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 587 Tm (56) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 270.942 567 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 567 Tm (72) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 267.884 547 Tm (10) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 547 Tm (80) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 230 540 176 112 re S
+n 318 652 m 318 540 l S
+n 230 620 m 406 620 l S
+n 230 600 m 406 600 l S
+n 230 580 m 406 580 l S
+n 230 560 m 406 560 l S
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 514 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 514 Tm (The number of packages divided by 8 is equal to the number of socks.) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 493 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 493 Tm (The number of packages times 8 is equal to the number of socks.) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 472 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 472 Tm (The number of packages divided by 6 is equal to the number of socks.) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 451 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 451 Tm (None of these) Tj T* ET
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Input-Output Tables: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (D\) Number of Packages \327 8 = Number of Socks) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (D\) The regular price minus 6 is equal to the sale price.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 668 Tm (B\) Number of Packages \327 8 = Number of Socks) Tj T* ET
+

@@ -249,16 +249,19 @@ def _draw_table_choice(
     header: Header,
     number: int,
     data: InputOutputTableQuestionData,
-    options: Sequence[NumberPairs],
+    options: Sequence[NumberPairs | str],
     horizontal: bool,
     y: float,
 ) -> float:
     """
     Draw a table to choose: its number, rule and question, then its lettered ``options`` in rows
-    of two. Returns the next problem's baseline.
+    of two, a written last choice, such as "None of these", in its place. Returns the next
+    problem's baseline.
     """
     lines = wrap(table_question(data), RULE_SIZE, TEXT_WIDTH)
-    layouts = [_layout(data, option, horizontal) for option in options]
+    tables = [option for option in options if not isinstance(option, str)]
+    written = [option for option in options if isinstance(option, str)]
+    layouts = [_layout(data, option, horizontal) for option in tables]
     row_heights = [
         max(_table_height(layout) for layout in layouts[first : first + 2])
         for first in range(0, len(layouts), 2)
@@ -281,6 +284,14 @@ def _draw_table_choice(
         pdf.drawString(x, row_top - TITLE_DROP, choice_label(index))
         centre = x + LETTER_WIDTH + (CHOICE_WIDTH - LETTER_WIDTH) / 2
         _draw_table(pdf, centre, row_top, data, layout, horizontal)
+    for index, words in enumerate(written, start=len(layouts)):
+        row, column = divmod(index, 2)
+        x = MARGIN + NUMBER_WIDTH + column * (CHOICE_WIDTH + CHOICE_GAP)
+        row_top = top - sum(row_heights[:row]) - row * CHOICE_ROW_GAP
+        pdf.setFont(BOLD_FONT, RULE_SIZE)
+        pdf.drawString(x, row_top - TITLE_DROP, choice_label(index))
+        pdf.setFont(FONT, RULE_SIZE)
+        pdf.drawString(x + LETTER_WIDTH, row_top - TITLE_DROP, words)
     return y - drop - PROBLEM_GAP
 
 
@@ -289,7 +300,7 @@ def _draw_statements(
     header: Header,
     number: int,
     data: InputOutputRuleQuestionData,
-    options: Sequence[Rule],
+    options: Sequence[Rule | str],
     horizontal: bool,
     y: float,
 ) -> float:
@@ -325,7 +336,7 @@ def _draw_sentence(
     header: Header,
     number: int,
     data: InputOutputRuleQuestionData,
-    options: Sequence[Rule],
+    options: Sequence[Rule | str],
     horizontal: bool,
     y: float,
 ) -> float:

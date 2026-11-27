@@ -105,9 +105,9 @@ type InputOutputQuestionData = InputOutputTableQuestionData | InputOutputRuleQue
 
 # A table as presented: completed in writing, or chosen from lettered tables
 type InputOutputTableQuestion = Question[
-    InputOutputTableQuestionData, FreeResponse | MultipleChoice[NumberPairs]
+    InputOutputTableQuestionData, FreeResponse | MultipleChoice[NumberPairs | str]
 ]
 # A table's rule as presented: chosen from rules, shown as a sentence to circle or as statements
-type InputOutputRuleQuestion = Question[InputOutputRuleQuestionData, MultipleChoice[Rule]]
+type InputOutputRuleQuestion = Question[InputOutputRuleQuestionData, MultipleChoice[Rule | str]]
 # Any question on an input-output tables sheet
 type InputOutputQuestion = InputOutputTableQuestion | InputOutputRuleQuestion

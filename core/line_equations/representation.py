@@ -460,16 +460,19 @@ def answer_pieces(data: LineQuestionData) -> Pieces:
     return choice_pieces(data, answer)
 
 
-def choice_pieces(data: LineQuestionData, choice: LineAnswer) -> Pieces:
+def choice_pieces(data: LineQuestionData, choice: LineAnswer | str) -> Pieces:
     """
     Return ``choice``, the answer to ``data`` or a wrong one, as a multiple-choice option shows
     it: a number in the question's style, "undefined" for ``None``, an ordered pair, such as
     (0, 2), an equation, as ``equation_pieces`` writes it, or for the slope and y-intercept, a
     statement: "The slope is -3/4, and the y-intercept is 3.", as for a vertical or horizontal
-    line: "The equation of the line is x = -4, and the slope is undefined."
+    line: "The equation of the line is x = -4, and the slope is undefined.", or words, such as
+    "None of these".
 
     Raises ``ValueError`` for a graph or table, which is drawn, not written.
     """
+    if isinstance(choice, str):
+        return (choice,)
     if choice is None:
         return (UNDEFINED,)
     if isinstance(choice, Stated):

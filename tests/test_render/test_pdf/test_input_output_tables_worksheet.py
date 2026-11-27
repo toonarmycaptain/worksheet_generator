@@ -26,6 +26,7 @@ from core.input_output_tables.data import (
     InputOutputTableQuestionData,
     RuleForm,
 )
+from core.question import MultipleChoice
 from tests.data import READING, REAL_CASE_SLOTS, SALE, SOCKS
 from tests.helpers import (
     GOLDENS,
@@ -137,6 +138,33 @@ STATEMENTS: list[tuple[InputOutputQuestionData, tuple[Any, ...]]] = [
     ),
 ]
 
+# Ending in "None of these": tables to choose, right, then a sentence whose rules shown share an
+# operation the table doesn't follow, and a statement, wrong
+LAST_CHOICES: list[tuple[InputOutputQuestionData, MultipleChoice[Any]]] = [
+    (
+        InputOutputTableQuestionData(SOCKS, None, MULTIPLY, 8, TIMES_8),
+        MultipleChoice(
+            (
+                ((32, 4), (56, 7), (72, 9), (80, 10)),
+                ((30, 38), (41, 49), (57, 65), (60, 68)),
+                ((38, 30), (49, 41), (65, 57), (68, 60)),
+                "None of these",
+            ),
+            frozenset({3}),
+        ),
+    ),
+    (
+        InputOutputRuleQuestionData(
+            SALE, None, ((18, 12), (25, 19), (33, 27), (39, 33)), (SUBTRACT, 6), SENTENCE
+        ),
+        MultipleChoice(((ADD, 6), (ADD, 9), (ADD, 12), "None of these"), frozenset({3})),
+    ),
+    (
+        InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), PLAIN),
+        MultipleChoice(((DIVIDE, 8), (MULTIPLY, 8), (DIVIDE, 6), "None of these"), frozenset({1})),
+    ),
+]
+
 # One of each type of multiple-choice question on one sheet.
 MIXED = [TABLE_CHOICES[0], SENTENCES[1], STATEMENTS[1]]
 
@@ -178,6 +206,7 @@ EXPECTED = GOLDENS / "input_output_tables_worksheet_pdf_expecteds.txt"
         ("sentences_answer_key", SENTENCES, None, True, "Input-Output Tables", "Sheet A"),
         ("statements_answer_key", STATEMENTS, None, True, "Input-Output Tables", "Sheet A"),
         ("mixed_choices_answer_key", MIXED, None, True, "Input-Output Tables", "Sheet A"),
+        ("last_choices_answer_key", LAST_CHOICES, None, True, "Input-Output Tables", "Sheet A"),
         ("tiles_answer_key", TILES, REAL_CASE_SLOTS[:3], True, "Input-Output Tables", "Sheet A"),
         ("other_title_and_label", TABLES, None, False, "Rules and Tables", "Day 2"),
     ],

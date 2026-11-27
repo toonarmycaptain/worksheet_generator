@@ -53,7 +53,7 @@ from core.basic_operations.word_problems import (
     unknown_letter,
     word_problem_texts,
 )
-from core.question import FreeResponse, Question, multiple_choice
+from core.question import FreeResponse, Question, with_every
 from core.wrong_answers import WRONG_ANSWER_COUNT, random_wrong_answers
 
 DEFAULT_LARGEST_OPERAND = 10  # the default for ``high``, the largest operand or dividend
@@ -118,7 +118,7 @@ def generate_basic_operation_question(
         wrong_answers = random_wrong_answers(
             quotient, count=wrong_answer_count, high=max(high, wrong_answer_count)
         )
-        return Question(data, multiple_choice((quotient,), wrong_answers))
+        return Question(data, with_every(quotient, wrong_answers))
 
     first = random.randint(low, high)
     second = random.randint(low, high)
@@ -140,7 +140,7 @@ def generate_basic_operation_question(
     wrong_answers = random_wrong_answers(
         answer, count=wrong_answer_count, high=max(largest_answer, wrong_answer_count)
     )
-    return Question(data, multiple_choice((answer,), wrong_answers))
+    return Question(data, with_every(answer, wrong_answers))
 
 
 def count_possible_answers(

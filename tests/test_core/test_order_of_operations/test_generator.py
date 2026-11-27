@@ -8,17 +8,21 @@ from collections import Counter
 
 import pytest
 
-from core.arithmetic_expressions.data import Calculation, Expression, Number
+from core.arithmetic_expressions.data import Calculation, Expression, Number, NumberValue
 from core.arithmetic_expressions.evaluation import allowed_paths, at, calculate, value
 from core.arithmetic_expressions.mistakes import Mistake, mistaken_values
 from core.arithmetic_expressions.random_expressions import (
+    SHAPE_TRIES,
     ExpressionLimits,
     NumberKind,
     numbers_in,
     written_levels,
 )
 from core.arithmetic_expressions.representation import is_grouped
+from core.order_of_operations import generator
 from core.order_of_operations.data import (
+    ALL_HAVE,
+    NONE_HAVE,
     TILE_TYPES,
     FindErrorQuestionData,
     FirstChoice,
@@ -43,9 +47,11 @@ from core.order_of_operations.generator import (
     tile_answers_limit,
 )
 from core.order_of_operations.representation import tile_answer
-from core.question import FreeResponse, MultipleChoice
+from core.question import ALL_OF_THESE, NONE_OF_THESE, FreeResponse, MultipleChoice
+from tests.helpers import marks_right
 
 DRAWS = 60  # questions of each type in each case
+LAST_CHOICE_DRAWS = 20  # each ending in a last choice, where one fits
 SETTINGS = [
     SheetSettings(),
     SheetSettings(levels=(0, 1, 2), numbers=(NumberKind.DECIMAL,)),
@@ -103,23 +109,27 @@ def _right(each: OrderOfOperationsQuestion) -> bool:
     """
     data = each.data
     options, correct = _options(each)
+    shown = [option for option in options if not isinstance(option, str)]
     match data:
         case ValueQuestionData():
             values = [
                 option.value if isinstance(option, Improper) else option for option in options
             ]
+            right = [each for each in values if each == data.answer]
             return data.answer == value(data.expression) and (
-                not options or (values.count(data.answer), correct) == (1, [data.answer])
+                not options
+                or marks_right([values[options.index(c)] for c in correct], right, shown)
             )
         case NextStepQuestionData():
             same = [
                 option
-                for option in options
+                for option in shown
                 if isinstance(option, Number | Calculation)
                 and value(option) == value(data.expression)
             ]
             lines_right = all(value(line) == value(data.expression) for line in data.answer)
-            return lines_right and same == correct
+            # select TWO marks both of its steps
+            return lines_right and (same == correct or marks_right(correct, same, shown))
         case StepBlankQuestionData():
             part = at(data.step, data.blank)
             return isinstance(part, Number) and (part.value, value(data.step)) == (
@@ -128,9 +138,20 @@ def _right(each: OrderOfOperationsQuestion) -> bool:
             )
         case HasValueQuestionData():
             having = [each for each in data.expressions if value(each) == data.target]
-            chosen = having == [data.answer] if data.has else data.answer not in having
-            lacking = len(data.expressions) - len(having)
-            return chosen and lacking == (3 if data.has else 1)
+            if not options:
+                chosen = having == [data.answer] if data.has else data.answer not in having
+                lacking = len(data.expressions) - len(having)
+                return chosen and lacking == (3 if data.has else 1)
+            lacking = [each for each in data.expressions if each not in having]
+            return (
+                (value(data.answer) == data.target) == data.has
+                and list(data.expressions) == shown
+                and (
+                    marks_right(correct, having, shown)
+                    if data.has
+                    else marks_right(correct, lacking, shown, (NONE_HAVE, ALL_HAVE))
+                )
+            )
         case ValueCountQuestionData():
             return data.answer == sum(value(each) == data.target for each in data.expressions)
         case FirstOperationQuestionData():
@@ -140,7 +161,12 @@ def _right(each: OrderOfOperationsQuestion) -> bool:
                 if isinstance(option, FirstChoice) and option != data.answer
             ]
             first = _first_pair(data.expression)
-            return data.answer.pair == first and first not in others
+            right = [option for option in shown if option == data.answer]
+            return (
+                data.answer.pair == first
+                and first not in others
+                and (not options or marks_right(correct, right, shown))
+            )
         case FirstResultQuestionData():
             first = _first_pair(data.expression)
             return (data.pair, data.answer) == (
@@ -149,13 +175,21 @@ def _right(each: OrderOfOperationsQuestion) -> bool:
             )
         case ParenthesesQuestionData():
             inside = _only_group(data.expression)
+            right = [option for option in shown if option == data.answer]
+            if options and not marks_right(correct, right, shown):
+                return False
             if isinstance(data.answer, Timing):
                 return data.answer == Timing(inside, first=True)
             return isinstance(data.answer, Order) and data.answer.first == inside
         case FindErrorQuestionData():
             values = [value(line) for line in (data.expression, *data.steps)]
             changed = [step for step in range(1, len(values)) if values[step] != values[step - 1]]
-            return changed[0] == data.answer.step and isinstance(data.steps[-1], Number)
+            right = [option for option in shown if option == data.answer]
+            return (
+                changed[0] == data.answer.step
+                and isinstance(data.steps[-1], Number)
+                and (not options or marks_right(correct, right, shown))
+            )
 
 
 @pytest.mark.parametrize("settings", SETTINGS)
@@ -173,6 +207,77 @@ def test_every_question_s_answer_is_right(
         DRAWS, [question_type], settings, multiple_choice=multiple_choice
     )
     assert [each for each in questions if not _right(each)] == []
+
+
+@pytest.mark.parametrize(
+    ("question_type", "expected"),
+    [
+        (QuestionType.VALUE, {NONE_OF_THESE}),
+        # "All of these" from the other accepted step and the lines after it
+        (QuestionType.NEXT_STEP, {ALL_OF_THESE, NONE_OF_THESE}),
+        # asking which does NOT, its own words
+        (QuestionType.HAS_VALUE, {ALL_OF_THESE, NONE_OF_THESE, ALL_HAVE, NONE_HAVE}),
+        (QuestionType.FIRST_OPERATION, {NONE_OF_THESE}),
+        (QuestionType.PARENTHESES, {NONE_OF_THESE}),
+        (QuestionType.FIND_ERROR, {NONE_OF_THESE}),
+    ],
+)
+def test_last_choices(
+    question_type: QuestionType, expected: set[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    With a last choice wherever one fits, in every setting, every question but select TWO ends
+    in one of its type's, and every choice is right or wrong as marked: "All of these" beside
+    only right ones, "None of these" beside only wrong ones.
+    """
+    monkeypatch.setattr("core.question.EVERY_SHARE", 1.0)
+
+    broken, lasts = [], set()
+    for settings in SETTINGS:
+        questions = generate_order_of_operations_questions(
+            LAST_CHOICE_DRAWS, [question_type], settings, multiple_choice=True
+        )
+        for each in questions:
+            options, correct = _options(each)
+            ends = isinstance(options[-1], str)
+            if not _right(each) or ends != (len(correct) == 1):
+                broken.append(each)
+            if ends:
+                lasts.add(options[-1])
+
+    assert (broken, lasts) == ([], expected)
+
+
+def test_has_a_value_without_more_expressions_never_ends_in_all(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    When no more expressions with the value are found, a question asking which has it ends in
+    "None of these", never "All of these". Here every expression after a question's first with
+    the value raises, so only questions asking which has it can be made.
+    """
+    monkeypatch.setattr("core.question.EVERY_SHARE", 1.0)
+    real = generator.random_expression
+    found: list[int] = []
+
+    def first_only(
+        limits: ExpressionLimits, target: NumberValue | None = None, tries: int = SHAPE_TRIES
+    ) -> Expression:
+        if target is None:  # a new question's value
+            found.clear()
+            return real(limits)
+        found.append(1)
+        if len(found) > 1:
+            raise ValueError("no expression found")
+        return real(limits, target, tries)
+
+    monkeypatch.setattr(generator, "random_expression", first_only)
+
+    questions = generate_order_of_operations_questions(
+        LAST_CHOICE_DRAWS, [QuestionType.HAS_VALUE], multiple_choice=True
+    )
+
+    assert {(each.data.has, _options(each)[0][-1]) for each in questions} == {(True, NONE_OF_THESE)}
 
 
 @pytest.mark.parametrize(

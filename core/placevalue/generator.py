@@ -5,7 +5,7 @@ from collections.abc import Sequence
 
 from core.placevalue.data import PlaceValueForm, PlaceValueQuestion, PlaceValueQuestionData
 from core.placevalue.representation import LARGEST_NUMBER
-from core.question import FreeResponse, Question, multiple_choice
+from core.question import FreeResponse, Question, with_every
 from core.wrong_answers import random_wrong_answers
 
 # The default range of a question's number: four- and five-digit numbers.
@@ -96,4 +96,4 @@ def _question(
     wrong_answers = random_wrong_answers(number, count=wrong_answer_count, low=low, high=high)
     if not wrong_answers:
         return Question(data, FreeResponse())
-    return Question(data, multiple_choice((number,), wrong_answers))
+    return Question(data, with_every(number, wrong_answers))

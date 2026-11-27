@@ -51,6 +51,8 @@ from core.arithmetic_expressions.representation import (
 )
 from core.basic_operations.data import Operation
 from core.order_of_operations.data import (
+    ALL_HAVE,
+    NONE_HAVE,
     TILE_TYPES,
     ErrorChoice,
     FindErrorQuestionData,
@@ -77,7 +79,7 @@ from core.order_of_operations.data import (
     Why,
 )
 from core.order_of_operations.representation import tile_answer
-from core.question import FreeResponse, MultipleChoice, Question, multiple_choice
+from core.question import FreeResponse, MultipleChoice, Question, with_every
 
 # How many operations an expression has, by how deeply its groups nest, as STAAR's do
 OPERATIONS = {0: range(2, 5), 1: range(2, 5), 2: range(3, 6)}
@@ -282,7 +284,7 @@ def _value_question(draw: _Draw, choices: bool, rank: int = 0) -> OrderOfOperati
     above = [each for each in wrong if _option_value(each) > answer][: WRONG_OPTIONS - rank]
     if len(below) + len(above) < WRONG_OPTIONS:
         return None
-    return Question(data, multiple_choice((answer,), (*below, *above)))
+    return Question(data, with_every(answer, (*below, *above)))
 
 
 def _next_step_question(
@@ -317,7 +319,14 @@ def _next_step_question(
         # the right one mustn't be the only one with the most
         if _operation_count(correct) > max(_operation_count(each) for each in chosen):
             return None
-        return Question(data, multiple_choice((correct,), tuple(chosen)))
+        # the other accepted step and the lines after it are equivalent too, for "All of these"
+        later = [line for line in steps(correct) if isinstance(line, Calculation)]
+        more = [each for each in dict.fromkeys((*accepted, *later)) if each != correct]
+        # a wrong step with the most operations stays beside a wrong last choice, for the same
+        # reason
+        most = max(chosen, key=_operation_count)
+        response = with_every(correct, chosen, random.sample(more, len(more)), kept=(most,))
+        return Question(data, response)
     first = random.choice(accepted)
     later = [line for line in steps(first) if isinstance(line, Calculation)]
     if not later or len(wrong) < WRONG_OPTIONS:
@@ -363,10 +372,28 @@ def _has_value_question(
             ValueCountQuestionData(tuple(shown), target, brackets, count), FreeResponse()
         )
     answer = right[0] if has else wrong[0]
-    data = HasValueQuestionData(tuple(shown), target, has, brackets, answer)
     if not choices:
+        data = HasValueQuestionData(tuple(shown), target, has, brackets, answer)
         return Question(data, FreeResponse())
-    return Question(data, MultipleChoice(tuple(shown), frozenset({shown.index(answer)})))
+    # "All of these" (or, asking which does NOT, "None of them have this value") needs two more
+    # like the answer: expressions with the value, or that come to it only by a mistake
+    if has:
+        try:
+            more = [random_expression(limits, target, TARGET_TRIES) for _ in range(2)]
+        except ValueError:
+            more = []
+        response = with_every(answer, wrong, _new(more, shown))
+    else:
+        found = [_misleading(limits, target) for _ in range(2)]
+        more_wrong = _new([each for each in found if each is not None], shown)
+        response = with_every(answer, right, more_wrong, (NONE_HAVE, ALL_HAVE))
+    expressions = tuple(each for each in response.options if not isinstance(each, str))
+    return Question(HasValueQuestionData(expressions, target, has, brackets, answer), response)
+
+
+def _new(found: Sequence[Expression], shown: Sequence[Expression]) -> list[Expression]:
+    """Return ``found`` without any already in ``shown`` or found before."""
+    return [each for each in dict.fromkeys(found) if each not in shown]
 
 
 def _misleading(limits: ExpressionLimits, target: NumberValue) -> Expression | None:
@@ -439,7 +466,7 @@ def _first_operation_question(
     chosen += random.sample(rest, min(len(rest), WRONG_OPTIONS - len(chosen)))
     if len(chosen) < WRONG_OPTIONS:
         return None
-    return Question(data_first, multiple_choice((correct,), tuple(chosen)))
+    return Question(data_first, with_every(correct, chosen))
 
 
 def _why_first(expression: Expression, path: Path, brackets: bool) -> Why:
@@ -601,7 +628,7 @@ def _parentheses_question(draw: _Draw, choices: bool) -> OrderOfOperationsQuesti
         return None
     chosen = random.sample(wrong, WRONG_OPTIONS)
     data = ParenthesesQuestionData(expression, True, answer)
-    return Question(data, multiple_choice((answer,), tuple(chosen)))
+    return Question(data, with_every(answer, chosen))
 
 
 def _across_first(pair: Pair, inside: Pair, group_first: bool) -> Order:
@@ -693,7 +720,7 @@ def _find_error_question(
     wrong = _wrong_error_choices(shown, error, answer, limits.numbers)
     if len(wrong) < WRONG_OPTIONS:
         return None
-    return Question(data, multiple_choice((answer,), tuple(wrong)))
+    return Question(data, with_every(answer, wrong))
 
 
 def _wrong_working(

@@ -123,11 +123,15 @@ class DrawSharesQuestionData(QuestionData[UnreducedFraction]):
 
 # Each kind of question as presented. A shade question's options are pictures, and the others'
 # fractions; with them, the shares are still drawn by hand.
-type NameQuestion = Question[NameQuestionData, FreeResponse | MultipleChoice[UnreducedFraction]]
-type ShadeQuestion = Question[ShadeQuestionData, FreeResponse | MultipleChoice[Picture]]
-type ShareQuestion = Question[ShareQuestionData, FreeResponse | MultipleChoice[UnreducedFraction]]
+type NameQuestion = Question[
+    NameQuestionData, FreeResponse | MultipleChoice[UnreducedFraction | str]
+]
+type ShadeQuestion = Question[ShadeQuestionData, FreeResponse | MultipleChoice[Picture | str]]
+type ShareQuestion = Question[
+    ShareQuestionData, FreeResponse | MultipleChoice[UnreducedFraction | str]
+]
 type DrawSharesQuestion = Question[
-    DrawSharesQuestionData, FreeResponse | MultipleChoice[UnreducedFraction]
+    DrawSharesQuestionData, FreeResponse | MultipleChoice[UnreducedFraction | str]
 ]
 
 type NamingFractionsQuestionData = (

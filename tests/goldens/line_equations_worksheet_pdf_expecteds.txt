@@ -7382,3 +7382,1001 @@ BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
 BT /F1 14 Tf 16.8 TL ET
 BT 1 0 0 1 82 668 Tm (\(C\)) Tj T* ET
 
+=== last_choices_answer_key ===
+title: Graphing Linear Equations
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Graphing Linear Equations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 678 Tm (Which graph represents the line with this slope and y-intercept?) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 652 Tm (slope ) Tj T* ET
+BT /F1 11.9 Tf 14.28 TL ET
+BT 1 0 0 1 122.152 658.58 Tm (2) Tj T* ET
+BT 1 0 0 1 122.152 645.252 Tm (3) Tj T* ET
+n 120.752 656.2 m 130.1684 656.2 l S
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 131.5684 652 Tm (, y-intercept 4) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 626 Tm (A\)) Tj T* ET
+.796078 .835294 .878431 RG
+.5 w
+n 90 503.5 m 90 610 l S
+n 98.875 503.5 m 98.875 610 l S
+n 107.75 503.5 m 107.75 610 l S
+n 116.625 503.5 m 116.625 610 l S
+n 125.5 503.5 m 125.5 610 l S
+n 134.375 503.5 m 134.375 610 l S
+n 143.25 503.5 m 143.25 610 l S
+n 152.125 503.5 m 152.125 610 l S
+n 161 503.5 m 161 610 l S
+n 169.875 503.5 m 169.875 610 l S
+n 178.75 503.5 m 178.75 610 l S
+n 187.625 503.5 m 187.625 610 l S
+n 196.5 503.5 m 196.5 610 l S
+n 205.375 503.5 m 205.375 610 l S
+n 214.25 503.5 m 214.25 610 l S
+n 223.125 503.5 m 223.125 610 l S
+n 232 503.5 m 232 610 l S
+n 240.875 503.5 m 240.875 610 l S
+n 249.75 503.5 m 249.75 610 l S
+n 258.625 503.5 m 258.625 610 l S
+n 267.5 503.5 m 267.5 610 l S
+n 276.375 503.5 m 276.375 610 l S
+n 285.25 503.5 m 285.25 610 l S
+n 294.125 503.5 m 294.125 610 l S
+n 303 503.5 m 303 610 l S
+n 90 503.5 m 303 503.5 l S
+n 90 512.375 m 303 512.375 l S
+n 90 521.25 m 303 521.25 l S
+n 90 530.125 m 303 530.125 l S
+n 90 539 m 303 539 l S
+n 90 547.875 m 303 547.875 l S
+n 90 556.75 m 303 556.75 l S
+n 90 565.625 m 303 565.625 l S
+n 90 574.5 m 303 574.5 l S
+n 90 583.375 m 303 583.375 l S
+n 90 592.25 m 303 592.25 l S
+n 90 601.125 m 303 601.125 l S
+n 90 610 m 303 610 l S
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1 w
+n 82 556.75 m 311 556.75 l S
+n 196.5 495.5 m 196.5 618 l S
+n 311 556.75 m 304 559.75 l 304 553.75 l h
+f*
+n 82 556.75 m 89 553.75 l 89 559.75 l h
+f*
+n 196.5 618 m 193.5 611 l 199.5 611 l h
+f*
+n 196.5 495.5 m 199.5 502.5 l 193.5 502.5 l h
+f*
+BT /F3 10 Tf 12 TL ET
+BT 1 0 0 1 306 560.75 Tm (x) Tj T* ET
+BT 1 0 0 1 200.5 608 Tm (y) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+q
+1 1 1 rg
+n 100.9365 545 13.627 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 101.9365 547.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (10) Tj T* ET
+q
+1 1 1 rg
+n 120.6325 545 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 121.6325 547.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (8) Tj T* ET
+q
+1 1 1 rg
+n 138.3825 545 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 139.3825 547.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (6) Tj T* ET
+q
+1 1 1 rg
+n 156.1325 545 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 157.1325 547.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (4) Tj T* ET
+q
+1 1 1 rg
+n 173.8825 545 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 174.8825 547.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (2) Tj T* ET
+q
+1 1 1 rg
+n 211.304 545 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 212.304 547.75 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 229.054 545 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 230.054 547.75 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 246.804 545 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 247.804 547.75 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 264.554 545 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 265.554 547.75 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 280.358 545 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 281.358 547.75 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 184.765 516.1667 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 185.765 518.9167 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (4) Tj T* ET
+q
+1 1 1 rg
+n 184.765 533.9167 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 185.765 536.6667 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (2) Tj T* ET
+q
+1 1 1 rg
+n 188.608 569.4167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 189.608 572.1667 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 188.608 587.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 189.608 589.9167 Tm (4) Tj T* ET
+0 0 0 RG
+0 0 0 rg
+0 0 0 RG
+1.5 w
+n 169.875 610 m 303 521.25 l S
+n 303 521.25 m 298.8397 527.6291 l 295.5115 522.6368 l h
+f*
+n 169.875 610 m 174.0353 603.6209 l 177.3635 608.6132 l h
+f*
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 329 626 Tm (B\)) Tj T* ET
+.796078 .835294 .878431 RG
+.5 w
+n 337 503.5 m 337 610 l S
+n 345.875 503.5 m 345.875 610 l S
+n 354.75 503.5 m 354.75 610 l S
+n 363.625 503.5 m 363.625 610 l S
+n 372.5 503.5 m 372.5 610 l S
+n 381.375 503.5 m 381.375 610 l S
+n 390.25 503.5 m 390.25 610 l S
+n 399.125 503.5 m 399.125 610 l S
+n 408 503.5 m 408 610 l S
+n 416.875 503.5 m 416.875 610 l S
+n 425.75 503.5 m 425.75 610 l S
+n 434.625 503.5 m 434.625 610 l S
+n 443.5 503.5 m 443.5 610 l S
+n 452.375 503.5 m 452.375 610 l S
+n 461.25 503.5 m 461.25 610 l S
+n 470.125 503.5 m 470.125 610 l S
+n 479 503.5 m 479 610 l S
+n 487.875 503.5 m 487.875 610 l S
+n 496.75 503.5 m 496.75 610 l S
+n 505.625 503.5 m 505.625 610 l S
+n 514.5 503.5 m 514.5 610 l S
+n 523.375 503.5 m 523.375 610 l S
+n 532.25 503.5 m 532.25 610 l S
+n 541.125 503.5 m 541.125 610 l S
+n 550 503.5 m 550 610 l S
+n 337 503.5 m 550 503.5 l S
+n 337 512.375 m 550 512.375 l S
+n 337 521.25 m 550 521.25 l S
+n 337 530.125 m 550 530.125 l S
+n 337 539 m 550 539 l S
+n 337 547.875 m 550 547.875 l S
+n 337 556.75 m 550 556.75 l S
+n 337 565.625 m 550 565.625 l S
+n 337 574.5 m 550 574.5 l S
+n 337 583.375 m 550 583.375 l S
+n 337 592.25 m 550 592.25 l S
+n 337 601.125 m 550 601.125 l S
+n 337 610 m 550 610 l S
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1 w
+n 329 556.75 m 558 556.75 l S
+n 443.5 495.5 m 443.5 618 l S
+n 558 556.75 m 551 559.75 l 551 553.75 l h
+f*
+n 329 556.75 m 336 553.75 l 336 559.75 l h
+f*
+n 443.5 618 m 440.5 611 l 446.5 611 l h
+f*
+n 443.5 495.5 m 446.5 502.5 l 440.5 502.5 l h
+f*
+BT /F3 10 Tf 12 TL ET
+BT 1 0 0 1 553 560.75 Tm (x) Tj T* ET
+BT 1 0 0 1 447.5 608 Tm (y) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+q
+1 1 1 rg
+n 347.9365 545 13.627 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 348.9365 547.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (10) Tj T* ET
+q
+1 1 1 rg
+n 367.6325 545 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 368.6325 547.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (8) Tj T* ET
+q
+1 1 1 rg
+n 385.3825 545 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 386.3825 547.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (6) Tj T* ET
+q
+1 1 1 rg
+n 403.1325 545 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 404.1325 547.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (4) Tj T* ET
+q
+1 1 1 rg
+n 420.8825 545 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 421.8825 547.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (2) Tj T* ET
+q
+1 1 1 rg
+n 458.304 545 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 459.304 547.75 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 476.054 545 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 477.054 547.75 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 493.804 545 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 494.804 547.75 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 511.554 545 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 512.554 547.75 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 527.358 545 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 528.358 547.75 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 431.765 516.1667 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 432.765 518.9167 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (4) Tj T* ET
+q
+1 1 1 rg
+n 431.765 533.9167 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 432.765 536.6667 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (2) Tj T* ET
+q
+1 1 1 rg
+n 435.608 569.4167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 436.608 572.1667 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 435.608 587.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 436.608 589.9167 Tm (4) Tj T* ET
+0 0 0 RG
+0 0 0 rg
+0 0 0 RG
+1.5 w
+n 550 604.0833 m 399.125 503.5 l S
+n 399.125 503.5 m 406.6135 504.8868 l 403.2853 509.8791 l h
+f*
+n 550 604.0833 m 542.5115 602.6966 l 545.8397 597.7043 l h
+f*
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 473.5 Tm (C\)) Tj T* ET
+.796078 .835294 .878431 RG
+.5 w
+n 90 351 m 90 457.5 l S
+n 98.875 351 m 98.875 457.5 l S
+n 107.75 351 m 107.75 457.5 l S
+n 116.625 351 m 116.625 457.5 l S
+n 125.5 351 m 125.5 457.5 l S
+n 134.375 351 m 134.375 457.5 l S
+n 143.25 351 m 143.25 457.5 l S
+n 152.125 351 m 152.125 457.5 l S
+n 161 351 m 161 457.5 l S
+n 169.875 351 m 169.875 457.5 l S
+n 178.75 351 m 178.75 457.5 l S
+n 187.625 351 m 187.625 457.5 l S
+n 196.5 351 m 196.5 457.5 l S
+n 205.375 351 m 205.375 457.5 l S
+n 214.25 351 m 214.25 457.5 l S
+n 223.125 351 m 223.125 457.5 l S
+n 232 351 m 232 457.5 l S
+n 240.875 351 m 240.875 457.5 l S
+n 249.75 351 m 249.75 457.5 l S
+n 258.625 351 m 258.625 457.5 l S
+n 267.5 351 m 267.5 457.5 l S
+n 276.375 351 m 276.375 457.5 l S
+n 285.25 351 m 285.25 457.5 l S
+n 294.125 351 m 294.125 457.5 l S
+n 303 351 m 303 457.5 l S
+n 90 351 m 303 351 l S
+n 90 359.875 m 303 359.875 l S
+n 90 368.75 m 303 368.75 l S
+n 90 377.625 m 303 377.625 l S
+n 90 386.5 m 303 386.5 l S
+n 90 395.375 m 303 395.375 l S
+n 90 404.25 m 303 404.25 l S
+n 90 413.125 m 303 413.125 l S
+n 90 422 m 303 422 l S
+n 90 430.875 m 303 430.875 l S
+n 90 439.75 m 303 439.75 l S
+n 90 448.625 m 303 448.625 l S
+n 90 457.5 m 303 457.5 l S
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1 w
+n 82 404.25 m 311 404.25 l S
+n 196.5 343 m 196.5 465.5 l S
+n 311 404.25 m 304 407.25 l 304 401.25 l h
+f*
+n 82 404.25 m 89 401.25 l 89 407.25 l h
+f*
+n 196.5 465.5 m 193.5 458.5 l 199.5 458.5 l h
+f*
+n 196.5 343 m 199.5 350 l 193.5 350 l h
+f*
+BT /F3 10 Tf 12 TL ET
+BT 1 0 0 1 306 408.25 Tm (x) Tj T* ET
+BT 1 0 0 1 200.5 455.5 Tm (y) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+q
+1 1 1 rg
+n 100.9365 392.5 13.627 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 101.9365 395.25 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (10) Tj T* ET
+q
+1 1 1 rg
+n 120.6325 392.5 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 121.6325 395.25 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (8) Tj T* ET
+q
+1 1 1 rg
+n 138.3825 392.5 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 139.3825 395.25 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (6) Tj T* ET
+q
+1 1 1 rg
+n 156.1325 392.5 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 157.1325 395.25 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (4) Tj T* ET
+q
+1 1 1 rg
+n 173.8825 392.5 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 174.8825 395.25 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (2) Tj T* ET
+q
+1 1 1 rg
+n 211.304 392.5 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 212.304 395.25 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 229.054 392.5 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 230.054 395.25 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 246.804 392.5 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 247.804 395.25 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 264.554 392.5 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 265.554 395.25 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 280.358 392.5 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 281.358 395.25 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 184.765 363.6667 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 185.765 366.4167 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (4) Tj T* ET
+q
+1 1 1 rg
+n 184.765 381.4167 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 185.765 384.1667 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (2) Tj T* ET
+q
+1 1 1 rg
+n 188.608 416.9167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 189.608 419.6667 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 188.608 434.6667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 189.608 437.4167 Tm (4) Tj T* ET
+0 0 0 RG
+0 0 0 rg
+0 0 0 RG
+1.5 w
+n 152.125 457.5 m 303 356.9167 l S
+n 303 356.9167 m 298.8397 363.2957 l 295.5115 358.3034 l h
+f*
+n 152.125 457.5 m 156.2853 451.1209 l 159.6135 456.1132 l h
+f*
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 329 473.5 Tm (D\)) Tj T* ET
+BT 1 0 0 1 351 473.5 Tm (None of these) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 313 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 313 Tm (Which table represents this equation?) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 293 Tm (y = 2x ) Tj /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 3) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 273 Tm (A\)) Tj T* ET
+.929412 .94902 .968627 rg
+n 104 263 89 20 re f*
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 122.914 270 Tm (x) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 167.414 270 Tm (y) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 122.914 250 Tm (0) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 164.12 250 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (3) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 122.914 230 Tm (1) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 164.12 230 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (5) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 122.914 210 Tm (3) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 164.12 210 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (9) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 122.914 190 Tm (5) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 160.784 190 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (13) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 104 183 89 100 re S
+n 148.5 283 m 148.5 183 l S
+n 104 263 m 193 263 l S
+n 104 243 m 193 243 l S
+n 104 223 m 193 223 l S
+n 104 203 m 193 203 l S
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 201 273 Tm (B\)) Tj T* ET
+.929412 .94902 .968627 rg
+n 223 263 89 20 re f*
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 241.914 270 Tm (x) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 286.414 270 Tm (y) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 241.914 250 Tm (0) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 283.12 250 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (3) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 241.914 230 Tm (1) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 283.12 230 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (1) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 241.914 210 Tm (3) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 286.414 210 Tm (3) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 241.914 190 Tm (5) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 286.414 190 Tm (7) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 223 183 89 100 re S
+n 267.5 283 m 267.5 183 l S
+n 223 263 m 312 263 l S
+n 223 243 m 312 243 l S
+n 223 223 m 312 223 l S
+n 223 203 m 312 203 l S
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 320 273 Tm (C\)) Tj T* ET
+.929412 .94902 .968627 rg
+n 342 263 89 20 re f*
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 360.914 270 Tm (x) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 405.414 270 Tm (y) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 360.914 250 Tm (0) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 405.414 250 Tm (3) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 360.914 230 Tm (1) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 405.414 230 Tm (1) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 360.914 210 Tm (3) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 402.12 210 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (3) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 360.914 190 Tm (5) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 402.12 190 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (7) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 342 183 89 100 re S
+n 386.5 283 m 386.5 183 l S
+n 342 263 m 431 263 l S
+n 342 243 m 431 243 l S
+n 342 223 m 431 223 l S
+n 342 203 m 431 203 l S
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 439 273 Tm (D\)) Tj T* ET
+BT 1 0 0 1 461 273 Tm (None of these) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Graphing Linear Equations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 678 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 678 Tm (Which table represents this line?) Tj T* ET
+.796078 .835294 .878431 RG
+.5 w
+n 90 553.5 m 90 660 l S
+n 98.875 553.5 m 98.875 660 l S
+n 107.75 553.5 m 107.75 660 l S
+n 116.625 553.5 m 116.625 660 l S
+n 125.5 553.5 m 125.5 660 l S
+n 134.375 553.5 m 134.375 660 l S
+n 143.25 553.5 m 143.25 660 l S
+n 152.125 553.5 m 152.125 660 l S
+n 161 553.5 m 161 660 l S
+n 169.875 553.5 m 169.875 660 l S
+n 178.75 553.5 m 178.75 660 l S
+n 187.625 553.5 m 187.625 660 l S
+n 196.5 553.5 m 196.5 660 l S
+n 205.375 553.5 m 205.375 660 l S
+n 214.25 553.5 m 214.25 660 l S
+n 223.125 553.5 m 223.125 660 l S
+n 232 553.5 m 232 660 l S
+n 240.875 553.5 m 240.875 660 l S
+n 249.75 553.5 m 249.75 660 l S
+n 258.625 553.5 m 258.625 660 l S
+n 267.5 553.5 m 267.5 660 l S
+n 276.375 553.5 m 276.375 660 l S
+n 285.25 553.5 m 285.25 660 l S
+n 294.125 553.5 m 294.125 660 l S
+n 303 553.5 m 303 660 l S
+n 90 553.5 m 303 553.5 l S
+n 90 562.375 m 303 562.375 l S
+n 90 571.25 m 303 571.25 l S
+n 90 580.125 m 303 580.125 l S
+n 90 589 m 303 589 l S
+n 90 597.875 m 303 597.875 l S
+n 90 606.75 m 303 606.75 l S
+n 90 615.625 m 303 615.625 l S
+n 90 624.5 m 303 624.5 l S
+n 90 633.375 m 303 633.375 l S
+n 90 642.25 m 303 642.25 l S
+n 90 651.125 m 303 651.125 l S
+n 90 660 m 303 660 l S
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1 w
+n 82 606.75 m 311 606.75 l S
+n 196.5 545.5 m 196.5 668 l S
+n 311 606.75 m 304 609.75 l 304 603.75 l h
+f*
+n 82 606.75 m 89 603.75 l 89 609.75 l h
+f*
+n 196.5 668 m 193.5 661 l 199.5 661 l h
+f*
+n 196.5 545.5 m 199.5 552.5 l 193.5 552.5 l h
+f*
+BT /F3 10 Tf 12 TL ET
+BT 1 0 0 1 306 610.75 Tm (x) Tj T* ET
+BT 1 0 0 1 200.5 658 Tm (y) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+q
+1 1 1 rg
+n 100.9365 595 13.627 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 101.9365 597.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (10) Tj T* ET
+q
+1 1 1 rg
+n 120.6325 595 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 121.6325 597.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (8) Tj T* ET
+q
+1 1 1 rg
+n 138.3825 595 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 139.3825 597.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (6) Tj T* ET
+q
+1 1 1 rg
+n 156.1325 595 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 157.1325 597.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (4) Tj T* ET
+q
+1 1 1 rg
+n 173.8825 595 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 174.8825 597.75 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (2) Tj T* ET
+q
+1 1 1 rg
+n 211.304 595 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 212.304 597.75 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 229.054 595 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 230.054 597.75 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 246.804 595 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 247.804 597.75 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 264.554 595 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 265.554 597.75 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 280.358 595 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 281.358 597.75 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 184.765 566.1667 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 185.765 568.9167 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (4) Tj T* ET
+q
+1 1 1 rg
+n 184.765 583.9167 9.735 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 185.765 586.6667 Tm /F4 7 Tf 8.4 TL (-) Tj /F1 7 Tf 8.4 TL (2) Tj T* ET
+q
+1 1 1 rg
+n 188.608 619.4167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 189.608 622.1667 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 188.608 637.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 189.608 639.9167 Tm (4) Tj T* ET
+0 0 0 RG
+0 0 0 rg
+0 0 0 RG
+1.5 w
+n 249.75 660 m 90 580.125 l S
+n 90 580.125 m 97.60263 580.5722 l 94.91935 585.9388 l h
+f*
+n 249.75 660 m 242.1474 659.5528 l 244.8307 654.1862 l h
+f*
+n
+216.85 642.25 m
+216.85 643.6859 215.6859 644.85 214.25 644.85 c
+212.8141 644.85 211.65 643.6859 211.65 642.25 c
+211.65 640.8141 212.8141 639.65 214.25 639.65 c
+215.6859 639.65 216.85 640.8141 216.85 642.25 c
+f*
+BT /F1 8 Tf 9.6 TL ET
+q
+1 1 1 rg
+n 210.3328 623.7457 20.672 10 re f*
+Q
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 211.3328 626.7457 Tm (\(2, 4\)) Tj T* ET
+n
+163.6 615.625 m
+163.6 617.0609 162.4359 618.225 161 618.225 c
+159.5641 618.225 158.4 617.0609 158.4 615.625 c
+158.4 614.1891 159.5641 613.025 161 613.025 c
+162.4359 613.025 163.6 614.1891 163.6 615.625 c
+f*
+BT /F1 8 Tf 9.6 TL ET
+q
+1 1 1 rg
+n 141.61 623.6744 25.064 10 re f*
+Q
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 142.61 626.6744 Tm (\() Tj /F4 8 Tf 9.6 TL (-) Tj /F1 8 Tf 9.6 TL (4, 1\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 515.5 Tm (A\)) Tj T* ET
+.929412 .94902 .968627 rg
+n 104 485.5 28 40 re f*
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 114.664 512.5 Tm (x) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 145.37 512.5 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (4) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 188.664 512.5 Tm (0) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 228.664 512.5 Tm (2) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 268.664 512.5 Tm (4) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 114.664 492.5 Tm (y) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 148.664 492.5 Tm (5) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 188.664 492.5 Tm (3) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 228.664 492.5 Tm (2) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 268.664 492.5 Tm (1) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 104 485.5 188 40 re S
+n 132 525.5 m 132 485.5 l S
+n 172 525.5 m 172 485.5 l S
+n 212 525.5 m 212 485.5 l S
+n 252 525.5 m 252 485.5 l S
+n 104 505.5 m 292 505.5 l S
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 465.5 Tm (B\)) Tj T* ET
+.929412 .94902 .968627 rg
+n 104 435.5 28 40 re f*
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 114.664 462.5 Tm (x) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 145.37 462.5 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (4) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 188.664 462.5 Tm (0) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 228.664 462.5 Tm (2) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 268.664 462.5 Tm (4) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 114.664 442.5 Tm (y) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 145.37 442.5 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (5) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 185.37 442.5 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (3) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 225.37 442.5 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (2) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 265.37 442.5 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (1) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 104 435.5 188 40 re S
+n 132 475.5 m 132 435.5 l S
+n 172 475.5 m 172 435.5 l S
+n 212 475.5 m 212 435.5 l S
+n 252 475.5 m 252 435.5 l S
+n 104 455.5 m 292 455.5 l S
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 415.5 Tm (C\)) Tj T* ET
+.929412 .94902 .968627 rg
+n 104 385.5 28 40 re f*
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 114.664 412.5 Tm (x) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 145.37 412.5 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (4) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 188.664 412.5 Tm (0) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 228.664 412.5 Tm (2) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 268.664 412.5 Tm (4) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 114.664 392.5 Tm (y) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 145.37 392.5 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (1) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 185.37 392.5 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (3) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 225.37 392.5 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (4) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 265.37 392.5 Tm /F4 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (5) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 104 385.5 188 40 re S
+n 132 425.5 m 132 385.5 l S
+n 172 425.5 m 172 385.5 l S
+n 212 425.5 m 212 385.5 l S
+n 252 425.5 m 252 385.5 l S
+n 104 405.5 m 292 405.5 l S
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 365.5 Tm (D\)) Tj T* ET
+BT 1 0 0 1 104 365.5 Tm (None of these) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 321.5 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 321.5 Tm (Find the slope of this line:) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 301.5 Tm (3x + 4y = 8) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 275.5 Tm (A\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 104 275.5 Tm /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL T* ET
+BT /F1 11.9 Tf 14.28 TL ET
+BT 1 0 0 1 114.486 282.08 Tm (4) Tj T* ET
+BT 1 0 0 1 114.486 268.752 Tm (3) Tj T* ET
+n 113.086 279.7 m 122.5024 279.7 l S
+BT /F1 14 Tf 16.8 TL ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 243.5 Tm (B\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT /F1 11.9 Tf 14.28 TL ET
+BT 1 0 0 1 106.8 250.08 Tm (3) Tj T* ET
+BT 1 0 0 1 106.8 236.752 Tm (4) Tj T* ET
+n 105.4 247.7 m 114.8164 247.7 l S
+BT /F1 14 Tf 16.8 TL ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 211.5 Tm (C\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT /F1 11.9 Tf 14.28 TL ET
+BT 1 0 0 1 106.8 218.08 Tm (4) Tj T* ET
+BT 1 0 0 1 106.8 204.752 Tm (3) Tj T* ET
+n 105.4 215.7 m 114.8164 215.7 l S
+BT /F1 14 Tf 16.8 TL ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 185.5 Tm (D\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 104 185.5 Tm (None of these) Tj T* ET
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Graphing Linear Equations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 678 Tm (5.) Tj T* ET
+BT 1 0 0 1 82 678 Tm (Write the equation of the line through these points, and give its slope:) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 658 Tm (\(10, ) Tj /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (7\) and \(1, ) Tj /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (7\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 638 Tm (A\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 104 638 Tm (The equation of the line is y = ) Tj /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (7, and the slope is undefined.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 618 Tm (B\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 104 618 Tm (The equation of the line is x = ) Tj /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (7, and the slope is 0.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 598 Tm (C\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 104 598 Tm (The equation of the line is x = ) Tj /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (7, and the slope is undefined.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 578 Tm (D\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 104 578 Tm (None of these) Tj T* ET
+--- stream 4
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Graphing Linear Equations: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 708 Tm (D) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 688 Tm (B) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 668 Tm (D) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 642 Tm (4.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 642 Tm (D\) ) Tj T* ET
+BT 1 0 0 1 100.662 642 Tm /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL T* ET
+BT /F1 11.9 Tf 14.28 TL ET
+BT 1 0 0 1 111.148 648.58 Tm (3) Tj T* ET
+BT 1 0 0 1 111.148 635.252 Tm (4) Tj T* ET
+n 109.748 646.2 m 119.1644 646.2 l S
+BT /F1 14 Tf 16.8 TL ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 616 Tm (5.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 616 Tm (D\) ) Tj T* ET
+BT 1 0 0 1 100.662 616 Tm (y = ) Tj /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (7, slope 0) Tj T* ET
+

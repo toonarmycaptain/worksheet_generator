@@ -172,6 +172,58 @@ CHOICES: list[NamingFractionsQuestion] = [
         ),
     ),
 ]
+# Ending in "None of these" or "All of these": fractions two to a row when the words don't fit
+# an even share, and the words in a picture grid's fourth cell
+LAST_CHOICES: list[NamingFractionsQuestion] = [
+    Question(
+        NAME_CIRCLE,
+        MultipleChoice(
+            (
+                UnreducedFraction(1, 4),
+                UnreducedFraction(1, 3),
+                UnreducedFraction(3, 1),
+                "None of these",
+            ),
+            frozenset({3}),
+        ),
+    ),
+    Question(
+        SHADE_STRIP,
+        MultipleChoice(
+            (
+                AreaModel(Strip(equal_sizes(6)), frozenset({0, 1, 2, 3})),
+                AreaModel(Strip(equal_sizes(6)), frozenset({0, 1})),
+                AreaModel(Strip(equal_sizes(8)), frozenset({0, 1})),
+                "None of these",
+            ),
+            frozenset({1}),
+        ),
+    ),
+    Question(
+        SHADE_STRIP,
+        MultipleChoice(
+            (
+                AreaModel(Strip(equal_sizes(6)), frozenset({0, 1})),
+                AreaModel(Strip(equal_sizes(6)), frozenset({1, 2})),
+                AreaModel(Strip(equal_sizes(6)), frozenset({2, 3})),
+                "All of these",
+            ),
+            frozenset({3}),
+        ),
+    ),
+    Question(
+        SHARE_BASEBALLS,
+        MultipleChoice(
+            (
+                UnreducedFraction(2, 8),
+                UnreducedFraction(4, 8),
+                UnreducedFraction(4, 1),
+                "None of these",
+            ),
+            frozenset({1}),
+        ),
+    ),
+]
 TILES = [
     Question(NAME_CIRCLE, FreeResponse()),
     Question(
@@ -304,6 +356,7 @@ PICTURE_TILES = [
     [
         ("written", WRITTEN, None, True, False, "Naming Fractions", "Sheet A"),
         ("choices_black_and_white", CHOICES, None, True, True, "Naming Fractions", "Sheet A"),
+        ("last_choices", LAST_CHOICES, None, True, False, "Naming Fractions", "Sheet A"),
         # a picture to shade's answer is a picture in the bank, and the boxes grow to fit it
         ("tiles", TILES, (0, 1, 6, 7, 2), True, False, "Naming Fractions", "Sheet A"),
         ("pictures", PICTURES, None, False, False, "Naming Fractions", "Sheet A"),

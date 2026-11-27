@@ -22,7 +22,7 @@ from core.basic_operations.data import (
     Operation,
     Unknown,
 )
-from core.question import QuestionData
+from core.question import MultipleChoice, QuestionData
 from tests.helpers import (
     GOLDENS,
     pdf_text,
@@ -38,6 +38,18 @@ FOUR_OPERATIONS = [
     (BasicOperationQuestionData(Operation.SUBTRACT, (9, 4), 5), (10,)),
     (BasicOperationQuestionData(Operation.MULTIPLY, (6, 7), 42), (12, 13)),
     (BasicOperationQuestionData(Operation.DIVIDE, (8, 2), 4), (1, 2, 3)),
+]
+
+# Ending in "None of these": right, the answer not among the numbers, and wrong
+LAST_CHOICES: list[tuple[BasicOperationQuestionData, MultipleChoice[int | str]]] = [
+    (
+        BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
+        MultipleChoice((6, 8, 17, "None of these"), frozenset({3})),
+    ),
+    (
+        BasicOperationQuestionData(Operation.MULTIPLY, (6, 7), 42),
+        MultipleChoice((13, 42, 48, "None of these"), frozenset({1})),
+    ),
 ]
 
 WORD_PROBLEMS = [
@@ -112,6 +124,14 @@ EXPECTED = GOLDENS / "basic_operations_worksheet_pdf_expecteds.txt"
             "four_operations_answer_key",
             render_basic_operations,
             FOUR_OPERATIONS,
+            True,
+            "Basic Operations",
+            "Sheet A",
+        ),
+        (
+            "last_choices_answer_key",
+            render_basic_operations,
+            LAST_CHOICES,
             True,
             "Basic Operations",
             "Sheet A",
