@@ -330,9 +330,11 @@ def conventional_slot_of_returns(monkeypatch: pytest.MonkeyPatch, slots: tuple[i
     """
     Make ``conventional_slot_of``, the simple tile pattern's slots, return the first of ``slots``.
 
-    It is replaced in ``worksheets.registry``, where the web code calls it.
+    It is replaced in ``worksheets.registry.common``, where the web code calls it.
     """
-    monkeypatch.setattr("worksheets.registry.conventional_slot_of", lambda count: slots[:count])
+    monkeypatch.setattr(
+        "worksheets.registry.common.conventional_slot_of", lambda count: slots[:count]
+    )
 
 
 def pdf_text(pdf: bytes) -> str:

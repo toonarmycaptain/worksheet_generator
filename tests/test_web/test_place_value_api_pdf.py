@@ -27,7 +27,7 @@ from typing import Any, get_args
 
 import pytest
 from django.test import Client
-from worksheets.registry import FormChoice, WrittenFormChoice
+from worksheets.registry.place_value import FormChoice, WrittenFormChoice
 
 from core.placevalue.data import PlaceValueQuestionData
 from core.placevalue.representation import WRITTEN_FORMS, place_value_tile_question
