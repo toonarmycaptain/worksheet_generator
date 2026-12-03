@@ -12,16 +12,19 @@ shapes and pluses), houses, octagons with cut corners, figures on the triangle l
 regular polygons that aren't on a lattice, and curved shapes. A pool keeps one of each shape,
 turned or mirrored, since a pose turns and mirrors it. A polygon of 5 or more sides is picked
 regular most of the time and irregular by chance, and a pick can leave out figures with dents.
+A pose turns a figure at random, or stands it on a side.
 """
 
 import random
-from collections.abc import Iterator, Sequence
+from collections.abc import Collection, Iterator, Sequence
+from fractions import Fraction
 from functools import cache
 from itertools import combinations, product
+from math import atan2, degrees
 
 from core.figures.attributes import FigureName, figure_name, is_clear, is_regular
 from core.figures.flat import Curve, CurvedShape, Figure, LatticePolygon, Pose, RegularPolygon
-from core.figures.lattice import Lattice
+from core.figures.lattice import Corner, Lattice, cross, on_page, squared_length
 
 GRID_ACROSS, GRID_DOWN = 5, 4  # triangles' and quadrilaterals' corners: 0 to 4 across, 0 to 3 down
 SMALL_GRID = 4  # pentagons' and hexagons' corners: 0 to 3 across and down
@@ -52,17 +55,22 @@ def random_figure(
 
 
 def random_polygon(
-    sides: int, irregular_share: float = IRREGULAR_SHARE, dents: bool = True
+    sides: int,
+    irregular_share: float = IRREGULAR_SHARE,
+    dents: bool = True,
+    taken: Collection[Figure] = (),
 ) -> Figure:
     """
     Return a random polygon with ``sides`` sides, 3 to 12, never one with a dent unless
-    ``dents``. One with ``REGULAR_FROM_SIDES`` or more is irregular ``irregular_share`` of the
-    time and regular the rest, when its pool has both.
+    ``dents``, nor one of ``taken``. One with ``REGULAR_FROM_SIDES`` or more is irregular
+    ``irregular_share`` of the time and regular the rest, when its pool has both.
+
+    Raises ``IndexError`` when every such polygon is taken.
     """
     pool = polygons_with_sides(sides) if dents else _without_dents(polygons_with_sides(sides))
     if sides >= REGULAR_FROM_SIDES:
-        return _regular_or_not(pool, irregular_share)
-    return random.choice(pool)
+        return _regular_or_not(pool, irregular_share, taken)
+    return random.choice(_left(pool, taken))
 
 
 # Names given by how many sides a polygon has, of REGULAR_FROM_SIDES or more
@@ -77,13 +85,21 @@ _NAMED_BY_SIDES = frozenset(
 )
 
 
-def _regular_or_not(pool: tuple[Figure, ...], irregular_share: float) -> Figure:
-    """Return a random figure from ``pool``: an irregular one ``irregular_share`` of the time and
-    a regular one the rest, or any one when the pool has only one kind."""
-    regular, irregular = _split_regular(pool)
+def _regular_or_not(
+    pool: tuple[Figure, ...], irregular_share: float, taken: Collection[Figure] = ()
+) -> Figure:
+    """Return a random figure from ``pool``, not one of ``taken``: an irregular one
+    ``irregular_share`` of the time and a regular one the rest, or any one when what's left has
+    only one kind."""
+    regular, irregular = (_left(part, taken) for part in _split_regular(pool))
     if regular and irregular:
         return random.choice(irregular if random.random() < irregular_share else regular)
-    return random.choice(pool)
+    return random.choice(_left(pool, taken))
+
+
+def _left(pool: tuple[Figure, ...], taken: Collection[Figure]) -> tuple[Figure, ...]:
+    """Return ``pool``'s figures that aren't in ``taken``: ``pool`` itself when none is."""
+    return tuple(figure for figure in pool if figure not in taken) if taken else pool
 
 
 @cache
@@ -103,14 +119,65 @@ def _split_regular(pool: tuple[Figure, ...]) -> tuple[tuple[Figure, ...], tuple[
     )
 
 
-def random_curved_shape() -> CurvedShape:
-    """Return a random curved shape, of a random size."""
-    return random.choice(CURVED_SHAPES)
+def random_curved_shape(taken: Collection[Figure] = ()) -> CurvedShape:
+    """Return a random curved shape, of a random size, not one of ``taken``."""
+    return random.choice(
+        tuple(shape for shape in CURVED_SHAPES if shape not in taken) if taken else CURVED_SHAPES
+    )
 
 
 def random_pose() -> Pose:
     """Return a random pose: a turn in steps of 15 degrees, mirrored or not."""
     return Pose(random.choice(TURNS), random.choice((False, True)))
+
+
+def resting_pose(figure: Figure) -> Pose:
+    """
+    Return the pose that stands ``figure`` on a side, unmirrored: a polygon on its longest side
+    with the whole figure on one side of it, a trapezoid on the longer of its parallel sides, so
+    a rectangle lies long side down. The turn is to the nearest degree. A regular polygon and a
+    curved shape already stand so.
+    """
+    if not isinstance(figure, LatticePolygon):
+        return Pose()
+    corners, lattice = figure.corners, figure.lattice
+    count = len(corners)
+    sides = [(corners[index], corners[(index + 1) % count]) for index in range(count)]
+    outer = [
+        (start, end)
+        for start, end in sides
+        if len({cross(start, end, corner) > 0 for corner in corners if corner not in (start, end)})
+        == 1
+    ]
+    if figure_name(figure) is FigureName.TRAPEZOID:
+        outer = [
+            side
+            for side in outer
+            if any(
+                other != side and _direction_cross(side, other) == 0
+                for other in sides  # parallel to another side
+            )
+        ]
+    start, end = max(outer, key=lambda side: squared_length(side[0], side[1], lattice))
+    (start_x, start_down), (end_x, end_down) = on_page(start, lattice), on_page(end, lattice)
+    # across and up, as the figure is drawn: the side's direction, then the turn that lays it
+    # flat with the figure above it
+    direction = degrees(atan2(start_down - end_down, end_x - start_x))
+    middle = [on_page(corner, lattice) for corner in corners]
+    middle_x = sum(x for x, _ in middle) / count
+    middle_up = -sum(down for _, down in middle) / count
+    above = (end_x - start_x) * (middle_up + start_down) - (start_down - end_down) * (
+        middle_x - start_x
+    ) > 0
+    return Pose(round(-direction if above else 180 - direction) % 360)
+
+
+def _direction_cross(side: tuple[Corner, Corner], other: tuple[Corner, Corner]) -> Fraction:
+    """Return the cross product of two sides' directions: 0 when they're parallel."""
+    (start, end), (first, last) = side, other
+    return cross(
+        (0, 0), (end[0] - start[0], end[1] - start[1]), (last[0] - first[0], last[1] - first[1])
+    )
 
 
 CURVED_SHAPES = tuple(CurvedShape(curve, size) for curve in Curve for size in SIZES)

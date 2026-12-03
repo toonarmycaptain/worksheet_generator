@@ -108,6 +108,18 @@ urlpatterns = [
         {"kind": "comparing_fractions"},
         name="comparing_fractions",
     ),
+    path(
+        "geometry/sorting-shapes-and-solids/",
+        views.sheet,
+        {"kind": "sorting_figures"},
+        name="sorting_figures",
+    ),
+    path(
+        "geometry/quadrilaterals/",
+        views.sheet,
+        {"kind": "quadrilaterals"},
+        name="quadrilaterals",
+    ),
     # where input-output tables were before they had a group of their own
     path("input-output-tables/", RedirectView.as_view(pattern_name="input_output_tables")),
     path("legacy/", views.legacy, name="legacy"),
