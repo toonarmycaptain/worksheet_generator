@@ -264,7 +264,31 @@ from core.prime_composite.generator import (
 )
 from core.prime_composite.generator import generate_prime_composite_questions
 from core.prime_composite.representation import PRIME_COMPOSITE_NAME, QUESTION_TYPE_NAMES
+from core.quadrilaterals.data import QuestionType as QuadrilateralsType
+from core.quadrilaterals.generator import TILE_TYPES as QUADRILATERALS_TILE_TYPES
+from core.quadrilaterals.generator import (
+    count_possible_answers as count_possible_quadrilaterals_answers,
+)
+from core.quadrilaterals.generator import generate_quadrilaterals_questions
+from core.quadrilaterals.representation import QUADRILATERALS_NAME
+from core.quadrilaterals.representation import (
+    QUESTION_TYPE_NAMES as QUADRILATERALS_TYPE_NAMES,
+)
 from core.self_check_tiles import SLOTS, TileQuestion, conventional_slot_of, random_slot_of
+from core.sorting_figures.data import Drawn as SortingFiguresDrawn
+from core.sorting_figures.data import QuestionType as SortingFiguresType
+from core.sorting_figures.generator import TILE_TYPES as SORTING_FIGURES_TILE_TYPES
+from core.sorting_figures.generator import TYPE_DRAWN as SORTING_FIGURES_TYPE_DRAWN
+from core.sorting_figures.generator import can_make as can_make_sorting_figures
+from core.sorting_figures.generator import (
+    count_possible_answers as count_possible_sorting_figures_answers,
+)
+from core.sorting_figures.generator import generate_sorting_figures_questions
+from core.sorting_figures.representation import DRAWN_NAMES as SORTING_FIGURES_DRAWN_NAMES
+from core.sorting_figures.representation import (
+    QUESTION_TYPE_NAMES as SORTING_FIGURES_TYPE_NAMES,
+)
+from core.sorting_figures.representation import SORTING_FIGURES_NAME
 from core.unit_fractions.data import QuestionType as UnitFractionsType
 from core.unit_fractions.data import Representation as UnitFractionsRepresentation
 from core.unit_fractions.generator import DEFAULT_DENOMINATORS as UNIT_FRACTIONS_DENOMINATORS
@@ -301,7 +325,9 @@ from render.pdf.order_of_operations_worksheet import render_order_of_operations_
 from render.pdf.page import Header
 from render.pdf.place_value_worksheet import render_place_value_worksheet
 from render.pdf.prime_composite_worksheet import render_prime_composite_worksheet
+from render.pdf.quadrilaterals_worksheet import render_quadrilaterals_worksheet
 from render.pdf.self_check_tiles_worksheet import render_self_check_tiles_worksheet
+from render.pdf.sorting_figures_worksheet import render_sorting_figures_worksheet
 from render.pdf.strip_choice_worksheet import render_strip_choice_worksheet
 from render.pdf.unit_fractions_worksheet import render_unit_fractions_worksheet
 from render.pdf.word_problems_worksheet import render_word_problems_worksheet
@@ -511,6 +537,38 @@ UnitFractionsRepresentationChoice = Literal[
 UNIT_FRACTIONS_REPRESENTATION_LABELS: dict[str, JsonValue] = {
     representation.value: name
     for representation, name in UNIT_FRACTIONS_REPRESENTATION_NAMES.items()
+}
+# a quadrilaterals QuestionType value
+QuadrilateralsTypeChoice = Literal[
+    "find", "best_name", "group_name", "not_named", "all_named", "cut", "groups", "draw", "clues"
+]
+QUADRILATERALS_TYPE_LABELS: dict[str, JsonValue] = {
+    question_type.value: name for question_type, name in QUADRILATERALS_TYPE_NAMES.items()
+}
+# a sorting figures QuestionType value
+SortingFiguresTypeChoice = Literal[
+    "name",
+    "lists",
+    "how_many",
+    "statements",
+    "which_fits",
+    "objects",
+    "count_parts",
+    "flat_or_solid",
+    "table",
+    "checks",
+    "sorting_rule",
+    "sort",
+    "cut",
+    "groups",
+]
+SORTING_FIGURES_TYPE_LABELS: dict[str, JsonValue] = {
+    question_type.value: name for question_type, name in SORTING_FIGURES_TYPE_NAMES.items()
+}
+# a sorting figures Drawn value
+SortingFiguresDrawnChoice = Literal["flat", "solids", "objects"]
+SORTING_FIGURES_DRAWN_LABELS: dict[str, JsonValue] = {
+    drawn.value: name for drawn, name in SORTING_FIGURES_DRAWN_NAMES.items()
 }
 # a FractionStyle value
 FractionStyleChoice = Literal["stacked", "slash", "slanted"]
@@ -2211,6 +2269,182 @@ def _equivalent_fractions_stuck(question_type: EquivalentFractionsType, tiles: b
             )
 
 
+class QuadrilateralsOptions(HeaderOptions):
+    """
+    Options for the quadrilaterals kind, built on the core. There is no seed: every sheet is new.
+    """
+
+    title: Title = QUADRILATERALS_NAME
+    problems: Problems = 10
+    # The problems are shared evenly among the ticked types. A tiles sheet leaves out the types
+    # with no single answer; the page greys them out while tiles are ticked.
+    question_types: list[QuadrilateralsTypeChoice] = Field(
+        [question_type.value for question_type in QuadrilateralsType],
+        min_length=1,
+        title="Question types",
+        json_schema_extra={"labels": QUADRILATERALS_TYPE_LABELS},
+    )
+    turn_figures: bool = Field(
+        True,
+        title="Turn figures",
+        description="Figures are turned and flipped, such as a square standing on a corner. "
+        "Untick to stand each figure on one of its sides.",
+    )
+    word_list: bool = Field(
+        True,
+        title="Word list",
+        description="Each page with a name to write lists the names to copy.",
+    )
+    multiple_choice: bool = Field(
+        False,
+        title="Multiple choice",
+        description="Lettered choices instead of answer lines: names, counts, figures, sets or "
+        "statements to choose from. The wrong ones are common mistakes, such as calling a "
+        "trapezoid a parallelogram.",
+    )
+    answer_key: AnswerKey = False
+    self_check_tiles: SelfCheckTiles = False
+    tile_pattern: TilePattern = "simple"
+
+    @model_validator(mode="after")
+    def _tiles_are_available(self) -> Self:
+        # Not built for multiple choice, as on the other sheets. Runs first, so a request with
+        # both is told so before anything else.
+        if self.self_check_tiles and self.multiple_choice:
+            raise ValueError("self_check_tiles: not available with multiple choice")
+        return self
+
+    @model_validator(mode="after")
+    def _questions_can_be_made(self) -> Self:
+        if not self.self_check_tiles:
+            return self
+        types = self.ticked_types()
+        if not any(each in QUADRILATERALS_TILE_TYPES for each in types):
+            left_out = [QUADRILATERALS_TYPE_NAMES[each] for each in types]
+            raise ValueError(
+                f"question_types: {_listed(left_out)} {'has' if len(left_out) == 1 else 'have'}"
+                " no single answer for a tile. Tick another question type, or untick "
+                "Self-check tile answers."
+            )
+        _at_most_one_question_per_tile(self.problems)
+        possible = count_possible_quadrilaterals_answers(types)
+        if self.problems > possible:
+            find = QUADRILATERALS_TYPE_NAMES[QuadrilateralsType.FIND]
+            tick = f" Or tick {find}." if QuadrilateralsType.FIND not in types else ""
+            raise ValueError(
+                f"problems: at most {possible} without repeated answers for that choice of "
+                f"question types. Lower problems to {possible}.{tick}"
+            )
+        return self
+
+    def ticked_types(self) -> list[QuadrilateralsType]:
+        """The ticked question types, each once, in the order of ``QuestionType``."""
+        return [each for each in QuadrilateralsType if each.value in self.question_types]
+
+
+class SortingFiguresOptions(HeaderOptions):
+    """
+    Options for the sorting figures kind, built on the core. There is no seed: every sheet is new.
+    """
+
+    title: Title = SORTING_FIGURES_NAME
+    problems: Problems = 10
+    # The problems are shared evenly among the ticked types. A tiles sheet leaves out the types
+    # with no single answer; the page greys them out while tiles are ticked.
+    question_types: list[SortingFiguresTypeChoice] = Field(
+        [question_type.value for question_type in SortingFiguresType],
+        min_length=1,
+        title="Question types",
+        json_schema_extra={"labels": SORTING_FIGURES_TYPE_LABELS},
+    )
+    drawn: list[SortingFiguresDrawnChoice] = Field(
+        [drawn.value for drawn in SortingFiguresDrawn],
+        min_length=1,
+        title="Figures shown",
+        description="Real objects, such as a can or a tent, stand in for solids.",
+        json_schema_extra={"labels": SORTING_FIGURES_DRAWN_LABELS},
+    )
+    turn_figures: bool = Field(
+        True,
+        title="Turn flat shapes",
+        description="Flat shapes are turned and flipped, such as a square standing on a corner. "
+        "Untick to stand each on one of its sides. Solids are always shown in mixed positions.",
+    )
+    word_list: bool = Field(
+        True,
+        title="Word list",
+        description="Each page with a name to write lists the names to copy.",
+    )
+    multiple_choice: bool = Field(
+        False,
+        title="Multiple choice",
+        description="Lettered choices instead of answer lines: names, counts, lists, statements, "
+        "figures or tables to choose from. The wrong ones are common mistakes, such as calling "
+        "a triangular prism a triangular pyramid.",
+    )
+    answer_key: AnswerKey = False
+    self_check_tiles: SelfCheckTiles = False
+    tile_pattern: TilePattern = "simple"
+
+    @model_validator(mode="after")
+    def _tiles_are_available(self) -> Self:
+        # Not built for multiple choice, as on the other sheets. Runs first, so a request with
+        # both is told so before anything else.
+        if self.self_check_tiles and self.multiple_choice:
+            raise ValueError("self_check_tiles: not available with multiple choice")
+        return self
+
+    @model_validator(mode="after")
+    def _types_can_be_shown(self) -> Self:
+        drawn = self.ticked_drawn()
+        for each in self.ticked_types():
+            if can_make_sorting_figures(each, drawn):
+                continue
+            name = SORTING_FIGURES_TYPE_NAMES[each]
+            needed = [
+                SORTING_FIGURES_DRAWN_NAMES[kind] for kind in SORTING_FIGURES_TYPE_DRAWN[each]
+            ]
+            if each is SortingFiguresType.FLAT_OR_SOLID:
+                needs = f"both {_listed(needed)}"
+            else:
+                needs = " or ".join(needed)
+            raise ValueError(
+                f"drawn: {name} needs {needs} ticked under Figures shown. Tick "
+                f"{'them' if each is SortingFiguresType.FLAT_OR_SOLID else 'one'}, or untick "
+                f"{name}."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _questions_can_be_made(self) -> Self:
+        if not self.self_check_tiles:
+            return self
+        types = self.ticked_types()
+        if not any(each in SORTING_FIGURES_TILE_TYPES for each in types):
+            left_out = [SORTING_FIGURES_TYPE_NAMES[each] for each in types]
+            raise ValueError(
+                f"question_types: {_listed(left_out)} {'has' if len(left_out) == 1 else 'have'}"
+                " no single answer for a tile. Tick another question type, or untick "
+                "Self-check tile answers."
+            )
+        _at_most_one_question_per_tile(self.problems)
+        possible = count_possible_sorting_figures_answers(types, self.ticked_drawn())
+        if self.problems > possible:
+            raise ValueError(
+                f"problems: at most {possible} without repeated answers for that choice of "
+                f"question types and figures shown. Lower problems to {possible}."
+            )
+        return self
+
+    def ticked_types(self) -> list[SortingFiguresType]:
+        """The ticked question types, each once, in the order of ``QuestionType``."""
+        return [each for each in SortingFiguresType if each.value in self.question_types]
+
+    def ticked_drawn(self) -> list[SortingFiguresDrawn]:
+        """The ticked kinds of figure to show, each once, in the order of ``Drawn``."""
+        return [each for each in SortingFiguresDrawn if each.value in self.drawn]
+
+
 class UnitFractionsOptions(HeaderOptions):
     """
     Options for the unit fractions kind, built on the core. There is no seed: every sheet is new.
@@ -3215,6 +3449,8 @@ def _tile_slots(
     | ComparingFractionsOptions
     | EquivalentFractionsOptions
     | UnitFractionsOptions
+    | QuadrilateralsOptions
+    | SortingFiguresOptions
     | OrderOfOperationsOptions
     | SlopeAndInterceptsOptions
     | WritingLinearEquationsOptions
@@ -3505,6 +3741,41 @@ def _unit_fractions(options: UnitFractionsOptions, out: BinaryIO) -> None:
         answer_key=options.answer_key,
         slot_of=_tile_slots(options) if options.self_check_tiles else None,
         black_and_white=options.black_and_white,
+    )
+
+
+def _quadrilaterals(options: QuadrilateralsOptions, out: BinaryIO) -> None:
+    render_quadrilaterals_worksheet(
+        questions=generate_quadrilaterals_questions(
+            options.problems,
+            options.ticked_types(),
+            turned=options.turn_figures,
+            multiple_choice=options.multiple_choice,
+            distinct_answers=options.self_check_tiles,
+        ),
+        path=out,
+        header=options.header(),
+        answer_key=options.answer_key,
+        slot_of=_tile_slots(options) if options.self_check_tiles else None,
+        word_list=options.word_list,
+    )
+
+
+def _sorting_figures(options: SortingFiguresOptions, out: BinaryIO) -> None:
+    render_sorting_figures_worksheet(
+        questions=generate_sorting_figures_questions(
+            options.problems,
+            options.ticked_types(),
+            options.ticked_drawn(),
+            turned=options.turn_figures,
+            multiple_choice=options.multiple_choice,
+            distinct_answers=options.self_check_tiles,
+        ),
+        path=out,
+        header=options.header(),
+        answer_key=options.answer_key,
+        slot_of=_tile_slots(options) if options.self_check_tiles else None,
+        word_list_shown=options.word_list,
     )
 
 
@@ -3829,4 +4100,6 @@ CORE_KINDS: dict[str, CoreKind[Any]] = {
     "graphing_linear_equations": CoreKind(
         GraphingLinearEquationsOptions, _graphing_linear_equations
     ),
+    "quadrilaterals": CoreKind(QuadrilateralsOptions, _quadrilaterals),
+    "sorting_figures": CoreKind(SortingFiguresOptions, _sorting_figures),
 }

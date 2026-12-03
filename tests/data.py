@@ -2,6 +2,7 @@
 
 from core.basic_operations.data import Operation
 from core.discrete_data.topics import FriendsTopic, NumberListTopic, SurveyTopic
+from core.figures.flat import CutFigure, LatticePolygon
 from core.input_output_tables.contexts import TableContext
 from core.placevalue.data import PlaceValueForm
 
@@ -100,3 +101,15 @@ NAMES = ("Ana", "Ben", "Cy", "Dot", "Eve")
 REVERSED_SLOTS = (11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
 # the slots of a real case (tile 1 in H, tile 2 in J, tile 3 in K, ...): three clean blocks
 REAL_CASE_SLOTS = (7, 9, 10, 6, 4, 8, 0, 3, 11, 1, 5, 2)
+
+SIX_SQUARE = LatticePolygon(((0, 0), (6, 0), (6, 6), (0, 6)))
+# the 6 by 6 square cut into a 2 by 6 rectangle, a 4 by 4 square and two triangles
+RECTANGLE_SQUARE_CUT = CutFigure(
+    SIX_SQUARE,
+    (
+        ((0, 0), (2, 0), (2, 6), (0, 6)),
+        ((2, 0), (6, 0), (6, 4), (2, 4)),
+        ((2, 4), (6, 4), (6, 6)),
+        ((2, 4), (6, 6), (2, 6)),
+    ),
+)

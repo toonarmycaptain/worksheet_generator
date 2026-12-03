@@ -185,6 +185,13 @@ input[type=checkbox], input[type=radio] { width: 1rem; height: 1rem; margin: 0 0
 
 .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; }
 .group-label { flex-basis: 100%; font-weight: 600; }
+/* a checkbox group of five or more choices (six labels with its All box) in a section's own grid:
+   a grid of its own, kept in order row by row, three columns at most (each at least a third of
+   the row, less the two 1.5rem gaps), two when three won't fit at 12rem, one on a phone; a name
+   that wraps lines up its second line with its text. Groups under a dropdown keep their column. */
+.fields > .choices[role=group]:has(> label:nth-of-type(6)) { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(12rem, calc((100% - 3rem) / 3)), 1fr)); align-items: start; }
+.fields > .choices[role=group]:has(> label:nth-of-type(6)) > :is(.group-label, .hint) { grid-column: 1 / -1; }
+.fields > .choices[role=group]:has(> label:nth-of-type(6)) > label { padding-left: 1.45rem; text-indent: -1.45rem; }
 /* fraction style labels, each fraction drawn as it looks */
 .stacked-fraction { display: inline-flex; flex-direction: column; vertical-align: middle; line-height: 1; font-size: 0.85em; text-align: center; }
 .stacked-fraction > span:first-child { border-bottom: 1px solid currentColor; padding: 0 0.15em; }

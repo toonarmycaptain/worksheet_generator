@@ -527,6 +527,43 @@ def test_pages(client: Client) -> None:
                 b"tile_pattern",
             ],
         ),
+        (
+            "/worksheets/geometry/sorting-shapes-and-solids/",
+            [b"/api/worksheets/sorting_figures.pdf"],
+            [
+                b"title",
+                b"label",
+                b"name_line",
+                b"problems",
+                *[b"question_types"] * 14,  # a checkbox for each type
+                *[b"drawn"] * 3,  # a checkbox for each kind of figure
+                b"turn_figures",
+                b"word_list",
+                b"multiple_choice",
+                b"answer_key",
+                b"self_check_tiles",
+                b"tile_pattern",  # a radio button for each pattern
+                b"tile_pattern",
+            ],
+        ),
+        (
+            "/worksheets/geometry/quadrilaterals/",
+            [b"/api/worksheets/quadrilaterals.pdf"],
+            [
+                b"title",
+                b"label",
+                b"name_line",
+                b"problems",
+                *[b"question_types"] * 9,  # a checkbox for each type
+                b"turn_figures",
+                b"word_list",
+                b"multiple_choice",
+                b"answer_key",
+                b"self_check_tiles",
+                b"tile_pattern",  # a radio button for each pattern
+                b"tile_pattern",
+            ],
+        ),
     ],
 )
 def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], client: Client) -> None:
@@ -565,6 +602,8 @@ def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], clien
         "/worksheets/fractions/unit-fractions/",
         "/worksheets/fractions/equivalent-fractions/",
         "/worksheets/fractions/comparing-fractions/",
+        "/worksheets/geometry/sorting-shapes-and-solids/",
+        "/worksheets/geometry/quadrilaterals/",
         # the footer
         f"/feedback/?from={url}",
         "https://toonarmycaptain.com",
@@ -658,6 +697,16 @@ def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], clien
         ),
         (
             "/worksheets/fractions/unit-fractions/",
+            "tile_pattern",
+            [(b"simple", b" checked", b"simple"), (b"complex", b"", b"complex")],
+        ),
+        (
+            "/worksheets/geometry/sorting-shapes-and-solids/",
+            "tile_pattern",
+            [(b"simple", b" checked", b"simple"), (b"complex", b"", b"complex")],
+        ),
+        (
+            "/worksheets/geometry/quadrilaterals/",
             "tile_pattern",
             [(b"simple", b" checked", b"simple"), (b"complex", b"", b"complex")],
         ),
@@ -1235,6 +1284,57 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             ],
             True,
         ),
+        (
+            "/worksheets/geometry/sorting-shapes-and-solids/",
+            b"/api/worksheets/sorting_figures.pdf",
+            "question_types",
+            [
+                (b"name", b" checked", b"Name the figure"),
+                (b"lists", b" checked", b"Group the figures"),
+                (b"how_many", b" checked", b"Count figures with an attribute"),
+                (b"statements", b" checked", b"True statements about a group"),
+                (b"which_fits", b" checked", b"Fit two sets, or not a prism"),
+                (b"objects", b" checked", b"Classify real objects"),
+                (b"count_parts", b" checked", b"Count faces, edges, and vertices"),
+                (b"flat_or_solid", b" checked", b"Two- or three-dimensional"),
+                # the multiplication sign, in UTF-8
+                (b"table", b" checked", b"Sort into a 2\xc3\x972 table"),
+                (b"checks", b" checked", b"Tick attributes in a table"),
+                (b"sorting_rule", b" checked", b"Find the sorting rule"),
+                (b"sort", b" checked", b"Sort the figures"),
+                (b"cut", b" checked", b"Shapes in a cut figure"),
+                (b"groups", b" checked", b"Groups by attributes"),
+            ],
+            True,
+        ),
+        (
+            "/worksheets/geometry/sorting-shapes-and-solids/",
+            b"/api/worksheets/sorting_figures.pdf",
+            "drawn",
+            [
+                (b"flat", b" checked", b"Flat shapes"),
+                (b"solids", b" checked", b"Solids"),
+                (b"objects", b" checked", b"Real objects"),
+            ],
+            True,
+        ),
+        (
+            "/worksheets/geometry/quadrilaterals/",
+            b"/api/worksheets/quadrilaterals.pdf",
+            "question_types",
+            [
+                (b"find", b" checked", b"Find the quadrilaterals"),
+                (b"best_name", b" checked", b"Best name for a shape"),
+                (b"group_name", b" checked", b"Best word for a group"),
+                (b"not_named", b" checked", b"Figures none of the names fit"),
+                (b"all_named", b" checked", b"Set the names all fit"),
+                (b"cut", b" checked", b"Quadrilaterals in a cut figure"),
+                (b"groups", b" checked", b"Groups by attributes"),
+                (b"draw", b" checked", b"Draw a quadrilateral"),
+                (b"clues", b" checked", b"Riddles and statements"),
+            ],
+            True,
+        ),
         # every type of question by default, with an All box for the three
         (
             "/worksheets/basic-operations/base-ten-blocks/",
@@ -1328,6 +1428,8 @@ def test_a_checkbox_group_sends_each_ticked_choice_s_id_and_shows_its_name(
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
         ("/worksheets/fractions/unit-fractions/", False),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", False),
+        ("/worksheets/geometry/quadrilaterals/", False),
         ("/worksheets/legacy/", False),
     ],
 )
@@ -1364,6 +1466,8 @@ def test_the_place_value_page_keeps_from_and_to_different(
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
         ("/worksheets/fractions/unit-fractions/", False),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", False),
+        ("/worksheets/geometry/quadrilaterals/", False),
         ("/worksheets/legacy/", False),
     ],
 )
@@ -1402,6 +1506,8 @@ def test_the_input_output_tables_page_swaps_fields_for_multiple_choice(
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
         ("/worksheets/fractions/unit-fractions/", False),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", False),
+        ("/worksheets/geometry/quadrilaterals/", False),
         ("/worksheets/legacy/", False),
     ],
 )
@@ -1439,6 +1545,8 @@ def test_the_slope_and_intercepts_page_shows_intercepts_as_only_for_an_intercept
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
         ("/worksheets/fractions/unit-fractions/", False),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", False),
+        ("/worksheets/geometry/quadrilaterals/", False),
         ("/worksheets/legacy/", False),
     ],
 )
@@ -1476,6 +1584,8 @@ def test_the_line_pages_show_blank_grids_only_with_two_points(
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
         ("/worksheets/fractions/unit-fractions/", False),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", False),
+        ("/worksheets/geometry/quadrilaterals/", False),
         ("/worksheets/legacy/", False),
     ],
 )
@@ -1543,6 +1653,21 @@ def test_the_writing_page_shows_statements_only_with_vertical_or_horizontal_line
             b'<script id="tile-types" type="application/json">'
             b'["one_part", "sum", "equal_shares"]</script>',
         ),
+        (
+            # a figure's name, how many have an attribute, how many parts, how many figures are
+            # two- or three-dimensional, a cut figure's how many, and a groups question's groups:
+            # the types with one answer
+            "/worksheets/geometry/sorting-shapes-and-solids/",
+            b'<script id="tile-types" type="application/json">'
+            b'["name", "how_many", "count_parts", "flat_or_solid", "cut", "groups"]</script>',
+        ),
+        (
+            # how many, a shape's best name, a group's, a cut figure's how many, and a groups
+            # question: the types with one answer
+            "/worksheets/geometry/quadrilaterals/",
+            b'<script id="tile-types" type="application/json">'
+            b'["find", "best_name", "group_name", "cut", "groups"]</script>',
+        ),
         ("/worksheets/legacy/", None),
     ],
 )
@@ -1550,10 +1675,12 @@ def test_the_tile_types_script_greys_out_types_tiles_cant_ask(
     client: Client, url: str, expected: bytes | None
 ) -> None:
     """
-    Only the prime and composite, order of operations and fractions on a number line pages
-    include the script that greys out, while self-check tiles are ticked, the question types a
-    tiles sheet can't ask, with the data of those it keeps: on the first two, those with no form
-    whose answer the question doesn't print; on the number lines page, dividing a line.
+    Only the prime and composite, order of operations, fractions on a number line, comparing,
+    equivalent and unit fractions, sorting shapes and solids, and quadrilaterals pages include
+    the script that greys out, while self-check tiles are ticked, the question types a tiles
+    sheet can't ask, with the data of those it keeps: on the first two, those with no form whose
+    answer the question doesn't print; on the others, the types with no single answer, such as
+    dividing a line.
 
     Whether the script works is checked manually in a browser.
     """
@@ -1586,6 +1713,8 @@ def test_the_tile_types_script_greys_out_types_tiles_cant_ask(
         ("/worksheets/fractions/comparing-fractions/", True, False, False),
         ("/worksheets/fractions/equivalent-fractions/", True, False, False),
         ("/worksheets/fractions/unit-fractions/", True, False, False),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", True, False, False),
+        ("/worksheets/geometry/quadrilaterals/", True, False, False),
         ("/worksheets/legacy/", False, False, False),
     ],
 )
@@ -1594,8 +1723,9 @@ def test_ticking_self_check_tiles_asks_for_12_questions(
 ) -> None:
     """
     The arithmetic, word problems, base-ten blocks, place-value, input-output tables, the three
-    line pages, the order of operations page, the prime and composite page and the four fractions
-    pages include the script that sets problems to 12 for tiles.
+    line pages, the order of operations page, the prime and composite page, the five fractions
+    pages, the sorting shapes and solids page and the quadrilaterals page include the script that
+    sets problems to 12 for tiles.
 
     The other pages have no self-check tiles box, and so no script. Whether the script works is
     checked manually in a browser. Only the arithmetic page has the operation names that its other
@@ -1689,6 +1819,10 @@ def test_ticking_self_check_tiles_asks_for_12_questions(
         ("/worksheets/fractions/equivalent-fractions/", "choice-titles", None),
         ("/worksheets/fractions/unit-fractions/", "representation-operations", None),
         ("/worksheets/fractions/unit-fractions/", "choice-titles", None),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", "representation-operations", None),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", "choice-titles", None),
+        ("/worksheets/geometry/quadrilaterals/", "representation-operations", None),
+        ("/worksheets/geometry/quadrilaterals/", "choice-titles", None),
     ],
 )
 def test_the_representation_script_s_data(
@@ -1777,6 +1911,14 @@ def test_the_representation_script_s_data(
         (
             "/worksheets/fractions/unit-fractions/",
             [(b"/api/worksheets/unit_fractions.pdf", b" data-check-first")],
+        ),
+        (
+            "/worksheets/geometry/sorting-shapes-and-solids/",
+            [(b"/api/worksheets/sorting_figures.pdf", b" data-check-first")],
+        ),
+        (
+            "/worksheets/geometry/quadrilaterals/",
+            [(b"/api/worksheets/quadrilaterals.pdf", b" data-check-first")],
         ),
         (
             "/worksheets/legacy/",
@@ -2000,6 +2142,34 @@ def test_only_core_forms_check_their_options_before_opening_a_tab(
                 (b"self_check_tiles", b"Self-check tile answers"),
             ],
         ),
+        (
+            "/worksheets/geometry/sorting-shapes-and-solids/",
+            [
+                (b"title", b"Title"),
+                (b"label", b"Label"),
+                (b"name_line", b"Add Name/Date blanks"),
+                (b"problems", b"Problems"),
+                (b"turn_figures", b"Turn flat shapes"),
+                (b"word_list", b"Word list"),
+                (b"multiple_choice", b"Multiple choice"),
+                (b"answer_key", b"Add an answer key page"),
+                (b"self_check_tiles", b"Self-check tile answers"),
+            ],
+        ),
+        (
+            "/worksheets/geometry/quadrilaterals/",
+            [
+                (b"title", b"Title"),
+                (b"label", b"Label"),
+                (b"name_line", b"Add Name/Date blanks"),
+                (b"problems", b"Problems"),
+                (b"turn_figures", b"Turn figures"),
+                (b"word_list", b"Word list"),
+                (b"multiple_choice", b"Multiple choice"),
+                (b"answer_key", b"Add an answer key page"),
+                (b"self_check_tiles", b"Self-check tile answers"),
+            ],
+        ),
     ],
 )
 def test_each_field_carries_its_label_for_the_check_first_messages(
@@ -2112,6 +2282,8 @@ def test_legacy_page(client: Client) -> None:
         "/worksheets/fractions/unit-fractions/",
         "/worksheets/fractions/equivalent-fractions/",
         "/worksheets/fractions/comparing-fractions/",
+        "/worksheets/geometry/sorting-shapes-and-solids/",
+        "/worksheets/geometry/quadrilaterals/",
         # the footer
         "/feedback/?from=/worksheets/legacy/",
         "https://toonarmycaptain.com",
@@ -2168,6 +2340,8 @@ def test_group_and_old_paths_redirect(client: Client, url: str, location: str) -
         ("/worksheets/fractions/comparing-fractions/", False),
         ("/worksheets/fractions/equivalent-fractions/", False),
         ("/worksheets/fractions/unit-fractions/", False),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", False),
+        ("/worksheets/geometry/quadrilaterals/", False),
         ("/worksheets/legacy/", False),
     ],
 )

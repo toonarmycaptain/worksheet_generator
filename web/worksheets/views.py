@@ -45,7 +45,11 @@ from core.order_of_operations.data import TILE_TYPES as ORDER_OF_OPERATIONS_TILE
 from core.order_of_operations.representation import ORDER_OF_OPERATIONS_NAME
 from core.prime_composite.data import TILE_TYPES
 from core.prime_composite.representation import PRIME_COMPOSITE_NAME
+from core.quadrilaterals.generator import TILE_TYPES as QUADRILATERALS_TILE_TYPES
+from core.quadrilaterals.representation import QUADRILATERALS_NAME
 from core.self_check_tiles import SLOTS
+from core.sorting_figures.generator import TILE_TYPES as SORTING_FIGURES_TILE_TYPES
+from core.sorting_figures.representation import SORTING_FIGURES_NAME
 from core.unit_fractions.generator import TILE_TYPES as UNIT_FRACTIONS_TILE_TYPES
 from core.unit_fractions.representation import UNIT_FRACTIONS_NAME
 
@@ -112,6 +116,12 @@ BUILDERS: list[dict[str, Any]] = [
             "comparing_fractions",
         ],
     },
+    {
+        "title": "Geometry",
+        "description": "Sort and name shapes, solids and real objects; find, name, sort and "
+        "draw quadrilaterals.",
+        "sheets": ["sorting_figures", "quadrilaterals"],
+    },
 ]
 
 HEADINGS = {
@@ -127,6 +137,8 @@ HEADINGS = {
     "naming_fractions": NAMING_FRACTIONS_NAME,
     "fraction_number_lines": FRACTION_NUMBER_LINES_NAME,
     "unit_fractions": UNIT_FRACTIONS_NAME,
+    "quadrilaterals": QUADRILATERALS_NAME,
+    "sorting_figures": SORTING_FIGURES_NAME,
     "equivalent_fractions": EQUIVALENT_FRACTIONS_NAME,
     "comparing_fractions": COMPARING_FRACTIONS_NAME,
     "order_of_operations": ORDER_OF_OPERATIONS_NAME,
@@ -292,6 +304,12 @@ SCRIPT_DATA: dict[str, dict[str, Any]] = {
     },
     "equivalent_fractions": {
         "tile_types": [question_type.value for question_type in EQUIVALENT_FRACTIONS_TILE_TYPES]
+    },
+    "quadrilaterals": {
+        "tile_types": [question_type.value for question_type in QUADRILATERALS_TILE_TYPES]
+    },
+    "sorting_figures": {
+        "tile_types": [question_type.value for question_type in SORTING_FIGURES_TILE_TYPES]
     },
     "comparing_fractions": {
         "tile_types": [question_type.value for question_type in COMPARING_FRACTIONS_TILE_TYPES]

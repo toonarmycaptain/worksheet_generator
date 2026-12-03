@@ -66,6 +66,7 @@ from core.naming_fractions.data import NamingFractionsQuestion
 from core.order_of_operations.data import OrderOfOperationsQuestion
 from core.placevalue.data import PlaceValueQuestionData
 from core.prime_composite.data import PrimeCompositeQuestion
+from core.quadrilaterals.data import QuadrilateralsQuestion
 from core.question import (
     ALL_OF_THESE,
     NONE_OF_THESE,
@@ -76,6 +77,7 @@ from core.question import (
     multiple_choice,
 )
 from core.self_check_tiles import TileQuestion
+from core.sorting_figures.data import SortingFiguresQuestion
 from core.unit_fractions.data import UnitFractionsQuestion
 from render.pdf.base_ten_blocks_worksheet import render_base_ten_blocks_worksheet
 from render.pdf.basic_operations_worksheet import (
@@ -95,7 +97,9 @@ from render.pdf.order_of_operations_worksheet import render_order_of_operations_
 from render.pdf.page import Header
 from render.pdf.place_value_worksheet import render_place_value_worksheet
 from render.pdf.prime_composite_worksheet import render_prime_composite_worksheet
+from render.pdf.quadrilaterals_worksheet import render_quadrilaterals_worksheet
 from render.pdf.self_check_tiles_worksheet import render_self_check_tiles_worksheet
+from render.pdf.sorting_figures_worksheet import render_sorting_figures_worksheet
 from render.pdf.strip_choice_worksheet import render_strip_choice_worksheet
 from render.pdf.unit_fractions_worksheet import render_unit_fractions_worksheet
 from render.pdf.word_problems_worksheet import render_word_problems_worksheet
@@ -855,6 +859,50 @@ def render_unit_fractions(
         answer_key=answer_key,
         slot_of=slot_of,
         black_and_white=black_and_white,
+    )
+    return out.getvalue()
+
+
+def render_quadrilaterals(
+    questions: Sequence[QuadrilateralsQuestion],
+    slot_of: tuple[int, ...] | None,
+    answer_key: bool,
+    title: str,
+    label: str,
+    name_line: bool = True,
+    word_list: bool = True,
+) -> bytes:
+    """Render the quadrilaterals sheet, its questions given with their responses."""
+    out = BytesIO()
+    render_quadrilaterals_worksheet(
+        questions=questions,
+        path=out,
+        header=Header(title=title, label=label, name_line=name_line),
+        answer_key=answer_key,
+        slot_of=slot_of,
+        word_list=word_list,
+    )
+    return out.getvalue()
+
+
+def render_sorting_figures(
+    questions: Sequence[SortingFiguresQuestion],
+    slot_of: tuple[int, ...] | None,
+    answer_key: bool,
+    title: str,
+    label: str,
+    name_line: bool = True,
+    word_list: bool = True,
+) -> bytes:
+    """Render the sorting figures sheet, its questions given with their responses."""
+    out = BytesIO()
+    render_sorting_figures_worksheet(
+        questions=questions,
+        path=out,
+        header=Header(title=title, label=label, name_line=name_line),
+        answer_key=answer_key,
+        slot_of=slot_of,
+        word_list_shown=word_list,
     )
     return out.getvalue()
 
