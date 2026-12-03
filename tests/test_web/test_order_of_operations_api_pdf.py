@@ -198,7 +198,9 @@ def test_order_of_operations_pdf(
         calls.append((count, question_types, settings, multiple_choice, distinct_answers))
         return returned
 
-    monkeypatch.setattr("worksheets.registry.generate_order_of_operations_questions", generate)
+    monkeypatch.setattr(
+        "worksheets.registry.order_of_operations.generate_order_of_operations_questions", generate
+    )
     conventional_slot_of_returns(monkeypatch, REAL_CASE_SLOTS)
 
     response = client.get(url)

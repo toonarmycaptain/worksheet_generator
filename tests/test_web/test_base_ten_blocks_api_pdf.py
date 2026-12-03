@@ -24,14 +24,10 @@ from typing import Any, get_args
 
 import pytest
 from django.test import Client
-from worksheets.registry import (
-    BlanksChoice,
-    BlocksQuestionChoice,
-    ChoiceTypeChoice,
-    NumberListStyleChoice,
-    PromptChoice,
-    RegroupingChoice,
-)
+from worksheets.registry.base_ten_blocks import BlocksQuestionChoice, RegroupingChoice
+from worksheets.registry.data_graphs import NumberListStyleChoice
+from worksheets.registry.input_output_tables import BlanksChoice, ChoiceTypeChoice
+from worksheets.registry.strip_choice import PromptChoice
 
 from core.base_ten_blocks import BlocksQuestionType
 from core.basic_operations.data import BasicOperationQuestionData, Operation

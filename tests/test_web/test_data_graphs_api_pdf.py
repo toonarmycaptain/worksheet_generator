@@ -346,7 +346,7 @@ def test_data_graphs_pdf(
         calls.append((count, displays, parts, multiple_choice, distinct_answers))
         return returned
 
-    monkeypatch.setattr("worksheets.registry.generate_discrete_data_problems", generate)
+    monkeypatch.setattr("worksheets.registry.data_graphs.generate_discrete_data_problems", generate)
     choose_last(monkeypatch)
     conventional_slot_of_returns(monkeypatch, REAL_CASE_SLOTS)
 
