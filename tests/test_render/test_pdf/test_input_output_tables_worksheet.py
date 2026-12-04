@@ -37,7 +37,7 @@ from tests.helpers import (
 )
 
 ADD, SUBTRACT, MULTIPLY, DIVIDE = Operation
-SENTENCE, PLAIN, EXPLAINED, FACT, WRITTEN = RuleForm
+SENTENCE, PLAIN, EXPLAINED, COMPARISON, FACT, WRITTEN = RuleForm
 
 TIMES_8 = ((4, 32), (7, 56), (9, 72), (10, 80))
 SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))

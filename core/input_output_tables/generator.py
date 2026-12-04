@@ -57,11 +57,14 @@ WRONG_TABLE_TRIES = 20  # wrong tables tried for a question's numbers before dra
 PLAN_TRIES = 100  # numbers drawn for a question's plan before drawing a new plan
 SHARED_PAIRS = (1, 2)  # how many pairs all four shared-inputs tables agree in, with even chance
 SLIPPED_PAIRS = (1, 2)  # how many pairs a table with slips miscomputes, with even chance
+# The gaps an evenly spaced table, as a question asking for the rule has half the time, can have
+# between its smaller quantities, each with even chance among those that fit: exams' are 1 to 3
+EVEN_GAPS = range(1, 6)
 # How a multiple-choice question of each type asking for a table's rule shows its rules, each
 # with even chance
 RULE_FORMS = {
     QuestionType.SENTENCE: (RuleForm.SENTENCE,),
-    QuestionType.STATEMENT: (RuleForm.STATEMENT, RuleForm.EXPLAINED),
+    QuestionType.STATEMENT: (RuleForm.STATEMENT, RuleForm.EXPLAINED, RuleForm.COMPARISON),
 }
 # The same, for a question whose rule the student writes
 WRITTEN_RULE_FORMS = {
@@ -73,6 +76,8 @@ DISTINCT_RULE_FORMS = {QuestionType.STATEMENT: (RuleForm.FACT,)}
 # The patterns of wrong rules, as _wrong_rules describes them, each as likely as it is frequent
 # here: one operation with four numbers, the most easily confused, half the time
 WRONG_RULE_PATTERNS = ("numbers", "numbers", "other operation", "reverse")
+# The same for a comparison, which can't state multiplying or dividing
+COMPARISON_PATTERNS = ("numbers", "numbers", "reverse")  # the reverse swaps the two quantities
 
 _INVERSES = {
     Operation.ADD: Operation.SUBTRACT,
@@ -103,9 +108,12 @@ class _Plan:
     pairs at ``shared_pairs``, its wrong tables are of ``shared_kinds``, and ``rank`` of them are
     smaller than the correct one. Without it, as ``_wrong_tables`` describes, its wrong tables'
     size is ``wrong_larger``, and its second wrong table has slips in ``slipped_cells``, or
-    without any, follows a wrong rule. A question asking for the rule asks in ``form``, and as
-    multiple choice, its wrong rules follow ``pattern`` with ``rank`` wrong numbers below the
-    rule's, as ``_wrong_rules`` describes. Fields a question doesn't use keep their defaults.
+    without any, follows a wrong rule. A question asking for the rule asks in ``form``, a
+    comparison with the larger quantity as subject with ``larger_subject``, and its table is
+    evenly spaced with ``even_gap``. As multiple choice, its wrong rules follow ``pattern`` with
+    ``rank`` wrong numbers below the rule's and ``read_offs`` read off the table, and the table
+    holds the rule's number with ``rule_in_table``, as ``_wrong_rules`` describes. Fields a
+    question doesn't use keep their defaults.
     """
 
     question_type: QuestionType
@@ -119,6 +127,10 @@ class _Plan:
     rank: int = 0
     form: RuleForm = RuleForm.SENTENCE
     pattern: str = "numbers"
+    larger_subject: bool = True
+    even_gap: bool = False
+    read_offs: int = 0
+    rule_in_table: bool = False
 
 
 @dataclass(frozen=True)
@@ -127,7 +139,8 @@ class _Limits:
     A sheet's number limits, as ``_limits`` makes them: every number in a table, the wrong
     tables' included, is from 1 to ``largest_number``; in each row of a multiplication table the
     smaller factor is at most ``largest_smaller_factor``; and ``rule_numbers`` holds the numbers
-    each ticked operation's rule can have. Wrong rules are held only to ``largest_number``.
+    each operation's rule can have, ticked or not: the wrong rules' numbers read off a table are
+    held to them. Other wrong rules are held only to ``largest_number``.
     """
 
     largest_number: int
@@ -146,7 +159,7 @@ def _limits(
     to ``largest_addend``, multiplies by one from 2, or divides by one from 2 to
     ``largest_smaller_factor``; each number is kept only if its table has at least
     ``SMALLEST_POPULATION`` smaller quantities to choose from, as ``_smaller_population`` gives
-    them.
+    them. Every operation has its numbers, ticked or not.
 
     Raises ``ValueError`` if an operation of ``operations`` has no numbers.
     """
@@ -163,7 +176,7 @@ def _limits(
             for number in candidates[operation]
             if len(_smaller_population(RELATIONS[operation], number, bare)) >= SMALLEST_POPULATION
         )
-        for operation in set(operations)
+        for operation in Operation
     }
     for operation in operations:
         if not rule_numbers[operation]:
@@ -192,13 +205,15 @@ def generate_input_output_table_questions(
     context repeats on a sheet until all of them have been used, and its rule's number at random
     from those its operation can have, as ``_limits`` gives them. A table has ``PAIRS`` pairs,
     whose smaller quantities increase with no two adjacent gaps equal: with equal gaps, a column
-    could be completed by counting on, without the rule. Every number in a table, the wrong
-    tables' included, is from 1 to ``largest_number``; a rule adds or subtracts at most
-    ``largest_addend``; in each row of a multiplication table the smaller factor, the rule's
-    number or the smaller quantity, is at most ``largest_smaller_factor``, as is a division
-    rule's divisor. So at 10, a table may multiply 9 by 100, or 100 by 9, but never 23 by 27.
-    Wrong rules, in the choices and the wrong tables, are held only to ``largest_number``, so
-    they may add 21 or divide by 11, as exams' wrong answers do.
+    could be completed by counting on, without the rule. A table given with its rule asked for
+    is evenly spaced with even chance instead, as exams' are, as ``_rule_quantities`` describes.
+    Every number in a table, the wrong tables' included, is from 1 to ``largest_number``; a rule
+    adds or subtracts at most ``largest_addend``; in each row of a multiplication table the
+    smaller factor, the rule's number or the smaller quantity, is at most
+    ``largest_smaller_factor``, as is a division rule's divisor. So at 10, a table may multiply
+    9 by 100, or 100 by 9, but never 23 by 27. Wrong rules, in the choices and the wrong tables,
+    are held only to ``largest_number``, so they may add 21 or divide by 11, as exams' wrong
+    answers do.
 
     The questions are shared evenly among ``question_types``, then shuffled. Without
     ``multiple_choice``, the student writes each answer:
@@ -217,8 +232,11 @@ def generate_input_output_table_questions(
     - ``QuestionType.SENTENCE``: the table given, a sentence completed with its rule, its
       operation and number chosen from those of the rules to choose from;
     - ``QuestionType.STATEMENT``: the table given, the true statement of its rule chosen, with
-      even chance plain or with the context's fact and the rule as its reason.
-    Both choose among the rule and the wrong rules ``_wrong_rules`` makes.
+      even chance plain, with the context's fact and the rule as its reason, or as the context's
+      comparison alone, "... 9 more ... than ..." or "... 4 times as many ... as ...", for a
+      table of a context with comparisons: every addition context and some multiplication ones.
+    Both choose among the rule and the wrong rules ``_wrong_rules`` makes. A comparison takes
+    the next context with comparisons from the deck, as ``_next_context`` describes.
 
     Every question asking for the rule has a table that, about multiplication or division,
     leaves out 1: its pair would show the rule's number.
@@ -281,10 +299,9 @@ def generate_input_output_table_questions(
             tries += 1
             operation = random.choice(plan.operations)
             relation = RELATIONS[operation]
-            if not decks.get(relation):
-                decks[relation] = list(CONTEXTS[relation])
-                random.shuffle(decks[relation])
-            question = _question(operation, decks[relation].pop(), blanks, plan, used, limits)
+            deck = decks.setdefault(relation, [])
+            context = _next_context(deck, relation, plan.form is RuleForm.COMPARISON)
+            question = _question(operation, context, blanks, plan, used, limits)
         if used is not None:
             data = question.data
             if isinstance(data, InputOutputTableQuestionData):
@@ -352,7 +369,9 @@ def _plan(
     by a nearby number leaves fractions, so division has no shared-inputs tables. A rule to
     choose has its ``rank`` drawn from the places some rule of ``operations`` within ``limits``
     can take: each wrong number below the rule's is at least ``WRONG_RULE_LOWEST``, so dividing
-    by 2, the only division rule when the largest divisor is 2, has none below it.
+    by 2, the only division rule when the largest divisor is 2, has none below it. A comparison
+    draws its operation from those of ``operations`` whose relation has a context with
+    comparisons.
     """
     if question_type is QuestionType.TABLE:
         if not multiple_choice:
@@ -386,23 +405,47 @@ def _plan(
             wrong_larger=wrong_larger,
             slipped_cells=slipped_cells,
         )
+    comparable = tuple(
+        operation
+        for operation in operations
+        if any(context.comparisons for context in CONTEXTS[RELATIONS[operation]])
+    )
     if multiple_choice:
-        forms = RULE_FORMS[question_type]
+        forms = tuple(
+            form
+            for form in RULE_FORMS[question_type]
+            if form is not RuleForm.COMPARISON or comparable
+        )
     else:
         forms = (DISTINCT_RULE_FORMS if distinct_answers else WRITTEN_RULE_FORMS)[question_type]
     form = random.choice(forms) if len(forms) > 1 else forms[0]
+    even_gap = random.choice((False, True))
     if not multiple_choice:
-        return _Plan(question_type, False, tuple(operations), form=form)
-    pattern = random.choice(WRONG_RULE_PATTERNS)
+        return _Plan(question_type, False, tuple(operations), form=form, even_gap=even_gap)
+    comparison = form is RuleForm.COMPARISON
+    plan_operations = comparable if comparison else tuple(operations)
+    pattern = random.choice(COMPARISON_PATTERNS if comparison else WRONG_RULE_PATTERNS)
     # the rule's number's place among the numbers: among four, or among two
     count = WRONG_TABLES if pattern == "numbers" else 1
     room = max(
         min(number - WRONG_RULE_LOWEST[operation], WRONG_NUMBER_REACH)
-        for operation in operations
+        for operation in plan_operations
         for number in limits.rule_numbers[operation]
     )
     rank = random.randrange(min(count, room) + 1)
-    return _Plan(question_type, True, tuple(operations), rank=rank, form=form, pattern=pattern)
+    read_offs = random.randrange(count + 1)
+    return _Plan(
+        question_type,
+        True,
+        plan_operations,
+        rank=rank,
+        form=form,
+        pattern=pattern,
+        larger_subject=random.choice((True, False)),
+        even_gap=even_gap,
+        read_offs=read_offs,
+        rule_in_table=random.randrange(count) < read_offs,
+    )
 
 
 def _shared_kinds(shared_pairs: Collection[int]) -> tuple[tuple[str, tuple[int, ...]], ...]:
@@ -447,10 +490,11 @@ def _question(
     answer is one number, which is not in ``used``.
 
     Returns ``None`` if its numbers leave no room for the question: no wrong tables for a table
-    to choose, or with ``used``, no number in the table that isn't used already, or a rule's
-    number that is.
+    to choose, a table or wrong rules as ``plan`` asks for a rule to choose, or with ``used``, no
+    number in the table that isn't used already, or a rule's number that is.
     """
-    name = random.choice(NAMES) if "{name}" in context.title + context.rule else None
+    texts = (context.title, context.rule, *context.comparisons)
+    name = random.choice(NAMES) if any("{name}" in text for text in texts) else None
     relation = RELATIONS[operation]
     number = _rule_number(operation, limits)
     asks_for_rule = plan.question_type is not QuestionType.TABLE
@@ -460,7 +504,13 @@ def _question(
     # rule's number, as 1 and 8 do for times 8, giving the answer or picking out its choices.
     without_one = asks_for_rule and relation is Operation.MULTIPLY
     population = _smaller_population(relation, number, limits)[without_one:]
-    pairs = tuple(_pair(operation, number, smaller) for smaller in _smaller_quantities(population))
+    if asks_for_rule:
+        quantities = _rule_quantities(population, number, plan)
+        if quantities is None:
+            return None
+    else:
+        quantities = _smaller_quantities(population)
+    pairs = tuple(_pair(operation, number, smaller) for smaller in quantities)
     if not asks_for_rule and not plan.multiple_choice:
         cells = _blank_cells(pairs, blanks, used)
         if cells is None:
@@ -481,13 +531,33 @@ def _question(
             return None
         table = InputOutputTableQuestionData(context, name, operation, number, pairs)
         return Question(table, with_every(pairs, wrong_tables))
-    rule_data = InputOutputRuleQuestionData(context, name, pairs, (operation, number), plan.form)
+    # "times as many" is said from the larger side only
+    larger_subject = plan.larger_subject or relation is Operation.MULTIPLY
+    rule_data = InputOutputRuleQuestionData(
+        context, name, pairs, (operation, number), plan.form, larger_subject
+    )
     if not plan.multiple_choice:
         return Question(rule_data, FreeResponse())
-    wrong_rules = _wrong_rules(operation, number, plan.pattern, plan.rank)
+    wrong_rules = _wrong_rules(pairs, operation, number, plan, limits)
     if wrong_rules is None:
         return None
     return Question(rule_data, with_every((operation, number), wrong_rules))
+
+
+def _next_context(deck: list[TableContext], relation: Operation, comparing: bool) -> TableContext:
+    """
+    Take the next context from ``deck``, a shuffled deck of ``relation``'s contexts, refilled
+    when empty, so no context repeats until all of them have been used. With ``comparing``, take
+    the next one with comparisons; when none is left, a new shuffled deck goes beneath the rest
+    first, so the comparison contexts repeat before the others are used up.
+    """
+    if not deck or (comparing and not any(context.comparisons for context in deck)):
+        fresh = list(CONTEXTS[relation])
+        random.shuffle(fresh)
+        deck[:0] = fresh
+    if not comparing:
+        return deck.pop()
+    return deck.pop(max(index for index, context in enumerate(deck) if context.comparisons))
 
 
 def _rule_number(operation: Operation, limits: _Limits) -> int:
@@ -541,9 +611,63 @@ def _smaller_quantities(population: range) -> list[int]:
     """
     while True:
         smaller = sorted(random.sample(population, PAIRS))
-        gaps = [later - earlier for earlier, later in pairwise(smaller)]
-        if all(first != second for first, second in pairwise(gaps)):
+        if _uneven(smaller):
             return smaller
+
+
+def _uneven(quantities: Sequence[int]) -> bool:
+    """Return whether no two adjacent gaps between the increasing ``quantities`` are equal."""
+    gaps = [later - earlier for earlier, later in pairwise(quantities)]
+    return all(first != second for first, second in pairwise(gaps))
+
+
+def _rule_quantities(population: range, number: int, plan: _Plan) -> list[int] | None:
+    """
+    Return ``PAIRS`` smaller quantities from ``population``, in increasing order, for a table
+    whose rule's number, ``number``, is asked for: with ``plan.even_gap``, evenly spaced, the gap
+    from ``EVEN_GAPS`` with even chance among those that fit, else as ``_smaller_quantities``
+    gives them. As multiple choice, one of them is ``number`` with ``plan.rule_in_table``, at a
+    place drawn with the gap, and none is without it: only a smaller quantity can be the rule's
+    number, as the larger one is the smaller plus or times it, and 1 is left out of
+    multiplication tables.
+
+    Returns ``None`` if the quantities drawn hold ``number`` when they mustn't, or if
+    ``population`` has no room for those that must: none at all, or after
+    ``WRONG_TABLE_TRIES`` draws, none with uneven gaps, as for 4 among 2 to 6.
+    """
+    holding = plan.multiple_choice and plan.rule_in_table
+    if holding and number not in population:
+        return None
+    span = PAIRS - 1  # gaps between the quantities
+    smaller: list[int] | None = None
+    if plan.even_gap and holding:
+        placements = [
+            (gap, place)
+            for gap in EVEN_GAPS
+            for place in range(PAIRS)
+            if number - place * gap in population and number + (span - place) * gap in population
+        ]
+        if placements:
+            gap, place = random.choice(placements)
+            smaller = [number + (index - place) * gap for index in range(PAIRS)]
+    elif plan.even_gap:
+        gaps = [gap for gap in EVEN_GAPS if span * gap < len(population)]
+        if gaps:
+            gap = random.choice(gaps)
+            start = random.choice(population[: len(population) - span * gap])
+            smaller = [start + index * gap for index in range(PAIRS)]
+    elif holding:
+        others = [quantity for quantity in population if quantity != number]
+        for _ in range(WRONG_TABLE_TRIES):
+            drawn = sorted([*random.sample(others, span), number])
+            if _uneven(drawn):
+                smaller = drawn
+                break
+    else:
+        smaller = _smaller_quantities(population)
+    if smaller is None or (plan.multiple_choice and not holding and number in smaller):
+        return None
+    return smaller
 
 
 def _pair(operation: Operation, number: int, smaller: int) -> tuple[int, int]:
@@ -689,8 +813,9 @@ def _slipped(
     index, column), the column 0 for the input and 1 for the output. Each is a slip in the step
     that finds it from the other number of its pair: for addition and subtraction, off by 1 or by
     10, as a slip in counting or regrouping does; for multiplication and division, the larger
-    number of a pair off by the smaller or by the rule's number, a neighbouring fact, and the
-    smaller off by 1, a quotient one away.
+    number of a pair off by the smaller or by the rule's number, a neighbouring fact, or off by 1
+    or 2, a slip in counting on (2 times 3 as 7; 7 times 8 as 58, still even), each with even
+    chance; and the smaller off by 1, a quotient one away.
 
     Returns ``None`` if a number leaves 1 to ``limits.largest_number``, or a column stops
     increasing or has two adjacent gaps equal: every correct table's columns increase with
@@ -703,7 +828,7 @@ def _slipped(
         if RELATIONS[operation] is Operation.ADD:
             amounts = (1, 10)
         elif pairs[index][column] == larger:
-            amounts = (smaller, number)
+            amounts = (smaller, number, 1, 2)
         else:
             amounts = (1,)
         made[index][column] += random.choice((1, -1)) * random.choice(amounts)
@@ -810,11 +935,12 @@ def _kind_tables(
 
 
 def _wrong_rules(
-    operation: Operation, number: int, pattern: str, rank: int
+    pairs: NumberPairs, operation: Operation, number: int, plan: _Plan, limits: _Limits
 ) -> tuple[Rule, Rule, Rule] | None:
     """
-    Return three wrong rules to choose from beside the rule, in one of three patterns, or
-    ``None`` if the rule's number leaves no room for ``rank`` wrong numbers below it.
+    Return three wrong rules to choose from beside the rule, ``operation`` ``number``, of the
+    table ``pairs``, in the pattern ``plan.pattern``, or ``None`` if the table leaves no room
+    for the wrong numbers ``plan`` asks for.
 
     In every pattern, each operation and each number is in as many of the four rules as every
     other, so the rule isn't the one the others have most in common with:
@@ -823,26 +949,74 @@ def _wrong_rules(
     - ``"other operation"``: an operation of the other kind, adding or subtracting against
       multiplying or dividing, with the rule's number, and both operations with another number;
     - ``"reverse"``: the same with the inverse operation.
-    The other numbers are up to ``WRONG_NUMBER_REACH`` from the rule's and at least
-    ``WRONG_RULE_LOWEST``, held to none of the sheet's limits, as exams' wrong answers aren't, so
-    they are as likely as the rule's to turn up in the table. ``rank`` of them are below the
-    rule's number, the rest above, so its place among the numbers, chosen by the caller with
-    even chance among those some rule can take, doesn't give it away.
+
+    The wrong numbers, three for ``"numbers"`` and one for the others, are at least
+    ``WRONG_RULE_LOWEST``, or 2 for a "times as many" comparison, and:
+    - ``plan.read_offs`` of them are numbers of the table, read off it, as in "costs 48 cents"
+      for a table whose changes are 3, 8, 23 and 48;
+    - the rest are the steps between the rows of an evenly spaced table, as many as fit, as
+      "times 2" and "times 6" for 5, 7, 9, 11 and 15, 21, 27, 33; then numbers up to
+      ``WRONG_NUMBER_REACH`` from the rule's. None of these is a number of the table.
+    A number read off or a step, beside multiplying or dividing, is at most the largest number
+    a rule of each such operation can have within ``limits``, as "times 45" would stand out;
+    other wrong numbers are held to none of the sheet's limits, as exams' aren't. The caller
+    puts the rule's number in the table with chance ``plan.read_offs`` in the count of wrong
+    numbers, so whether a number is in the table points to the answer at most a quarter of the
+    time. ``plan.rank`` of the wrong numbers are below the rule's number, the rest above, so its
+    place among the numbers, chosen by the caller with even chance among those some rule can
+    take, doesn't give it away.
     """
-    lowest = WRONG_RULE_LOWEST[operation]
-    below = list(range(max(number - WRONG_NUMBER_REACH, lowest), number))
-    above = list(range(number + 1, number + WRONG_NUMBER_REACH + 1))
-    count = WRONG_TABLES if pattern == "numbers" else 1
-    if len(below) < rank:
-        return None
-    numbers = (random.sample(below, rank) if rank else []) + (
-        random.sample(above, count - rank) if count > rank else []
+    count = WRONG_TABLES if plan.pattern == "numbers" else 1
+    other = operation
+    if plan.pattern != "numbers":
+        reverse = plan.pattern == "reverse"
+        other = _INVERSES[operation] if reverse else random.choice(_OTHER_KIND[operation])
+    cap = min(
+        (
+            max(limits.rule_numbers[used], default=0)
+            for used in {operation, other}
+            if RELATIONS[used] is Operation.MULTIPLY
+        ),
+        default=None,
     )
-    if pattern == "numbers":
+    table = {value for pair in pairs for value in pair}
+    lowest = WRONG_RULE_LOWEST[operation]
+    if plan.form is RuleForm.COMPARISON and RELATIONS[operation] is Operation.MULTIPLY:
+        lowest = 2  # "1 times as many" doesn't read
+
+    def fits(candidate: int, capped: bool) -> bool:
+        return (
+            candidate != number
+            and candidate >= lowest
+            and not (capped and cap is not None and candidate > cap)
+        )
+
+    read_off = sorted(value for value in table if fits(value, True))
+    steps: list[int] = []
+    if plan.even_gap:
+        gaps = {pairs[1][side] - pairs[0][side] for side in (0, 1)} - table
+        steps = sorted(gap for gap in gaps if fits(gap, True))
+    near = [
+        nearby
+        for nearby in range(number - WRONG_NUMBER_REACH, number + WRONG_NUMBER_REACH + 1)
+        if fits(nearby, False) and nearby not in table and nearby not in steps
+    ]
+    choices = [
+        (read, rest)
+        for read in combinations(read_off, plan.read_offs)
+        for rest in combinations(steps + near, count - plan.read_offs)
+        if sum(value < number for value in read + rest) == plan.rank
+    ]
+    if not choices:
+        return None
+    most_steps = max(len(set(rest) & set(steps)) for _, rest in choices)
+    read, rest = random.choice(
+        [(read, rest) for read, rest in choices if len(set(rest) & set(steps)) == most_steps]
+    )
+    numbers = read + rest
+    if plan.pattern == "numbers":
         first, second, third = numbers
         return (operation, first), (operation, second), (operation, third)
-    reverse = pattern == "reverse"
-    other = _INVERSES[operation] if reverse else random.choice(_OTHER_KIND[operation])
     (nearby,) = numbers
     return (other, number), (operation, nearby), (other, nearby)
 
