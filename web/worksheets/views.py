@@ -42,6 +42,8 @@ from core.line_equations.representation import (
     WRITING_LINEAR_EQUATIONS_NAME,
 )
 from core.naming_fractions.representation import NAMING_FRACTIONS_NAME
+from core.odd_even.generator import MISSING_DIGIT_LARGEST
+from core.odd_even.representation import ODD_EVEN_NAME
 from core.order_of_operations.data import TILE_TYPES as ORDER_OF_OPERATIONS_TILE_TYPES
 from core.order_of_operations.representation import ORDER_OF_OPERATIONS_NAME
 from core.prime_composite.data import TILE_TYPES
@@ -101,8 +103,9 @@ BUILDERS: list[dict[str, Any]] = [
     },
     {
         "title": "Factors and Primes",
-        "description": "Tell prime numbers from composite numbers by their factors.",
-        "sheets": ["prime_composite"],
+        "description": "Tell prime numbers from composite numbers by their factors. Tell even "
+        "numbers from odd numbers by pairing objects or by the ones digit.",
+        "sheets": ["prime_composite", "odd_even"],
     },
     {
         "title": "Fractions",
@@ -135,6 +138,7 @@ HEADINGS = {
     "data_graphs": "Read, Complete, Solve",
     "input_output_tables": INPUT_OUTPUT_TABLES_NAME,
     "prime_composite": PRIME_COMPOSITE_NAME,
+    "odd_even": ODD_EVEN_NAME,
     "naming_fractions": NAMING_FRACTIONS_NAME,
     "fraction_number_lines": FRACTION_NUMBER_LINES_NAME,
     "unit_fractions": UNIT_FRACTIONS_NAME,
@@ -297,6 +301,8 @@ SCRIPT_DATA: dict[str, dict[str, Any]] = {
         "tile_types": [question_type.value for question_type in INPUT_OUTPUT_TABLES_TILE_TYPES],
     },
     "prime_composite": {"tile_types": [question_type.value for question_type in TILE_TYPES]},
+    # the smallest largest number that leaves room for missing digits
+    "odd_even": {"missing_digit_largest": MISSING_DIGIT_LARGEST},
     "order_of_operations": {
         "tile_types": [question_type.value for question_type in ORDER_OF_OPERATIONS_TILE_TYPES]
     },

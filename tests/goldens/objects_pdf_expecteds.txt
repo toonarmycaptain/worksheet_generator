@@ -1376,8 +1376,8 @@ B*
 n .16 .06 .68 .49 re B*
 n .43 .06 .14 .22 re S
 0 0 0 rg
-BT /F2 .19984 Tf .239808 TL ET
-BT 1 0 0 1 .25 .348058 Tm (4,137) Tj T* ET
+BT /F2 .22482 Tf .269784 TL ET
+BT 1 0 0 1 .25 .339065 Tm (4137) Tj T* ET
 Q
 
 === basketball_numbered ===
@@ -4000,7 +4000,7 @@ n .5 .851819 m .684432 .937821 l
 S
 Q
 0 0 0 rg
-BT /F2 .19984 Tf .239808 TL ET
-BT 1 0 0 1 .25 .349618 Tm (2,048) Tj T* ET
+BT /F2 .22482 Tf .269784 TL ET
+BT 1 0 0 1 .25 .340625 Tm (2048) Tj T* ET
 Q
 
