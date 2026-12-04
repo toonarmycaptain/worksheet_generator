@@ -153,6 +153,24 @@ main > .card { max-width: 48rem; }
    place while hidden (see builder.html), so one that comes and goes moves nothing. */
 .fields:has(> label > input[name=max_groups]) > label:has(> input[name=max_number]) { grid-column: 1 / -1; }
 .fields > .nest:has(> label > select[name=representation]) { grid-column-start: 1; }
+/* the input-output tables form: each operation limit under its pair of boxes, the add/subtract
+   one under Addition and Subtraction, the factor one under Multiplication and Division. The boxes
+   keep their order, each pair on a line of its own with its limit below, or once there's room all
+   on one line with the limits side by side below. Each limit keeps its place while hidden (see
+   builder.html), so the Largest number after them never moves. The group's own box gives way so
+   its boxes and the limits share one layout. */
+.fields > .nest:has(> label > input[name=largest_addend]) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; }
+.nest:has(> label > input[name=largest_addend]) > [role=group] { display: contents; }
+.nest:has(> label > input[name=largest_addend]) > label { flex-basis: 100%; order: 2; margin: 0 0 0.6rem; }
+.nest:has(> label > input[name=largest_addend]) > [role=group] > label:has(> input:is([value=multiply], [value=divide], [data-all])) { order: 3; }
+.nest:has(> label > input[name=largest_addend]) > label:has(> input[name=largest_smaller_factor]) { order: 4; margin: 0; }
+@container (min-width: 36rem) {
+  .fields > .nest:has(> label > input[name=largest_addend]) { display: grid; grid-template-columns: repeat(5, auto) 1fr; }
+  .nest:has(> label > input[name=largest_addend]) > [role=group] > .group-label { grid-column: 1 / -1; }
+  .nest:has(> label > input[name=largest_addend]) > label { grid-row: 3; align-self: end; margin: 0; }
+  .nest:has(> label > input[name=largest_addend]) > label:has(> input[name=largest_addend]) { grid-column: 1 / span 2; }
+  .nest:has(> label > input[name=largest_addend]) > label:has(> input[name=largest_smaller_factor]) { grid-column: 3 / -1; }
+}
 /* the place-value form: two columns however narrow, so From sits beside To and Smallest number
    beside Largest, with Problems on a row of its own above them */
 .fields:has(select[name=given]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }

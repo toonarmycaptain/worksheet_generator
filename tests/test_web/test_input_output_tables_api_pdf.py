@@ -20,6 +20,8 @@ replace these functions:
   left out.
 - ``random.shuffle`` reverses the list, so contexts are dealt from the start of their tuple, the
   question types in reverse, and a multiple-choice question's correct option is last.
+- ``random.choices`` returns the first of its groups, the multiplication rule numbers up to the
+  largest smaller factor.
 - ``random.random`` returns 0.99, so no choices end in "None of these".
 - ``conventional_slot_of``, which gives the slots of the simple tile pattern, returns the slots
   of a real case.
@@ -39,6 +41,7 @@ from core.input_output_tables.data import (
 from tests.data import NAMES, ORANGES, REAL_CASE_SLOTS, SALE, SOCKS, TABLE_CONTEXTS
 from tests.helpers import (
     choice_returns,
+    choices_first_group,
     conventional_slot_of_returns,
     pdf_text,
     randint_returns,
@@ -391,18 +394,179 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
             None,
         ),
         (
-            # division's outputs are 1 to 10
+            # with a largest number of 20, only dividing by 2 and 3 leaves 6 quotients to choose
+            # from: outputs 1 to 10, so 11 tiles need a largest number of 22; no larger divisor
+            # helps
             "/api/worksheets/input_output_tables.pdf?operations=divide&blanks=outputs"
-            "&question_types=table&self_check_tiles=true&problems=11",
+            "&question_types=table&self_check_tiles=true&problems=11&largest_number=20",
             [],
             [],
             [],
             [],
             422,
             refused(
-                "problems: at most 10 without repeated answers for that choice of operations and "
-                "missing table values. Lower problems to 10."
+                "problems: at most 10 without repeated answers for that choice of operations, "
+                "missing table values and largest numbers. Lower problems to 10, or raise the "
+                "largest number to 22."
             ),
+            None,
+            None,
+        ),
+        (
+            # multiplying by 2 alone gives the even numbers to 20; times 3 would add 3, 9 and 15, so
+            # the largest smaller factor is raised to 3 (the largest number to 22 does it too)
+            "/api/worksheets/input_output_tables.pdf?operations=multiply&blanks=outputs"
+            "&question_types=table&self_check_tiles=true&problems=11&largest_number=20"
+            "&largest_smaller_factor=2",
+            [],
+            [],
+            [],
+            [],
+            422,
+            refused(
+                "problems: at most 10 without repeated answers for that choice of operations, "
+                "missing table values and largest numbers. Lower problems to 10, or raise the "
+                "largest number to 22, or raise the largest smaller factor or divisor to 3."
+            ),
+            None,
+            None,
+        ),
+        (
+            # adding 1 or 2 within 12 gives outputs 2 to 12; a larger addend adds none, so only a
+            # larger number is suggested
+            "/api/worksheets/input_output_tables.pdf?operations=add&blanks=outputs"
+            "&question_types=table&self_check_tiles=true&problems=12&largest_number=12"
+            "&largest_addend=2",
+            [],
+            [],
+            [],
+            [],
+            422,
+            refused(
+                "problems: at most 11 without repeated answers for that choice of operations, "
+                "missing table values and largest numbers. Lower problems to 11, or raise the "
+                "largest number to 13."
+            ),
+            None,
+            None,
+        ),
+        (
+            "/api/worksheets/input_output_tables.pdf?largest_number=11",
+            [],
+            [],
+            [],
+            [],
+            422,
+            {
+                "detail": [
+                    {
+                        "type": "greater_than_equal",
+                        "loc": ["query", "largest_number"],
+                        "msg": "Input should be greater than or equal to 12",
+                        "ctx": {"ge": 12},
+                    },
+                ],
+            },
+            None,
+            None,
+        ),
+        (
+            "/api/worksheets/input_output_tables.pdf?largest_number=1000",
+            [],
+            [],
+            [],
+            [],
+            422,
+            {
+                "detail": [
+                    {
+                        "type": "less_than_equal",
+                        "loc": ["query", "largest_number"],
+                        "msg": "Input should be less than or equal to 999",
+                        "ctx": {"le": 999},
+                    },
+                ],
+            },
+            None,
+            None,
+        ),
+        (
+            "/api/worksheets/input_output_tables.pdf?largest_addend=0",
+            [],
+            [],
+            [],
+            [],
+            422,
+            {
+                "detail": [
+                    {
+                        "type": "greater_than_equal",
+                        "loc": ["query", "largest_addend"],
+                        "msg": "Input should be greater than or equal to 1",
+                        "ctx": {"ge": 1},
+                    },
+                ],
+            },
+            None,
+            None,
+        ),
+        (
+            "/api/worksheets/input_output_tables.pdf?largest_addend=1000",
+            [],
+            [],
+            [],
+            [],
+            422,
+            {
+                "detail": [
+                    {
+                        "type": "less_than_equal",
+                        "loc": ["query", "largest_addend"],
+                        "msg": "Input should be less than or equal to 999",
+                        "ctx": {"le": 999},
+                    },
+                ],
+            },
+            None,
+            None,
+        ),
+        (
+            "/api/worksheets/input_output_tables.pdf?largest_smaller_factor=1",
+            [],
+            [],
+            [],
+            [],
+            422,
+            {
+                "detail": [
+                    {
+                        "type": "greater_than_equal",
+                        "loc": ["query", "largest_smaller_factor"],
+                        "msg": "Input should be greater than or equal to 2",
+                        "ctx": {"ge": 2},
+                    },
+                ],
+            },
+            None,
+            None,
+        ),
+        (
+            "/api/worksheets/input_output_tables.pdf?largest_smaller_factor=100",
+            [],
+            [],
+            [],
+            [],
+            422,
+            {
+                "detail": [
+                    {
+                        "type": "less_than_equal",
+                        "loc": ["query", "largest_smaller_factor"],
+                        "msg": "Input should be less than or equal to 99",
+                        "ctx": {"le": 99},
+                    },
+                ],
+            },
             None,
             None,
         ),
@@ -476,6 +640,7 @@ def test_input_output_tables_pdf(
     randrange_returns(monkeypatch, ranged)
     randint_returns(monkeypatch, drawn)
     reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
     conventional_slot_of_returns(monkeypatch, REAL_CASE_SLOTS)
 
