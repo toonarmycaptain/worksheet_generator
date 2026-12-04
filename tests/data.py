@@ -56,6 +56,74 @@ GIFTS = TableContext(
 )
 TABLE_CONTEXTS = {Operation.ADD: (SALE, GIFTS), Operation.MULTIPLY: (SOCKS, ORANGES, READING)}
 
+# Contexts with comparisons: the quantities compared with the larger as subject, then the smaller
+GARDEN = TableContext(
+    title="Garden Plants",
+    smaller="Tomato Plants",
+    larger="Spinach Plants",
+    smaller_noun="the number of tomato plants",
+    larger_noun="the number of spinach plants",
+    rule="Each garden has {n} more spinach {n:plant|plants} than tomato plants.",
+    comparisons=(
+        "Each garden has {n} {more|fewer} spinach {n:plant|plants} than tomato plants.",
+        "Each garden has {n} {more|fewer} tomato {n:plant|plants} than spinach plants.",
+    ),
+)
+SCORES = TableContext(
+    title="Test Scores",
+    smaller="Score Before",
+    larger="Score After",
+    smaller_noun="the score before the bonus",
+    larger_noun="the score after the bonus",
+    rule="A teacher adds {n} bonus {n:point|points} to each test score.",
+    comparisons=(
+        "Each score after the bonus is {n} {n:point|points} {higher|lower}"
+        " than the score before it.",
+        "Each score before the bonus is {n} {n:point|points} {higher|lower}"
+        " than the score after it.",
+    ),
+)
+FLOWERS = TableContext(
+    title="Red and Yellow Flowers",
+    smaller="Red Flowers",
+    larger="Yellow Flowers",
+    smaller_noun="the number of red flowers",
+    larger_noun="the number of yellow flowers",
+    rule="Each vase has {n} times as many yellow flowers as red flowers.",
+    comparisons=(
+        "Each vase has {n} times as many yellow flowers as red flowers.",
+        "Each vase has {n} times as many red flowers as yellow flowers.",
+    ),
+)
+MARBLES = TableContext(
+    title="Bags of Marbles",
+    smaller="Blue Marbles",
+    larger="Red Marbles",
+    smaller_noun="the number of blue marbles",
+    larger_noun="the number of red marbles",
+    rule="Each bag has {n} times as many red marbles as blue marbles.",
+    comparisons=(
+        "Each bag has {n} times as many red marbles as blue marbles.",
+        "Each bag has {n} times as many blue marbles as red marbles.",
+    ),
+)
+STICKERS = TableContext(
+    title="{name}'s Stickers",
+    smaller="Heart Stickers",
+    larger="Star Stickers",
+    smaller_noun="the number of heart stickers",
+    larger_noun="the number of star stickers",
+    rule="Each page of {name}'s book has {n} times as many star stickers as heart stickers.",
+    comparisons=(
+        "Each page of {name}'s book has {n} times as many star stickers as heart stickers.",
+        "Each page of {name}'s book has {n} times as many heart stickers as star stickers.",
+    ),
+)
+COMPARISON_CONTEXTS = {
+    Operation.ADD: (SALE, GARDEN, SCORES),
+    Operation.MULTIPLY: (SOCKS, FLOWERS, MARBLES, ORANGES, STICKERS),
+}
+
 # Data-set topics and names standing in for the banks', which grow, so that a new topic or name
 # doesn't change what a test expects
 FRUIT = SurveyTopic(

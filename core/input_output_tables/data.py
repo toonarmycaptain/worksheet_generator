@@ -52,6 +52,9 @@ class RuleForm(StrEnum):
     STATEMENT = "statement"  # lettered statements of the rules; multiple choice only
     # Facts, each with its rule as the reason: "..., because ...". Lettered, or with blanks
     EXPLAINED = "explained"
+    # The context's comparison of its quantities alone, "... 9 more ... than ..." or "... 4 times
+    # as many ... as ...", lettered, for a context with comparisons; multiple choice only
+    COMPARISON = "comparison"
     FACT = "fact"  # the context's fact, its number left blank; free response only
     WRITTEN = "written"  # a true statement of the rule, written by the student; free response only
 
@@ -87,6 +90,9 @@ class InputOutputRuleQuestionData(QuestionData[Rule]):
     A complete table of number pairs, ``pairs``, about a real situation, ``context``, that asks
     for the rule they follow: ``answer``, each output being its input ``operation`` ``number``.
     ``form`` is how the rule is asked for. ``name`` is as for ``InputOutputTableQuestionData``.
+    For ``RuleForm.COMPARISON``, ``larger_subject`` picks the context's comparison whose subject
+    is the larger quantity, else the one whose subject is the smaller; for multiplication and
+    division it is always ``True``, as "times as many" is said from the larger side only.
     """
 
     context: TableContext
@@ -94,6 +100,7 @@ class InputOutputRuleQuestionData(QuestionData[Rule]):
     pairs: NumberPairs
     answer: Rule
     form: RuleForm
+    larger_subject: bool = True
 
     @property
     def operation(self) -> Operation:

@@ -59,6 +59,8 @@ SMALLER_FIRST = frozenset({Operation.ADD, Operation.MULTIPLY})
 
 # A word agreeing with the rule's number, singular first: {n:point|points}
 _AGREEING = re.compile(r"\{n:([^|}]*)\|([^}]*)\}")
+# A comparison's word for the subject being the larger quantity, then the smaller: {more|fewer}
+_COMPARING = re.compile(r"\{([a-z]+)\|([a-z]+)\}")
 
 
 def rule(data: InputOutputQuestionData) -> str:
@@ -156,14 +158,39 @@ def completed_sentence(data: InputOutputRuleQuestionData) -> str:
 def statement(data: InputOutputRuleQuestionData, option: Rule | str) -> str:
     """
     Return the statement that the table follows the rule ``option``, worded as ``data.form``
-    asks: the completed sentence, or for ``RuleForm.EXPLAINED``, the context's rule with the
+    asks: the completed sentence; for ``RuleForm.EXPLAINED``, the context's rule with the
     option's number and the sentence as its reason, as in "There are 8 socks in each package,
-    because the number of packages times 8 equals the number of socks." Words, such as "None of
-    these", are returned as they are.
+    because the number of packages times 8 equals the number of socks."; or for
+    ``RuleForm.COMPARISON``, the context's comparison with the option's number, saying the
+    subject is larger if the option makes it so, as in "Each garden has 9 fewer spinach plants
+    than tomato plants." for subtracting 9 from the number of tomato plants; beside multiplying
+    or dividing, "times as many" with the larger quantity as subject, or for an option taking
+    the table's other direction, the two swapped, as in "Each vase has 4 times as many red
+    flowers as yellow flowers." for dividing the number of red flowers by 4. Words, such as
+    "None of these", are returned as they are.
+
+    Raises ``ValueError`` for ``RuleForm.COMPARISON`` with an option adding or subtracting
+    beside a table multiplying or dividing, or the reverse, which a comparison can't state.
     """
     if isinstance(option, str):
         return option
     operation, number = option
+    if data.form is RuleForm.COMPARISON:
+        additive = (Operation.ADD, Operation.SUBTRACT)
+        if (operation in additive) is not (data.operation in additive):
+            raise ValueError("A comparison states only its own table's kind of operation.")
+        larger, smaller = data.context.comparisons
+        # the option makes the subject larger if it keeps the table's direction for the larger
+        # quantity as subject, or reverses it for the smaller
+        subject_larger = (operation is data.operation) is data.larger_subject
+        if operation not in additive:
+            # "times as many" has no word for fewer: the subject is swapped instead
+            return _fill(larger if subject_larger else smaller, number, data.name)
+        words = _COMPARING.sub(
+            lambda match: match[1] if subject_larger else match[2],
+            larger if data.larger_subject else smaller,
+        )
+        return _fill(words, number, data.name)
     input_noun, output_noun = nouns(data)
     reason = f"{input_noun} {OPERATION_WORDS[operation]} {number}"
     if data.form is RuleForm.EXPLAINED:
@@ -198,7 +225,8 @@ def written_rule_solution(data: InputOutputRuleQuestionData) -> str:
     the sentence completed, the fact with its number, the explained statement, or for
     ``RuleForm.WRITTEN``, the plain statement as a model answer.
 
-    Raises ``ValueError`` for ``RuleForm.STATEMENT``, which only multiple choice uses.
+    Raises ``ValueError`` for ``RuleForm.STATEMENT`` and ``RuleForm.COMPARISON``, which only
+    multiple choice uses.
     """
     match data.form:
         case RuleForm.SENTENCE | RuleForm.WRITTEN:
@@ -207,7 +235,7 @@ def written_rule_solution(data: InputOutputRuleQuestionData) -> str:
             return rule(data)
         case RuleForm.EXPLAINED:
             return statement(data, data.answer)
-        case RuleForm.STATEMENT:
+        case RuleForm.STATEMENT | RuleForm.COMPARISON:
             raise ValueError("Lettered statements are multiple choice only.")
 
 
