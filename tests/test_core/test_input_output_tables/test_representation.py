@@ -7,6 +7,7 @@ question. Questions are built by hand from the contexts in ``tests.data``.
 import pytest
 
 from core.basic_operations.data import Operation
+from core.input_output_tables.contexts import CONTEXTS
 from core.input_output_tables.data import (
     InputOutputRuleQuestionData,
     InputOutputTableQuestionData,
@@ -33,13 +34,30 @@ from core.input_output_tables.representation import (
     written_rule_solution,
 )
 from core.self_check_tiles import TileQuestion
-from tests.data import DIVIDED_BY, GIFTS, MINUS, READING, SALE, SOCKS, TIMES
+from tests.data import (
+    DIVIDED_BY,
+    FLOWERS,
+    GARDEN,
+    GIFTS,
+    MINUS,
+    READING,
+    SALE,
+    SCORES,
+    SOCKS,
+    STICKERS,
+    TIMES,
+)
 
 ADD, SUBTRACT, MULTIPLY, DIVIDE = Operation
-SENTENCE, PLAIN, EXPLAINED, FACT, WRITTEN = RuleForm
+SENTENCE, PLAIN, EXPLAINED, COMPARISON, FACT, WRITTEN = RuleForm
 
 TIMES_8 = ((4, 32), (7, 56), (9, 72), (10, 80))
 TIMES_8_SWAPPED = ((32, 4), (56, 7), (72, 9), (80, 10))
+PLUS_9 = ((12, 21), (19, 28), (27, 36), (33, 42))
+MINUS_9 = ((21, 12), (28, 19), (36, 27), (42, 33))
+PLUS_1 = ((70, 71), (75, 76), (80, 81), (90, 91))
+TIMES_4 = ((2, 8), (3, 12), (5, 20), (6, 24))
+DIVIDE_BY_4 = ((8, 2), (12, 3), (20, 5), (24, 6))
 
 
 def test_table_question() -> None:
@@ -167,10 +185,140 @@ def test_sentence_with_its_choices(
             "None of these",
             "None of these",
         ),
+        # a comparison with the larger quantity as subject: the rule's own option says "more",
+        # the inverse operation, the same number the other way round, "fewer"
+        (
+            InputOutputRuleQuestionData(GARDEN, None, PLUS_9, (ADD, 9), COMPARISON),
+            (ADD, 9),
+            "Each garden has 9 more spinach plants than tomato plants.",
+        ),
+        (
+            InputOutputRuleQuestionData(GARDEN, None, PLUS_9, (ADD, 9), COMPARISON),
+            (SUBTRACT, 9),
+            "Each garden has 9 fewer spinach plants than tomato plants.",
+        ),
+        (
+            InputOutputRuleQuestionData(GARDEN, None, PLUS_9, (ADD, 9), COMPARISON),
+            (ADD, 6),
+            "Each garden has 6 more spinach plants than tomato plants.",
+        ),
+        # a table subtracting follows the same comparison: the larger quantity is still subject
+        (
+            InputOutputRuleQuestionData(GARDEN, None, MINUS_9, (SUBTRACT, 9), COMPARISON),
+            (SUBTRACT, 9),
+            "Each garden has 9 more spinach plants than tomato plants.",
+        ),
+        (
+            InputOutputRuleQuestionData(GARDEN, None, MINUS_9, (SUBTRACT, 9), COMPARISON),
+            (ADD, 4),
+            "Each garden has 4 fewer spinach plants than tomato plants.",
+        ),
+        # the smaller quantity as subject: the rule's own option now says "fewer"
+        (
+            InputOutputRuleQuestionData(GARDEN, None, PLUS_9, (ADD, 9), COMPARISON, False),
+            (ADD, 9),
+            "Each garden has 9 fewer tomato plants than spinach plants.",
+        ),
+        (
+            InputOutputRuleQuestionData(GARDEN, None, PLUS_9, (ADD, 9), COMPARISON, False),
+            (SUBTRACT, 9),
+            "Each garden has 9 more tomato plants than spinach plants.",
+        ),
+        # words agreeing with the number, and a pair of words other than more and fewer
+        (
+            InputOutputRuleQuestionData(SCORES, None, PLUS_1, (ADD, 1), COMPARISON),
+            (ADD, 1),
+            "Each score after the bonus is 1 point higher than the score before it.",
+        ),
+        (
+            InputOutputRuleQuestionData(SCORES, None, PLUS_1, (ADD, 1), COMPARISON),
+            (SUBTRACT, 1),
+            "Each score after the bonus is 1 point lower than the score before it.",
+        ),
+        (
+            InputOutputRuleQuestionData(SCORES, None, PLUS_1, (ADD, 5), COMPARISON, False),
+            (ADD, 5),
+            "Each score before the bonus is 5 points lower than the score after it.",
+        ),
+        # "times as many" has no word for fewer: a table's other direction swaps the two
+        (
+            InputOutputRuleQuestionData(FLOWERS, None, TIMES_4, (MULTIPLY, 4), COMPARISON),
+            (MULTIPLY, 4),
+            "Each vase has 4 times as many yellow flowers as red flowers.",
+        ),
+        (
+            InputOutputRuleQuestionData(FLOWERS, None, TIMES_4, (MULTIPLY, 4), COMPARISON),
+            (DIVIDE, 4),
+            "Each vase has 4 times as many red flowers as yellow flowers.",
+        ),
+        (
+            InputOutputRuleQuestionData(FLOWERS, None, DIVIDE_BY_4, (DIVIDE, 4), COMPARISON),
+            (DIVIDE, 4),
+            "Each vase has 4 times as many yellow flowers as red flowers.",
+        ),
+        (
+            InputOutputRuleQuestionData(FLOWERS, None, DIVIDE_BY_4, (DIVIDE, 4), COMPARISON),
+            (MULTIPLY, 6),
+            "Each vase has 6 times as many red flowers as yellow flowers.",
+        ),
+        # a name in the comparison
+        (
+            InputOutputRuleQuestionData(STICKERS, "Ben", TIMES_4, (MULTIPLY, 4), COMPARISON),
+            (MULTIPLY, 3),
+            "Each page of Ben's book has 3 times as many star stickers as heart stickers.",
+        ),
+        (
+            InputOutputRuleQuestionData(FLOWERS, None, TIMES_4, (MULTIPLY, 4), COMPARISON),
+            "None of these",
+            "None of these",
+        ),
     ],
 )
 def test_statement(data: InputOutputRuleQuestionData, option: Rule | str, expected: str) -> None:
     assert statement(data, option) == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "option", "message"),
+    [
+        (
+            InputOutputRuleQuestionData(FLOWERS, None, TIMES_4, (MULTIPLY, 4), COMPARISON),
+            (ADD, 4),
+            "A comparison states only its own table's kind of operation.",
+        ),
+        (
+            InputOutputRuleQuestionData(GARDEN, None, PLUS_9, (ADD, 9), COMPARISON),
+            (DIVIDE, 9),
+            "A comparison states only its own table's kind of operation.",
+        ),
+    ],
+)
+def test_statement_errors(
+    data: InputOutputRuleQuestionData, option: Rule | str, message: str
+) -> None:
+    with pytest.raises(ValueError) as error:
+        statement(data, option)
+    assert str(error.value) == message
+
+
+def test_every_comparison_of_the_contexts_fills_its_slots_for_both_kinds_of_option() -> None:
+    """
+    Each comparison of the context bank, filled with a name and the rule's number, 1 or 7, as
+    the table's own operation and its inverse state it, leaves no slot unfilled: no brace is left.
+    """
+    unfilled = []
+    for operation, inverse in ((ADD, SUBTRACT), (MULTIPLY, DIVIDE)):
+        for context in CONTEXTS[operation]:
+            for number in (1, 7):
+                for larger_subject in (True, False):
+                    data = InputOutputRuleQuestionData(
+                        context, "Ben", TIMES_4, (operation, number), COMPARISON, larger_subject
+                    )
+                    for option in ((operation, number), (inverse, number)):
+                        text = statement(data, option) if context.comparisons else ""
+                        if "{" in text or "}" in text:
+                            unfilled.append(text)
+    assert unfilled == []
 
 
 @pytest.mark.parametrize(
@@ -272,8 +420,14 @@ def test_written_rule_solution(data: InputOutputRuleQuestionData, expected: str)
     assert written_rule_solution(data) == expected
 
 
-def test_written_rule_solution_errors() -> None:
-    data = InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), PLAIN)
+@pytest.mark.parametrize(
+    "data",
+    [
+        InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), PLAIN),
+        InputOutputRuleQuestionData(FLOWERS, None, TIMES_4, (MULTIPLY, 4), COMPARISON),
+    ],
+)
+def test_written_rule_solution_errors(data: InputOutputRuleQuestionData) -> None:
     with pytest.raises(ValueError) as error:
         written_rule_solution(data)
     assert str(error.value) == "Lettered statements are multiple choice only."

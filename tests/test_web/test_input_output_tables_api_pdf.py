@@ -54,7 +54,7 @@ from tests.helpers import (
 )
 
 ADD, SUBTRACT, MULTIPLY, DIVIDE = Operation
-SENTENCE, PLAIN, EXPLAINED, FACT, WRITTEN = RuleForm
+SENTENCE, PLAIN, EXPLAINED, COMPARISON, FACT, WRITTEN = RuleForm
 
 TIMES_8 = ((4, 32), (7, 56), (9, 72), (10, 80))
 TIMES_8_SWAPPED = ((32, 4), (56, 7), (72, 9), (80, 10))
@@ -79,7 +79,7 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
             # shuffled, so a sentence to write, then a table leaving out inputs and outputs; each
             # operation drawn from all four
             "/api/worksheets/input_output_tables.pdf?problems=2&sheet=1ab2c3",
-            [MULTIPLY, 8, ADD, 6],
+            [False, MULTIPLY, 8, ADD, 6],
             [[4, 7, 9, 10], [12, 19, 27, 33], [1]],
             [3],
             [1],
@@ -190,9 +190,9 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
             # a sentence to complete, reversed: dividing or multiplying by 8 or 10
             "/api/worksheets/input_output_tables.pdf?operations=divide&multiple_choice=true"
             "&question_types=sentence&problems=1&sheet=1ab2c3",
-            ["reverse", DIVIDE, 8],
-            [[4, 7, 9, 10], [10]],
-            [0],
+            [False, "reverse", True, DIVIDE, 8, ((), (11,))],
+            [[4, 7, 9, 10]],
+            [0, 0, 0],
             [],
             200,
             None,
@@ -202,7 +202,7 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
                         InputOutputRuleQuestionData(
                             SOCKS, None, TIMES_8_SWAPPED, (DIVIDE, 8), SENTENCE
                         ),
-                        ((MULTIPLY, 8), (DIVIDE, 10), (MULTIPLY, 10)),
+                        ((MULTIPLY, 8), (DIVIDE, 11), (MULTIPLY, 11)),
                     ),
                 ],
                 "slot_of": None,
@@ -217,9 +217,9 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
             # a statement to choose, explained, reversed
             "/api/worksheets/input_output_tables.pdf?operations=add&multiple_choice=true"
             "&question_types=statement&problems=1&sheet=1ab2c3",
-            [EXPLAINED, "reverse", ADD, 6],
-            [[12, 19, 27, 33], [9]],
-            [0],
+            [EXPLAINED, False, "reverse", True, ADD, 6, ((), (9,))],
+            [[12, 19, 27, 33]],
+            [0, 0, 0],
             [],
             200,
             None,
@@ -242,9 +242,12 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
             # two question types ticked: one problem each, shuffled
             "/api/worksheets/input_output_tables.pdf?operations=multiply&multiple_choice=true"
             "&question_types=sentence&question_types=statement&problems=2&sheet=1ab2c3",
-            [PLAIN, "reverse", MULTIPLY, 8, "numbers", MULTIPLY, 4],
-            [[4, 7, 9, 10], [9], [2, 3, 5, 6], [2, 3], [7]],
-            [0, 2],
+            [
+                *(PLAIN, False, "reverse", True, MULTIPLY, 8, ((), (11,))),
+                *(False, "numbers", True, MULTIPLY, 4, ((2, 3), (7,))),
+            ],
+            [[4, 7, 9, 10], [2, 3, 5, 6]],
+            [0, 0, 0, 2, 2, 2],
             [],
             200,
             None,
@@ -252,7 +255,7 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
                 "questions": [
                     (
                         InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), PLAIN),
-                        ((DIVIDE, 8), (MULTIPLY, 9), (DIVIDE, 9)),
+                        ((DIVIDE, 8), (MULTIPLY, 11), (DIVIDE, 11)),
                     ),
                     (
                         InputOutputRuleQuestionData(
@@ -278,7 +281,7 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
             # its reason with blanks, then a statement to write
             "/api/worksheets/input_output_tables.pdf?operations=add&operations=multiply"
             "&question_types=statement&problems=3&answer_key=true&sheet=1ab2c3",
-            [FACT, MULTIPLY, 8, EXPLAINED, ADD, 6, WRITTEN, MULTIPLY, 4],
+            [FACT, False, MULTIPLY, 8, EXPLAINED, False, ADD, 6, WRITTEN, False, MULTIPLY, 4],
             [[4, 7, 9, 10], [12, 19, 27, 33], [2, 3, 5, 6]],
             [],
             [],

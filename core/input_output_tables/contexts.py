@@ -9,9 +9,15 @@ two operations: addition or subtraction, or multiplication or division.
 A context's text takes these slots:
 - ``{name}``: a person's name, from ``core.names``, in the ``title``, the ``rule`` or a noun;
 - ``{n}``: the rule's number, in the ``rule``;
-- ``{n:point|points}``: any word in the ``rule`` that agrees with n, singular first. Addition
-  contexts use it wherever n meets a noun, since their n can be 1; multiplication's n starts at
-  2.
+- ``{n:point|points}``: any word in the ``rule`` or ``comparisons`` that agrees with n, singular
+  first. Addition contexts use it wherever n meets a noun, since their n can be 1;
+  multiplication's n starts at 2;
+- ``{more|fewer}``: in an addition context's ``comparisons``, the word saying the subject is the
+  larger quantity, then the one saying it is the smaller.
+
+A multiplication context's ``comparisons``, for those comparing two counts in one place, say
+"{n} times as many": the first with the larger quantity as subject, the true one, then the
+second with the two swapped, a wrong answer, as "times as many" has no word for fewer.
 
 The headings take no slots. A new context is one more entry in its tuple; the tests use contexts
 of their own, so it changes none of them.
@@ -32,6 +38,10 @@ class TableContext:
     smaller_noun: str  # "the number of packages", naming the smaller quantity in a sentence
     larger_noun: str  # "the number of socks"
     rule: str  # "There are {n} socks in each package.", stating how the two are related
+    # The quantities compared, the larger as subject and then the smaller: ("Each garden has {n}
+    # {more|fewer} spinach {n:plant|plants} than tomato plants.", ...), or ("Each vase has {n}
+    # times as many yellow flowers as red flowers.", ...); empty for contexts with none
+    comparisons: tuple[str, ...] = ()
 
 
 CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
@@ -43,6 +53,10 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the sale price",
             larger_noun="the regular price",
             rule="The sale price of each book is ${n} less than the regular price.",
+            comparisons=(
+                "Each book's regular price is ${n} {more|less} than its sale price.",
+                "Each book's sale price is ${n} {more|less} than its regular price.",
+            ),
         ),
         TableContext(
             title="Muffins and Cookies",
@@ -51,6 +65,10 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of muffins",
             larger_noun="the number of cookies",
             rule="Each day, a bakery makes {n} more {n:cookie|cookies} than muffins.",
+            comparisons=(
+                "Each day, the bakery makes {n} {more|fewer} {n:cookie|cookies} than muffins.",
+                "Each day, the bakery makes {n} {more|fewer} {n:muffin|muffins} than cookies.",
+            ),
         ),
         TableContext(
             title="Canoes and Paddleboats",
@@ -59,6 +77,10 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of paddleboats",
             larger_noun="the number of canoes",
             rule="Each week, campers rent {n} more {n:canoe|canoes} than paddleboats.",
+            comparisons=(
+                "Each week, campers rent {n} {more|fewer} {n:canoe|canoes} than paddleboats.",
+                "Each week, campers rent {n} {more|fewer} {n:paddleboat|paddleboats} than canoes.",
+            ),
         ),
         TableContext(
             title="Test Scores",
@@ -67,6 +89,12 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the score before the bonus",
             larger_noun="the score after the bonus",
             rule="A teacher adds {n} bonus {n:point|points} to each test score.",
+            comparisons=(
+                "Each score after the bonus is {n} {n:point|points} {higher|lower} "
+                "than the score before it.",
+                "Each score before the bonus is {n} {n:point|points} {higher|lower} "
+                "than the score after it.",
+            ),
         ),
         TableContext(
             title="Weights in Ounces",
@@ -75,6 +103,12 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the weight on the working scale",
             larger_noun="the weight on the broken scale",
             rule="A broken scale always shows {n} more {n:ounce|ounces} than a working scale.",
+            comparisons=(
+                "The broken scale always shows {n} {more|fewer} {n:ounce|ounces} "
+                "than the working scale.",
+                "The working scale always shows {n} {more|fewer} {n:ounce|ounces} "
+                "than the broken scale.",
+            ),
         ),
         TableContext(
             title="Temperatures",
@@ -83,6 +117,10 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the morning temperature",
             larger_noun="the afternoon temperature",
             rule="Each afternoon is {n} {n:degree|degrees} warmer than that morning.",
+            comparisons=(
+                "Each afternoon is {n} {n:degree|degrees} {warmer|cooler} than that morning.",
+                "Each morning is {n} {n:degree|degrees} {warmer|cooler} than that afternoon.",
+            ),
         ),
         TableContext(
             title="{name}'s Orders",
@@ -91,6 +129,10 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of items ordered",
             larger_noun="the number of items sent",
             rule="{name} sends {n} free {n:gift|gifts} with each order.",
+            comparisons=(
+                "For each order, {name} sends {n} {more|fewer} {n:item|items} than were ordered.",
+                "For each order, {n} {more|fewer} {n:item|items} are ordered than {name} sends.",
+            ),
         ),
         TableContext(
             title="Toy Prices",
@@ -99,6 +141,10 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the price the store paid",
             larger_noun="the selling price",
             rule="A toy store sells each toy for ${n} more than it paid for the toy.",
+            comparisons=(
+                "Each toy's selling price is ${n} {more|less} than the price the store paid.",
+                "The price the store paid for each toy is ${n} {more|less} than its selling price.",
+            ),
         ),
         TableContext(
             title="Garden Plants",
@@ -107,6 +153,10 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of tomato plants",
             larger_noun="the number of spinach plants",
             rule="Each garden has {n} more spinach {n:plant|plants} than tomato plants.",
+            comparisons=(
+                "Each garden has {n} {more|fewer} spinach {n:plant|plants} than tomato plants.",
+                "Each garden has {n} {more|fewer} tomato {n:plant|plants} than spinach plants.",
+            ),
         ),
         TableContext(
             title="Classroom Chairs",
@@ -115,6 +165,10 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of students",
             larger_noun="the number of chairs",
             rule="Each classroom has {n} more {n:chair|chairs} than students.",
+            comparisons=(
+                "Each classroom has {n} {more|fewer} {n:chair|chairs} than students.",
+                "Each classroom has {n} {more|fewer} {n:student|students} than chairs.",
+            ),
         ),
     ),
     Operation.MULTIPLY: (
@@ -237,6 +291,81 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of dollars",
             larger_noun="the number of bracelets {name} sells",
             rule="{name} sells {n} bracelets for 1 dollar.",
+        ),
+        TableContext(
+            title="Red and Yellow Flowers",
+            smaller="Red Flowers",
+            larger="Yellow Flowers",
+            smaller_noun="the number of red flowers",
+            larger_noun="the number of yellow flowers",
+            rule="Each vase has {n} times as many yellow flowers as red flowers.",
+            comparisons=(
+                "Each vase has {n} times as many yellow flowers as red flowers.",
+                "Each vase has {n} times as many red flowers as yellow flowers.",
+            ),
+        ),
+        TableContext(
+            title="Bags of Marbles",
+            smaller="Blue Marbles",
+            larger="Red Marbles",
+            smaller_noun="the number of blue marbles",
+            larger_noun="the number of red marbles",
+            rule="Each bag has {n} times as many red marbles as blue marbles.",
+            comparisons=(
+                "Each bag has {n} times as many red marbles as blue marbles.",
+                "Each bag has {n} times as many blue marbles as red marbles.",
+            ),
+        ),
+        TableContext(
+            title="Farm Animals",
+            smaller="Number of Horses",
+            larger="Number of Cows",
+            smaller_noun="the number of horses",
+            larger_noun="the number of cows",
+            rule="Each farm has {n} times as many cows as horses.",
+            comparisons=(
+                "Each farm has {n} times as many cows as horses.",
+                "Each farm has {n} times as many horses as cows.",
+            ),
+        ),
+        TableContext(
+            title="Pencil Cases",
+            smaller="Number of Pens",
+            larger="Number of Pencils",
+            smaller_noun="the number of pens",
+            larger_noun="the number of pencils",
+            rule="Each pencil case has {n} times as many pencils as pens.",
+            comparisons=(
+                "Each pencil case has {n} times as many pencils as pens.",
+                "Each pencil case has {n} times as many pens as pencils.",
+            ),
+        ),
+        TableContext(
+            title="Birds at Feeders",
+            smaller="Number of Cardinals",
+            larger="Number of Sparrows",
+            smaller_noun="the number of cardinals",
+            larger_noun="the number of sparrows",
+            rule="Each bird feeder has {n} times as many sparrows as cardinals.",
+            comparisons=(
+                "Each bird feeder has {n} times as many sparrows as cardinals.",
+                "Each bird feeder has {n} times as many cardinals as sparrows.",
+            ),
+        ),
+        TableContext(
+            title="{name}'s Sticker Book",
+            smaller="Heart Stickers",
+            larger="Star Stickers",
+            smaller_noun="the number of heart stickers",
+            larger_noun="the number of star stickers",
+            rule="Each page of {name}'s sticker book has {n} times as many star stickers as heart "
+            "stickers.",
+            comparisons=(
+                "Each page of {name}'s sticker book has {n} times as many star stickers as "
+                "heart stickers.",
+                "Each page of {name}'s sticker book has {n} times as many heart stickers as "
+                "star stickers.",
+            ),
         ),
     ),
 }
