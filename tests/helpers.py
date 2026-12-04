@@ -198,6 +198,14 @@ def choices_returns(monkeypatch: pytest.MonkeyPatch, picks: list[Any]) -> None:
     monkeypatch.setattr(random, "choices", choices)
 
 
+def choices_first_group(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Make ``random.choices(groups, weights=...)`` return the first group, as the input-output
+    tables' rule numbers up to the largest smaller factor, drawn before the larger ones.
+    """
+    monkeypatch.setattr(random, "choices", lambda groups, weights: [groups[0]])
+
+
 def choices_in_turn(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     Make ``random.choices`` take the population's items in turn, from the first.
