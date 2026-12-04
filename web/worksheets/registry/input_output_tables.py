@@ -7,8 +7,12 @@ from typing import BinaryIO, Literal, Self
 from ninja import Field
 from pydantic import JsonValue, model_validator
 
+from core.basic_operations.data import Operation
 from core.input_output_tables.data import TILE_TYPES, Blanks, QuestionType
 from core.input_output_tables.generator import (
+    DEFAULT_LARGEST_ADDEND,
+    DEFAULT_LARGEST_NUMBER,
+    DEFAULT_LARGEST_SMALLER_FACTOR,
     count_possible_answers,
     generate_input_output_table_questions,
 )
@@ -29,12 +33,20 @@ from .common import (
     Title,
     at_most_one_question_per_tile,
     listed,
+    smallest_raise,
     ticked_operations,
     tile_slots,
     too_many_problems,
 )
 
 BlanksChoice = Literal["inputs", "outputs", "inputs_and_outputs"]  # a Blanks value
+
+# The number limits' maximums. Their minimums are the smallest at which every operation has a
+# rule, so the limits alone never leave a ticked operation without one: at a largest number of
+# 12, a multiplication or division table of 2 still has 6 numbers to choose from.
+LARGEST_NUMBER = 999
+LARGEST_ADDEND = 999
+LARGEST_SMALLER_FACTOR = 99
 
 
 # Missing table values radio button labels: each choice's name
@@ -60,6 +72,37 @@ class InputOutputTableOptions(HeaderOptions):
     problems: Problems = 6
     # Each problem's operation is drawn at random from those ticked.
     operations: Operations = Field(["add", "subtract", "multiply", "divide"])
+    # The operations' own limits show under their pair of boxes (see fields.html), each only
+    # while one of its operations is ticked; the largest number, for all of them, after them.
+    largest_addend: int = Field(
+        DEFAULT_LARGEST_ADDEND,
+        ge=1,
+        le=LARGEST_ADDEND,
+        title="Largest number added/subtracted",
+        json_schema_extra={"under": "operations", "operations": ["add", "subtract"]},
+    )
+    # The label says enough, so the page shows the description only on mouseover.
+    largest_smaller_factor: int = Field(
+        DEFAULT_LARGEST_SMALLER_FACTOR,
+        ge=2,
+        le=LARGEST_SMALLER_FACTOR,
+        title="Largest smaller factor or divisor",
+        description="The smaller number multiplied in each row, and every divisor, is at most "
+        "this.",
+        json_schema_extra={
+            "under": "operations",
+            "operations": ["multiply", "divide"],
+            "mouseover": True,
+        },
+    )
+    largest_number: int = Field(
+        DEFAULT_LARGEST_NUMBER,
+        ge=12,
+        le=LARGEST_NUMBER,
+        title="Largest number",
+        description="Every number in every table, the choices' included, is at most this.",
+        json_schema_extra={"mouseover": True},
+    )
     # Tables to fill in only: multiple choice shows complete tables, so the page hides this
     # while it's ticked or the table type isn't.
     blanks: BlanksChoice = Field(
@@ -97,23 +140,65 @@ class InputOutputTableOptions(HeaderOptions):
 
     @model_validator(mode="after")
     def _enough_different_answers(self) -> Self:
-        # With tiles, each table leaves out one number, and no two tables the same one. Division
-        # with outputs only, and multiplication with inputs only, can run short: those numbers
-        # are 1 to 10.
-        if self.self_check_tiles:
-            types = _input_output_types(self.question_types)
-            without = [QUESTION_TYPE_NAMES[each] for each in types if each not in TILE_TYPES]
-            if without:
-                raise ValueError(
-                    f"question_types: {listed(without)} can't be asked with self-check tiles"
-                )
-            at_most_one_question_per_tile(self.problems)
-            operations = ticked_operations(self.operations)
-            possible = count_possible_answers(operations, Blanks(self.blanks), types)
-            if self.problems > possible:
-                limits = "choice of operations and missing table values"
-                raise too_many_problems(possible, "repeated answers", limits, {})
-        return self
+        # With tiles, each table leaves out one number, and no two tables the same one. Small
+        # limits can run short, such as division with outputs only, whose numbers are the
+        # quotients: 1 to 6 with a largest number of 12.
+        if not self.self_check_tiles:
+            return self
+        types = _input_output_types(self.question_types)
+        without = [QUESTION_TYPE_NAMES[each] for each in types if each not in TILE_TYPES]
+        if without:
+            raise ValueError(
+                f"question_types: {listed(without)} can't be asked with self-check tiles"
+            )
+        at_most_one_question_per_tile(self.problems)
+        operations = ticked_operations(self.operations)
+        blanks = Blanks(self.blanks)
+
+        def possible_with(largest_number: int, largest_addend: int, largest_factor: int) -> int:
+            return count_possible_answers(
+                operations,
+                blanks,
+                types,
+                largest_number=largest_number,
+                largest_addend=largest_addend,
+                largest_smaller_factor=largest_factor,
+            )
+
+        number, addend, factor = (
+            self.largest_number,
+            self.largest_addend,
+            self.largest_smaller_factor,
+        )
+        possible = possible_with(number, addend, factor)
+        if self.problems <= possible:
+            return self
+        # Each limit the ticked operations use, by its label, with the smallest raise that would
+        # do; the page hides the others, so they aren't suggested.
+        raises: dict[str, int | None] = {
+            "largest number": smallest_raise(
+                lambda value: possible_with(value, addend, factor),
+                self.problems,
+                number,
+                LARGEST_NUMBER,
+            )
+        }
+        if {Operation.ADD, Operation.SUBTRACT} & set(operations):
+            raises["largest number added or subtracted"] = smallest_raise(
+                lambda value: possible_with(number, value, factor),
+                self.problems,
+                addend,
+                LARGEST_ADDEND,
+            )
+        if {Operation.MULTIPLY, Operation.DIVIDE} & set(operations):
+            raises["largest smaller factor or divisor"] = smallest_raise(
+                lambda value: possible_with(number, addend, value),
+                self.problems,
+                factor,
+                LARGEST_SMALLER_FACTOR,
+            )
+        limits = "choice of operations, missing table values and largest numbers"
+        raise too_many_problems(possible, "repeated answers", limits, raises)
 
 
 def draw(options: InputOutputTableOptions, out: BinaryIO) -> None:
@@ -125,6 +210,9 @@ def draw(options: InputOutputTableOptions, out: BinaryIO) -> None:
             question_types=_input_output_types(options.question_types),
             multiple_choice=options.multiple_choice,
             distinct_answers=options.self_check_tiles,
+            largest_number=options.largest_number,
+            largest_addend=options.largest_addend,
+            largest_smaller_factor=options.largest_smaller_factor,
         ),
         path=out,
         header=options.header(),

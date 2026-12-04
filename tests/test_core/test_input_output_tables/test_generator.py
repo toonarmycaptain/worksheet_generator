@@ -23,9 +23,12 @@ functions:
   smaller than the correct one, and ``random.randint`` how many inputs are left out.
 - ``random.shuffle`` reverses the list, so contexts are dealt from the start of their tuple, a
   multiple-choice question's correct option is last, and so on, as each test says.
+- ``random.choices`` takes the first of the groups a multiplication rule's number is drawn
+  from, the numbers up to the largest smaller factor, unless a test says otherwise.
 - ``random.random`` returns 0.99, so no choices end in "None of these".
 """
 
+import random
 from typing import Any
 
 import pytest
@@ -43,9 +46,10 @@ from core.input_output_tables.generator import (
     generate_input_output_table_questions,
 )
 from core.question import FreeResponse, MultipleChoice, Question
-from tests.data import NAMES, ORANGES, READING, SALE, SOCKS, TABLE_CONTEXTS
+from tests.data import GIFTS, NAMES, ORANGES, READING, SALE, SOCKS, TABLE_CONTEXTS
 from tests.helpers import (
     choice_returns,
+    choices_first_group,
     marked_last,
     randint_returns,
     random_always_returns,
@@ -59,9 +63,17 @@ INPUTS, OUTPUTS, INPUTS_AND_OUTPUTS = Blanks
 TABLE, SENTENCE, STATEMENT = QuestionType
 SENTENCE_FORM, PLAIN, EXPLAINED, FACT, WRITTEN = RuleForm
 
-# The kinds of wrong rule for multiplying by 8: another operation, then a number up to 3 away
+# The kinds of wrong rule for multiplying by 8: another operation, then a number up to 3 away, 11
+# among them though it is past the largest smaller factor, 10: wrong rules aren't held to it
 WRONG_OPERATIONS_BY_8 = [(ADD, 8), (SUBTRACT, 8), (DIVIDE, 8)]
-WRONG_NUMBERS_FOR_8 = [(MULTIPLY, 5), (MULTIPLY, 6), (MULTIPLY, 7), (MULTIPLY, 9), (MULTIPLY, 10)]
+WRONG_NUMBERS_FOR_8 = [
+    (MULTIPLY, 5),
+    (MULTIPLY, 6),
+    (MULTIPLY, 7),
+    (MULTIPLY, 9),
+    (MULTIPLY, 10),
+    (MULTIPLY, 11),
+]
 # The table times 8, and swapped
 TIMES_8 = ((4, 32), (7, 56), (9, 72), (10, 80))
 TIMES_8_SWAPPED = ((32, 4), (56, 7), (72, 9), (80, 10))
@@ -241,6 +253,7 @@ def test_tables_to_complete(
     randrange_returns(monkeypatch, ranged)
     randint_returns(monkeypatch, drawn)
     reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(count, operations, blanks=blanks)
@@ -341,6 +354,7 @@ def test_distinct_answers_leave_out_one_unused_number(
     offered = choice_returns(monkeypatch, chosen)
     sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(
@@ -686,6 +700,7 @@ def test_tables_to_choose(
     randrange_returns(monkeypatch, ranged)
     sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(
@@ -762,6 +777,7 @@ def test_new_numbers_for_a_table_to_choose_keep_its_look_and_size(
     randrange_returns(monkeypatch, ranged)
     sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(
@@ -920,6 +936,7 @@ def test_questions_asking_for_the_rule(
     randrange_returns(monkeypatch, ranged)
     sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(
@@ -940,7 +957,7 @@ def test_questions_asking_for_the_rule(
             True,
             [PLAIN, "reverse", MULTIPLY, 8],
             [[4, 7, 9, 10], [9]],
-            range(2, 11),
+            range(2, 13),
         ),
         (
             [DIVIDE],
@@ -948,7 +965,7 @@ def test_questions_asking_for_the_rule(
             True,
             [PLAIN, "reverse", DIVIDE, 8],
             [[4, 7, 9, 10], [9]],
-            range(2, 11),
+            range(2, 13),
         ),
         (
             [MULTIPLY],
@@ -956,11 +973,11 @@ def test_questions_asking_for_the_rule(
             True,
             ["reverse", MULTIPLY, 8],
             [[4, 7, 9, 10], [9]],
-            range(2, 11),
+            range(2, 13),
         ),
         # written in, as much as chosen
-        ([MULTIPLY], [SENTENCE], False, [MULTIPLY, 8], [[4, 7, 9, 10]], range(2, 11)),
-        ([DIVIDE], [STATEMENT], False, [FACT, DIVIDE, 8], [[4, 7, 9, 10]], range(2, 11)),
+        ([MULTIPLY], [SENTENCE], False, [MULTIPLY, 8], [[4, 7, 9, 10]], range(2, 13)),
+        ([DIVIDE], [STATEMENT], False, [FACT, DIVIDE, 8], [[4, 7, 9, 10]], range(2, 13)),
         # a statement about addition keeps 1
         (
             [ADD],
@@ -988,6 +1005,7 @@ def test_the_smaller_quantities_a_question_asking_for_the_rule_draws_from(
     randrange_returns(monkeypatch, [0])
     populations = sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     generate_input_output_table_questions(
@@ -1089,6 +1107,7 @@ def test_questions_with_written_answers(
     randrange_returns(monkeypatch, ranged)
     sample_returns(monkeypatch, sampled)
     reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(
@@ -1119,6 +1138,7 @@ def test_distinct_answers_make_statements_first_from_unused_rule_numbers(
     )
     sample_returns(monkeypatch, [[4, 7, 9, 10], [2, 3, 5, 6], [1, 2, 4, 7], [1, 3, 4, 9]])
     reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     questions = generate_input_output_table_questions(
@@ -1186,14 +1206,14 @@ def test_distinct_answers_make_statements_first_from_unused_rule_numbers(
             "A sentence's answer is an operation and a number, not one number.",
         ),
         (
-            # division's outputs are 1 to 10
-            11,
+            # division's outputs are 1 to 50: the smaller quantity of dividing by 2, up to 100
+            51,
             [DIVIDE],
             OUTPUTS,
             [TABLE],
             False,
             True,
-            "Cannot make 11 questions with different answers: only 10 possible.",
+            "Cannot make 51 questions with different answers: only 50 possible.",
         ),
         (
             # dividing takes the numbers 2 to 10
@@ -1231,32 +1251,38 @@ def test_generate_input_output_table_questions_errors(
 @pytest.mark.parametrize(
     ("operations", "blanks", "question_types", "possible"),
     [
-        # division's outputs: the smaller quantities, 1 to 10
-        ([DIVIDE], OUTPUTS, [TABLE], 10),
-        # its inputs: the 41 products of 1 to 10 and 2 to 10
-        ([DIVIDE], INPUTS, [TABLE], 41),
-        # both: the products, and 1
-        ([DIVIDE], INPUTS_AND_OUTPUTS, [TABLE], 42),
-        ([MULTIPLY], OUTPUTS, [TABLE], 41),
-        ([MULTIPLY], INPUTS, [TABLE], 10),
-        ([MULTIPLY], INPUTS_AND_OUTPUTS, [TABLE], 42),
+        # division's outputs: the smaller quantities, 1 to 50 (dividing by 2 up to 100)
+        ([DIVIDE], OUTPUTS, [TABLE], 50),
+        # its inputs: 2 to 100 but the 21 primes above 10, which no divisor from 2 to 10 divides
+        ([DIVIDE], INPUTS, [TABLE], 78),
+        # both: the inputs, 1, and the 11 primes from 11 to 47
+        ([DIVIDE], INPUTS_AND_OUTPUTS, [TABLE], 90),
+        # multiplying's outputs: those 78 products, and 11 and 13, the first multiples of the
+        # rules past 10 that no rule up to 10 makes
+        ([MULTIPLY], OUTPUTS, [TABLE], 80),
+        ([MULTIPLY], INPUTS, [TABLE], 50),
+        # both: the 80, 1, and the 9 primes from 17 to 47
+        ([MULTIPLY], INPUTS_AND_OUTPUTS, [TABLE], 90),
         # addition's outputs: 1 + 1 up to 100
         ([ADD], OUTPUTS, [TABLE], 99),
         # subtraction's outputs: 1 up to 100 - 1
         ([SUBTRACT], OUTPUTS, [TABLE], 99),
         ([ADD, SUBTRACT], OUTPUTS, [TABLE], 100),
         ([ADD, SUBTRACT, MULTIPLY, DIVIDE], INPUTS_AND_OUTPUTS, [TABLE], 100),
-        # statements alone: the rule's numbers, 2 to 10 for multiplying and dividing
-        ([MULTIPLY], OUTPUTS, [STATEMENT], 9),
-        ([MULTIPLY, DIVIDE], INPUTS, [STATEMENT], 9),
-        # 1 to 20 for adding and subtracting, which take in 2 to 10
+        # statements alone: the rule's numbers, 2 to 16 for multiplying (a rule past 10 needs 6
+        # rows of at most 10 within 100) and 2 to 10 for dividing
+        ([MULTIPLY], OUTPUTS, [STATEMENT], 15),
+        ([DIVIDE], OUTPUTS, [STATEMENT], 9),
+        ([MULTIPLY, DIVIDE], INPUTS, [STATEMENT], 15),
+        # 1 to 20 for adding and subtracting, which take in 2 to 16
         ([ADD, MULTIPLY], OUTPUTS, [STATEMENT], 20),
-        # both types: division's 10 outputs, five of them statements, within the 9 rule numbers
-        ([DIVIDE], OUTPUTS, [TABLE, STATEMENT], 10),
-        # 42 numbers, but 9 rule numbers: statements first and every second, 9 of 18 questions
-        ([MULTIPLY], INPUTS_AND_OUTPUTS, [STATEMENT, TABLE], 18),
-        # statements second: 9 of 19 questions
-        ([MULTIPLY], INPUTS_AND_OUTPUTS, [TABLE, STATEMENT], 19),
+        # both types: division's 50 outputs, but 9 rule numbers: statements second and every
+        # second, 9 of 19 questions
+        ([DIVIDE], OUTPUTS, [TABLE, STATEMENT], 19),
+        # 90 numbers, but 15 rule numbers: statements first and every second, 15 of 30 questions
+        ([MULTIPLY], INPUTS_AND_OUTPUTS, [STATEMENT, TABLE], 30),
+        # statements second: 15 of 31 questions
+        ([MULTIPLY], INPUTS_AND_OUTPUTS, [TABLE, STATEMENT], 31),
     ],
 )
 def test_count_possible_answers(
@@ -1272,6 +1298,508 @@ def test_count_possible_answers(
     more than the rule numbers.
     """
     assert count_possible_answers(operations, blanks, question_types) == possible
+
+
+@pytest.mark.parametrize(
+    (
+        "operations",
+        "largest_number",
+        "largest_addend",
+        "largest_smaller_factor",
+        "chosen",
+        "sampled",
+        "rule_numbers",
+        "population",
+    ),
+    [
+        # adding or subtracting: 1 to the largest addend, each leaving 6 smaller quantities
+        ([ADD], 100, 20, 10, [ADD, 6], [12, 19, 27, 33], list(range(1, 21)), range(1, 95)),
+        ([ADD], 12, 50, 10, [ADD, 6], [1, 2, 4, 5], list(range(1, 7)), range(1, 7)),
+        ([SUBTRACT], 100, 5, 10, [SUBTRACT, 5], [12, 19, 27, 33], list(range(1, 6)), range(1, 96)),
+        # multiplying: 2 up, the largest number leaving 6 rows, past the largest smaller factor
+        # only if it is at least 6; the first group drawn, the numbers up to it
+        ([MULTIPLY], 100, 20, 10, [MULTIPLY, 8], [4, 7, 9, 10], list(range(2, 11)), range(1, 13)),
+        ([MULTIPLY], 12, 20, 10, [MULTIPLY, 2], [1, 2, 4, 5], [2], range(1, 7)),
+        ([MULTIPLY], 100, 20, 5, [MULTIPLY, 5], [4, 7, 9, 10], list(range(2, 6)), range(1, 21)),
+        ([MULTIPLY], 100, 20, 6, [MULTIPLY, 6], [4, 7, 9, 10], list(range(2, 7)), range(1, 17)),
+        # dividing: 2 to the largest smaller factor, each leaving 6 quotients
+        ([DIVIDE], 100, 20, 10, [DIVIDE, 8], [4, 7, 9, 10], list(range(2, 11)), range(1, 13)),
+        ([DIVIDE], 100, 20, 3, [DIVIDE, 3], [4, 7, 9, 10], [2, 3], range(1, 34)),
+        ([DIVIDE], 12, 20, 10, [DIVIDE, 2], [1, 2, 4, 5], [2], range(1, 7)),
+    ],
+)
+def test_the_limits_set_a_rules_numbers_and_the_smaller_quantities_of_its_table(
+    operations: list[Operation],
+    largest_number: int,
+    largest_addend: int,
+    largest_smaller_factor: int,
+    chosen: list[Any],
+    sampled: list[int],
+    rule_numbers: list[int],
+    population: range,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    The rule's number is drawn from the numbers the limits allow its operation, and its table's
+    smaller quantities from ``population``: up to the largest number less an added number, or
+    divided by a multiplied one, and for a multiplication rule past the largest smaller factor,
+    no more than that many.
+    """
+    use_test_banks(monkeypatch)
+    offered = choice_returns(monkeypatch, chosen)
+    populations = sample_returns(monkeypatch, [sampled])
+    randrange_returns(monkeypatch, [0])
+    reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
+
+    generate_input_output_table_questions(
+        1,
+        operations,
+        blanks=OUTPUTS,
+        largest_number=largest_number,
+        largest_addend=largest_addend,
+        largest_smaller_factor=largest_smaller_factor,
+    )
+
+    assert list(offered[1]) == rule_numbers
+    assert populations[0] == population
+
+
+@pytest.mark.parametrize(
+    (
+        "largest_number",
+        "largest_smaller_factor",
+        "small",
+        "large",
+        "weights",
+        "chosen",
+        "sampled",
+        "population",
+    ),
+    [
+        # times 11 to 16 have 9, 8, 7, 7, 6 and 6 rows; times 2 to 10 have 50, 33, 25, 20, 16,
+        # 14, 12, 11 and 10: 191 rows against 43
+        (
+            100,
+            10,
+            range(2, 11),
+            range(11, 17),
+            [191, 43],
+            [MULTIPLY, 12],
+            [1, 2, 4, 7],
+            range(1, 9),
+        ),
+        # past 10 only the first 10 rows count, as the smaller factor is at most 10: times 50
+        # takes 1 to 10, times 100 takes 1 to 9
+        (
+            999,
+            10,
+            range(2, 11),
+            range(11, 167),
+            [1922, 1372],
+            [MULTIPLY, 50],
+            [3, 5, 8, 9],
+            range(1, 11),
+        ),
+        # with 6, times 7 and up take 6 rows each
+        (100, 6, range(2, 7), range(7, 17), [144, 60], [MULTIPLY, 16], [1, 2, 4, 5], range(1, 7)),
+    ],
+)
+def test_multiplication_rules_past_the_largest_smaller_factor_are_drawn_as_often_as_their_rows(
+    largest_number: int,
+    largest_smaller_factor: int,
+    small: range,
+    large: range,
+    weights: list[int],
+    chosen: list[Any],
+    sampled: list[int],
+    population: range,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    A multiplication rule's number is drawn from the numbers up to the largest smaller factor, or
+    from those past it, the groups weighted by their numbers' rows, so a rule with few rows isn't
+    as likely as one with many. Here the second group is drawn, and the rule from it has a table
+    whose smaller quantities are from ``population``.
+    """
+    use_test_banks(monkeypatch)
+    choice_returns(monkeypatch, chosen)
+    populations = sample_returns(monkeypatch, [sampled])
+    randrange_returns(monkeypatch, [0])
+    reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
+    calls: list[tuple[Any, Any]] = []
+
+    def choices(groups: Any, weights: Any) -> list[Any]:
+        calls.append((groups, weights))
+        return [groups[1]]
+
+    monkeypatch.setattr(random, "choices", choices)
+
+    generate_input_output_table_questions(
+        1,
+        [MULTIPLY],
+        blanks=OUTPUTS,
+        largest_number=largest_number,
+        largest_smaller_factor=largest_smaller_factor,
+    )
+
+    assert calls == [((list(small), list(large)), weights)]
+    assert populations[0] == population
+
+
+def test_wrong_tables_are_not_held_to_the_limits_on_rules_only_to_the_largest_number(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    With the largest smaller factor 2, the only rule is times 2, and the wrong table follows
+    times 5, drawn from the kind that has near numbers but no times 1; its smaller quantities
+    are held to the largest number, 100, as its population, 1 to 20, shows.
+    """
+    use_test_banks(monkeypatch)
+    choice_returns(
+        monkeypatch,
+        [
+            *(False, True, False, MULTIPLY, 2),
+            *([(MULTIPLY, 3), (MULTIPLY, 4), (MULTIPLY, 5)], (MULTIPLY, 5)),
+        ],
+    )
+    populations = sample_returns(monkeypatch, [[1, 2, 4, 7], [3, 6, 10, 15]])
+    reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
+
+    questions = generate_input_output_table_questions(
+        1,
+        [MULTIPLY],
+        question_types=[TABLE],
+        multiple_choice=True,
+        largest_smaller_factor=2,
+    )
+
+    assert questions == [
+        Question(
+            InputOutputTableQuestionData(
+                SOCKS, None, MULTIPLY, 2, ((1, 2), (2, 4), (4, 8), (7, 14))
+            ),
+            MultipleChoice(
+                (
+                    ((15, 3), (30, 6), (50, 10), (75, 15)),
+                    ((3, 15), (6, 30), (10, 50), (15, 75)),
+                    ((2, 1), (4, 2), (8, 4), (14, 7)),
+                    ((1, 2), (2, 4), (4, 8), (7, 14)),
+                ),
+                frozenset({3}),
+            ),
+        )
+    ]
+    assert populations[1] == range(1, 21)
+
+
+@pytest.mark.parametrize(
+    (
+        "operations",
+        "largest_number",
+        "largest_addend",
+        "largest_smaller_factor",
+        "chosen",
+        "ranged",
+        "sampled",
+        "expected",
+    ),
+    [
+        # multiplying, with 2 the largest smaller factor: times 1, 3 and 5 are offered beside
+        # times 2, though times 1 can't be a rule
+        (
+            [MULTIPLY],
+            100,
+            20,
+            2,
+            ["numbers", MULTIPLY, 2],
+            [1],
+            [[3, 5, 6, 9], [1], [3, 5]],
+            Question(
+                InputOutputRuleQuestionData(
+                    SOCKS, None, ((3, 6), (5, 10), (6, 12), (9, 18)), (MULTIPLY, 2), SENTENCE_FORM
+                ),
+                MultipleChoice(
+                    ((MULTIPLY, 5), (MULTIPLY, 3), (MULTIPLY, 1), (MULTIPLY, 2)), frozenset({3})
+                ),
+            ),
+        ),
+        # adding, with 2 the largest addend: plus 3, 4 and 5 beside plus 2
+        (
+            [ADD],
+            100,
+            2,
+            10,
+            ["numbers", ADD, 2],
+            [0],
+            [[12, 19, 27, 33], [3, 4, 5]],
+            Question(
+                InputOutputRuleQuestionData(
+                    SALE, None, ((12, 14), (19, 21), (27, 29), (33, 35)), (ADD, 2), SENTENCE_FORM
+                ),
+                MultipleChoice(((ADD, 5), (ADD, 4), (ADD, 3), (ADD, 2)), frozenset({3})),
+            ),
+        ),
+        # dividing, with 3 the largest divisor: divide by 6 and 4 beside divide by 3, and 2,
+        # the lowest a divisor goes
+        (
+            [DIVIDE],
+            100,
+            20,
+            3,
+            ["numbers", DIVIDE, 3],
+            [1],
+            [[4, 7, 9, 10], [2], [4, 6]],
+            Question(
+                InputOutputRuleQuestionData(
+                    SOCKS, None, ((12, 4), (21, 7), (27, 9), (30, 10)), (DIVIDE, 3), SENTENCE_FORM
+                ),
+                MultipleChoice(
+                    ((DIVIDE, 6), (DIVIDE, 4), (DIVIDE, 2), (DIVIDE, 3)), frozenset({3})
+                ),
+            ),
+        ),
+    ],
+)
+def test_wrong_rules_to_choose_are_not_held_to_the_limits_on_rules(
+    operations: list[Operation],
+    largest_number: int,
+    largest_addend: int,
+    largest_smaller_factor: int,
+    chosen: list[Any],
+    ranged: list[int],
+    sampled: list[list[int]],
+    expected: Question[Any, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    The wrong rules beside the rule are numbers near its own: past the largest addend or the
+    largest smaller factor, times 1 and plus 1 included, and for division not below 2.
+    """
+    use_test_banks(monkeypatch)
+    choice_returns(monkeypatch, chosen)
+    randrange_returns(monkeypatch, ranged)
+    sample_returns(monkeypatch, sampled)
+    reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
+
+    questions = generate_input_output_table_questions(
+        1,
+        operations,
+        question_types=[SENTENCE],
+        multiple_choice=True,
+        largest_number=largest_number,
+        largest_addend=largest_addend,
+        largest_smaller_factor=largest_smaller_factor,
+    )
+
+    assert questions == [expected]
+
+
+def test_a_question_whose_plan_fits_no_numbers_gets_a_new_plan_after_plan_tries(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    With the largest addend 2 and a plan asking for one wrong number below the rule's, a rule of
+    plus 1 can't fill it. With one try allowed for a plan, that plan is dropped and a new one
+    drawn, with the next context and a rule of plus 2, which can: the picks list the pattern
+    twice, so a question that kept its plan would fail on the second.
+    """
+    use_test_banks(monkeypatch)
+    monkeypatch.setattr("core.input_output_tables.generator.PLAN_TRIES", 1)
+    choice_returns(monkeypatch, ["numbers", ADD, 1, "numbers", ADD, "Ana", 2])
+    randrange_returns(monkeypatch, [1, 1])
+    sample_returns(monkeypatch, [[1, 3, 7, 10], [12, 19, 27, 33], [1], [3, 4]])
+    reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
+
+    questions = generate_input_output_table_questions(
+        1,
+        [ADD],
+        question_types=[SENTENCE],
+        multiple_choice=True,
+        largest_addend=2,
+    )
+
+    assert questions == [
+        Question(
+            InputOutputRuleQuestionData(
+                GIFTS, "Ana", ((12, 14), (19, 21), (27, 29), (33, 35)), (ADD, 2), SENTENCE_FORM
+            ),
+            MultipleChoice(((ADD, 4), (ADD, 3), (ADD, 1), (ADD, 2)), frozenset({3})),
+        )
+    ]
+
+
+@pytest.mark.parametrize(
+    ("operations", "largest_number", "largest_addend", "largest_smaller_factor", "message"),
+    [
+        # adding 1 to a number leaves 5 smaller quantities within 6, short of 6
+        ([ADD], 6, 20, 10, "No rule for add fits within these limits: raise them."),
+        ([SUBTRACT], 6, 20, 10, "No rule for subtract fits within these limits: raise them."),
+        ([ADD], 100, 0, 10, "No rule for add fits within these limits: raise them."),
+        # times 2 leaves 5 within 11
+        ([MULTIPLY], 11, 20, 10, "No rule for multiply fits within these limits: raise them."),
+        ([DIVIDE], 11, 20, 10, "No rule for divide fits within these limits: raise them."),
+        # a divisor is at least 2
+        ([DIVIDE], 100, 20, 1, "No rule for divide fits within these limits: raise them."),
+        # the first operation given that has none is named
+        ([ADD, MULTIPLY], 6, 20, 10, "No rule for add fits within these limits: raise them."),
+        ([MULTIPLY, ADD], 11, 20, 10, "No rule for multiply fits within these limits: raise them."),
+    ],
+)
+def test_limits_leaving_an_operation_no_rule_errors(
+    operations: list[Operation],
+    largest_number: int,
+    largest_addend: int,
+    largest_smaller_factor: int,
+    message: str,
+) -> None:
+    """
+    Both functions refuse limits that leave an operation given no rule, naming the first such
+    operation.
+    """
+    with pytest.raises(ValueError) as generate_error:
+        generate_input_output_table_questions(
+            1,
+            operations,
+            largest_number=largest_number,
+            largest_addend=largest_addend,
+            largest_smaller_factor=largest_smaller_factor,
+        )
+    with pytest.raises(ValueError) as count_error:
+        count_possible_answers(
+            operations,
+            OUTPUTS,
+            largest_number=largest_number,
+            largest_addend=largest_addend,
+            largest_smaller_factor=largest_smaller_factor,
+        )
+    assert (str(generate_error.value), str(count_error.value)) == (message, message)
+
+
+def test_distinct_answers_are_counted_within_the_limits_given_to_the_generator() -> None:
+    """With distinct answers, the generator counts the answers possible within its limits."""
+    with pytest.raises(ValueError) as error:
+        generate_input_output_table_questions(
+            7,
+            [MULTIPLY],
+            blanks=OUTPUTS,
+            distinct_answers=True,
+            largest_number=12,
+        )
+    assert str(error.value) == "Cannot make 7 questions with different answers: only 6 possible."
+
+
+@pytest.mark.parametrize(
+    (
+        "operations",
+        "blanks",
+        "question_types",
+        "largest_number",
+        "largest_addend",
+        "largest_smaller_factor",
+        "possible",
+    ),
+    [
+        # rule numbers: adding 1 to 5, or to 6 within 12 (a rule leaves 6 smaller quantities)
+        ([ADD], OUTPUTS, [STATEMENT], 100, 5, 10, 5),
+        ([ADD], OUTPUTS, [STATEMENT], 12, 50, 10, 6),
+        # multiplying: 2 to 5; 2 to 166 within 999 (past 10, 6 rows of 10 or fewer); only 2
+        # within 12
+        ([MULTIPLY], OUTPUTS, [STATEMENT], 100, 20, 5, 4),
+        ([MULTIPLY], OUTPUTS, [STATEMENT], 999, 20, 10, 165),
+        ([MULTIPLY], OUTPUTS, [STATEMENT], 12, 20, 10, 1),
+        # dividing: 2 and 3; only 2 within 12
+        ([DIVIDE], OUTPUTS, [STATEMENT], 100, 20, 3, 2),
+        ([DIVIDE], OUTPUTS, [STATEMENT], 12, 20, 10, 1),
+        # tables within 12: times 2 on 1 to 6, giving the outputs 2 to 12 evenly, and 1 to 6
+        ([MULTIPLY], OUTPUTS, [TABLE], 12, 20, 10, 6),
+        ([MULTIPLY], INPUTS, [TABLE], 12, 20, 10, 6),
+        # adding 1 to 6 within 12: outputs 2 to 12
+        ([ADD], OUTPUTS, [TABLE], 12, 50, 10, 11),
+        # times 2 alone with 2 the largest smaller factor: the even numbers to 100
+        ([MULTIPLY], OUTPUTS, [TABLE], 100, 20, 2, 50),
+    ],
+)
+def test_count_possible_answers_within_the_limits(
+    operations: list[Operation],
+    blanks: Blanks,
+    question_types: list[QuestionType],
+    largest_number: int,
+    largest_addend: int,
+    largest_smaller_factor: int,
+    possible: int,
+) -> None:
+    """The count follows the rule numbers, and the numbers of tables, that the limits allow."""
+    assert (
+        count_possible_answers(
+            operations,
+            blanks,
+            question_types,
+            largest_number=largest_number,
+            largest_addend=largest_addend,
+            largest_smaller_factor=largest_smaller_factor,
+        )
+        == possible
+    )
+
+
+@pytest.mark.parametrize(
+    ("largest_number", "largest_addend", "largest_smaller_factor"),
+    [(12, 1, 2), (20, 5, 3), (100, 20, 10), (999, 50, 10)],
+)
+def test_tables_to_choose_keep_every_number_within_the_limits(
+    largest_number: int,
+    largest_addend: int,
+    largest_smaller_factor: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Every number in every table of 40 questions on all four operations, the wrong tables'
+    included, is at most the largest number; each rule adds or subtracts at most the largest
+    addend, divides by at most the largest smaller factor, or multiplies with the smaller of its
+    number and each row's smaller quantity within it. Small limits make some plans fit no
+    numbers, so this also shows that those questions are made.
+    """
+    monkeypatch.setattr("core.question.EVERY_SHARE", 0.0)
+
+    questions = generate_input_output_table_questions(
+        40,
+        list(Operation),
+        question_types=[TABLE],
+        multiple_choice=True,
+        largest_number=largest_number,
+        largest_addend=largest_addend,
+        largest_smaller_factor=largest_smaller_factor,
+    )
+
+    tables = [
+        (question.data, option)
+        for question in questions
+        if isinstance(question.response, MultipleChoice)
+        for option in question.response.options
+    ]
+    assert all(
+        1 <= number <= largest_number
+        for _, option in tables
+        if not isinstance(option, str)
+        for pair in option
+        for number in pair
+    )
+    assert all(
+        (data.operation in (ADD, SUBTRACT) and data.number <= largest_addend)
+        or (data.operation is DIVIDE and data.number <= largest_smaller_factor)
+        or (
+            data.operation is MULTIPLY
+            and all(min(*pair, data.number) <= largest_smaller_factor for pair in data.answer)
+        )
+        for data in {id(data): data for data, _ in tables}.values()
+        if isinstance(data, InputOutputTableQuestionData)
+    )
 
 
 @pytest.mark.parametrize("right_share", [0.0, 1.0])
