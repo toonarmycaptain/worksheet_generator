@@ -131,6 +131,112 @@ FOUR_PICTURES = (5, 8, 12, 20)
             "number. Which list shows only the numbers of the cars Ben is cheering for?",
         ),
         (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-17], "Ana", (12, 7, 30, 2, 41, 8), EVEN, (2, 8, 12, 30)
+            ),
+            True,
+            "These six seats are in one row of a theater. Seats with even numbers are on the left "
+            "side of the theater. Which list shows only the numbers of the seats on the left side?",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-16], "Ana", (21, 10, 25, 52, 50, 33), ODD, (21, 25, 33)
+            ),
+            False,
+            "Six tents are set up at a campground. Tents with odd numbers are on the lake side of "
+            "the camp. Write the numbers of the tents on the lake side.",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-15], "Ana", (21, 10, 25, 52, 50, 33), ODD, (21, 25, 33)
+            ),
+            True,
+            "Six rubber ducks are floating in a duck race. Every duck with an odd number wins a "
+            "prize. Which list shows only the numbers of the ducks that win a prize?",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-14], "Ben", (12, 7, 30, 2, 41, 8), EVEN, (2, 8, 12, 30)
+            ),
+            False,
+            "Six gifts are on the raffle table. Ben wins every gift with an even number. Write the "
+            "numbers of the gifts Ben wins.",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-13], "Ana", (12, 7, 30, 2, 41, 8), EVEN, (2, 8, 12, 30)
+            ),
+            True,
+            "Six library books are on a cart. Books with even numbers go on the shelf by the "
+            "window. Which list shows only the numbers of the books for the shelf by the window?",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-12], "Ana", (21, 10, 25, 52, 50, 33), ODD, (21, 25, 33)
+            ),
+            False,
+            "Six balloons are tied up at a fair game. Popping a balloon with an odd number wins a "
+            "prize. Write the numbers of the balloons that win a prize.",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-11], "Cy", (21, 10, 25, 52, 50, 33), ODD, (21, 25, 33)
+            ),
+            True,
+            "Six fish are in the fishing game at the fair. Cy catches every fish with an odd "
+            "number. Which list shows only the numbers of the fish Cy catches?",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-10], "Dot", (12, 7, 30, 2, 41, 8), EVEN, (2, 8, 12, 30)
+            ),
+            False,
+            "Six delivery trucks are parked at the warehouse. Trucks with even numbers deliver on "
+            "Dot's street today. Write the numbers of the trucks that deliver on Dot's street.",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-9], "Ben", (12, 7, 30, 2, 41, 8), EVEN, (2, 8, 12, 30)
+            ),
+            True,
+            "Ben has six number blocks. Ben stacks every block with an even number. Which list "
+            "shows only the numbers of the blocks Ben stacks?",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-8], "Cy", (21, 10, 25, 52, 50, 33), ODD, (21, 25, 33)
+            ),
+            False,
+            "Six cupcakes at the bake sale have number flags. Cy buys every cupcake with an odd "
+            "number. Write the numbers of the cupcakes Cy buys.",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-7], "Ana", (21, 10, 25, 52, 50, 33), ODD, (21, 25, 33)
+            ),
+            True,
+            "Six turtles are in a turtle race. The turtles with odd numbers race first. Which list "
+            "shows only the numbers of the turtles that race first?",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-6], "Ana", (12, 7, 30, 2, 41, 8), EVEN, (2, 8, 12, 30)
+            ),
+            False,
+            "Six race trophies are ready for the trophy case. Each shows a runner's place. "
+            "Trophies for even places go on the top shelf. Write the numbers of the trophies for "
+            "the top shelf.",
+        ),
+        (
+            WhichListQuestionData(
+                NUMBERED_STORIES[-5], "Ana", (21, 10, 25, 32, 30, 33), ODD, (21, 25, 33)
+            ),
+            True,
+            "Six goodie bags are ready to hand out. Each has a student's class number. Students "
+            "with odd numbers get their bags first. Which list shows only the numbers of the bags "
+            "handed out first?",
+        ),
+        (
             MissingDigitQuestionData(52, ODD, (1, 3, 5, 7, 9)),
             True,
             "Which digit can go in the box to make 52□ odd?",
@@ -156,6 +262,34 @@ FOUR_PICTURES = (5, 8, 12, 20)
             StoryQuestionData(SOCKS, "Dot", 25, False, False),
             True,
             "Dot has 25 socks and puts them together in pairs. Will every sock be in a pair?",
+        ),
+        (
+            StoryQuestionData(PAIR_STORIES[-13], "Ana", 23, False, False),
+            True,
+            "After the party, 23 shoes are in a pile by the door. Does every shoe have a match?",
+        ),
+        (
+            StoryQuestionData(PAIR_STORIES[-12], "Ana", 24, True, False),
+            True,
+            "On a field trip to the zoo, 24 students each need a buddy. Will any student be left "
+            "without a buddy?",
+        ),
+        (
+            StoryQuestionData(PAIR_STORIES[-11], "Ana", 23, False, False),
+            False,
+            "In science class, 23 students work with lab partners. Will every student have a lab "
+            "partner? Explain how you know.",
+        ),
+        (
+            StoryQuestionData(PAIR_STORIES[-10], "Ana", 24, True, False),
+            True,
+            "At summer camp, 24 campers ride 2 to a canoe. Will any camper paddle alone?",
+        ),
+        (
+            StoryQuestionData(PAIR_STORIES[-9], "Ana", 23, False, False),
+            True,
+            "At the pet store, 23 rabbits share cages, 2 to a cage. Will every rabbit share a "
+            "cage?",
         ),
     ],
 )
@@ -381,6 +515,26 @@ def test_story_answer_text(
         (
             StoryQuestionData(CLASS, "Ana", 23, True, True),
             "Yes: 23 is odd, so one student has no partner.",
+        ),
+        (
+            StoryQuestionData(PAIR_STORIES[-13], "Ana", 23, False, False),
+            "No: 23 is odd, so one shoe has no match.",
+        ),
+        (
+            StoryQuestionData(PAIR_STORIES[-12], "Ana", 24, False, True),
+            "Yes: 24 is even, so every student has a buddy.",
+        ),
+        (
+            StoryQuestionData(PAIR_STORIES[-11], "Ana", 24, False, True),
+            "Yes: 24 is even, so every student has a lab partner.",
+        ),
+        (
+            StoryQuestionData(PAIR_STORIES[-10], "Ana", 23, True, True),
+            "Yes: 23 is odd, so one camper paddles alone.",
+        ),
+        (
+            StoryQuestionData(PAIR_STORIES[-9], "Ana", 24, True, False),
+            "No: 24 is even, so every rabbit shares a cage.",
         ),
     ],
 )
