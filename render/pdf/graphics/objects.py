@@ -113,7 +113,7 @@ def draw_object(
             middle_x, middle_y, height, width = _shaped_number_spot(kind)
         else:
             middle_x, middle_y, height, width = _NUMBER_SPOTS.get(kind, _NUMBER_SPOT)
-        text = f"{number:,}"
+        text = str(number)  # as a house or bus shows it, without commas
         font_size = min(height / 0.72, width / stringWidth(text, BOLD_FONT, 1))  # 0.72: a digit
         pdf.setFillColor("black")
         pdf.setFont(BOLD_FONT, font_size)

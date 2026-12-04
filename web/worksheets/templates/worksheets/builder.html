@@ -242,6 +242,32 @@
   </script>
   {% endif %}
 
+  {% if missing_digit_largest %}
+  <script type="module">
+    // The odd and even form: a missing digit needs a largest number with room for every ones
+    // digit, so below that the box is greyed out, so it isn't sent, with a note saying why. Its
+    // tick comes back when the largest number is raised.
+    const largest = document.querySelector("input[name=largest_number]");
+    const box = largest.form.querySelector("input[name=question_types][value=missing_digit]");
+    const note = document.createElement("small");
+    note.className = "hint";
+    note.textContent =
+      "Find a missing ones digit needs a largest number of {{ missing_digit_largest }} or more.";
+    box.closest("[role=group]").append(note);
+    function greyMissingDigit() {
+      box.disabled = Number(largest.value) < {{ missing_digit_largest }};
+      // the page's CSS shows hints as blocks, which would win over the hidden attribute
+      note.style.display = box.disabled ? "" : "none";
+      // setting disabled doesn't fire change, which the checkboxes script listens for
+      box.dispatchEvent(new Event("change"));
+    }
+    largest.addEventListener("input", greyMissingDigit);
+    // also when the browser restores the choices, going back to the page
+    window.addEventListener("pageshow", greyMissingDigit);
+    greyMissingDigit();
+  </script>
+  {% endif %}
+
   {% if intercept_answers %}
   <script type="module">
     // The slope and intercepts form's Intercepts as: only while the y- or x-intercept is ticked.

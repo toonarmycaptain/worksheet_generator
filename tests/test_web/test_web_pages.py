@@ -409,6 +409,22 @@ def test_pages(client: Client) -> None:
             ],
         ),
         (
+            "/worksheets/factors-and-primes/odd-and-even-numbers/",
+            [b"/api/worksheets/odd_even.pdf"],
+            [
+                b"title",
+                b"label",
+                b"name_line",
+                b"problems",
+                *[b"question_types"] * 11,  # a checkbox for each type
+                b"largest_number",
+                b"include_zero",
+                b"black_and_white",
+                b"multiple_choice",
+                b"answer_key",
+            ],
+        ),
+        (
             "/worksheets/fractions/naming-fractions/",
             [b"/api/worksheets/naming_fractions.pdf"],
             [
@@ -600,6 +616,7 @@ def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], clien
         "/worksheets/algebra-and-functions/graphing-linear-equations/",
         "/worksheets/algebra-and-functions/order-of-operations/",
         "/worksheets/factors-and-primes/prime-and-composite-numbers/",
+        "/worksheets/factors-and-primes/odd-and-even-numbers/",
         "/worksheets/fractions/naming-fractions/",
         "/worksheets/fractions/fractions-on-a-number-line/",
         "/worksheets/fractions/unit-fractions/",
@@ -1148,6 +1165,25 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             ],
             True,
         ),
+        (
+            "/worksheets/factors-and-primes/odd-and-even-numbers/",
+            b"/api/worksheets/odd_even.pdf",
+            "question_types",
+            [
+                (b"pair_up", b" checked", b"Loop objects in pairs"),
+                (b"in_pairs", b" checked", b"Count objects shown in pairs"),
+                (b"draw", b" checked", b"Draw a number in pairs"),
+                (b"blocks", b" checked", b"Read base-ten blocks"),
+                (b"which_picture", b" checked", b"Find the picture with an even or odd count"),
+                (b"row", b" checked", b"Circle even or odd under each number"),
+                (b"statement", b" checked", b"Explain why a number is even or odd"),
+                (b"which_number", b" checked", b"Find the even or odd numbers"),
+                (b"which_list", b" checked", b"Find the even or odd numbers in a picture"),
+                (b"missing_digit", b" checked", b"Find a missing ones digit"),
+                (b"story", b" checked", b"Decide whether a group pairs up"),
+            ],
+            True,
+        ),
         # every type and representation by default, with an All box
         (
             "/worksheets/fractions/naming-fractions/",
@@ -1426,6 +1462,7 @@ def test_a_checkbox_group_sends_each_ticked_choice_s_id_and_shows_its_name(
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
@@ -1464,6 +1501,7 @@ def test_the_place_value_page_keeps_from_and_to_different(
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
@@ -1504,6 +1542,7 @@ def test_the_input_output_tables_page_shows_missing_table_values_only_for_tables
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
@@ -1543,6 +1582,7 @@ def test_the_slope_and_intercepts_page_shows_intercepts_as_only_for_an_intercept
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
@@ -1582,6 +1622,7 @@ def test_the_line_pages_show_blank_grids_only_with_two_points(
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
@@ -1636,6 +1677,7 @@ def test_the_writing_page_shows_statements_only_with_vertical_or_horizontal_line
             b'<script id="tile-types" type="application/json">'
             b'["factor_pairs", "count", "between", "each_number"]</script>',
         ),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", None),
         ("/worksheets/fractions/naming-fractions/", None),
         (
             # every type but dividing a line, which has no single answer
@@ -1716,6 +1758,7 @@ def test_the_tile_types_script_greys_out_types_tiles_cant_ask(
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", True, False, False),
         ("/worksheets/algebra-and-functions/order-of-operations/", True, False, False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", True, False, False),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", False, False, False),
         ("/worksheets/fractions/naming-fractions/", True, False, False),
         ("/worksheets/fractions/fractions-on-a-number-line/", True, False, False),
         ("/worksheets/fractions/comparing-fractions/", True, False, False),
@@ -1816,7 +1859,9 @@ def test_ticking_self_check_tiles_asks_for_12_questions(
             "representation-operations",
             None,
         ),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", "representation-operations", None),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", "choice-titles", None),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", "choice-titles", None),
         ("/worksheets/fractions/naming-fractions/", "representation-operations", None),
         ("/worksheets/fractions/naming-fractions/", "choice-titles", None),
         ("/worksheets/fractions/fractions-on-a-number-line/", "representation-operations", None),
@@ -1899,6 +1944,10 @@ def test_the_representation_script_s_data(
         (
             "/worksheets/factors-and-primes/prime-and-composite-numbers/",
             [(b"/api/worksheets/prime_composite.pdf", b" data-check-first")],
+        ),
+        (
+            "/worksheets/factors-and-primes/odd-and-even-numbers/",
+            [(b"/api/worksheets/odd_even.pdf", b" data-check-first")],
         ),
         (
             "/worksheets/fractions/naming-fractions/",
@@ -2154,6 +2203,20 @@ def test_only_core_forms_check_their_options_before_opening_a_tab(
             ],
         ),
         (
+            "/worksheets/factors-and-primes/odd-and-even-numbers/",
+            [
+                (b"title", b"Title"),
+                (b"label", b"Label"),
+                (b"name_line", b"Add Name/Date blanks"),
+                (b"problems", b"Problems"),
+                (b"largest_number", b"Largest number"),
+                (b"include_zero", b"Include 0"),
+                (b"black_and_white", b"Black and white blocks"),
+                (b"multiple_choice", b"Multiple choice"),
+                (b"answer_key", b"Add an answer key page"),
+            ],
+        ),
+        (
             "/worksheets/geometry/sorting-shapes-and-solids/",
             [
                 (b"title", b"Title"),
@@ -2229,6 +2292,16 @@ def test_each_field_carries_its_label_for_the_check_first_messages(
                 b"are asked for can be up to twice it.",
             ),
         ),
+        (
+            "/worksheets/factors-and-primes/odd-and-even-numbers/",
+            "largest_number",
+            (
+                None,
+                b"Largest number",
+                b"No number on the sheet is larger. Pictures to count show at most 40 objects, "
+                b"and base-ten blocks at most 999.",
+            ),
+        ),
     ],
 )
 def test_a_description_is_a_mouseover_or_a_hint(
@@ -2288,6 +2361,7 @@ def test_legacy_page(client: Client) -> None:
         "/worksheets/algebra-and-functions/graphing-linear-equations/",
         "/worksheets/algebra-and-functions/order-of-operations/",
         "/worksheets/factors-and-primes/prime-and-composite-numbers/",
+        "/worksheets/factors-and-primes/odd-and-even-numbers/",
         "/worksheets/fractions/naming-fractions/",
         "/worksheets/fractions/fractions-on-a-number-line/",
         "/worksheets/fractions/unit-fractions/",
@@ -2312,7 +2386,7 @@ def test_legacy_page(client: Client) -> None:
             "/worksheets/algebra-and-functions/input-output-tables/",
         ),
         ("/worksheets/fractions/", "/worksheets/fractions/naming-fractions/"),
-        # a group of one sheet, which others will join
+        # a group of several sheets
         (
             "/worksheets/factors-and-primes/",
             "/worksheets/factors-and-primes/prime-and-composite-numbers/",
@@ -2346,6 +2420,7 @@ def test_group_and_old_paths_redirect(client: Client, url: str, location: str) -
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
         ("/worksheets/fractions/fractions-on-a-number-line/", False),
         ("/worksheets/fractions/comparing-fractions/", False),
@@ -2491,3 +2566,48 @@ def test_fraction_style_labels_show_each_fraction_drawn(client: Client, url: str
             b"</span>",
         ),
     ]
+
+
+@pytest.mark.parametrize(
+    ("url", "script"),
+    [
+        ("/worksheets/basic-operations/arithmetic/", False),
+        ("/worksheets/basic-operations/word-problems/", False),
+        ("/worksheets/basic-operations/strip-choice/", False),
+        ("/worksheets/basic-operations/base-ten-blocks/", False),
+        ("/worksheets/basic-operations/multiplication-models/", False),
+        ("/worksheets/place-value/", False),
+        ("/worksheets/data-and-graphs/", False),
+        ("/worksheets/algebra-and-functions/input-output-tables/", False),
+        ("/worksheets/algebra-and-functions/slope-and-intercepts/", False),
+        ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
+        ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
+        ("/worksheets/algebra-and-functions/order-of-operations/", False),
+        ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", True),
+        ("/worksheets/fractions/naming-fractions/", False),
+        ("/worksheets/fractions/fractions-on-a-number-line/", False),
+        ("/worksheets/fractions/comparing-fractions/", False),
+        ("/worksheets/fractions/equivalent-fractions/", False),
+        ("/worksheets/fractions/unit-fractions/", False),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", False),
+        ("/worksheets/geometry/quadrilaterals/", False),
+        ("/worksheets/legacy/", False),
+    ],
+)
+def test_the_odd_and_even_page_greys_out_missing_digits_below_its_smallest_largest_number(
+    client: Client, url: str, script: bool
+) -> None:
+    """
+    Only the odd and even page includes the script that disables the Find a missing ones digit box
+    while Largest number is below 19, with a note saying why, so the box isn't sent; the number
+    19 and the note's text come from the page's script data.
+
+    Whether the script works is checked manually in a browser.
+    """
+    content = client.get(url).content
+    assert (
+        b"function greyMissingDigit()" in content,
+        b"Number(largest.value) < 19" in content,
+        b"Find a missing ones digit needs a largest number of 19 or more." in content,
+    ) == (script, script, script)
