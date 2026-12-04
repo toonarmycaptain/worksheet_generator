@@ -77,6 +77,12 @@ urlpatterns = [
         {"kind": "prime_composite"},
         name="prime_composite",
     ),
+    path(
+        "factors-and-primes/odd-and-even-numbers/",
+        views.sheet,
+        {"kind": "odd_even"},
+        name="odd_even",
+    ),
     path("fractions/", RedirectView.as_view(pattern_name="naming_fractions")),
     path(
         "fractions/naming-fractions/",

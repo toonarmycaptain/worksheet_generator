@@ -30,6 +30,7 @@ from . import (
     input_output_tables,
     multiplication_models,
     naming_fractions,
+    odd_even,
     order_of_operations,
     place_value,
     prime_composite,
@@ -120,6 +121,7 @@ CORE_KINDS: dict[str, CoreKind[Any]] = {
         input_output_tables.InputOutputTableOptions, input_output_tables.draw
     ),
     "prime_composite": CoreKind(prime_composite.PrimeCompositeOptions, prime_composite.draw),
+    "odd_even": CoreKind(odd_even.OddEvenOptions, odd_even.draw),
     "naming_fractions": CoreKind(naming_fractions.NamingFractionsOptions, naming_fractions.draw),
     "fraction_number_lines": CoreKind(
         fraction_number_lines.FractionNumberLinesOptions, fraction_number_lines.draw
