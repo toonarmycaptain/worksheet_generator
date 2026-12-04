@@ -103,7 +103,8 @@ def question(data: OddEvenQuestionData, choices: bool) -> str:
             story = data.story
             rule = story.rule.format(name=data.name, asked=data.asked)
             asked = story.question if choices else story.instruction
-            return f"{story.setup} {rule} {asked.format(name=data.name)}"
+            setup = story.setup.format(name=data.name)
+            return f"{setup} {rule} {asked.format(name=data.name)}"
         case MissingDigitQuestionData():
             shown = missing_digit_text(data.prefix)
             if choices:

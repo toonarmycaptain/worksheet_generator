@@ -41,7 +41,7 @@ from typing import Any
 import pytest
 
 from core.drawn_objects import DrawnObject
-from core.odd_even.contexts import NUMBERED_STORIES, PAIR_STORIES
+from core.odd_even.contexts import NUMBERED_STORIES, PAIR_STORIES, NumberedStory
 from core.odd_even.data import (
     BlocksQuestionData,
     CountPictureQuestionData,
@@ -994,6 +994,42 @@ def test_numbers_are_drawn_between_the_limits(
     bounds = randint_returns(monkeypatch, drawn)
 
     generate_odd_even_questions(1, [question_type], largest_number=largest_number)
+
+    assert bounds == expected
+
+
+@pytest.mark.parametrize(
+    ("story", "largest_number", "expected"),
+    [
+        # goodie bags carry class numbers, at most 40
+        (NUMBERED_STORIES[-5], 1_000_000, [(1, 40)] * 6),
+        # theater seats go up to 60, so the sheet's 50 is the limit
+        (NUMBERED_STORIES[-17], 50, [(1, 50)] * 6),
+    ],
+)
+def test_a_list_keeps_to_the_smaller_of_its_storys_and_the_sheets_largest_number(
+    monkeypatch: pytest.MonkeyPatch,
+    story: NumberedStory,
+    largest_number: int,
+    expected: list[tuple[int, int]],
+) -> None:
+    """
+    Each of a numbered story's six numbers draws its digit count from 1 up to the smaller of the
+    story's ``largest`` and the sheet's largest number.
+
+    - ``random.choice``: the story, odd, three right numbers, then each number's tens digit and
+      its ones digit, giving 21, 35, 13, 30, 12 and 38.
+    - ``random.sample``: the names dealt, then the right numbers' ones digits and the others'.
+    - ``random.randint``: each number's digit count, two digits each; records the bounds.
+    - ``random.shuffle``: reverses.
+    """
+    monkeypatch.setattr("core.odd_even.generator.NAMES", NAMES)
+    reverse_shuffle(monkeypatch)
+    choice_returns(monkeypatch, [story, ODD, 3, 2, 1, 3, 5, 1, 3, 3, 0, 1, 2, 3, 8])
+    sample_returns(monkeypatch, [DEALT, [1, 5, 3], [0, 2, 8]])
+    bounds = randint_returns(monkeypatch, [21, 35, 13, 30, 12, 38])
+
+    generate_odd_even_questions(1, [WHICH_LIST], largest_number=largest_number)
 
     assert bounds == expected
 
