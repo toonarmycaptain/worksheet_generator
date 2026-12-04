@@ -47,7 +47,7 @@ from core.line_equations.wrong_answers import mistake_sets, wrong_answers, wrong
 from core.question import FreeResponse, Question, with_every
 from core.written_numbers import NumberStyle, terminates
 
-DEFAULT_LARGEST_COORDINATE = 10  # STAAR's grids mostly run to ±9 or ±10
+DEFAULT_LARGEST_COORDINATE = 10  # exams' grids mostly run to ±9 or ±10
 DEFAULT_LARGEST_DENOMINATOR = 5
 FUNCTION_NAMES = ("f", "g", "h")
 
@@ -60,18 +60,18 @@ type Slant = Literal["sloped", "horizontal", "vertical"]
 # a vertical line, which isn't a function.
 SHOWN_SLANTS: tuple[Slant, ...] = ("sloped",) * 38 + ("horizontal", "vertical")
 TABLE_ROWS = (4, 5, 6)  # how many rows a table has, each as likely, as many as its line allows
-# The fewest rows four tables to choose can share, as in STAAR's tables of 3 to 6 pairs: fewer
+# The fewest rows four tables to choose can share, as in exams' tables of 3 to 6 pairs: fewer
 # than a given table's, since a steep line's table and its reciprocal's share few rows
 CHOICE_TABLE_ROWS = 3
 # Whether a table's x-values go up in equal steps (of 2 or 5, or of the gap between the rows its
-# line allows): one time in four. Otherwise they're unevenly spaced, as in most of STAAR's.
+# line allows): one time in four. Otherwise they're unevenly spaced, as in most of exams'.
 EVEN_TABLES = (True, False, False, False)
 EVEN_STEPS = (2, 5)
 # Whether a table has a row at x = 0: one time in five, whatever is asked. When the x-intercept
 # or zero is asked, the row where y = 0 is allowed as often, and left out otherwise.
 ZERO_ROWS = (True,) + (False,) * 4
 # Whether two points come with a blank grid beside them to work on, while that's allowed: even
-# chance, as in STAAR (2 of 5 A.3(A) items, 2 of 3 in 8.5(I))
+# chance, as in exams (4 of 8 items)
 BLANK_GRIDS = (True, False)
 GRID_LINES = 12  # a grid has at most this many gridlines beyond the axis, each way
 # Which cell of a row a table to complete leaves out, each as likely: 0 for x, 1 for y
@@ -79,13 +79,13 @@ TABLE_BLANKS = (0, 1)
 # Whether a sloped line passes through the origin: one time in twenty
 THROUGH_ORIGIN = (True,) + (False,) * 19
 # Whether the one point an equation is written from is where the line crosses the x-axis, as in
-# A.2 2019 Q10 ("crosses the x-axis at 36"): one time in ten, which gives y = m(x - r) in
+# an exam item ("crosses the x-axis at 36"): one time in ten, which gives y = m(x - r) in
 # point-slope form
 X_AXIS_POINT = (True,) + (False,) * 9
 # The forms a line a parallel or perpendicular line is found from is written in, each as likely
 REFERENCE_FORMS = (LineForm.SLOPE_INTERCEPT, LineForm.STANDARD)
 # Whether a vertical or horizontal line's equation asks for a statement too, while statements are
-# allowed: even chance, as in STAAR (3 of 6 A.2(G) items)
+# allowed: even chance, as in exams (3 of 6 items)
 STATEMENT_SHARE = (False, True)
 # How many more wrong lines a table to choose looks through for one whose table agrees with the
 # answer's in a row, once it has its other wrong lines

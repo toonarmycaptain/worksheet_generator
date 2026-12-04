@@ -20,7 +20,7 @@ PRIME, COMPOSITE, NEITHER = Primality
         # odd composites that look prime
         (51, (1, 3, 17, 51), ((1, 51), (3, 17)), COMPOSITE),
         (91, (1, 7, 13, 91), ((1, 91), (7, 13)), COMPOSITE),
-        # STAAR's numbers whose factor pairs are asked for
+        # exams' numbers whose factor pairs are asked for
         (
             132,
             (1, 2, 3, 4, 6, 11, 12, 22, 33, 44, 66, 132),

@@ -15,7 +15,10 @@ from core.input_output_tables.data import (
 )
 from core.input_output_tables.representation import (
     completed_sentence,
+    explained_with_blanks,
+    fact_with_blank,
     headings,
+    input_output_rule_tile_question,
     input_output_tile_question,
     rule,
     rule_equation,
@@ -27,12 +30,13 @@ from core.input_output_tables.representation import (
     statement,
     table_question,
     table_title,
+    written_rule_solution,
 )
 from core.self_check_tiles import TileQuestion
 from tests.data import DIVIDED_BY, GIFTS, MINUS, READING, SALE, SOCKS, TIMES
 
 ADD, SUBTRACT, MULTIPLY, DIVIDE = Operation
-SENTENCE, PLAIN, EXPLAINED = RuleForm
+SENTENCE, PLAIN, EXPLAINED, FACT, WRITTEN = RuleForm
 
 TIMES_8 = ((4, 32), (7, 56), (9, 72), (10, 80))
 TIMES_8_SWAPPED = ((32, 4), (56, 7), (72, 9), (80, 10))
@@ -167,6 +171,163 @@ def test_sentence_with_its_choices(
 )
 def test_statement(data: InputOutputRuleQuestionData, option: Rule | str, expected: str) -> None:
     assert statement(data, option) == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), SENTENCE),
+            "The number of packages ________________ is equal to the number of socks.",
+        ),
+        (
+            InputOutputRuleQuestionData(
+                READING, "Ben", ((10, 2), (15, 3), (25, 5), (30, 6)), (DIVIDE, 5), SENTENCE
+            ),
+            "The number of books Ben reads ________________ is equal to the number of months.",
+        ),
+    ],
+)
+def test_sentence_to_write_in(data: InputOutputRuleQuestionData, expected: str) -> None:
+    """Without choices, the blank is long enough to write the operation and number in."""
+    assert sentence_with_blank(data) == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "blank", "expected"),
+    [
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), FACT),
+            "______",
+            "There are ______ socks in each package.",
+        ),
+        # a word agreeing with the number takes its plural beside a blank, and a name
+        (
+            InputOutputRuleQuestionData(
+                GIFTS, "Ana", ((5, 6), (3, 4), (7, 8), (8, 9)), (ADD, 1), FACT
+            ),
+            "______",
+            "Ana sends ______ free gifts with each order.",
+        ),
+        # a tile's blank square
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), FACT),
+            "\N{WHITE SQUARE}",
+            "There are \N{WHITE SQUARE} socks in each package.",
+        ),
+    ],
+)
+def test_fact_with_blank(data: InputOutputRuleQuestionData, blank: str, expected: str) -> None:
+    assert fact_with_blank(data, blank) == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), EXPLAINED),
+            "There are ______ socks in each package, because the number of packages "
+            "________________ equals the number of socks.",
+        ),
+        (
+            InputOutputRuleQuestionData(
+                GIFTS, "Ana", ((6, 5), (4, 3), (8, 7), (9, 8)), (SUBTRACT, 1), EXPLAINED
+            ),
+            "Ana sends ______ free gifts with each order, because the number of items sent "
+            "________________ equals the number of items ordered.",
+        ),
+    ],
+)
+def test_explained_with_blanks(data: InputOutputRuleQuestionData, expected: str) -> None:
+    """The fact's blank takes the rule's number, the reason's its operation and number."""
+    assert explained_with_blanks(data) == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), SENTENCE),
+            "The number of packages times 8 is equal to the number of socks.",
+        ),
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8_SWAPPED, (DIVIDE, 8), FACT),
+            "There are 8 socks in each package.",
+        ),
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), EXPLAINED),
+            "There are 8 socks in each package, because the number of packages times 8 equals "
+            "the number of socks.",
+        ),
+        # a written statement's model answer: the plain statement
+        (
+            InputOutputRuleQuestionData(
+                SALE, None, ((12, 18), (19, 25), (27, 33), (33, 39)), (ADD, 6), WRITTEN
+            ),
+            "The sale price plus 6 is equal to the regular price.",
+        ),
+    ],
+)
+def test_written_rule_solution(data: InputOutputRuleQuestionData, expected: str) -> None:
+    assert written_rule_solution(data) == expected
+
+
+def test_written_rule_solution_errors() -> None:
+    data = InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), PLAIN)
+    with pytest.raises(ValueError) as error:
+        written_rule_solution(data)
+    assert str(error.value) == "Lettered statements are multiple choice only."
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), FACT),
+            TileQuestion(
+                prompt="There are \N{WHITE SQUARE} socks in each package.",
+                answer="8",
+                solution="There are 8 socks in each package.",
+            ),
+        ),
+        (
+            InputOutputRuleQuestionData(
+                GIFTS, "Ana", ((14, 2), (15, 3), (17, 5), (20, 8)), (SUBTRACT, 12), FACT
+            ),
+            TileQuestion(
+                prompt="Ana sends \N{WHITE SQUARE} free gifts with each order.",
+                answer="12",
+                solution="Ana sends 12 free gifts with each order.",
+            ),
+        ),
+    ],
+)
+def test_input_output_rule_tile_question(
+    data: InputOutputRuleQuestionData, expected: TileQuestion
+) -> None:
+    """The fact's blank square takes the rule's number; the solution is the fact filled in."""
+    assert input_output_rule_tile_question(data) == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), EXPLAINED),
+            "A tile question needs the rule asked as a fact, not explained.",
+        ),
+        (
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), SENTENCE),
+            "A tile question needs the rule asked as a fact, not sentence.",
+        ),
+    ],
+)
+def test_input_output_rule_tile_question_errors(
+    data: InputOutputRuleQuestionData, message: str
+) -> None:
+    with pytest.raises(ValueError) as error:
+        input_output_rule_tile_question(data)
+    assert str(error.value) == message
 
 
 def test_rule_equation_of_a_question_asking_for_the_rule() -> None:

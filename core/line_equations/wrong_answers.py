@@ -1,5 +1,5 @@
 """
-Wrong answers to questions about a line, from the mistakes STAAR's wrong options model.
+Wrong answers to questions about a line, from the mistakes exams' wrong options model.
 
 The first three of each list make a balanced set of four with the answer, so no sign or shape
 gives the answer away: a slope of -3/4 comes with -4/3, 3/4 and 4/3 (the reciprocal, the sign
@@ -7,7 +7,7 @@ and both), and an equation with each of two slopes beside each of two intercepts
 mistake gives the answer itself or a choice already made, as the reciprocal of a slope of 1
 does, the next mistake fills in, then nearby numbers.
 
-Some questions have two sets of STAAR's mistakes, each balanced on its own, as
+Some questions have two sets of exams' mistakes, each balanced on its own, as
 ``mistake_sets`` counts them; a question draws one, since mixing them would unbalance the four.
 """
 
@@ -190,8 +190,8 @@ def _equation_mistakes(
       (x₁, y₁) shown, y₁ + m·x₁, the sign slip in b = y₁ - m·x₁, or with no point, -b; then the
       x-intercept for b, then nearby numbers.
     - Standard form: through a point shown, each wrong line goes through it or through
-      (-x₁, -y₁), which turns C into -C, as in STAAR's 8x + 3y = 45 against 8x - 3y = -51 (A.2
-      2021 Q19); then x and y exchanged, then points above and below it. A line through a point
+      (-x₁, -y₁), which turns C into -C, as in an exam's 8x + 3y = 45 against 8x - 3y = -51;
+      then x and y exchanged, then points above and below it. A line through a point
       keeps whole coefficients as small as the answer's. With no point, each slope goes with b
       and -b, then the x-intercept for b, and the reciprocal is left out, since with the same
       y-intercept its coefficients grow, which would give the answer away. A line through the
@@ -201,7 +201,7 @@ def _equation_mistakes(
       y + 5 = m(x - 4) for (4, 5); then x and y exchanged, then points above and below it.
     - x = a and y = b: as ``_level_mistakes`` lists them.
 
-    STAAR's wrong lines through the point itself (the reciprocal through it, A.2 2019 Q6) give
+    Exams' wrong lines through the point itself (the reciprocal through it) give
     the answer the only intercept of its sign about half the time, so they aren't used.
     """
     line = data.answer
@@ -272,7 +272,7 @@ def _level_mistakes(data: LineQuestionData, form: LineForm) -> Iterator[LineAnsw
     """
     Yield wrong equations for a vertical or horizontal line through the point (h, k) shown: for
     y = k, x = k, then y = h and x = h; for x = h, y = h, then x = k and y = k; then nearby lines
-    in ``form``. x = and y = confused and the point's other coordinate used are STAAR's two
+    in ``form``. x = and y = confused and the point's other coordinate used are exams' two
     commonest mistakes here.
     """
     h, k = data.points[0]
@@ -321,17 +321,17 @@ def wrong_lines(data: LineQuestionData, mistakes: int = 0) -> Iterator[Line]:
     caller passes over, as it does lines that don't fit its grid or table.
 
     A vertical line x = c: y = c, x = and y = confused, then x = -c and y = -c. A horizontal line
-    y = c: x = c, then y = -c and x = -c. A sloped line, with ``mistakes`` 0, STAAR's own wrong
-    graphs for choose the graph (A.3(C)), made from the answer's numbers with signs flipped or
+    y = c: x = c, then y = -c and x = -c. A sloped line, with ``mistakes`` 0, exams' own wrong
+    graphs for choose the graph, made from the answer's numbers with signs flipped or
     moved to the other axis:
 
     - from its intercepts a and b: the line crossing at -a and -b, then at b and a, the numbers
-      on the other axes, and at -b and -a (A.3 2022 Q54, 2021 Q41); then each sign alone;
+      on the other axes, and at -b and -a; then each sign alone;
     - from its slope m and y-intercept b: slope -m crossing the y-axis at b, then m and -m
-      crossing the x-axis at b (A.3 2025 Q35);
+      crossing the x-axis at b;
     - from a point (x₁, y₁) and the slope: slope -m through it, then m and -m through
-      (x₁, -y₁) (A.3 2022 Q32);
-    - otherwise: y = -mx + b, y = mx - b and y = -mx - b (A.3 2019 Q7, 2016 Q23).
+      (x₁, -y₁);
+    - otherwise: y = -mx + b, y = mx - b and y = -mx - b.
 
     Then, and with ``mistakes`` 1, ``_equation_lines``.
     """

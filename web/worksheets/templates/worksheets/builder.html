@@ -195,26 +195,24 @@
   </script>
   {% endif %}
 
-  {% if choice_fields %}
+  {% if missing_values %}
   <script type="module">
-    // The input-output tables form: multiple choice shows complete tables, so the Missing table
-    // values radios show only while it's unticked, and the question types only while it's ticked.
-    // Hidden, they're disabled so they aren't sent.
+    // The input-output tables form: the Missing table values radios show only while tables to
+    // fill in are asked: the table type ticked, and multiple choice, which shows complete
+    // tables, unticked. Hidden, they're disabled so they aren't sent.
     const choices = document.querySelector("input[name=multiple_choice]");
     const blanks = [...choices.form.querySelectorAll("input[name=blanks]")];
-    const types = [...choices.form.querySelectorAll("input[name=question_types]")];
-    function showChoiceFields() {
-      for (const radio of blanks) radio.disabled = choices.checked;
-      blanks[0].closest("[role=radiogroup]").style.display = choices.checked ? "none" : "";
-      for (const box of types) box.disabled = !choices.checked;
-      types[0].closest("[role=group]").style.display = choices.checked ? "" : "none";
-      // setting disabled doesn't fire change, which the checkboxes script listens for
-      types[0].dispatchEvent(new Event("change"));
+    const table = choices.form.querySelector("input[name=question_types][value=table]");
+    function showBlanks() {
+      const fillIn = table.checked && !choices.checked;
+      for (const radio of blanks) radio.disabled = !fillIn;
+      blanks[0].closest("[role=radiogroup]").style.display = fillIn ? "" : "none";
     }
-    choices.addEventListener("change", showChoiceFields);
+    choices.addEventListener("change", showBlanks);
+    table.addEventListener("change", showBlanks);
     // also when the browser restores the choices, going back to the page
-    window.addEventListener("pageshow", showChoiceFields);
-    showChoiceFields();
+    window.addEventListener("pageshow", showBlanks);
+    showBlanks();
   </script>
   {% endif %}
 

@@ -154,7 +154,7 @@ EACH_EQUATION_GIVEN = [
     ),
 ]
 
-# Equations to choose from, STAAR's: A.2 2019 Q6 in a row, A.2 2026 Q46 one under another, a
+# Equations to choose from, exams': one item's in a row, another's one under another, a
 # rewritten equation, and y = 7 against x = 7, y = 3 and x = 3
 EQUATION_CHOICES = [
     (
@@ -343,7 +343,7 @@ GRAPHING = [
     ),
 ]
 
-# Graphs and tables to choose: y = 2/3x + 4 as in A.3 2025 Q35, its wrong graphs the slope's sign
+# Graphs and tables to choose: y = 2/3x + 4 as in an exam item, its wrong graphs the slope's sign
 # and the 4 on the other axis, sharing one grid; y = 2x - 3's tables down the page, y = -2x - 3's
 # sharing the row (0, -3); tables across the page of a graphed line; y = 2.5's tables, two of
 # them vertical lines', x and y exchanged
@@ -403,7 +403,7 @@ GRAPH_AND_TABLE_CHOICES = [
     ),
 ]
 
-# Statements about vertical and horizontal lines (A.2(G)): two labelled blanks, under the line
+# Statements about vertical and horizontal lines: two labelled blanks, under the line
 # or beside a graph, then four statements, each equation with each slope or direction
 STATEMENTS = [
     (

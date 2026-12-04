@@ -73,7 +73,7 @@ COUNT_WORDS = ("zero", "one", "two", "three", "four", "five", "six")
 
 def question(data: PrimeCompositeQuestionData, choices: bool) -> str:
     """
-    Return the question, as STAAR words it where it asks it, worded for lettered choices with
+    Return the question, as exams word it where they ask it, worded for lettered choices with
     ``choices``, else for a written answer. Numbers to choose from or mark, such as a row's, are
     drawn below it, not written in it.
     """
@@ -137,7 +137,7 @@ def question(data: PrimeCompositeQuestionData, choices: bool) -> str:
 
 def pair_text(data: FactorPairQuestionData, pair: FactorPair) -> str:
     """
-    Return a factor pair as the question's look writes it, as STAAR's do: "6 x 22", smaller
+    Return a factor pair as the question's look writes it, as exams' do: "6 x 22", smaller
     first, in the story look, and "46 and 4", larger first, in the plain one.
     """
     small, large = pair
@@ -152,7 +152,7 @@ def claim_text(claim: Claim) -> str:
 
 def verdict_text(data: WhoIsCorrectQuestionData, verdict: Verdict) -> str:
     """
-    Return the option for ``verdict``, as STAAR words it ("Brenda is correct."), or when the
+    Return the option for ``verdict``, as exams word it ("Brenda is correct."), or when the
     question asks whose reasoning is correct, worded for that.
     """
     first, second = (claim.name for claim in data.claims)

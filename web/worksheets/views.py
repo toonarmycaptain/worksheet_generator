@@ -34,6 +34,7 @@ from core.equivalent_fractions.generator import TILE_TYPES as EQUIVALENT_FRACTIO
 from core.equivalent_fractions.representation import EQUIVALENT_FRACTIONS_NAME
 from core.fraction_number_lines.generator import TILE_TYPES as FRACTION_NUMBER_LINES_TILE_TYPES
 from core.fraction_number_lines.representation import FRACTION_NUMBER_LINES_NAME
+from core.input_output_tables.data import TILE_TYPES as INPUT_OUTPUT_TABLES_TILE_TYPES
 from core.input_output_tables.representation import INPUT_OUTPUT_TABLES_NAME
 from core.line_equations.representation import (
     GRAPHING_LINEAR_EQUATIONS_NAME,
@@ -290,8 +291,11 @@ SCRIPT_DATA: dict[str, dict[str, Any]] = {
         "strip_largest_groups": WORD_PROBLEM_STRIP_LARGEST_GROUPS,
     },
     "place_value": {"distinct_forms": True},
-    "input_output_tables": {"choice_fields": True},
     # the question types a self-check tiles sheet can ask
+    "input_output_tables": {
+        "missing_values": True,
+        "tile_types": [question_type.value for question_type in INPUT_OUTPUT_TABLES_TILE_TYPES],
+    },
     "prime_composite": {"tile_types": [question_type.value for question_type in TILE_TYPES]},
     "order_of_operations": {
         "tile_types": [question_type.value for question_type in ORDER_OF_OPERATIONS_TILE_TYPES]

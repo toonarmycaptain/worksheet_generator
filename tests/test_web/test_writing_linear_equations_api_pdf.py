@@ -154,7 +154,7 @@ FRACTION, DECIMAL, MIXED_NUMBER = NumberStyle
             "writing_linear_equations-sheet-a.pdf",
         ),
         (
-            # multiple choice, as A.2 2026 Q46: through (-3, -6), parallel to y = -8/9x + 4, in
+            # multiple choice, as in an exam item: through (-3, -6), parallel to y = -8/9x + 4, in
             # point-slope form; the wrong ones flip the point's signs and use the perpendicular
             # slope
             "/api/worksheets/writing_linear_equations.pdf?given=parallel&asked=point_slope"

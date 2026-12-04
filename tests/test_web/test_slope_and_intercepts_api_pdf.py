@@ -147,7 +147,7 @@ FRACTION, DECIMAL, MIXED_NUMBER = NumberStyle
             "slope_and_intercepts-sheet-a.pdf",
         ),
         (
-            # multiple choice: 3x + 4y = 8's slope, among STAAR's mistakes
+            # multiple choice: 3x + 4y = 8's slope, among exams' mistakes
             "/api/worksheets/slope_and_intercepts.pdf?given=standard&asked=slope"
             "&multiple_choice=true&problems=1&sheet=1ab2c3",
             [FRACTION, False, Fraction(-3, 4), Fraction(2)],

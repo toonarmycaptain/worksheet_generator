@@ -1,5 +1,5 @@
 """
-Random generation of order of operations questions: STAAR's ways of asking, written or as
+Random generation of order of operations questions: exams' ways of asking, written or as
 multiple choice, and on a self-check tiles sheet, forms whose answer is a number the question
 doesn't print. Wrong choices come from the common mistakes in
 ``core.arithmetic_expressions.mistakes``.
@@ -81,9 +81,9 @@ from core.order_of_operations.data import (
 from core.order_of_operations.representation import tile_answer
 from core.question import FreeResponse, MultipleChoice, Question, with_every
 
-# How many operations an expression has, by how deeply its groups nest, as STAAR's do
+# How many operations an expression has, by how deeply its groups nest, as exams' do
 OPERATIONS = {0: range(2, 5), 1: range(2, 5), 2: range(3, 6)}
-# Four expressions are shown at once, so they're short, as STAAR's are
+# Four expressions are shown at once, so they're short, as exams' are
 HAS_VALUE_OPERATIONS = {1: range(2, 4), 2: range(3, 4)}
 # Enough for wrong first operations, three or four steps, or two equivalent expressions
 LONG_OPERATIONS = range(3, 6)
@@ -298,7 +298,7 @@ def _next_step_question(
     next; with ``choices``, either of those against three wrong steps. Two: five expressions to
     circle or choose from, the next step and a later line of the working, and three wrong steps.
     Wrong steps are those the mistakes write from the expression, or from its next step, as
-    STAAR's 35 x 8 is from 28 + 7 x 8.
+    an exam's 35 x 8 is from 28 + 7 x 8.
     """
     two = random.random() < 1 / 2 if two is None else two
     level = draw.level()
@@ -400,7 +400,7 @@ def _misleading(limits: ExpressionLimits, target: NumberValue) -> Expression | N
     """
     Return an expression within ``limits`` whose value isn't ``target`` but which comes to it
     with its groups ignored, or with even chance, worked left to right with its groups ignored,
-    as STAAR's (36 - 3) x 4 comes to 24 and 100 ÷ (2 ÷ 2) to 25. Its numbers are drawn so the
+    as an exam's (36 - 3) x 4 comes to 24 and 100 ÷ (2 ÷ 2) to 25. Its numbers are drawn so the
     expression without its groups has that value, then the groups put back. ``None`` if no
     such expression was found.
     """
@@ -435,7 +435,7 @@ def _first_operation_question(
     number that operation gives instead.
 
     The wrong choices, each a pair of numbers written next to each other other than the right
-    one, are as STAAR's: the first pair reading left to right, and the first reading right to
+    one, are as exams': the first pair reading left to right, and the first reading right to
     left; a multiplication or division "because multiplication should be performed before
     addition", which ignores the groups; and the misreadings that multiplication comes before
     division, or addition before subtraction, wherever one follows the other.
@@ -459,7 +459,7 @@ def _first_operation_question(
     if len(wrong) < WRONG_OPTIONS:
         return None
     # a wrong choice with the right choice's reason, where there is one, so the reason alone
-    # doesn't pick it out: STAAR's one item has none, and only its right one names parentheses
+    # doesn't pick it out: the one exam item has none, and only its right one names parentheses
     alike = [choice for choice in wrong if choice.why is correct.why]
     rest = [choice for choice in wrong if choice.why is not correct.why]
     chosen = random.sample(alike, 1) if alike else []
@@ -546,12 +546,12 @@ def _parentheses_question(draw: _Draw, choices: bool) -> OrderOfOperationsQuesti
     """
     Make a question asking what the parentheses indicate, in an expression whose only group is
     two numbers, next to a number, with two operations or more outside it, and whose value the
-    parentheses change, as STAAR's are.
+    parentheses change, as exams' are.
 
     With even chance, multiple choice asks "What do these parentheses indicate?", answered with
     the group's operation before the one beside it ("Subtract 6 from 72 before multiplying by
     4"), or "Which statement is true?", answered "...indicate that 72 - 6 should be solved
-    first". Written, it always asks the first. Wrong choices are STAAR's kinds: an operation
+    first". Written, it always asks the first. Wrong choices are exams' kinds: an operation
     across the group's edge first ("Multiply 4 by 72 before subtracting 6"), an operation
     outside it first ("Divide 10 by 5 before adding 4", or "...before subtracting 6 from 72"),
     and for the statements, the group last, and other pairs first and last, so no pair is named
@@ -858,7 +858,7 @@ def _wrong_error_choices(
     """
     Return three wrong choices for a worked simplification ``shown``, the given expression then
     its steps: each names a step with a wrong reason, either a pair of numbers written next to
-    each other in the line before it that may not be worked first, as STAAR's "Step 1, because
+    each other in the line before it that may not be worked first, as an exam's "Step 1, because
     60 ÷ 6 should be simplified first" is, or a value that a pair the step works doesn't come
     to. Half the time one names the error's step. Every step can be named, so a step named only
     when it holds the error doesn't give the answer away.
@@ -1006,7 +1006,7 @@ def _wrong_values(
     """
     Return the values ``expression``'s mistakes come to, of the answer's kind, in an order that
     takes one from each mistake, the mistakes in random order, before a second from any. A
-    whole number added to a fraction's numerator is written improper, as STAAR writes it.
+    whole number added to a fraction's numerator is written improper, as exams write it.
     """
     by_mistake: list[list[ValueOption]] = []
     for mistake in random.sample(list(Mistake), len(Mistake)):

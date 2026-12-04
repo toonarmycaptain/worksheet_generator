@@ -1,5 +1,5 @@
 """
-Data for order of operations questions: STAAR's ways of asking about simplifying an expression
+Data for order of operations questions: exams' ways of asking about simplifying an expression
 (its value, an equivalent step, which expression has a value, the first operation, what the
 parentheses indicate, where a worked simplification goes wrong), and forms of some of them whose
 answer is a number the question doesn't print, for self-check tiles.
@@ -47,7 +47,7 @@ class GroupSymbols(StrEnum):
     and storage.
     """
 
-    BRACKETS = "brackets"  # [(9 - 5) x (3 + 7)], as STAAR writes it
+    BRACKETS = "brackets"  # [(9 - 5) x (3 + 7)], as exams write it
     PARENTHESES = "parentheses"  # ((9 - 5) x (3 + 7))
     MIXED = "mixed"  # each expression one way or the other
 
@@ -83,7 +83,7 @@ class Pair:
 
 @dataclass(frozen=True)
 class Improper:
-    """A fraction written improper, 11/4, as STAAR writes the wrong answer it comes from."""
+    """A fraction written improper, 11/4, as exams write the wrong answer it comes from."""
 
     value: Fraction
 

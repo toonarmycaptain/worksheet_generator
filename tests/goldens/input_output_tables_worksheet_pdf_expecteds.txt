@@ -2677,3 +2677,694 @@ BT /F1 14 Tf 16.8 TL ET
 BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
 BT 1 0 0 1 82 668 Tm (B\) Number of Packages \327 8 = Number of Socks) Tj T* ET
 
+=== written_rules ===
+title: Input-Output Tables
+media boxes: 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Input-Output Tables) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Write the operation and number that complete the sentence.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 283.47 658 Tm (Ana's Reading) Tj T* ET
+.929412 .94902 .968627 rg
+n 230 620 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 249 639 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 256.225 627 Tm (Months) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 333.105 633 Tm (Books Read) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 270.942 607 Tm (2) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 607 Tm (10) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 270.942 587 Tm (3) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 587 Tm (15) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 270.942 567 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 567 Tm (25) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 270.942 547 Tm (6) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 547 Tm (30) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 230 540 176 112 re S
+n 318 652 m 318 540 l S
+n 230 620 m 406 620 l S
+n 230 600 m 406 600 l S
+n 230 580 m 406 580 l S
+n 230 560 m 406 560 l S
+Q
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 514 Tm (The number of months ________________ is equal to the number of books Ana reads.) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 486 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 486 Tm (Based on the table, write the number that makes the statement true.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 272.7 466 Tm (Packages of Socks) Tj T* ET
+.929412 .94902 .968627 rg
+n 220 396 92 64 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 241 447 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 242.93 435 Tm (Packages) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 321.942 441 Tm (4) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 347.942 441 Tm (7) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 373.942 441 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 441 Tm (10) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 224.88 409 Tm (Number of Socks) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 318.884 409 Tm (32) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 344.884 409 Tm (56) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 370.884 409 Tm (72) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 409 Tm (80) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 220 396 196 64 re S
+n 312 460 m 312 396 l S
+n 338 460 m 338 396 l S
+n 364 460 m 364 396 l S
+n 390 460 m 390 396 l S
+n 220 428 m 416 428 l S
+Q
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 370 Tm (There are ______ socks in each package.) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 342 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 342 Tm (Based on the table, complete the statement.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 293.825 322 Tm (Book Sale) Tj T* ET
+.929412 .94902 .968627 rg
+n 230 296 176 20 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 242.595 303 Tm (Sale Price \($\)) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 322.265 303 Tm (Regular Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 267.884 283 Tm (12) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 283 Tm (18) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 267.884 263 Tm (19) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 263 Tm (25) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 267.884 243 Tm (27) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 243 Tm (33) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 267.884 223 Tm (33) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 223 Tm (39) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 230 216 176 100 re S
+n 318 316 m 318 216 l S
+n 230 296 m 406 296 l S
+n 230 276 m 406 276 l S
+n 230 256 m 406 256 l S
+n 230 236 m 406 236 l S
+Q
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 190 Tm (The sale price of each book is $______ less than the regular price, because the sale price) Tj T* ET
+BT 1 0 0 1 78 164 Tm (________________ equals the regular price.) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Input-Output Tables) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (4.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Based on the table, write a true statement about its rule.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 293.825 658 Tm (Book Sale) Tj T* ET
+.929412 .94902 .968627 rg
+n 220 612 92 40 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 226.265 639 Tm (Regular Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 318.884 639 Tm (18) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 344.884 639 Tm (25) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 370.884 639 Tm (33) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 639 Tm (39) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 234.595 619 Tm (Sale Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 318.884 619 Tm (12) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 344.884 619 Tm (19) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 370.884 619 Tm (27) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 619 Tm (33) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 220 612 196 40 re S
+n 312 652 m 312 612 l S
+n 338 652 m 338 612 l S
+n 364 652 m 364 612 l S
+n 390 652 m 390 612 l S
+n 220 632 m 416 632 l S
+Q
+.75 w
+n 78 586 m 558 586 l S
+n 78 558 m 558 558 l S
+
+=== written_rules_answer_key ===
+title: Input-Output Tables
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Input-Output Tables) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Write the operation and number that complete the sentence.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 283.47 658 Tm (Ana's Reading) Tj T* ET
+.929412 .94902 .968627 rg
+n 230 620 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 249 639 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 256.225 627 Tm (Months) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 333.105 633 Tm (Books Read) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 270.942 607 Tm (2) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 607 Tm (10) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 270.942 587 Tm (3) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 587 Tm (15) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 270.942 567 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 567 Tm (25) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 270.942 547 Tm (6) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 547 Tm (30) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 230 540 176 112 re S
+n 318 652 m 318 540 l S
+n 230 620 m 406 620 l S
+n 230 600 m 406 600 l S
+n 230 580 m 406 580 l S
+n 230 560 m 406 560 l S
+Q
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 514 Tm (The number of months ________________ is equal to the number of books Ana reads.) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 486 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 486 Tm (Based on the table, write the number that makes the statement true.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 272.7 466 Tm (Packages of Socks) Tj T* ET
+.929412 .94902 .968627 rg
+n 220 396 92 64 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 241 447 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 242.93 435 Tm (Packages) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 321.942 441 Tm (4) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 347.942 441 Tm (7) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 373.942 441 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 441 Tm (10) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 224.88 409 Tm (Number of Socks) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 318.884 409 Tm (32) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 344.884 409 Tm (56) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 370.884 409 Tm (72) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 409 Tm (80) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 220 396 196 64 re S
+n 312 460 m 312 396 l S
+n 338 460 m 338 396 l S
+n 364 460 m 364 396 l S
+n 390 460 m 390 396 l S
+n 220 428 m 416 428 l S
+Q
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 370 Tm (There are ______ socks in each package.) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 342 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 342 Tm (Based on the table, complete the statement.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 293.825 322 Tm (Book Sale) Tj T* ET
+.929412 .94902 .968627 rg
+n 230 296 176 20 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 242.595 303 Tm (Sale Price \($\)) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 322.265 303 Tm (Regular Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 267.884 283 Tm (12) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 283 Tm (18) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 267.884 263 Tm (19) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 263 Tm (25) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 267.884 243 Tm (27) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 243 Tm (33) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 267.884 223 Tm (33) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 355.884 223 Tm (39) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 230 216 176 100 re S
+n 318 316 m 318 216 l S
+n 230 296 m 406 296 l S
+n 230 276 m 406 276 l S
+n 230 256 m 406 256 l S
+n 230 236 m 406 236 l S
+Q
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 190 Tm (The sale price of each book is $______ less than the regular price, because the sale price) Tj T* ET
+BT 1 0 0 1 78 164 Tm (________________ equals the regular price.) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Input-Output Tables) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (4.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Based on the table, write a true statement about its rule.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 293.825 658 Tm (Book Sale) Tj T* ET
+.929412 .94902 .968627 rg
+n 220 612 92 40 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 226.265 639 Tm (Regular Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 318.884 639 Tm (18) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 344.884 639 Tm (25) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 370.884 639 Tm (33) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 639 Tm (39) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 234.595 619 Tm (Sale Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 318.884 619 Tm (12) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 344.884 619 Tm (19) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 370.884 619 Tm (27) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 619 Tm (33) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 220 612 196 40 re S
+n 312 652 m 312 612 l S
+n 338 652 m 338 612 l S
+n 364 652 m 364 612 l S
+n 390 652 m 390 612 l S
+n 220 632 m 416 632 l S
+Q
+.75 w
+n 78 586 m 558 586 l S
+n 78 558 m 558 558 l S
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Input-Output Tables: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (The number of months times 5 is equal to the number of books Ana reads.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (There are 8 socks in each package.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 668 Tm (The sale price of each book is $6 less than the regular price, because the) Tj T* ET
+BT 1 0 0 1 82 648 Tm (sale price plus 6 equals the regular price.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 628 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 628 Tm (The regular price minus 6 is equal to the sale price.) Tj T* ET
+
+=== written_mixed_answer_key ===
+title: Input-Output Tables
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Input-Output Tables) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (Use each rule to fill in the missing numbers in its table.) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 657 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 657 Tm (There are 8 socks in each package.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 140.7 637 Tm (Packages of Socks) Tj T* ET
+.929412 .94902 .968627 rg
+n 98 599 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 117 618 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 118.93 606 Tm (Packages) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 205 618 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 215.27 606 Tm (Socks) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 138.942 586 Tm (4) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 223.884 586 Tm (32) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 138.942 566 Tm (7) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 138.942 546 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 135.884 526 Tm (10) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 98 519 176 112 re S
+n 186 631 m 186 519 l S
+n 98 599 m 274 599 l S
+n 98 579 m 274 579 l S
+n 98 559 m 274 559 l S
+n 98 539 m 274 539 l S
+Q
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 491 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 491 Tm (Based on the table, write the number that makes the statement true.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 272.7 471 Tm (Packages of Socks) Tj T* ET
+.929412 .94902 .968627 rg
+n 220 401 92 64 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 241 452 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 242.93 440 Tm (Packages) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 321.942 446 Tm (4) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 347.942 446 Tm (7) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 373.942 446 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 446 Tm (10) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 224.88 414 Tm (Number of Socks) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 318.884 414 Tm (32) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 344.884 414 Tm (56) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 370.884 414 Tm (72) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 414 Tm (80) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 220 401 196 64 re S
+n 312 465 m 312 401 l S
+n 338 465 m 338 401 l S
+n 364 465 m 364 401 l S
+n 390 465 m 390 401 l S
+n 220 433 m 416 433 l S
+Q
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 375 Tm (There are ______ socks in each package.) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 347 Tm (Use each rule to fill in the missing numbers in its table.) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 326 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 326 Tm (The sale price of each book is $6 less) Tj T* ET
+BT 1 0 0 1 78 311 Tm (than the regular price.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 161.825 291 Tm (Book Sale) Tj T* ET
+.929412 .94902 .968627 rg
+n 98 265 176 20 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 102.265 272 Tm (Regular Price \($\)) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 198.595 272 Tm (Sale Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 223.884 252 Tm (12) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 135.884 232 Tm (25) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 223.884 232 Tm (19) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 223.884 212 Tm (27) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 135.884 192 Tm (39) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 98 185 176 100 re S
+n 186 285 m 186 185 l S
+n 98 265 m 274 265 l S
+n 98 245 m 274 245 l S
+n 98 225 m 274 225 l S
+n 98 205 m 274 205 l S
+Q
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 326 Tm (4.) Tj T* ET
+BT 1 0 0 1 342 326 Tm (Ana reads 5 books every month.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 415.47 306 Tm (Ana's Reading) Tj T* ET
+.929412 .94902 .968627 rg
+n 362 268 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 377.105 281 Tm (Books Read) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 469 287 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 476.225 275 Tm (Months) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 399.884 255 Tm (10) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 490.942 235 Tm (3) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 399.884 215 Tm (25) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 399.884 195 Tm (30) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 490.942 195 Tm (6) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 362 188 176 112 re S
+n 450 300 m 450 188 l S
+n 362 268 m 538 268 l S
+n 362 248 m 538 248 l S
+n 362 228 m 538 228 l S
+n 362 208 m 538 208 l S
+Q
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Input-Output Tables) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (5.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Based on the table, write a true statement about its rule.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 293.825 658 Tm (Book Sale) Tj T* ET
+.929412 .94902 .968627 rg
+n 220 612 92 40 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 226.265 639 Tm (Regular Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 318.884 639 Tm (18) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 344.884 639 Tm (25) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 370.884 639 Tm (33) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 639 Tm (39) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 234.595 619 Tm (Sale Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 318.884 619 Tm (12) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 344.884 619 Tm (19) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 370.884 619 Tm (27) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 396.884 619 Tm (33) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 220 612 196 40 re S
+n 312 652 m 312 612 l S
+n 338 652 m 338 612 l S
+n 364 652 m 364 612 l S
+n 390 652 m 390 612 l S
+n 220 632 m 416 632 l S
+Q
+.75 w
+n 78 586 m 558 586 l S
+n 78 558 m 558 558 l S
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Input-Output Tables: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (Number of Packages \327 8 = Number of Socks) Tj T* ET
+BT 1 0 0 1 82 688 Tm (Number of Socks: 56, 72, 80) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 668 Tm (There are 8 socks in each package.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 648 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 648 Tm (Regular Price \($\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 6 = Sale Price \($\)) Tj T* ET
+BT 1 0 0 1 82 628 Tm (Regular Price \($\): 18, 33; Sale Price \($\): 33) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 608 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 608 Tm (Books Read \367 5 = Number of Months) Tj T* ET
+BT 1 0 0 1 82 588 Tm (Books Read: 15; Number of Months: 2, 5) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 568 Tm (5.) Tj T* ET
+BT 1 0 0 1 82 568 Tm (The regular price minus 6 is equal to the sale price.) Tj T* ET
+

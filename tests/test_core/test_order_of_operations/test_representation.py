@@ -1,6 +1,6 @@
 """
 Tests for what an order of operations question shows: its question, the lines under it, its
-options' wording, the answer key's entry and the tile answer. Most questions are STAAR's.
+options' wording, the answer key's entry and the tile answer. Most questions are exams'.
 """
 
 from decimal import Decimal
@@ -48,17 +48,17 @@ ADD, SUBTRACT, MULTIPLY, DIVIDE = Operation
 SHOWN_28 = tuple(
     parse(text) for text in ("35 * 8", "28 + 7 * 8", "35 * 12 - 4", "28 + 56", "28 + 84 - 4")
 )
-STAAR_24 = tuple(
+EXPRESSIONS_24 = tuple(
     parse(text) for text in ("(36 - 3) * 4", "2 * (8 + 4)", "96 ÷ (12 - 8)", "(40 + 8) ÷ 2")
 )
-STAAR_24_TEXT = [
+EXPRESSIONS_24_TEXT = [
     f"(36 {MINUS} 3) {TIMES} 4",
     f"2 {TIMES} (8 + 4)",
     f"96 ÷ (12 {MINUS} 8)",
     "(40 + 8) ÷ 2",
 ]
-STAAR_24_VALUES = "; ".join(
-    f"{text} = {each}" for text, each in zip(STAAR_24_TEXT, (132, 24, 24, 24), strict=True)
+EXPRESSIONS_24_VALUES = "; ".join(
+    f"{text} = {each}" for text, each in zip(EXPRESSIONS_24_TEXT, (132, 24, 24, 24), strict=True)
 )
 ERROR_STEPS = (parse("60 ÷ 6[2 + 8]"), parse("60 ÷ 12 + 8"), parse("5 + 8"), Number(13))
 
@@ -68,8 +68,8 @@ TWO_STEPS = NextStepQuestionData(
     parse("28 + 7 * (12 - 4)"), True, (parse("28 + 7 * 8"), parse("28 + 56")), SHOWN_28
 )
 STEP_BLANK = StepBlankQuestionData(parse("28 + 7 * (12 - 4)"), True, parse("28 + 56"), (1,), 56)
-DOES_NOT = HasValueQuestionData(STAAR_24, 24, False, True, STAAR_24[0])
-VALUE_COUNT = ValueCountQuestionData(STAAR_24, 24, True, 3)
+DOES_NOT = HasValueQuestionData(EXPRESSIONS_24, 24, False, True, EXPRESSIONS_24[0])
+VALUE_COUNT = ValueCountQuestionData(EXPRESSIONS_24, 24, True, 3)
 FIRST = FirstOperationQuestionData(
     parse("40 ÷ (5 + 3) * 8 + 1"), True, FirstChoice(Pair(5, ADD, 3), Why.IN_PARENTHESES)
 )
@@ -108,7 +108,7 @@ FIND_ERROR = FindErrorQuestionData(
             "Which expression does NOT have a value of 24?",
         ),
         (
-            HasValueQuestionData(STAAR_24, Fraction(41, 4), True, True, STAAR_24[1]),
+            HasValueQuestionData(EXPRESSIONS_24, Fraction(41, 4), True, True, EXPRESSIONS_24[1]),
             "Circle the expression that has a value of 10 1/4.",
             "Which expression has a value of 10 1/4?",
         ),
@@ -150,7 +150,7 @@ FIND_ERROR = FindErrorQuestionData(
 def test_question(
     data: OrderOfOperationsQuestionData, expected_written: str, expected_choices: str
 ) -> None:
-    """The question, as STAAR words it where it asks it, written and with lettered choices."""
+    """The question, as exams word it where they ask it, written and with lettered choices."""
     assert (question(data, choices=False), question(data, choices=True)) == (
         expected_written,
         expected_choices,
@@ -205,13 +205,13 @@ def test_shown_lines(data: OrderOfOperationsQuestionData, expected: list[str]) -
         (
             DOES_NOT,
             False,
-            STAAR_24_TEXT,
+            EXPRESSIONS_24_TEXT,
         ),
         # four to count, always
         (
             VALUE_COUNT,
             False,
-            STAAR_24_TEXT,
+            EXPRESSIONS_24_TEXT,
         ),
         (VALUE, False, []),
     ],
@@ -227,10 +227,10 @@ def test_circled(data: OrderOfOperationsQuestionData, choices: bool, expected: l
         (VALUE, 1134, "1,134"),
         (VALUE, Decimal("8.4"), "8.4"),
         (VALUE, Fraction(41, 4), "10 1/4"),
-        # the whole number added to the numerator, written improper, as STAAR writes it
+        # the whole number added to the numerator, written improper, as exams write it
         (VALUE, Improper(Fraction(11, 4)), "11/4"),
         (NEXT_STEP, parse("28 + 84 - 4"), f"28 + 84 {MINUS} 4"),
-        # STAAR 2022 Q35's four choices
+        # an exam item's four choices
         (
             FIRST,
             FirstChoice(Pair(5, ADD, 3), Why.IN_PARENTHESES),
@@ -262,7 +262,7 @@ def test_circled(data: OrderOfOperationsQuestionData, choices: bool, expected: l
             FirstChoice(Pair(6, SUBTRACT, 3), Why.IN_BRACKETS),
             f"6 {MINUS} 3, because the operation in the brackets should be performed first",
         ),
-        # STAAR 2019 Q8's four choices, "together" left out of the last
+        # an exam item's four choices, "together" left out of the last
         (
             INDICATE,
             Order(Pair(72, SUBTRACT, 6), Then(MULTIPLY, 4, False)),
@@ -354,11 +354,11 @@ def test_option(data: OrderOfOperationsQuestionData, option: Option, expected: s
         (STEP_BLANK, f"56: 28 + 7 {TIMES} (12 {MINUS} 4) = 28 + 56"),
         (
             DOES_NOT,
-            f"(36 {MINUS} 3) {TIMES} 4. {STAAR_24_VALUES}",
+            f"(36 {MINUS} 3) {TIMES} 4. {EXPRESSIONS_24_VALUES}",
         ),
         (
             VALUE_COUNT,
-            f"3: {STAAR_24_VALUES}",
+            f"3: {EXPRESSIONS_24_VALUES}",
         ),
         (FIRST, "5 + 3, because the operation in the parentheses should be performed first"),
         (FIRST_RESULT, f"66: 72 {MINUS} 6 = 66"),
@@ -393,7 +393,7 @@ def test_solution(data: OrderOfOperationsQuestionData, expected: str) -> None:
         (ValueQuestionData(parse("1/4 + (2 * 5)"), True, Fraction(41, 4)), "10 1/4"),
         (STEP_BLANK, "56"),
         (VALUE_COUNT, "3"),
-        (ValueCountQuestionData(STAAR_24, 25, True, 0), "0"),
+        (ValueCountQuestionData(EXPRESSIONS_24, 25, True, 0), "0"),
         (FIRST_RESULT, "66"),
     ],
 )
