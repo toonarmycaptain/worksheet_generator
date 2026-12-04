@@ -1,4 +1,4 @@
-"""Byte-stable snapshot (golden) tests for the imported TEKS worksheet scripts.
+"""Byte-stable snapshot (golden) tests for the imported worksheet scripts.
 
 Every imported ``generate_*`` script must produce byte-identical PDF output for a
 fixed seed, so later refactors can be shown not to change existing worksheets.

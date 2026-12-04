@@ -2,7 +2,7 @@
 Tests for the prime and composite worksheet PDFs, rendered from hand-built questions.
 
 The question generator is not used: each question is built by hand with its response, most of
-them from STAAR's released items.
+them from exams' released items.
 
 Each case's output is stored as text decoded from the PDF, in one file with a section per case:
 ``goldens/prime_composite_worksheet_pdf_expecteds.txt``. The text includes every question, the

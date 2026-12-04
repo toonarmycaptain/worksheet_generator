@@ -2,7 +2,7 @@
 Tests for what a prime and composite question shows: its question, its options, the answer
 key's entry and its self-check tiles form.
 
-The questions are built by hand, most from STAAR's released items. Claims take their reasons
+The questions are built by hand, most from exams' released items. Claims take their reasons
 from ``REASONS`` by position; new reasons go at its end, so these stay the same.
 """
 
@@ -46,7 +46,7 @@ ONE_PRIME = REASONS[11]  # "1 is prime because it has only one factor"
 ONE_COMPOSITE = REASONS[12]  # "1 is composite because it is a factor of every number"
 ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the wrong reason
 
-# STAAR 2017 Q13
+# an exam item
 BRENDA_AND_CARLA = WhoIsCorrectQuestionData(
     (Claim("Brenda", 2, ONLY_TWO), Claim("Carla", 2, ALL_EVEN)), False, FIRST
 )
@@ -57,7 +57,7 @@ CY_AND_DOT = WhoIsCorrectQuestionData(
 SETH = FactorPairQuestionData(
     132, ((4, 33), (6, 22)), "Seth", ((6, 22), (11, 12), (3, 44), (2, 66))
 )
-# STAAR 2018 Q15
+# an exam item
 STUDENTS = WhoseNumberQuestionData(
     30, 40, (("Elly", 35), ("Ulysses", 39), ("Maggie", 37), ("Palmer", 33)), PRIME, "Maggie"
 )
@@ -205,7 +205,7 @@ def test_question(data: PrimeCompositeQuestionData, choices: bool, expected: str
 @pytest.mark.parametrize(
     ("data", "expected"),
     [
-        # the plain look writes a pair larger first, as STAAR's do
+        # the plain look writes a pair larger first, as exams' do
         (FactorPairQuestionData(184, ((4, 46),)), "46 and 4"),
         # written, every pair with only composites
         (FactorPairQuestionData(132, ((4, 33), (6, 22))), "33 and 4, or 22 and 6"),

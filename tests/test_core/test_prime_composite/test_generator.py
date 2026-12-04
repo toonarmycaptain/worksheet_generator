@@ -108,7 +108,7 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
     ),
     [
         (
-            # STAAR 2026 Q24: (2, 92) is shown beside a pair of even numbers, and only one wrong
+            # an exam item: (2, 92) is shown beside a pair of even numbers, and only one wrong
             # pair, (8, 23), can be closer together than (4, 46)
             [FACTOR_PAIRS],
             1,
@@ -184,7 +184,7 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             ],
         ),
         (
-            # STAAR 2024 Q13, with the counts 1 to 4 to choose from
+            # an exam item, with the counts 1 to 4 to choose from
             [COUNT],
             1,
             100,
@@ -263,7 +263,7 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             ],
         ),
         (
-            # STAAR 2023 Q26's 4 and 22 are both even, so composites are drawn again
+            # an exam item's 4 and 22 are both even, so composites are drawn again
             [CHOOSE_TWO],
             1,
             31,
@@ -292,7 +292,7 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             [Question(ChooseTwoQuestionData((2, 9, 19, 22, 25), PRIME, (2, 19)), FreeResponse())],
         ),
         (
-            # STAAR 2021 Q23: 43, with two wrong options below it
+            # an exam item: 43, with two wrong options below it
             [BETWEEN],
             1,
             50,
@@ -320,7 +320,7 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             [Question(MissingPrimeQuestionData("Ben", 30, 50, 43), FreeResponse())],
         ),
         (
-            # STAAR 2018 Q15's numbers, two below the prime
+            # an exam item's numbers, two below the prime
             [WHOSE_NUMBER],
             1,
             40,
@@ -358,7 +358,7 @@ ODD_PRIME = REASONS[14]  # "{n} is prime because it is odd", about a prime: the 
             ],
         ),
         (
-            # STAAR 2017 Q13's claims, about one number
+            # an exam item's claims, about one number
             [WHO_IS_CORRECT],
             1,
             100,

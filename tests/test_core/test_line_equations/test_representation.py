@@ -56,7 +56,7 @@ SLOPE, RATE_OF_CHANGE, Y_INTERCEPT, X_INTERCEPT, ZERO, SLOPE_AND_Y_INTERCEPT = L
 ) = LineForm
 FRACTION, DECIMAL, MIXED_NUMBER = NumberStyle
 PARALLEL, PERPENDICULAR = Relation
-# through (2, -2), perpendicular to y = 2/5x + 2, as A.2 2018 Q39
+# through (2, -2), perpendicular to y = 2/5x + 2, as in an exam item
 PERPENDICULAR_DATA = LineQuestionData(
     Line(5, 2, 6),
     SLOPE_INTERCEPT,
@@ -288,7 +288,7 @@ def test_equation_pieces(
 def test_point_slope_solved_for_y(
     line: Line, numbers: NumberStyle, point: tuple[int, int], pieces: Pieces, text: str
 ) -> None:
-    """Point-slope form solved for y is y = m(x - x₁) + y₁, as STAAR gives it in A.3."""
+    """Point-slope form solved for y is y = m(x - x₁) + y₁, as exams give it."""
     result = equation_pieces(line, POINT_SLOPE, numbers=numbers, point=point, solved_for_y=True)
     assert result == pieces
     assert inline(result) == text
@@ -491,7 +491,7 @@ def test_answer_pieces(data: LineQuestionData, pieces: Pieces) -> None:
             LineQuestionData(Line(1, 2, 6), GRAPH, TABLE, ((2, 2), (-4, 5)), table_xs=(-4, 4)),
             "Complete the table for this line:",
         ),
-        # a graph or table to choose, asked as STAAR asks it
+        # a graph or table to choose, asked as exams ask it
         (
             LineQuestionData(Line(2, -3, -12), SLOPE_AND_INTERCEPT, GRAPH, chosen=True),
             "Which graph represents the line with this slope and y-intercept?",
@@ -712,7 +712,7 @@ def test_filled_table_cells() -> None:
             (Fraction(0), Fraction(2)),
             ("(0, 2)",),
         ),
-        # the slope and y-intercept as STAAR's statements
+        # the slope and y-intercept as exams' statements
         (
             LineQuestionData(Line(3, 4, 8), STANDARD, SLOPE_AND_Y_INTERCEPT),
             (Fraction(-3, 4), Fraction(2)),
@@ -788,7 +788,7 @@ VERTICAL_STATEMENT = LineQuestionData(
 def test_statement_choice_pieces(
     data: LineQuestionData, choice: LineAnswer, pieces: Pieces
 ) -> None:
-    """A statement choice is a sentence, as STAAR's A.2(G) options are."""
+    """A statement choice is a sentence, as exams' options are."""
     assert choice_pieces(data, choice) == pieces
 
 

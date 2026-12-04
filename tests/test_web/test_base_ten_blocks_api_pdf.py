@@ -26,14 +26,14 @@ import pytest
 from django.test import Client
 from worksheets.registry.base_ten_blocks import BlocksQuestionChoice, RegroupingChoice
 from worksheets.registry.data_graphs import NumberListStyleChoice
-from worksheets.registry.input_output_tables import BlanksChoice, ChoiceTypeChoice
+from worksheets.registry.input_output_tables import BlanksChoice, QuestionTypeChoice
 from worksheets.registry.strip_choice import PromptChoice
 
 from core.base_ten_blocks import BlocksQuestionType
 from core.basic_operations.data import BasicOperationQuestionData, Operation
 from core.basic_operations.regrouping import Regrouping
 from core.basic_operations.representation import Prompt
-from core.input_output_tables.data import Blanks, ChoiceType
+from core.input_output_tables.data import Blanks, QuestionType
 from core.placevalue.data import PlaceValueQuestionData
 from render.pdf.graphics.data_displays import NumberListStyle
 from tests.data import BLOCKS, REAL_CASE_SLOTS, STANDARD
@@ -342,7 +342,7 @@ def test_base_ten_blocks_pdf(
         (NumberListStyleChoice, NumberListStyle),
         (PromptChoice, Prompt),
         (BlanksChoice, Blanks),
-        (ChoiceTypeChoice, ChoiceType),
+        (QuestionTypeChoice, QuestionType),
     ],
 )
 def test_the_choices_are_every_value_in_order(choice: Any, enum: type[StrEnum]) -> None:

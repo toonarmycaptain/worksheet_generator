@@ -51,7 +51,7 @@ from tests.helpers import (
 )
 
 ADD, SUBTRACT, MULTIPLY, DIVIDE = Operation
-SENTENCE, PLAIN, EXPLAINED = RuleForm
+SENTENCE, PLAIN, EXPLAINED, FACT, WRITTEN = RuleForm
 
 TIMES_8 = ((4, 32), (7, 56), (9, 72), (10, 80))
 TIMES_8_SWAPPED = ((32, 4), (56, 7), (72, 9), (80, 10))
@@ -72,21 +72,20 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
     ),
     [
         (
-            # the defaults, with 2 problems: each operation drawn from all four, and inputs and
-            # outputs left out
+            # the defaults, with 2 problems: written answers, the first two question types,
+            # shuffled, so a sentence to write, then a table leaving out inputs and outputs; each
+            # operation drawn from all four
             "/api/worksheets/input_output_tables.pdf?problems=2&sheet=1ab2c3",
             [MULTIPLY, 8, ADD, 6],
-            [[4, 7, 9, 10], [3], [12, 19, 27, 33], [1]],
-            [0, 3],
-            [1, 1],
+            [[4, 7, 9, 10], [12, 19, 27, 33], [1]],
+            [3],
+            [1],
             200,
             None,
             {
                 "questions": [
                     (
-                        InputOutputTableQuestionData(
-                            SOCKS, None, MULTIPLY, 8, TIMES_8, (3,), (1, 2)
-                        ),
+                        InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), SENTENCE),
                         (),
                     ),
                     (
@@ -156,10 +155,10 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
         ),
         (
             # multiple choice, every question type by default: one problem, so a table to choose,
-            # in the swapped look
+            # in the swapped look, without slips
             "/api/worksheets/input_output_tables.pdf?operations=multiply&multiple_choice=true"
             "&problems=1&sheet=1ab2c3",
-            [False, True, MULTIPLY, 8, [(ADD, 8), (SUBTRACT, 8), (DIVIDE, 8)], (ADD, 8)],
+            [False, True, False, MULTIPLY, 8, [(ADD, 8), (SUBTRACT, 8), (DIVIDE, 8)], (ADD, 8)],
             [[4, 7, 9, 10], [30, 41, 57, 60]],
             [],
             [],
@@ -272,9 +271,43 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
             "input_output_tables-sheet-a.pdf",
         ),
         (
+            # statements to write, one of each form: the fact with its number blank, the fact and
+            # its reason with blanks, then a statement to write
+            "/api/worksheets/input_output_tables.pdf?operations=add&operations=multiply"
+            "&question_types=statement&problems=3&answer_key=true&sheet=1ab2c3",
+            [FACT, MULTIPLY, 8, EXPLAINED, ADD, 6, WRITTEN, MULTIPLY, 4],
+            [[4, 7, 9, 10], [12, 19, 27, 33], [2, 3, 5, 6]],
+            [],
+            [],
+            200,
+            None,
+            {
+                "questions": [
+                    (InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), FACT), ()),
+                    (InputOutputRuleQuestionData(SALE, None, SALE_PAIRS, (ADD, 6), EXPLAINED), ()),
+                    (
+                        InputOutputRuleQuestionData(
+                            ORANGES,
+                            None,
+                            ((2, 8), (3, 12), (5, 20), (6, 24)),
+                            (MULTIPLY, 4),
+                            WRITTEN,
+                        ),
+                        (),
+                    ),
+                ],
+                "slot_of": None,
+                "answer_key": True,
+                "title": "Input-Output Tables",
+                "label": "Sheet A",
+                "name_line": False,
+            },
+            "input_output_tables-sheet-a.pdf",
+        ),
+        (
             # tiles: one number left out of each, and the second table's 2 is used already
             "/api/worksheets/input_output_tables.pdf?operations=divide&blanks=outputs"
-            "&self_check_tiles=true&problems=2&sheet=1ab2c3",
+            "&question_types=table&self_check_tiles=true&problems=2&sheet=1ab2c3",
             [DIVIDE, 2, (1, 1), DIVIDE, 3, (2, 1)],
             [[1, 2, 4, 7], [1, 2, 4, 7]],
             [],
@@ -316,7 +349,38 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
             None,
         ),
         (
-            "/api/worksheets/input_output_tables.pdf?self_check_tiles=true&problems=13",
+            # every question type by default
+            "/api/worksheets/input_output_tables.pdf?self_check_tiles=true",
+            [],
+            [],
+            [],
+            [],
+            422,
+            refused(
+                "question_types: Complete a sentence about a table and Give a true statement "
+                "about a table can't be asked with self-check tiles"
+            ),
+            None,
+            None,
+        ),
+        (
+            "/api/worksheets/input_output_tables.pdf?question_types=table"
+            "&question_types=statement&self_check_tiles=true",
+            [],
+            [],
+            [],
+            [],
+            422,
+            refused(
+                "question_types: Give a true statement about a table can't be asked with "
+                "self-check tiles"
+            ),
+            None,
+            None,
+        ),
+        (
+            "/api/worksheets/input_output_tables.pdf?question_types=table&self_check_tiles=true"
+            "&problems=13",
             [],
             [],
             [],
@@ -329,7 +393,7 @@ SALE_PAIRS = ((12, 18), (19, 25), (27, 33), (33, 39))
         (
             # division's outputs are 1 to 10
             "/api/worksheets/input_output_tables.pdf?operations=divide&blanks=outputs"
-            "&self_check_tiles=true&problems=11",
+            "&question_types=table&self_check_tiles=true&problems=11",
             [],
             [],
             [],

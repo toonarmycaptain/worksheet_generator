@@ -115,7 +115,7 @@ def random_expression(
 def random_shape(limits: ExpressionLimits) -> Expression:
     """
     Return the shape of an expression within ``limits``: its groups and signs, its numbers all
-    0 until ``fill`` draws them. A group with a group inside it has brackets, as STAAR writes
+    0 until ``fill`` draws them. A group with a group inside it has brackets, as exams write
     them, and the others parentheses.
 
     Raises ``ValueError`` if ``limits.operations`` is too few for ``limits.levels``: each level
@@ -501,7 +501,7 @@ def _sequence(operations: int, levels: int, implied: bool) -> tuple[list[Express
 def _with_symbols(expression: Expression) -> Expression:
     """
     Return ``expression`` with brackets around each group that has parentheses written inside
-    it, and parentheses around the rest, as STAAR writes them.
+    it, and parentheses around the rest, as exams write them.
     """
     if not isinstance(expression, Calculation):
         return expression

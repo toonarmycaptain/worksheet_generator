@@ -6,7 +6,7 @@ The order: inside a group before around it, the innermost group first; then mult
 division from left to right, a multiplication written without its sign before a x or ÷ beside it
 (60 ÷ 6[10] is 60 ÷ 60); then addition and subtraction from left to right. Groups side by
 side, as in (9 - 5) x (3 + 7), can be worked in either order, so each one's next operation is
-allowed next. A step works the leftmost allowed operation, or all of them together, as STAAR's
+allowed next. A step works the leftmost allowed operation, or all of them together, as an exam's
 [27 - (1.1 x 3)] x (5 + 1.2) to [27 - 3.3] x 6.2 does.
 """
 

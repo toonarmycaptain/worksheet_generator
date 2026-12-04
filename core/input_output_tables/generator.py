@@ -1,22 +1,22 @@
 """
-Random generation of input-output table questions: tables to complete, and the multiple-choice
-questions STAAR asks about a rule and its table.
+Random generation of input-output table questions about a rule and its table, as multiple choice,
+or for the student to write: tables to complete, and rules to write.
 """
 
 import random
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
-from itertools import combinations, pairwise
+from itertools import combinations, pairwise, permutations
 
 from core.basic_operations.data import Operation
 from core.input_output_tables.contexts import CONTEXTS, TableContext
 from core.input_output_tables.data import (
     Blanks,
-    ChoiceType,
     InputOutputQuestion,
     InputOutputRuleQuestionData,
     InputOutputTableQuestionData,
     NumberPairs,
+    QuestionType,
     Rule,
     RuleForm,
 )
@@ -43,11 +43,20 @@ WRONG_TABLES = 3  # beside the correct one, in a multiple-choice question
 WRONG_NUMBER_REACH = 3  # a wrong rule's number is at most this far from the rule's
 WRONG_TABLE_TRIES = 20  # wrong tables tried for a question's numbers before drawing new ones
 SHARED_PAIRS = (1, 2)  # how many pairs all four shared-inputs tables agree in, with even chance
-# How a question of each type asking for a table's rule shows its rules, each with even chance
+SLIPPED_PAIRS = (1, 2)  # how many pairs a table with slips miscomputes, with even chance
+# How a multiple-choice question of each type asking for a table's rule shows its rules, each
+# with even chance
 RULE_FORMS = {
-    ChoiceType.SENTENCE: (RuleForm.SENTENCE,),
-    ChoiceType.STATEMENT: (RuleForm.STATEMENT, RuleForm.EXPLAINED),
+    QuestionType.SENTENCE: (RuleForm.SENTENCE,),
+    QuestionType.STATEMENT: (RuleForm.STATEMENT, RuleForm.EXPLAINED),
 }
+# The same, for a question whose rule the student writes
+WRITTEN_RULE_FORMS = {
+    QuestionType.SENTENCE: (RuleForm.SENTENCE,),
+    QuestionType.STATEMENT: (RuleForm.FACT, RuleForm.EXPLAINED, RuleForm.WRITTEN),
+}
+# The same, with distinct answers: the forms whose answer is one number
+DISTINCT_RULE_FORMS = {QuestionType.STATEMENT: (RuleForm.FACT,)}
 # The patterns of wrong rules, as _wrong_rules describes them, each as likely as it is frequent
 # here: one operation with four numbers, the most easily confused, half the time
 WRONG_RULE_PATTERNS = ("numbers", "numbers", "other operation", "reverse")
@@ -74,19 +83,25 @@ class _Plan:
     The choices made once for a question, and kept while new numbers are drawn for it, so that
     drawing again when the numbers leave no room doesn't favour any choice.
 
-    ``choice_type`` is ``None`` for a table to complete. The question's operation is drawn from
-    ``operations``. A table to choose shares its inputs among the four tables with
-    ``shared_inputs``, and its wrong tables' size is ``wrong_larger`` without it, or ``rank``
-    with it, as ``_wrong_tables`` and ``_shared_input_tables`` describe. A question asking for
-    the rule shows its rules in ``form``, and its wrong rules follow ``pattern`` with ``rank``
-    wrong numbers below the rule's, as ``_wrong_rules`` describes. Fields a question doesn't use
-    keep their defaults.
+    The question is of ``question_type``, as multiple choice with ``multiple_choice``, and its
+    operation is drawn from ``operations``. A table to choose shares its inputs among the four
+    tables with ``shared_inputs``, as ``_shared_input_tables`` describes: all four agree in the
+    pairs at ``shared_pairs``, its wrong tables are of ``shared_kinds``, and ``rank`` of them are
+    smaller than the correct one. Without it, as ``_wrong_tables`` describes, its wrong tables'
+    size is ``wrong_larger``, and its second wrong table has slips in ``slipped_cells``, or
+    without any, follows a wrong rule. A question asking for the rule asks in ``form``, and as
+    multiple choice, its wrong rules follow ``pattern`` with ``rank`` wrong numbers below the
+    rule's, as ``_wrong_rules`` describes. Fields a question doesn't use keep their defaults.
     """
 
-    choice_type: ChoiceType | None
+    question_type: QuestionType
+    multiple_choice: bool
     operations: tuple[Operation, ...]
     shared_inputs: bool = False
+    shared_pairs: tuple[int, ...] = ()
+    shared_kinds: tuple[tuple[str, tuple[int, ...]], ...] = ()
     wrong_larger: bool = False
+    slipped_cells: tuple[tuple[int, int], ...] = ()
     rank: int = 0
     form: RuleForm = RuleForm.SENTENCE
     pattern: str = "numbers"
@@ -97,7 +112,8 @@ def generate_input_output_table_questions(
     operations: Sequence[Operation],
     *,
     blanks: Blanks = Blanks.INPUTS_AND_OUTPUTS,
-    choice_types: Sequence[ChoiceType] = (),
+    question_types: Sequence[QuestionType] = (QuestionType.TABLE,),
+    multiple_choice: bool = False,
     distinct_answers: bool = False,
 ) -> list[InputOutputQuestion]:
     """
@@ -110,101 +126,207 @@ def generate_input_output_table_questions(
     the rule. For addition and subtraction, every number is from 1 to ``LARGEST_VALUE``; for
     multiplication and division, the smaller quantities are from 1 to 10.
 
-    Without ``choice_types``, each question is a table to complete, which leaves a number out of
-    ``BLANK_PAIRS`` of its pairs, chosen at random: each one's output, its input, or with
-    ``Blanks.INPUTS_AND_OUTPUTS`` either, with at least one of each. With ``distinct_answers``,
-    as the self-check tiles case needs, each table leaves out one number, and no two tables leave
-    out the same number.
+    The questions are shared evenly among ``question_types``, then shuffled. Without
+    ``multiple_choice``, the student writes each answer:
+    - ``QuestionType.TABLE``: a table to complete, which leaves a number out of ``BLANK_PAIRS``
+      of its pairs, chosen at random: each one's output, its input, or with
+      ``Blanks.INPUTS_AND_OUTPUTS`` either, with at least one of each;
+    - ``QuestionType.SENTENCE``: the table given, a sentence completed with its rule's operation
+      and number;
+    - ``QuestionType.STATEMENT``: the table given, with even chance the context's fact completed
+      with the rule's number, the fact and the rule as its reason completed, or a true statement
+      of the rule written.
 
-    With ``choice_types``, the questions are shared evenly among them, then shuffled:
-    - ``ChoiceType.TABLE``: the rule given, its table chosen from lettered tables, with even
+    With ``multiple_choice``, ``blanks`` doesn't apply:
+    - ``QuestionType.TABLE``: the rule given, its table chosen from lettered tables, with even
       chance in either look, as ``_wrong_tables`` and ``_shared_input_tables`` describe;
-    - ``ChoiceType.SENTENCE``: the table given, a sentence completed with its rule, its
-      operation and number circled from those of the rules to choose from;
-    - ``ChoiceType.STATEMENT``: the table given, the true statement of its rule chosen, with
+    - ``QuestionType.SENTENCE``: the table given, a sentence completed with its rule, its
+      operation and number chosen from those of the rules to choose from;
+    - ``QuestionType.STATEMENT``: the table given, the true statement of its rule chosen, with
       even chance plain or with the context's fact and the rule as its reason.
-    Both choose among the rule and the wrong rules ``_wrong_rules`` makes, and their tables
-    about multiplication or division leave out 1. ``blanks`` doesn't apply.
+    Both choose among the rule and the wrong rules ``_wrong_rules`` makes.
 
-    Raises ``ValueError`` if ``operations`` is empty, if both ``choice_types`` and
-    ``distinct_answers`` are given, or if ``distinct_answers`` asks for more questions than
-    ``count_possible_answers`` allows.
+    Every question asking for the rule has a table that, about multiplication or division,
+    leaves out 1: its pair would show the rule's number.
+
+    With ``distinct_answers``, as the self-check tiles case needs, every answer is one number,
+    and no two questions have the same answer: each table leaves out one number, and each
+    statement asks for the fact's number.
+
+    Raises ``ValueError`` if ``operations`` or ``question_types`` is empty, if
+    ``distinct_answers`` is given with ``multiple_choice`` or ``QuestionType.SENTENCE``, or asks
+    for more questions than ``count_possible_answers`` allows.
     """
     if not operations:
         raise ValueError("At least one operation is needed.")
-    if choice_types and distinct_answers:
-        raise ValueError("Multiple-choice questions leave out no numbers to keep distinct.")
+    if not question_types:
+        raise ValueError("At least one question type is needed.")
     if distinct_answers:
-        possible = count_possible_answers(operations, blanks)
+        if multiple_choice:
+            raise ValueError("Multiple-choice answers are letters, not numbers to keep distinct.")
+        if QuestionType.SENTENCE in question_types:
+            raise ValueError("A sentence's answer is an operation and a number, not one number.")
+        possible = count_possible_answers(operations, blanks, question_types)
         if count > possible:
             raise ValueError(
-                f"Cannot make {count} tables with different missing numbers: only {possible} "
-                "possible."
+                f"Cannot make {count} questions with different answers: only {possible} possible."
             )
-    types: list[ChoiceType | None] = [None] * count
-    if choice_types:
-        types = [choice_types[index % len(choice_types)] for index in range(count)]
+    types = [question_types[index % len(question_types)] for index in range(count)]
+    if len(question_types) > 1:
         random.shuffle(types)
+    order = list(range(count))
+    if distinct_answers:
+        # The questions asking for a rule are made first, so the tables can't use up their few
+        # numbers; each question still goes in its shuffled place.
+        order.sort(key=lambda index: types[index] is QuestionType.TABLE)
     decks: dict[Operation, list[TableContext]] = {}
     used: set[int] | None = set() if distinct_answers else None
-    plan: _Plan | None = None
-    questions: list[InputOutputQuestion] = []
-    while len(questions) < count:
-        if plan is None:
-            plan = _plan(types[len(questions)], operations)
-        operation = random.choice(plan.operations)
-        relation = RELATIONS[operation]
-        if not decks.get(relation):
-            decks[relation] = list(CONTEXTS[relation])
-            random.shuffle(decks[relation])
-        question = _question(operation, decks[relation].pop(), blanks, plan, used)
-        if question is None:
-            continue  # the numbers left no room for the question: draw another
-        if used is not None and isinstance(question.data, InputOutputTableQuestionData):
-            used.update(missing_numbers(question.data))
-        questions.append(question)
-        plan = None
-    return questions
+    made: dict[int, InputOutputQuestion] = {}
+    for index in order:
+        plan = _plan(types[index], multiple_choice, distinct_answers, operations)
+        question = None
+        while question is None:
+            # When the numbers leave no room for the question, draw others. With distinct
+            # answers this ends, as count_possible_answers leaves numbers for every question.
+            operation = random.choice(plan.operations)
+            relation = RELATIONS[operation]
+            if not decks.get(relation):
+                decks[relation] = list(CONTEXTS[relation])
+                random.shuffle(decks[relation])
+            question = _question(operation, decks[relation].pop(), blanks, plan, used)
+        if used is not None:
+            data = question.data
+            if isinstance(data, InputOutputTableQuestionData):
+                used.update(missing_numbers(data))
+            else:
+                used.add(data.number)
+        made[index] = question
+    return [made[index] for index in range(count)]
 
 
-def count_possible_answers(operations: Sequence[Operation], blanks: Blanks) -> int:
+def count_possible_answers(
+    operations: Sequence[Operation],
+    blanks: Blanks,
+    question_types: Sequence[QuestionType] = (QuestionType.TABLE,),
+) -> int:
     """
-    Return how many different numbers a table's one missing number can be, for tables of
-    ``operations`` that leave out ``blanks``: the most questions ``distinct_answers`` allows.
+    Return the most questions ``distinct_answers`` allows, for questions of ``operations`` shared
+    among ``question_types`` as ``generate_input_output_table_questions`` shares them: every
+    answer must differ, the statements' from the rules' numbers, and the tables' from the numbers
+    a table that leaves out ``blanks`` can leave out. With both types, all the answers come from
+    the tables' numbers: the statements, made first, may take any of them, and the tables need
+    the rest.
     """
-    return len(
+    rule_numbers = {number for operation in operations for number in _rule_numbers(operation)}
+    if QuestionType.TABLE not in question_types:
+        return len(rule_numbers)
+    possible = len(
         {
             _pair(operation, number, smaller)[column]
             for operation in set(operations)
-            for number in RULE_NUMBERS[RELATIONS[operation]]
+            for number in _rule_numbers(operation)
             for smaller in _smaller_population(RELATIONS[operation], number)
             for column in _COLUMNS[blanks]
         }
     )
+    if QuestionType.STATEMENT not in question_types:
+        return possible
+    # the most statements among ``count`` questions, the types taking turns from the first
+    place = question_types.index(QuestionType.STATEMENT)
+    return max(
+        count
+        for count in range(possible + 1)
+        if len(range(place, count, len(question_types))) <= len(rule_numbers)
+    )
 
 
-def _plan(choice_type: ChoiceType | None, operations: Sequence[Operation]) -> _Plan:
+def _rule_numbers(operation: Operation) -> range:
+    """Return the numbers a rule of ``operation`` can have."""
+    return RULE_NUMBERS[RELATIONS[operation]]
+
+
+def _plan(
+    question_type: QuestionType,
+    multiple_choice: bool,
+    distinct_answers: bool,
+    operations: Sequence[Operation],
+) -> _Plan:
     """
     Make a question's ``_Plan``. The shared-inputs look is chosen only if an operation other than
     division is given, and then the question's operation is drawn from those operations: dividing
     by a nearby number leaves fractions, so division has no shared-inputs tables.
     """
-    if choice_type is None:
-        return _Plan(None, tuple(operations))
-    if choice_type is ChoiceType.TABLE:
+    if question_type is QuestionType.TABLE:
+        if not multiple_choice:
+            return _Plan(question_type, False, tuple(operations))
         shareable = tuple(
             operation for operation in operations if operation is not Operation.DIVIDE
         )
         shared_inputs = random.choice((False, True)) if shareable else False
         if shared_inputs:
-            return _Plan(choice_type, shareable, shared_inputs=True, rank=random.randrange(4))
-        return _Plan(choice_type, tuple(operations), wrong_larger=random.choice((True, False)))
-    forms = RULE_FORMS[choice_type]
+            shared_pairs = tuple(sorted(random.sample(range(PAIRS), random.choice(SHARED_PAIRS))))
+            return _Plan(
+                question_type,
+                True,
+                shareable,
+                shared_inputs=True,
+                shared_pairs=shared_pairs,
+                shared_kinds=_shared_kinds(shared_pairs),
+                rank=random.randrange(WRONG_TABLES + 1),
+            )
+        wrong_larger = random.choice((True, False))
+        # half with slips, in either column with even chance, half with a wrong rule
+        slipped_cells: tuple[tuple[int, int], ...] = ()
+        if random.choice((True, False)):
+            column = random.choice((0, 1))
+            slipped_pairs = random.sample(range(PAIRS), random.choice(SLIPPED_PAIRS))
+            slipped_cells = tuple((index, column) for index in sorted(slipped_pairs))
+        return _Plan(
+            question_type,
+            True,
+            tuple(operations),
+            wrong_larger=wrong_larger,
+            slipped_cells=slipped_cells,
+        )
+    if multiple_choice:
+        forms = RULE_FORMS[question_type]
+    else:
+        forms = (DISTINCT_RULE_FORMS if distinct_answers else WRITTEN_RULE_FORMS)[question_type]
     form = random.choice(forms) if len(forms) > 1 else forms[0]
+    if not multiple_choice:
+        return _Plan(question_type, False, tuple(operations), form=form)
     pattern = random.choice(WRONG_RULE_PATTERNS)
     # the rule's number's place among the numbers: among four, or among two
     rank = random.randrange(4 if pattern == "numbers" else 2)
-    return _Plan(choice_type, tuple(operations), rank=rank, form=form, pattern=pattern)
+    return _Plan(question_type, True, tuple(operations), rank=rank, form=form, pattern=pattern)
+
+
+def _shared_kinds(shared_pairs: Collection[int]) -> tuple[tuple[str, tuple[int, ...]], ...]:
+    """
+    Return the kinds of a shared-inputs question's three wrong tables, each as (kind, the indexes
+    of the pairs whose outputs it miscomputes), the pairs from ``SLIPPED_PAIRS`` of those outside
+    ``shared_pairs``:
+    - ``"correct"``, with even chance: the correct table with slips;
+    - ``"rule"`` then ``"copy"``, with even chance: a wrong rule's table, and a copy of it with
+      slips;
+    - ``"rule"`` for the rest: a wrong rule's table, with even chance with slips too.
+    A table with slips agrees with its source in most pairs, so the correct table is in such a
+    pair as often as it is out of one: the two most alike tables point to it no more than away
+    from it.
+    """
+    open_pairs = [index for index in range(PAIRS) if index not in shared_pairs]
+
+    def slips() -> tuple[int, ...]:
+        return tuple(sorted(random.sample(open_pairs, random.choice(SLIPPED_PAIRS))))
+
+    kinds: list[tuple[str, tuple[int, ...]]] = []
+    if random.choice((True, False)):
+        kinds.append(("correct", slips()))
+    if random.choice((True, False)):
+        kinds += [("rule", ()), ("copy", slips())]
+    while len(kinds) < WRONG_TABLES:
+        kinds.append(("rule", slips() if random.choice((True, False)) else ()))
+    return tuple(kinds)
 
 
 def _question(
@@ -216,22 +338,25 @@ def _question(
 ) -> InputOutputQuestion | None:
     """
     Make a question about ``context`` whose table follows ``operation``, as ``plan`` and
-    ``generate_input_output_table_questions`` describe. With ``used``, the table leaves out one
-    number, which is not in ``used``.
+    ``generate_input_output_table_questions`` describe. With ``used``, the answer is one number,
+    which is not in ``used``.
 
     Returns ``None`` if its numbers leave no room for the question: no wrong tables for a table
-    to choose, or with ``used``, no number in the table that isn't used already.
+    to choose, or with ``used``, no number in the table that isn't used already, or a rule's
+    number that is.
     """
     name = random.choice(NAMES) if "{name}" in context.title + context.rule else None
     relation = RELATIONS[operation]
     number = random.choice(RULE_NUMBERS[relation])
-    # A table about multiplication whose rule is chosen leaves out 1: its pair would show the
-    # rule's number, as 1 and 8 do for times 8, picking out the choices with that number.
-    asks_for_rule = plan.choice_type in (ChoiceType.SENTENCE, ChoiceType.STATEMENT)
+    asks_for_rule = plan.question_type is not QuestionType.TABLE
+    if asks_for_rule and used is not None and number in used:
+        return None
+    # A table about multiplication whose rule is asked for leaves out 1: its pair would show the
+    # rule's number, as 1 and 8 do for times 8, giving the answer or picking out its choices.
     without_one = asks_for_rule and relation is Operation.MULTIPLY
     population = _smaller_population(relation, number)[without_one:]
     pairs = tuple(_pair(operation, number, smaller) for smaller in _smaller_quantities(population))
-    if plan.choice_type is None:
+    if not asks_for_rule and not plan.multiple_choice:
         cells = _blank_cells(pairs, blanks, used)
         if cells is None:
             return None
@@ -240,19 +365,23 @@ def _question(
             context, name, operation, number, pairs, blank_inputs, blank_outputs
         )
         return Question(data, FreeResponse())
-    if plan.choice_type is ChoiceType.TABLE:
+    if not asks_for_rule:
         if plan.shared_inputs:
-            wrong_tables = _shared_input_tables(pairs, operation, number, plan.rank)
+            wrong_tables = _shared_input_tables(pairs, operation, number, plan)
         else:
-            wrong_tables = _wrong_tables(pairs, operation, number, plan.wrong_larger)
+            wrong_tables = _wrong_tables(
+                pairs, operation, number, plan.wrong_larger, plan.slipped_cells
+            )
         if wrong_tables is None:
             return None
         table = InputOutputTableQuestionData(context, name, operation, number, pairs)
         return Question(table, with_every(pairs, wrong_tables))
+    rule_data = InputOutputRuleQuestionData(context, name, pairs, (operation, number), plan.form)
+    if not plan.multiple_choice:
+        return Question(rule_data, FreeResponse())
     wrong_rules = _wrong_rules(operation, number, plan.pattern, plan.rank)
     if wrong_rules is None:
         return None
-    rule_data = InputOutputRuleQuestionData(context, name, pairs, (operation, number), plan.form)
     return Question(rule_data, with_every((operation, number), wrong_rules))
 
 
@@ -319,10 +448,10 @@ def _blank_cells(
 
 def _wrong_rule_kinds(operation: Operation, number: int) -> tuple[list[Rule], list[Rule]]:
     """
-    Return the two kinds of wrong rule STAAR offers: the rule's number with another operation,
-    and the rule's operation with a number up to ``WRONG_NUMBER_REACH`` away. A rule whose
-    number its operation doesn't take, such as multiplying by 15, is left out. Neither kind is
-    ever empty: every operation's inverse takes its number, and every operation takes a number
+    Return the two kinds of wrong rule exams offer: the rule's number with another
+    operation, and the rule's operation with a number up to ``WRONG_NUMBER_REACH`` away. A rule
+    whose number its operation doesn't take, such as multiplying by 15, is left out. Neither kind
+    is ever empty: every operation's inverse takes its number, and every operation takes a number
     one away from any of its own.
     """
     numbers = RULE_NUMBERS[RELATIONS[operation]]
@@ -339,37 +468,54 @@ def _wrong_rule_kinds(operation: Operation, number: int) -> tuple[list[Rule], li
 
 
 def _wrong_tables(
-    pairs: NumberPairs, operation: Operation, number: int, larger: bool
+    pairs: NumberPairs,
+    operation: Operation,
+    number: int,
+    larger: bool,
+    slipped_cells: Collection[tuple[int, int]],
 ) -> tuple[NumberPairs, NumberPairs, NumberPairs] | None:
     """
     Return three wrong tables for a table to choose, or ``None`` if the numbers leave no room for
     them.
 
     The first is the correct table with its columns swapped, so the numbers of each quantity sit
-    under the other's heading: STAAR's released items offer this mistake more than any other. The
-    second follows a wrong rule from ``_wrong_rule_kinds``, each kind with even chance, and the
-    third is the second swapped. The second table is made as a table of the wrong rule's own
-    would be, from smaller quantities of its own.
+    under the other's heading: exams offer this mistake more than any other. The
+    second, with ``slipped_cells``, is the correct table with a slip in each, as ``_slipped``
+    makes it; else it follows a wrong rule from ``_wrong_rule_kinds``, each kind
+    with even chance, made as a table of the wrong rule's own would be, from smaller quantities
+    of its own. The third is the second swapped.
 
     Every table thus has a swapped twin, so the numbers alone mustn't give the answer away:
-    - no number of the second table's is in the same pair as in the correct table, so no column,
-      and no number in the same place, that the most tables share points to the answer;
-    - its numbers add up to more than the correct table's with ``larger``, else not, so neither
-      do the largest or smallest numbers, as long as the caller sets ``larger`` with even
-      chance. A wrong operation would otherwise make one size more often, such as addition's
-      numbers, from 1 to 100, against multiplication's.
+    - a wrong rule's table has no number in the same pair as in the correct table, so no column,
+      and no number in the same place, that the most tables share points to the answer. A table
+      with slips shares a whole column with the correct table, as the twins of both share the
+      other column, so the shared columns point to either pair of twins with even chance, as
+      long as the caller puts ``slipped_cells`` in either column with even chance, and keeps them
+      when new numbers are drawn, as a slip in some cells fails more often than in others;
+    - the second table's numbers add up to more than the correct table's with ``larger``, else
+      to less, so neither do the largest or smallest numbers, as long as the caller sets
+      ``larger`` with even chance. A wrong operation would otherwise make one size more often,
+      such as addition's numbers, from 1 to 100, against multiplication's; and equal totals,
+      common for slips that cancel, would count only as not larger.
     It gives up after ``WRONG_TABLE_TRIES``: the smallest tables leave no smaller one.
     """
     total = _total(pairs)
     kinds = _wrong_rule_kinds(operation, number)
+    # the totals the second table may have: above the correct table's with ``larger``, else below
+    sizes = range(total + 1, 2 * PAIRS * LARGEST_VALUE + 1) if larger else range(total)
     for _ in range(WRONG_TABLE_TRIES):
+        if slipped_cells:
+            with_slips = _slipped(pairs, operation, number, slipped_cells)
+            if with_slips is not None and _total(with_slips) in sizes:
+                return _swapped(pairs), with_slips, _swapped(with_slips)
+            continue
         wrong_operation, wrong_number = random.choice(random.choice(kinds))
         population = _smaller_population(RELATIONS[wrong_operation], wrong_number)
         wrong = tuple(
             _pair(wrong_operation, wrong_number, smaller)
             for smaller in _smaller_quantities(population)
         )
-        if (_total(wrong) > total) == larger and not any(
+        if _total(wrong) in sizes and not any(
             set(correct_pair) & set(wrong_pair)
             for correct_pair, wrong_pair in zip(pairs, wrong, strict=True)
         ):
@@ -377,69 +523,145 @@ def _wrong_tables(
     return None
 
 
+def _slipped(
+    pairs: NumberPairs, operation: Operation, number: int, cells: Collection[tuple[int, int]]
+) -> NumberPairs | None:
+    """
+    Return the correct table with a number miscomputed in each of ``cells``, each as (pair's
+    index, column), the column 0 for the input and 1 for the output. Each is a slip in the step
+    that finds it from the other number of its pair: for addition and subtraction, off by 1 or by
+    10, as a slip in counting or regrouping does; for multiplication and division, the larger
+    number of a pair off by the smaller or by the rule's number, a neighbouring fact, and the
+    smaller off by 1, a quotient one away.
+
+    Returns ``None`` if a number leaves 1 to ``LARGEST_VALUE``, or a column stops increasing or
+    has two adjacent gaps equal: every correct table's columns increase with uneven gaps, so a
+    table out of order or evenly spaced would give itself away.
+    """
+    made = [list(pair) for pair in pairs]
+    for index, column in cells:
+        smaller, larger = sorted(pairs[index])
+        amounts: tuple[int, ...]
+        if RELATIONS[operation] is Operation.ADD:
+            amounts = (1, 10)
+        elif pairs[index][column] == larger:
+            amounts = (smaller, number)
+        else:
+            amounts = (1,)
+        made[index][column] += random.choice((1, -1)) * random.choice(amounts)
+    if not all(1 <= value <= LARGEST_VALUE for pair in made for value in pair):
+        return None
+    for side in (0, 1):
+        gaps = [after[side] - before[side] for before, after in pairwise(made)]
+        if min(gaps) <= 0 or any(first == second for first, second in pairwise(gaps)):
+            return None
+    return tuple((input_, output) for input_, output in made)
+
+
 def _shared_input_tables(
-    pairs: NumberPairs, operation: Operation, number: int, rank: int
+    pairs: NumberPairs, operation: Operation, number: int, plan: _Plan
 ) -> tuple[NumberPairs, NumberPairs, NumberPairs] | None:
     """
-    Return three wrong tables with the correct table's inputs, as many of STAAR's are, or
+    Return three wrong tables with the correct table's inputs, as many exams' are, or
     ``None`` if the numbers leave no room for them.
 
-    All four tables agree in the same pairs, as all four of STAAR's socks tables agree in their
-    first, so a student who checks only those can't tell them apart. How many pairs, from
-    ``SHARED_PAIRS``, and which are chosen at random, so they follow no pattern. In every other
-    pair, a wrong table's output follows a wrong rule from ``_wrong_rule_kinds``, as STAAR's
-    tables that are right in their first pair go wrong after it. Every output must be a whole
-    number from 1 to ``LARGEST_VALUE``, and a wrong table's outputs must increase with its
-    inputs, as the correct table's do, so that no table out of order gives itself away. The
-    tables agree only where all four do: a wrong table agreeing with the correct one alone, in a
-    pair of its own, would make the correct table the one agreeing most with the others. So the
-    numbers alone don't give the answer away:
-    - in every other pair, the four tables' outputs differ, so no output the most tables share
-      points to the answer;
-    - ``rank`` of the wrong tables have numbers adding up to less than the correct table's, and
-      the rest more. The caller sets ``rank`` from 0 to 3 with even chance, so the correct table
-      is as likely to be the smallest as the largest, or either between.
-    The candidates are shuffled, and the first three that meet both are taken.
+    All four tables agree in the pairs at ``plan.shared_pairs``, as exams' tables
+    often agree in their first, so a student who checks only those can't tell them apart; the
+    caller chooses how many, from ``SHARED_PAIRS``, and which at random, so they follow no
+    pattern. The wrong tables are of ``plan.shared_kinds``, as ``_shared_kinds`` describes. A
+    wrong rule's table, from ``_wrong_rule_kinds``, follows that rule in every other pair, as
+    exams' tables that are right in their first pair go wrong after it; a table
+    with slips has its outputs in the pairs given miscomputed, as ``_slipped`` makes them. Every
+    output must be a whole number from 1 to ``LARGEST_VALUE``, and a wrong table's outputs must
+    increase with its inputs, as the correct table's do, so that no table out of order gives
+    itself away. So the numbers alone don't give the answer away:
+    - outside the shared pairs, two tables have the same output only where one is the other with
+      slips elsewhere, so no output the most tables share points to the answer more often than
+      away from it;
+    - ``plan.rank`` of the wrong tables have numbers adding up to less than the correct table's,
+      and the rest more. The caller sets ``plan.rank`` from 0 to 3 with even chance, so the
+      correct table is as likely to be the smallest as the largest, or either between.
+    The wrong rules are shuffled, and the first that meet both are taken.
     """
-    total = _total(pairs)
-    shared = set(random.sample(range(len(pairs)), random.choice(SHARED_PAIRS)))
+    shared = plan.shared_pairs
     other_operations, other_numbers = _wrong_rule_kinds(operation, number)
     candidates = [
-        table
-        for wrong_operation, wrong_number in other_operations + other_numbers
-        if (table := _right_in_pairs(pairs, shared, wrong_operation, wrong_number)) is not None
+        (wrong_rule, table)
+        for wrong_rule in other_operations + other_numbers
+        if (table := _right_in_pairs(pairs, shared, *wrong_rule)) is not None
     ]
     random.shuffle(candidates)
-    below = [table for table in candidates if _total(table) < total]
-    above = [table for table in candidates if _total(table) > total]
-    for smaller in combinations(below, rank):
-        for bigger in combinations(above, WRONG_TABLES - rank):
-            tables = (pairs, *smaller, *bigger)
-            if all(
-                len({table[index][1] for table in tables}) == len(tables)
-                for index in range(len(pairs))
-                if index not in shared
-            ):
-                first, second, third = (*smaller, *bigger)
-                return first, second, third
+    total = _total(pairs)
+    needed = sum(kind == "rule" for kind, _ in plan.shared_kinds)
+    for chosen in permutations(candidates, needed):
+        made = _kind_tables(pairs, (operation, number), plan.shared_kinds, chosen)
+        if made is None:
+            continue
+        tables, sources = made
+        if sum(_total(table) < total for table in tables) != plan.rank or any(
+            _total(table) == total for table in tables
+        ):
+            continue
+        every = (pairs, *tables)
+        # each table's position in ``every`` with its source's: the only two that may agree
+        alike = {(source, position + 1) for position, source in enumerate(sources)}
+        if all(
+            every[first][index][1] != every[second][index][1]
+            for first, second in combinations(range(len(every)), 2)
+            if (first, second) not in alike
+            for index in range(len(pairs))
+            if index not in shared
+        ):
+            first_table, second_table, third_table = tables
+            return first_table, second_table, third_table
     return None
+
+
+def _kind_tables(
+    pairs: NumberPairs,
+    rule: Rule,
+    kinds: Sequence[tuple[str, tuple[int, ...]]],
+    chosen: Sequence[tuple[Rule, NumberPairs]],
+) -> tuple[list[NumberPairs], list[int]] | None:
+    """
+    Return the wrong tables of ``kinds``, as ``_shared_kinds`` describes them, from the correct
+    table ``pairs`` following ``rule`` and the wrong rules' tables ``chosen``, one for each
+    ``"rule"`` in order; and beside them, each table's source: the position, the correct table
+    counting as 0, of the shown table it is a copy of with slips, or -1 for none. Returns
+    ``None`` if a table's slips fail, as ``_slipped`` describes.
+    """
+    tables: list[NumberPairs] = []
+    sources: list[int] = []
+    rules = iter(chosen)
+    base, base_rule, source = pairs, rule, 0
+    for kind, slips in kinds:
+        if kind == "rule":
+            base_rule, base = next(rules)
+            source = len(tables) + 1
+        elif kind == "correct":
+            base, base_rule, source = pairs, rule, 0
+        table = _slipped(base, *base_rule, [(index, 1) for index in slips]) if slips else base
+        if table is None:
+            return None
+        sources.append(source if kind != "rule" else -1)
+        tables.append(table)
+    return tables, sources
 
 
 def _wrong_rules(
     operation: Operation, number: int, pattern: str, rank: int
 ) -> tuple[Rule, Rule, Rule] | None:
     """
-    Return three wrong rules to choose from beside the rule, in one of STAAR's patterns, or
+    Return three wrong rules to choose from beside the rule, in one of three patterns, or
     ``None`` if the rule's number leaves no room for ``rank`` wrong numbers below it.
 
     In every pattern, each operation and each number is in as many of the four rules as every
     other, so the rule isn't the one the others have most in common with:
-    - ``"numbers"``: the rule's operation with three other numbers (STAAR 2018 Q7), so only the
+    - ``"numbers"``: the rule's operation with three other numbers, so only the
       number tells them apart, the likeliest mistake;
     - ``"other operation"``: an operation of the other kind, adding or subtracting against
-      multiplying or dividing, with the rule's number, and both operations with another number
-      (2021 Q13);
-    - ``"reverse"``: the same with the inverse operation (2017 Q25, 2019 Q21, 2022 Q9).
+      multiplying or dividing, with the rule's number, and both operations with another number;
+    - ``"reverse"``: the same with the inverse operation.
     The other numbers are up to ``WRONG_NUMBER_REACH`` from the rule's, among the numbers its
     operation takes, so they are as likely as the rule's to turn up in the table. ``rank`` of
     them are below the rule's number, the rest above, so its place among the numbers, chosen by

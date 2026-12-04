@@ -1,5 +1,5 @@
 """
-Tests for the wrong answers to questions about a line: STAAR's mistakes first, making a balanced
+Tests for the wrong answers to questions about a line: exams' mistakes first, making a balanced
 set of four with the answer, then the next mistake or nearby numbers where one repeats.
 """
 
@@ -124,7 +124,7 @@ PARALLEL, PERPENDICULAR = Relation
             LineQuestionData(Line(3, -5, -10), SLOPE_INTERCEPT, SLOPE, numbers=DECIMAL),
             (Fraction(-3, 5), Fraction(2), Fraction(8, 5)),
         ),
-        # as A.2 2019 Q6, y = 1/4x + 3 through (-4, 2) and (12, 6): the sign slip in
+        # as in an exam item, y = 1/4x + 3 through (-4, 2) and (12, 6): the sign slip in
         # b = y₁ - m·x₁, y = 1/4x + 1; the reciprocal with each y-intercept, y = 4x + 3 and
         # y = 4x + 1
         (
@@ -135,7 +135,7 @@ PARALLEL, PERPENDICULAR = Relation
                 Equation(Line(4, -1, -1), SLOPE_INTERCEPT),
             ),
         ),
-        # as A.2 2018 Q39, y = -5/2x + 3 through (2, -2), perpendicular to y = 2/5x + 2: the
+        # as in an exam item, y = -5/2x + 3 through (2, -2), perpendicular to y = 2/5x + 2: the
         # sign slip, y = -5/2x - 7; the slope only inverted with each y-intercept, y = 5/2x + 3
         # and y = 5/2x - 7
         (
@@ -153,7 +153,7 @@ PARALLEL, PERPENDICULAR = Relation
                 Equation(Line(5, -2, 14), SLOPE_INTERCEPT),
             ),
         ),
-        # as A.2 2021 Q19, 8x + 3y = 45 through (6, -1), parallel to 8x + 3y = 15: through
+        # as in an exam item, 8x + 3y = 45 through (6, -1), parallel to 8x + 3y = 15: through
         # (-6, 1), 8x + 3y = -45; the perpendicular slope through each point, 3x - 8y = 26 and
         # 3x - 8y = -26, so C's sign doesn't mark the answer out
         (
@@ -181,7 +181,7 @@ PARALLEL, PERPENDICULAR = Relation
                 Equation(Line(1, -3, 0), POINT_SLOPE, (3, 1)),
             ),
         ),
-        # as A.2 2026 Q46, y + 6 = -8/9(x + 3), parallel to y = -8/9x + 4: the point's signs
+        # as in an exam item, y + 6 = -8/9(x + 3), parallel to y = -8/9x + 4: the point's signs
         # flipped, y - 6 = -8/9(x - 3); the perpendicular slope, y + 6 = 9/8(x + 3); both
         (
             LineQuestionData(
@@ -247,7 +247,7 @@ PARALLEL, PERPENDICULAR = Relation
                 Equation(Line(7, -4, -28), SLOPE_INTERCEPT),
             ),
         ),
-        # as A.2 2017 Q36, y = 7 through (3, 7): x = and y = confused, the point's other number
+        # as in an exam item, y = 7 through (3, 7): x = and y = confused, the point's other number
         (
             LineQuestionData(Line(0, 1, 7), POINT_AND_SLOPE, HORIZONTAL, ((3, 7),)),
             (
@@ -281,9 +281,9 @@ EVEN_TABLE = LineQuestionData(Line(3, -1, -1), TABLE, SLOPE, ((1, 4),), table_xs
     [
         # the commonest mistakes: the reciprocal, the sign, both
         (EVEN_TABLE, 0, (Fraction(1, 3), Fraction(-3), Fraction(-1, 3))),
-        # the change in y per row, 6, as the slope, and the signs (8.5 2024 Q34 C)
+        # the change in y per row, 6, as the slope, and the signs
         (EVEN_TABLE, 1, (Fraction(-3), Fraction(6), Fraction(-6))),
-        # the first row's y, 4, as the y-intercept (8.5 2026 Q4 A)
+        # the first row's y, 4, as the y-intercept
         (replace(EVEN_TABLE, asked=Y_INTERCEPT), 1, (Fraction(-1), Fraction(4), Fraction(-4))),
         (
             replace(EVEN_TABLE, asked=Y_INTERCEPT, as_point=True),
@@ -323,21 +323,21 @@ def test_second_set_of_mistakes(
         # a horizontal line in a table
         (LineQuestionData(Line(0, 1, 3), TABLE, SLOPE, ((1, 3),), table_xs=(1, 3, 5)), 1),
         (LineQuestionData(Line(3, -1, -1), TWO_POINTS, SLOPE, ((1, 4), (3, 10))), 1),
-        # graphs and tables to choose: STAAR's own wrong graphs, or the writing sheet's mistakes
+        # graphs and tables to choose: exams' own wrong graphs, or the writing sheet's mistakes
         (LineQuestionData(Line(2, -3, -12), SLOPE_AND_INTERCEPT, GRAPH, chosen=True), 2),
         (LineQuestionData(Line(1, 0, -4), VERTICAL, GRAPH, chosen=True), 1),
         (LineQuestionData(Line(0, 2, 5), HORIZONTAL, TABLE, chosen=True), 1),
     ],
 )
 def test_mistake_sets(data: LineQuestionData, sets: int) -> None:
-    """Two balanced sets where STAAR has two ways to go wrong, one otherwise."""
+    """Two balanced sets where exams have two ways to go wrong, one otherwise."""
     assert mistake_sets(data) == sets
 
 
 @pytest.mark.parametrize(
     ("data", "expected"),
     [
-        # as A.2 2018 Q32, x = -4 through (-4, 9): each of x = -4 and y = -4, x = and y =
+        # as in an exam item, x = -4 through (-4, 9): each of x = -4 and y = -4, x = and y =
         # confused, with each of undefined and 0
         (
             LineQuestionData(
@@ -349,7 +349,7 @@ def test_mistake_sets(data: LineQuestionData, sets: int) -> None:
                 Stated(Equation(Line(0, 1, -4), HORIZONTAL), Fraction(0)),
             ),
         ),
-        # as A.2 2026 Q14, y = 7 through (3, 7): with parallel and perpendicular to the x-axis
+        # as in an exam item, y = 7 through (3, 7): with parallel and perpendicular to the x-axis
         (
             LineQuestionData(
                 Line(0, 1, 7), POINT_AND_SLOPE, HORIZONTAL, ((3, 7),), statement=Statement.X_AXIS
@@ -381,27 +381,27 @@ def first_wrong_lines(data: LineQuestionData, mistakes: int) -> tuple[Line, ...]
 @pytest.mark.parametrize(
     ("data", "mistakes", "expected"),
     [
-        # as A.3 2021 Q41, crossing at -1 and 5: at 1 and -5, at 5 and -1, at -5 and 1
+        # as in an exam item, crossing at -1 and 5: at 1 and -5, at 5 and -1, at -5 and 1
         (
             LineQuestionData(Line(5, -1, -5), INTERCEPTS, GRAPH, chosen=True),
             0,
             (Line(5, -1, 5), Line(1, -5, 5), Line(1, -5, -5)),
         ),
-        # as A.3 2025 Q35, y = 2/3x + 4: slope -2/3 through (0, 4), slopes 2/3 and -2/3 through
+        # as in an exam item, y = 2/3x + 4: slope -2/3 through (0, 4), slopes 2/3 and -2/3 through
         # (4, 0)
         (
             LineQuestionData(Line(2, -3, -12), SLOPE_AND_INTERCEPT, GRAPH, chosen=True),
             0,
             (Line(2, 3, 12), Line(2, -3, 8), Line(2, 3, 8)),
         ),
-        # as A.3 2022 Q32, y = -4(x + 3) - 2: slope 4 through (-3, -2), slopes -4 and 4 through
+        # as in an exam item, y = -4(x + 3) - 2: slope 4 through (-3, -2), slopes -4 and 4 through
         # (-3, 2)
         (
             LineQuestionData(Line(4, 1, -14), POINT_SLOPE, GRAPH, ((-3, -2),), chosen=True),
             0,
             (Line(4, -1, -10), Line(4, 1, -10), Line(4, -1, -14)),
         ),
-        # as A.3 2019 Q7, 6x - 5y = 15, slope 6/5 and y-intercept -3: the signs of each
+        # as in an exam item, 6x - 5y = 15, slope 6/5 and y-intercept -3: the signs of each
         (
             LineQuestionData(Line(6, -5, 15), STANDARD, GRAPH, chosen=True),
             0,
@@ -428,7 +428,7 @@ def first_wrong_lines(data: LineQuestionData, mistakes: int) -> tuple[Line, ...]
     ],
 )
 def test_wrong_lines(data: LineQuestionData, mistakes: int, expected: tuple[Line, ...]) -> None:
-    """STAAR's wrong graphs use the answer's numbers, signs flipped or on the other axis."""
+    """Exams' wrong graphs use the answer's numbers, signs flipped or on the other axis."""
     assert first_wrong_lines(data, mistakes) == expected
 
 

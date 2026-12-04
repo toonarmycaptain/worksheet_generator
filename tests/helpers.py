@@ -59,7 +59,6 @@ from core.fraction_number_lines.data import FractionNumberLinesQuestion
 from core.input_output_tables.data import (
     InputOutputQuestion,
     InputOutputQuestionData,
-    InputOutputRuleQuestionData,
 )
 from core.line_equations.data import LineAnswer, LineQuestionData, answer_of
 from core.naming_fractions.data import NamingFractionsQuestion
@@ -696,8 +695,6 @@ def _input_output_question(
     """Pair an input-output question with its response, as ``render_input_output_tables`` says."""
     if isinstance(wrong, MultipleChoice):
         return Question(data, wrong)
-    if isinstance(data, InputOutputRuleQuestionData):
-        return Question(data, multiple_choice((data.answer,), wrong) if wrong else FreeResponse())
     return Question(data, multiple_choice((data.answer,), wrong) if wrong else FreeResponse())
 
 

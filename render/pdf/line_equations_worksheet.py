@@ -12,7 +12,7 @@ complete its table, beside the graph it's completed from if there is one; the an
 the line on a smaller grid, or the table filled in. A graph or table to choose has four lettered
 graphs, two to a row, each as wide as a question's grid, or four lettered tables, in a row or one
 under another; on a self-check tiles sheet, the graphs and tables are the answer bank. Fractions
-are drawn stacked, as STAAR prints them, since an inline fraction such as -3/4x is ambiguous.
+are drawn stacked, as exams print them, since an inline fraction such as -3/4x is ambiguous.
 """
 
 from collections.abc import Sequence

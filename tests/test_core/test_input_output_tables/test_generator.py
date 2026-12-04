@@ -5,15 +5,19 @@ Tests for the input-output table generator.
 the contexts and names in ``tests.data``, standing in for the banks, and replace these
 functions:
 
-- ``random.choice`` returns the picks listed in the case, in order. For each question: on a
-  multiple-choice sheet, first what is chosen once for it (for a table to choose, whether its
-  tables share their inputs, then the size of its wrong tables; for a question asking for the
-  rule, how it's answered); then its operation, its name if its context has one, and its rule's
-  number; then with distinct answers, the cell left out, for a swapped table to choose, each
-  try's kind of wrong rule and rule, and for a statement, the nearby number's rule. A pick that
-  is not among its call's items raises ``ValueError``.
-- ``random.sample`` returns the samples listed: each table's smaller quantities, then any wrong
-  table's, and the pairs whose inputs are left out. A sample that is not drawn from its call's
+- ``random.choice`` returns the picks listed in the case, in order. For each question: first
+  what is chosen once for it (for a table to choose, whether its tables share their inputs;
+  sharing, how many pairs all four agree in, then each wrong table's kind as ``_shared_kinds``
+  draws them, with how many pairs it slips in; not sharing, the size of its wrong tables,
+  whether the second has slips, and if so their column and how many; for a question asking for
+  the rule with more than one form, its form; on a multiple-choice sheet, its wrong rules'
+  pattern); then its operation, its name if its context has one, and its rule's number; then
+  with distinct answers, the cell left out, for a swapped table to choose, each try's kind of
+  wrong rule and rule, for each slip its sign and amount, and for a statement, the nearby
+  number's rule. A pick that is not among its call's items raises ``ValueError``.
+- ``random.sample`` returns the samples listed: the pairs all four shared-inputs tables agree
+  in and the pairs each slips in, then each table's smaller quantities, then any wrong table's,
+  and the pairs whose inputs are left out. A sample that is not drawn from its call's
   population raises ``ValueError``.
 - ``random.randrange`` returns the pair left whole, or how many shared-inputs wrong tables are
   smaller than the correct one, and ``random.randint`` how many inputs are left out.
@@ -29,9 +33,9 @@ import pytest
 from core.basic_operations.data import Operation
 from core.input_output_tables.data import (
     Blanks,
-    ChoiceType,
     InputOutputRuleQuestionData,
     InputOutputTableQuestionData,
+    QuestionType,
     RuleForm,
 )
 from core.input_output_tables.generator import (
@@ -52,8 +56,8 @@ from tests.helpers import (
 
 ADD, SUBTRACT, MULTIPLY, DIVIDE = Operation
 INPUTS, OUTPUTS, INPUTS_AND_OUTPUTS = Blanks
-TABLE, SENTENCE, STATEMENT = ChoiceType
-SENTENCE_FORM, PLAIN, EXPLAINED = RuleForm
+TABLE, SENTENCE, STATEMENT = QuestionType
+SENTENCE_FORM, PLAIN, EXPLAINED, FACT, WRITTEN = RuleForm
 
 # The kinds of wrong rule for multiplying by 8: another operation, then a number up to 3 away
 WRONG_OPERATIONS_BY_8 = [(ADD, 8), (SUBTRACT, 8), (DIVIDE, 8)]
@@ -353,7 +357,7 @@ def test_distinct_answers_leave_out_one_unused_number(
         (
             # swapped look: adding 8, its numbers adding up to more
             [MULTIPLY],
-            [False, True, MULTIPLY, 8, WRONG_OPERATIONS_BY_8, (ADD, 8)],
+            [False, True, False, MULTIPLY, 8, WRONG_OPERATIONS_BY_8, (ADD, 8)],
             [],
             [[4, 7, 9, 10], [30, 41, 57, 60]],
             Question(
@@ -374,7 +378,7 @@ def test_distinct_answers_leave_out_one_unused_number(
             # as the correct table has, so times 6 is tried
             [MULTIPLY],
             [
-                *(False, False, MULTIPLY, 8),
+                *(False, False, False, MULTIPLY, 8),
                 *(WRONG_NUMBERS_FOR_8, (MULTIPLY, 5), WRONG_NUMBERS_FOR_8, (MULTIPLY, 6)),
             ],
             [],
@@ -397,7 +401,7 @@ def test_distinct_answers_leave_out_one_unused_number(
             # adding 4 is tried
             [ADD],
             [
-                *(False, False, ADD, 6),
+                *(False, False, False, ADD, 6),
                 *([(SUBTRACT, 6), (MULTIPLY, 6), (DIVIDE, 6)], (SUBTRACT, 6)),
                 *([(ADD, 3), (ADD, 4), (ADD, 5), (ADD, 7), (ADD, 8), (ADD, 9)], (ADD, 4)),
             ],
@@ -421,7 +425,7 @@ def test_distinct_answers_leave_out_one_unused_number(
         (
             # division alone has no shared-inputs look, so none is drawn: only the size
             [DIVIDE],
-            [True, DIVIDE, 8, [(ADD, 8), (SUBTRACT, 8), (MULTIPLY, 8)], (ADD, 8)],
+            [True, False, DIVIDE, 8, [(ADD, 8), (SUBTRACT, 8), (MULTIPLY, 8)], (ADD, 8)],
             [],
             [[4, 7, 9, 10], [30, 41, 57, 60]],
             Question(
@@ -438,20 +442,19 @@ def test_distinct_answers_leave_out_one_unused_number(
             ),
         ),
         (
-            # shared inputs, all four right in the second pair, 7 and 56, and one smaller than
-            # the correct table: plus 8 and times 5 and 6 would put 56 above the next output, out
-            # of order, so the wrong rules left are times 7, 9 and 10, shuffled in reverse
+            # swapped look, slips: the third output, 72, less the rule's number, 8, adds up to
+            # less, as drawn
             [MULTIPLY],
-            [True, MULTIPLY, 8, 1],
-            [1],
-            [[4, 7, 9, 10], [1]],
+            [False, False, True, 1, 1, MULTIPLY, 8, -1, 8],
+            [],
+            [[2], [4, 7, 9, 10]],
             Question(
                 InputOutputTableQuestionData(SOCKS, None, MULTIPLY, 8, TIMES_8),
                 MultipleChoice(
                     (
-                        ((4, 36), (7, 56), (9, 81), (10, 90)),
-                        ((4, 40), (7, 56), (9, 90), (10, 100)),
-                        ((4, 28), (7, 56), (9, 63), (10, 70)),
+                        ((32, 4), (56, 7), (64, 9), (80, 10)),
+                        ((4, 32), (7, 56), (9, 64), (10, 80)),
+                        TIMES_8_SWAPPED,
                         TIMES_8,
                     ),
                     frozenset({3}),
@@ -459,12 +462,172 @@ def test_distinct_answers_leave_out_one_unused_number(
             ),
         ),
         (
-            # shared inputs, all four right in the first pair, as STAAR's socks tables are, and
+            # swapped look, slips: the first output, 32, less its input, 4, adds up to less, not
+            # more, so the slip is tried again in the same cell: 32 and 4, adding up to more
+            [MULTIPLY],
+            [False, True, True, 1, 1, MULTIPLY, 8, -1, 4, 1, 4],
+            [],
+            [[0], [4, 7, 9, 10]],
+            Question(
+                InputOutputTableQuestionData(SOCKS, None, MULTIPLY, 8, TIMES_8),
+                MultipleChoice(
+                    (
+                        ((36, 4), (56, 7), (72, 9), (80, 10)),
+                        ((4, 36), (7, 56), (9, 72), (10, 80)),
+                        TIMES_8_SWAPPED,
+                        TIMES_8,
+                    ),
+                    frozenset({3}),
+                ),
+            ),
+        ),
+        (
+            # swapped look, slips in two inputs, the smaller quantities, each 1 less
+            [MULTIPLY],
+            [False, False, True, 0, 2, MULTIPLY, 8, -1, 1, -1, 1],
+            [],
+            [[2, 0], [4, 7, 9, 10]],
+            Question(
+                InputOutputTableQuestionData(SOCKS, None, MULTIPLY, 8, TIMES_8),
+                MultipleChoice(
+                    (
+                        ((32, 3), (56, 7), (72, 8), (80, 10)),
+                        ((3, 32), (7, 56), (8, 72), (10, 80)),
+                        TIMES_8_SWAPPED,
+                        TIMES_8,
+                    ),
+                    frozenset({3}),
+                ),
+            ),
+        ),
+        (
+            # swapped look, a slip in addition: 25 and 10 would be out of order, so 25 and 1
+            [ADD],
+            [False, True, True, 1, 1, ADD, 6, 1, 10, 1, 1],
+            [],
+            [[1], [12, 19, 27, 33]],
+            Question(
+                InputOutputTableQuestionData(
+                    SALE, None, ADD, 6, ((12, 18), (19, 25), (27, 33), (33, 39))
+                ),
+                MultipleChoice(
+                    (
+                        ((18, 12), (26, 19), (33, 27), (39, 33)),
+                        ((12, 18), (19, 26), (27, 33), (33, 39)),
+                        ((18, 12), (25, 19), (33, 27), (39, 33)),
+                        ((12, 18), (19, 25), (27, 33), (33, 39)),
+                    ),
+                    frozenset({3}),
+                ),
+            ),
+        ),
+        (
+            # shared inputs, all four right in the second pair, 7 and 56, and one smaller than
+            # the correct table: plus 8 and times 5 and 6 would put 56 above the next output, out
+            # of order, so the wrong rules left are times 7, 9 and 10, shuffled in reverse
+            [MULTIPLY],
+            [True, 1, False, False, False, False, False, MULTIPLY, 8],
+            [1],
+            [[1], [4, 7, 9, 10]],
+            Question(
+                InputOutputTableQuestionData(SOCKS, None, MULTIPLY, 8, TIMES_8),
+                MultipleChoice(
+                    (
+                        ((4, 28), (7, 56), (9, 63), (10, 70)),
+                        ((4, 36), (7, 56), (9, 81), (10, 90)),
+                        ((4, 40), (7, 56), (9, 90), (10, 100)),
+                        TIMES_8,
+                    ),
+                    frozenset({3}),
+                ),
+            ),
+        ),
+        (
+            # shared inputs, the correct table with a slip, 32 less 4, then times 10 and 9: one
+            # smaller than the correct table
+            [MULTIPLY],
+            [True, 1, True, 1, False, False, False, MULTIPLY, 8, -1, 4],
+            [1],
+            [[1], [0], [4, 7, 9, 10]],
+            Question(
+                InputOutputTableQuestionData(SOCKS, None, MULTIPLY, 8, TIMES_8),
+                MultipleChoice(
+                    (
+                        ((4, 36), (7, 56), (9, 81), (10, 90)),
+                        ((4, 40), (7, 56), (9, 90), (10, 100)),
+                        ((4, 28), (7, 56), (9, 72), (10, 80)),
+                        TIMES_8,
+                    ),
+                    frozenset({3}),
+                ),
+            ),
+        ),
+        (
+            # shared inputs, times 10, a copy of it with a slip, 40 and 4, agreeing with it in
+            # the other pairs, then times 9: all larger
+            [MULTIPLY],
+            [True, 1, False, True, 1, False, MULTIPLY, 8, 1, 4],
+            [0],
+            [[1], [0], [4, 7, 9, 10]],
+            Question(
+                InputOutputTableQuestionData(SOCKS, None, MULTIPLY, 8, TIMES_8),
+                MultipleChoice(
+                    (
+                        ((4, 36), (7, 56), (9, 81), (10, 90)),
+                        ((4, 44), (7, 56), (9, 90), (10, 100)),
+                        ((4, 40), (7, 56), (9, 90), (10, 100)),
+                        TIMES_8,
+                    ),
+                    frozenset({3}),
+                ),
+            ),
+        ),
+        (
+            # shared inputs, times 10 with a slip, 90 less 10, then times 9 and 7
+            [MULTIPLY],
+            [True, 1, False, False, True, 1, False, False, MULTIPLY, 8, -1, 10],
+            [1],
+            [[1], [2], [4, 7, 9, 10]],
+            Question(
+                InputOutputTableQuestionData(SOCKS, None, MULTIPLY, 8, TIMES_8),
+                MultipleChoice(
+                    (
+                        ((4, 28), (7, 56), (9, 63), (10, 70)),
+                        ((4, 36), (7, 56), (9, 81), (10, 90)),
+                        ((4, 40), (7, 56), (9, 80), (10, 100)),
+                        TIMES_8,
+                    ),
+                    frozenset({3}),
+                ),
+            ),
+        ),
+        (
+            # shared inputs, times 10 with a slip: 90 and 10 is out of order, so the next wrong
+            # rules are tried, times 10 again, now 90 less 10, then times 7 and 9
+            [MULTIPLY],
+            [True, 1, False, False, True, 1, False, False, MULTIPLY, 8, 1, 10, -1, 10],
+            [1],
+            [[1], [2], [4, 7, 9, 10]],
+            Question(
+                InputOutputTableQuestionData(SOCKS, None, MULTIPLY, 8, TIMES_8),
+                MultipleChoice(
+                    (
+                        ((4, 36), (7, 56), (9, 81), (10, 90)),
+                        ((4, 28), (7, 56), (9, 63), (10, 70)),
+                        ((4, 40), (7, 56), (9, 80), (10, 100)),
+                        TIMES_8,
+                    ),
+                    frozenset({3}),
+                ),
+            ),
+        ),
+        (
+            # shared inputs, all four right in the first pair, as exams' socks tables are, and
             # all three wrong tables smaller than the correct one
             [MULTIPLY],
-            [True, MULTIPLY, 8, 1],
+            [True, 1, False, False, False, False, False, MULTIPLY, 8],
             [3],
-            [[4, 7, 9, 10], [0]],
+            [[0], [4, 7, 9, 10]],
             Question(
                 InputOutputTableQuestionData(SOCKS, None, MULTIPLY, 8, TIMES_8),
                 MultipleChoice(
@@ -482,9 +645,9 @@ def test_distinct_answers_leave_out_one_unused_number(
             # shared inputs, all four right in two pairs, the first and last: only times 5, 6
             # and 7 keep their outputs in order between 32 and 80, all smaller
             [MULTIPLY],
-            [True, MULTIPLY, 8, 2],
+            [True, 2, False, False, False, False, False, MULTIPLY, 8],
             [3],
-            [[4, 7, 9, 10], [3, 0]],
+            [[3, 0], [4, 7, 9, 10]],
             Question(
                 InputOutputTableQuestionData(SOCKS, None, MULTIPLY, 8, TIMES_8),
                 MultipleChoice(
@@ -510,10 +673,13 @@ def test_tables_to_choose(
 ) -> None:
     """
     A table to choose comes with three wrong tables. In the swapped look, they are the table
-    swapped, a wrong rule's table and that one swapped; a wrong table of the wrong size, or with
-    a number in the same pair as the correct table, is tried again. In the shared-inputs look,
-    all four are right in the pair drawn and have the same inputs, and the wrong tables follow
-    wrong rules in the other pairs, the number asked for smaller than the correct table.
+    swapped, a second table and that one swapped: the second follows a wrong rule, or is the
+    correct table with slips in the cells drawn. A second table of the wrong size, with a number
+    in the same pair as the correct table, or with slips out of order, is tried again. In the
+    shared-inputs look, all four are right in the pairs drawn and have the same inputs, and the
+    wrong tables are of the kinds drawn: wrong rules' tables in the other pairs, with or without
+    slips, the correct table with slips, or a copy of a wrong rule's table with slips. The
+    number asked for are smaller than the correct table.
     """
     use_test_banks(monkeypatch)
     choice_returns(monkeypatch, chosen)
@@ -522,7 +688,9 @@ def test_tables_to_choose(
     reverse_shuffle(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
-    questions = generate_input_output_table_questions(1, operations, choice_types=[TABLE])
+    questions = generate_input_output_table_questions(
+        1, operations, question_types=[TABLE], multiple_choice=True
+    )
 
     assert questions == [expected]
 
@@ -534,7 +702,7 @@ def test_tables_to_choose(
             # swapped look, one try allowed: times 5 adds up to less than the correct table, not
             # more
             [
-                *(False, True, MULTIPLY, 8, WRONG_NUMBERS_FOR_8, (MULTIPLY, 5)),
+                *(False, True, False, MULTIPLY, 8, WRONG_NUMBERS_FOR_8, (MULTIPLY, 5)),
                 *(MULTIPLY, 8, WRONG_OPERATIONS_BY_8, (ADD, 8)),
             ],
             [],
@@ -553,12 +721,12 @@ def test_tables_to_choose(
             ),
         ),
         (
-            # shared inputs, all three larger: right in the second pair, times 8 has only times 9
-            # and 10 above it, so new numbers are drawn, times 3 right in the first pair, whose
-            # times 4, 5 and 6 are larger
-            [True, MULTIPLY, 8, 1, MULTIPLY, 3, 1],
+            # shared inputs, all three larger: right in the first pair, times 8 has only times 9
+            # and 10 above it, so new numbers are drawn, times 3, still right in the first pair,
+            # whose times 4, 5 and 6 are larger
+            [True, 1, False, False, False, False, False, MULTIPLY, 8, MULTIPLY, 3],
             [0],
-            [[4, 7, 9, 10], [1], [1, 2, 4, 7], [0]],
+            [[0], [4, 7, 9, 10], [1, 2, 4, 7]],
             Question(
                 InputOutputTableQuestionData(
                     ORANGES, None, MULTIPLY, 3, ((1, 3), (2, 6), (4, 12), (7, 21))
@@ -596,13 +764,15 @@ def test_new_numbers_for_a_table_to_choose_keep_its_look_and_size(
     reverse_shuffle(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
-    questions = generate_input_output_table_questions(1, [MULTIPLY], choice_types=[TABLE])
+    questions = generate_input_output_table_questions(
+        1, [MULTIPLY], question_types=[TABLE], multiple_choice=True
+    )
 
     assert questions == [expected]
 
 
 @pytest.mark.parametrize(
-    ("operations", "choice_types", "count", "chosen", "ranged", "sampled", "expected"),
+    ("operations", "question_types", "count", "chosen", "ranged", "sampled", "expected"),
     [
         (
             # a sentence, one operation with four numbers: one wrong number below 8, two above
@@ -732,7 +902,7 @@ def test_new_numbers_for_a_table_to_choose_keep_its_look_and_size(
 )
 def test_questions_asking_for_the_rule(
     operations: list[Operation],
-    choice_types: list[ChoiceType],
+    question_types: list[QuestionType],
     count: int,
     chosen: list[Any],
     ranged: list[int],
@@ -752,32 +922,61 @@ def test_questions_asking_for_the_rule(
     reverse_shuffle(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
-    questions = generate_input_output_table_questions(count, operations, choice_types=choice_types)
+    questions = generate_input_output_table_questions(
+        count, operations, question_types=question_types, multiple_choice=True
+    )
 
     assert questions == expected
 
 
 @pytest.mark.parametrize(
-    ("operations", "choice_types", "chosen", "sampled", "population"),
+    ("operations", "question_types", "multiple_choice", "chosen", "sampled", "population"),
     [
-        # a table about multiplication whose rule is chosen leaves out 1, whose pair would show
-        # the rule's number
+        # a table about multiplication whose rule is asked for leaves out 1, whose pair would
+        # show the rule's number
         (
             [MULTIPLY],
             [STATEMENT],
+            True,
             [PLAIN, "reverse", MULTIPLY, 8],
             [[4, 7, 9, 10], [9]],
             range(2, 11),
         ),
-        ([DIVIDE], [STATEMENT], [PLAIN, "reverse", DIVIDE, 8], [[4, 7, 9, 10], [9]], range(2, 11)),
-        ([MULTIPLY], [SENTENCE], ["reverse", MULTIPLY, 8], [[4, 7, 9, 10], [9]], range(2, 11)),
+        (
+            [DIVIDE],
+            [STATEMENT],
+            True,
+            [PLAIN, "reverse", DIVIDE, 8],
+            [[4, 7, 9, 10], [9]],
+            range(2, 11),
+        ),
+        (
+            [MULTIPLY],
+            [SENTENCE],
+            True,
+            ["reverse", MULTIPLY, 8],
+            [[4, 7, 9, 10], [9]],
+            range(2, 11),
+        ),
+        # written in, as much as chosen
+        ([MULTIPLY], [SENTENCE], False, [MULTIPLY, 8], [[4, 7, 9, 10]], range(2, 11)),
+        ([DIVIDE], [STATEMENT], False, [FACT, DIVIDE, 8], [[4, 7, 9, 10]], range(2, 11)),
         # a statement about addition keeps 1
-        ([ADD], [STATEMENT], [PLAIN, "reverse", ADD, 6], [[12, 19, 27, 33], [9]], range(1, 95)),
+        (
+            [ADD],
+            [STATEMENT],
+            True,
+            [PLAIN, "reverse", ADD, 6],
+            [[12, 19, 27, 33], [9]],
+            range(1, 95),
+        ),
+        ([ADD], [STATEMENT], False, [WRITTEN, ADD, 6], [[12, 19, 27, 33]], range(1, 95)),
     ],
 )
 def test_the_smaller_quantities_a_question_asking_for_the_rule_draws_from(
     operations: list[Operation],
-    choice_types: list[ChoiceType],
+    question_types: list[QuestionType],
+    multiple_choice: bool,
     chosen: list[Any],
     sampled: list[list[int]],
     population: range,
@@ -791,31 +990,220 @@ def test_the_smaller_quantities_a_question_asking_for_the_rule_draws_from(
     reverse_shuffle(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
-    generate_input_output_table_questions(1, operations, choice_types=choice_types)
+    generate_input_output_table_questions(
+        1, operations, question_types=question_types, multiple_choice=multiple_choice
+    )
 
     assert populations[0] == population
 
 
 @pytest.mark.parametrize(
-    ("count", "operations", "blanks", "choice_types", "distinct_answers", "message"),
+    ("operations", "question_types", "count", "chosen", "ranged", "sampled", "expected"),
     [
-        (1, [], OUTPUTS, [], False, "At least one operation is needed."),
+        (
+            # a sentence, its operation and number written in
+            [MULTIPLY],
+            [SENTENCE],
+            1,
+            [MULTIPLY, 8],
+            [],
+            [[4, 7, 9, 10]],
+            [InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), SENTENCE_FORM)],
+        ),
+        (
+            # a statement: the fact, its number left out
+            [DIVIDE],
+            [STATEMENT],
+            1,
+            [FACT, DIVIDE, 8],
+            [],
+            [[4, 7, 9, 10]],
+            [InputOutputRuleQuestionData(SOCKS, None, TIMES_8_SWAPPED, (DIVIDE, 8), FACT)],
+        ),
+        (
+            # a statement: the fact and its reason, with blanks
+            [ADD],
+            [STATEMENT],
+            1,
+            [EXPLAINED, ADD, 6],
+            [],
+            [[12, 19, 27, 33]],
+            [
+                InputOutputRuleQuestionData(
+                    SALE, None, ((12, 18), (19, 25), (27, 33), (33, 39)), (ADD, 6), EXPLAINED
+                )
+            ],
+        ),
+        (
+            # a statement written by the student
+            [MULTIPLY],
+            [STATEMENT],
+            1,
+            [WRITTEN, MULTIPLY, 4],
+            [],
+            [[2, 3, 5, 6]],
+            [
+                InputOutputRuleQuestionData(
+                    SOCKS, None, ((2, 8), (3, 12), (5, 20), (6, 24)), (MULTIPLY, 4), WRITTEN
+                )
+            ],
+        ),
+        (
+            # the three types shared evenly, then shuffled: here reversed, the table to complete
+            # last, its outputs left out but the first
+            [MULTIPLY],
+            [TABLE, SENTENCE, STATEMENT],
+            3,
+            [WRITTEN, MULTIPLY, 8, MULTIPLY, 4, MULTIPLY, "Ana", 5],
+            [0],
+            [[4, 7, 9, 10], [2, 3, 5, 6], [2, 3, 5, 6]],
+            [
+                InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), WRITTEN),
+                InputOutputRuleQuestionData(
+                    ORANGES, None, ((2, 8), (3, 12), (5, 20), (6, 24)), (MULTIPLY, 4), SENTENCE_FORM
+                ),
+                InputOutputTableQuestionData(
+                    READING, "Ana", MULTIPLY, 5, ((2, 10), (3, 15), (5, 25), (6, 30)), (), (1, 2, 3)
+                ),
+            ],
+        ),
+    ],
+)
+def test_questions_with_written_answers(
+    operations: list[Operation],
+    question_types: list[QuestionType],
+    count: int,
+    chosen: list[Any],
+    ranged: list[int],
+    sampled: list[list[int]],
+    expected: list[InputOutputRuleQuestionData | InputOutputTableQuestionData],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Without multiple choice, every type is answered in writing: a sentence's blank takes the
+    rule's operation and number, and a statement is the fact with a blank, the fact and its
+    reason with blanks, or written whole, as drawn.
+    """
+    use_test_banks(monkeypatch)
+    choice_returns(monkeypatch, chosen)
+    randrange_returns(monkeypatch, ranged)
+    sample_returns(monkeypatch, sampled)
+    reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
+
+    questions = generate_input_output_table_questions(
+        count, operations, blanks=OUTPUTS, question_types=question_types
+    )
+
+    assert questions == [Question(data, FreeResponse()) for data in expected]
+
+
+def test_distinct_answers_make_statements_first_from_unused_rule_numbers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    With distinct answers, the statements, each the fact with its number left out, are made
+    before the tables, and keep their shuffled places: here reversed, statement first. The
+    second statement's 8 is used, so new numbers are drawn, with the next context; each table
+    then leaves out a number neither statement asks for.
+    """
+    use_test_banks(monkeypatch)
+    choice_returns(
+        monkeypatch,
+        [
+            *(MULTIPLY, 8),
+            *(MULTIPLY, 8, MULTIPLY, "Ana", 4),
+            *(MULTIPLY, 2, (3, 1)),
+            *(MULTIPLY, 3, (0, 1)),
+        ],
+    )
+    sample_returns(monkeypatch, [[4, 7, 9, 10], [2, 3, 5, 6], [1, 2, 4, 7], [1, 3, 4, 9]])
+    reverse_shuffle(monkeypatch)
+    random_always_returns(monkeypatch, 0.99)
+
+    questions = generate_input_output_table_questions(
+        4,
+        [MULTIPLY],
+        blanks=OUTPUTS,
+        question_types=[TABLE, STATEMENT],
+        distinct_answers=True,
+    )
+
+    assert questions == [
+        Question(
+            InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), FACT), FreeResponse()
+        ),
+        Question(
+            InputOutputTableQuestionData(
+                SOCKS, None, MULTIPLY, 2, ((1, 2), (2, 4), (4, 8), (7, 14)), (), (3,)
+            ),
+            FreeResponse(),
+        ),
+        Question(
+            InputOutputRuleQuestionData(
+                READING, "Ana", ((2, 8), (3, 12), (5, 20), (6, 24)), (MULTIPLY, 4), FACT
+            ),
+            FreeResponse(),
+        ),
+        Question(
+            InputOutputTableQuestionData(
+                ORANGES, None, MULTIPLY, 3, ((1, 3), (3, 9), (4, 12), (9, 27)), (), (0,)
+            ),
+            FreeResponse(),
+        ),
+    ]
+
+
+@pytest.mark.parametrize(
+    (
+        "count",
+        "operations",
+        "blanks",
+        "question_types",
+        "multiple_choice",
+        "distinct_answers",
+        "message",
+    ),
+    [
+        (1, [], OUTPUTS, [TABLE], False, False, "At least one operation is needed."),
+        (1, [MULTIPLY], OUTPUTS, [], False, False, "At least one question type is needed."),
         (
             1,
             [MULTIPLY],
             OUTPUTS,
             [TABLE],
             True,
-            "Multiple-choice questions leave out no numbers to keep distinct.",
+            True,
+            "Multiple-choice answers are letters, not numbers to keep distinct.",
+        ),
+        (
+            1,
+            [MULTIPLY],
+            OUTPUTS,
+            [TABLE, SENTENCE],
+            False,
+            True,
+            "A sentence's answer is an operation and a number, not one number.",
         ),
         (
             # division's outputs are 1 to 10
             11,
             [DIVIDE],
             OUTPUTS,
-            [],
+            [TABLE],
+            False,
             True,
-            "Cannot make 11 tables with different missing numbers: only 10 possible.",
+            "Cannot make 11 questions with different answers: only 10 possible.",
+        ),
+        (
+            # dividing takes the numbers 2 to 10
+            10,
+            [DIVIDE],
+            OUTPUTS,
+            [STATEMENT],
+            False,
+            True,
+            "Cannot make 10 questions with different answers: only 9 possible.",
         ),
     ],
 )
@@ -823,7 +1211,8 @@ def test_generate_input_output_table_questions_errors(
     count: int,
     operations: list[Operation],
     blanks: Blanks,
-    choice_types: list[ChoiceType],
+    question_types: list[QuestionType],
+    multiple_choice: bool,
     distinct_answers: bool,
     message: str,
 ) -> None:
@@ -832,41 +1221,63 @@ def test_generate_input_output_table_questions_errors(
             count,
             operations,
             blanks=blanks,
-            choice_types=choice_types,
+            question_types=question_types,
+            multiple_choice=multiple_choice,
             distinct_answers=distinct_answers,
         )
     assert str(error.value) == message
 
 
 @pytest.mark.parametrize(
-    ("operations", "blanks", "possible"),
+    ("operations", "blanks", "question_types", "possible"),
     [
         # division's outputs: the smaller quantities, 1 to 10
-        ([DIVIDE], OUTPUTS, 10),
+        ([DIVIDE], OUTPUTS, [TABLE], 10),
         # its inputs: the 41 products of 1 to 10 and 2 to 10
-        ([DIVIDE], INPUTS, 41),
+        ([DIVIDE], INPUTS, [TABLE], 41),
         # both: the products, and 1
-        ([DIVIDE], INPUTS_AND_OUTPUTS, 42),
-        ([MULTIPLY], OUTPUTS, 41),
-        ([MULTIPLY], INPUTS, 10),
-        ([MULTIPLY], INPUTS_AND_OUTPUTS, 42),
+        ([DIVIDE], INPUTS_AND_OUTPUTS, [TABLE], 42),
+        ([MULTIPLY], OUTPUTS, [TABLE], 41),
+        ([MULTIPLY], INPUTS, [TABLE], 10),
+        ([MULTIPLY], INPUTS_AND_OUTPUTS, [TABLE], 42),
         # addition's outputs: 1 + 1 up to 100
-        ([ADD], OUTPUTS, 99),
+        ([ADD], OUTPUTS, [TABLE], 99),
         # subtraction's outputs: 1 up to 100 - 1
-        ([SUBTRACT], OUTPUTS, 99),
-        ([ADD, SUBTRACT], OUTPUTS, 100),
-        ([ADD, SUBTRACT, MULTIPLY, DIVIDE], INPUTS_AND_OUTPUTS, 100),
+        ([SUBTRACT], OUTPUTS, [TABLE], 99),
+        ([ADD, SUBTRACT], OUTPUTS, [TABLE], 100),
+        ([ADD, SUBTRACT, MULTIPLY, DIVIDE], INPUTS_AND_OUTPUTS, [TABLE], 100),
+        # statements alone: the rule's numbers, 2 to 10 for multiplying and dividing
+        ([MULTIPLY], OUTPUTS, [STATEMENT], 9),
+        ([MULTIPLY, DIVIDE], INPUTS, [STATEMENT], 9),
+        # 1 to 20 for adding and subtracting, which take in 2 to 10
+        ([ADD, MULTIPLY], OUTPUTS, [STATEMENT], 20),
+        # both types: division's 10 outputs, five of them statements, within the 9 rule numbers
+        ([DIVIDE], OUTPUTS, [TABLE, STATEMENT], 10),
+        # 42 numbers, but 9 rule numbers: statements first and every second, 9 of 18 questions
+        ([MULTIPLY], INPUTS_AND_OUTPUTS, [STATEMENT, TABLE], 18),
+        # statements second: 9 of 19 questions
+        ([MULTIPLY], INPUTS_AND_OUTPUTS, [TABLE, STATEMENT], 19),
     ],
 )
-def test_count_possible_answers(operations: list[Operation], blanks: Blanks, possible: int) -> None:
-    """The count is the number of different numbers a table's one blank can hold."""
-    assert count_possible_answers(operations, blanks) == possible
+def test_count_possible_answers(
+    operations: list[Operation],
+    blanks: Blanks,
+    question_types: list[QuestionType],
+    possible: int,
+) -> None:
+    """
+    The count is the most questions whose answers can all differ: for tables alone, the number
+    of different numbers a table's one blank can hold; for statements alone, of rule numbers;
+    with both, as many of those numbers as leave the statements, in turn among the types, no
+    more than the rule numbers.
+    """
+    assert count_possible_answers(operations, blanks, question_types) == possible
 
 
 @pytest.mark.parametrize("right_share", [0.0, 1.0])
-@pytest.mark.parametrize("choice_type", list(ChoiceType))
+@pytest.mark.parametrize("question_type", list(QuestionType))
 def test_last_choices(
-    choice_type: ChoiceType, right_share: float, monkeypatch: pytest.MonkeyPatch
+    question_type: QuestionType, right_share: float, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """
     With a last choice on every question, each ends in "None of these" after three different
@@ -876,7 +1287,7 @@ def test_last_choices(
     monkeypatch.setattr("core.question.EVERY_RIGHT_SHARE", right_share)
 
     questions = generate_input_output_table_questions(
-        12, list(Operation), choice_types=[choice_type]
+        12, list(Operation), question_types=[question_type], multiple_choice=True
     )
 
     assert {

@@ -898,7 +898,7 @@ def test_count_possible_lines(
             [LineQuestionData(Line(0, 1, 7), TWO_POINTS, HORIZONTAL, ((-2, 7), (5, 7)))],
         ),
         (
-            # as A.2 2018 Q39: through (2, -2), perpendicular to y = 2/5x + 2
+            # as in an exam item: through (2, -2), perpendicular to y = 2/5x + 2
             [PERPENDICULAR],
             [SLOPE_INTERCEPT],
             [FRACTION, False, False, Fraction(-5, 2), Fraction(3), Fraction(2), SLOPE_INTERCEPT],
@@ -1130,7 +1130,7 @@ def broken_equation_rules(
     return [rule for rule, broken in rules.items() if broken]
 
 
-# The forms the choices for x = a or y = b are in: STAAR's commonest mistake confuses them
+# The forms the choices for x = a or y = b are in: exams' commonest mistake confuses them
 LEVEL_FORMS = {VERTICAL: (VERTICAL, HORIZONTAL), HORIZONTAL: (VERTICAL, HORIZONTAL)}
 # Every form but x = a and y = b
 SLOPED_EQUATION_FORMS = [SLOPE_INTERCEPT, STANDARD, POINT_SLOPE]

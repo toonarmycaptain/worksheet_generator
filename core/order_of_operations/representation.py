@@ -113,7 +113,7 @@ type Option = ValueOption | Expression | FirstChoice | Statement | ErrorChoice |
 
 def question(data: OrderOfOperationsQuestionData, choices: bool) -> str:
     """
-    Return the question, as STAAR words it where it asks it, worded for lettered choices with
+    Return the question, as exams word it where they ask it, worded for lettered choices with
     ``choices``, else for a written answer. The expression, steps or expressions to circle are
     drawn below it, not written in it.
     """
@@ -208,7 +208,7 @@ def circled(data: OrderOfOperationsQuestionData, choices: bool) -> list[Pieces]:
 
 def option_pieces(data: OrderOfOperationsQuestionData, option: Option) -> Pieces:
     """
-    Return a lettered choice as written: a value, an improper fraction as STAAR writes the wrong
+    Return a lettered choice as written: a value, an improper fraction as exams write the wrong
     one it comes from, an expression in the question's symbols, or a sentence.
     """
     match option:
@@ -239,7 +239,7 @@ def pair_text(pair: Pair) -> str:
 
 
 def first_choice_text(choice: FirstChoice) -> str:
-    """Return a first operation with its reason, as STAAR words it: "5 + 3, because ..."."""
+    """Return a first operation with its reason, as exams word it: "5 + 3, because ..."."""
     if choice.why is Why.BEFORE:
         assert choice.over is not None
         reason = f"{NOUNS[choice.pair.operation]} should be performed before {NOUNS[choice.over]}"
@@ -250,7 +250,7 @@ def first_choice_text(choice: FirstChoice) -> str:
 
 def statement_text(statement: Statement) -> str:
     """
-    Return a statement about the parentheses, as STAAR words them: "Subtract 6 from 72 before
+    Return a statement about the parentheses, as exams word them: "Subtract 6 from 72 before
     multiplying by 4", or "The parentheses indicate that 8 + 2 should be solved first."
     """
     if isinstance(statement, Timing):

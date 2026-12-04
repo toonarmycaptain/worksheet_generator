@@ -47,7 +47,7 @@ VALUE_144 = ValueQuestionData(parse("3(25 + 19) + 4(3)"), True, 144)
     ("url", "returned", "expected_call", "status", "expected_json", "pdf_data", "filename"),
     [
         (
-            # the defaults, with 1 problem: every type, STAAR's levels, every kind of number,
+            # the defaults, with 1 problem: every type, exams' levels, every kind of number,
             # brackets, missing signs, 50 and 12
             "/api/worksheets/order_of_operations.pdf?problems=1&sheet=1ab2c3",
             [Question(VALUE_972, FreeResponse())],

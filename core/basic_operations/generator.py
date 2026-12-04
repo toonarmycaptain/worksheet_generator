@@ -83,7 +83,7 @@ STRIP_CHOICE_LARGEST_GROUPS = 12
 # 2 + 2 and 2 groups of 2 draw the same strip, so a strip-choice sheet leaves them out
 STRIP_CHOICE_EXCLUDED_OPERANDS = frozenset({(2, 2)})
 # A multiplication-models sheet's smallest factor, and its default and most for the largest
-# factor. Its largest product is TEKS 3.4(K)'s "within 100" by default, and at most the largest
+# factor. Its largest product is grade 3's "within 100" by default, and at most the largest
 # factor squared, as no fact has a larger one.
 MULTIPLICATION_MODELS_SMALLEST_FACTOR = 2
 MULTIPLICATION_MODELS_LARGEST_FACTOR = 12

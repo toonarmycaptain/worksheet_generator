@@ -27,26 +27,33 @@ class Blanks(StrEnum):
     INPUTS_AND_OUTPUTS = "inputs_and_outputs"  # some of each
 
 
-class ChoiceType(StrEnum):
+class QuestionType(StrEnum):
     """
-    A kind of question asked on a multiple-choice sheet, as STAAR asks them. Values are stable
-    identifiers for the API and storage.
+    A kind of question, in any answer form. Values are stable identifiers for the API and storage.
     """
 
-    TABLE = "table"  # the rule given: choose the table that follows it
-    SENTENCE = "sentence"  # the table given: complete a sentence by circling its rule's parts
-    STATEMENT = "statement"  # the table given: choose the true statement of its rule
+    TABLE = "table"  # the rule given: choose or complete the table that follows it
+    SENTENCE = "sentence"  # the table given: complete a sentence with its rule
+    STATEMENT = "statement"  # the table given: choose or complete a true statement of its rule
+
+
+# The types a self-check tiles sheet asks: a sentence's answer is an operation and a number, not
+# one number for the bank, and statements on tiles wait on their own giveaway check
+TILE_TYPES = (QuestionType.TABLE,)
 
 
 class RuleForm(StrEnum):
     """
-    How a question asking for a table's rule shows the rules to choose from. Values are stable
-    identifiers for the API and storage.
+    How a question asking for a table's rule shows it: as rules to choose from, or as a blank
+    for the student to fill in. Values are stable identifiers for the API and storage.
     """
 
-    SENTENCE = "sentence"  # one sentence, its operations and numbers stacked to circle
-    STATEMENT = "statement"  # lettered statements of the rules
-    EXPLAINED = "explained"  # lettered facts, each with its rule as the reason: "..., because ..."
+    SENTENCE = "sentence"  # one sentence, with its rule's operation and number chosen or written
+    STATEMENT = "statement"  # lettered statements of the rules; multiple choice only
+    # Facts, each with its rule as the reason: "..., because ...". Lettered, or with blanks
+    EXPLAINED = "explained"
+    FACT = "fact"  # the context's fact, its number left blank; free response only
+    WRITTEN = "written"  # a true statement of the rule, written by the student; free response only
 
 
 @dataclass(frozen=True)
@@ -79,8 +86,7 @@ class InputOutputRuleQuestionData(QuestionData[Rule]):
     """
     A complete table of number pairs, ``pairs``, about a real situation, ``context``, that asks
     for the rule they follow: ``answer``, each output being its input ``operation`` ``number``.
-    ``form`` is how the rules to choose from are shown. ``name`` is as for
-    ``InputOutputTableQuestionData``.
+    ``form`` is how the rule is asked for. ``name`` is as for ``InputOutputTableQuestionData``.
     """
 
     context: TableContext
@@ -107,7 +113,9 @@ type InputOutputQuestionData = InputOutputTableQuestionData | InputOutputRuleQue
 type InputOutputTableQuestion = Question[
     InputOutputTableQuestionData, FreeResponse | MultipleChoice[NumberPairs | str]
 ]
-# A table's rule as presented: chosen from rules, shown as a sentence to circle or as statements
-type InputOutputRuleQuestion = Question[InputOutputRuleQuestionData, MultipleChoice[Rule | str]]
+# A table's rule as presented: written in blanks or as a statement, or chosen from rules
+type InputOutputRuleQuestion = Question[
+    InputOutputRuleQuestionData, FreeResponse | MultipleChoice[Rule | str]
+]
 # Any question on an input-output tables sheet
 type InputOutputQuestion = InputOutputTableQuestion | InputOutputRuleQuestion

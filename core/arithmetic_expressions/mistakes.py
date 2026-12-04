@@ -1,6 +1,6 @@
 """
 Working out an arithmetic expression with a common mistake, for wrong answers: the values a
-mistake comes to, and the next steps it writes. Each mistake is one that STAAR's most chosen wrong
+mistake comes to, and the next steps it writes. Each mistake is one that exams' most chosen wrong
 answers show.
 
 A scope is the whole expression or a group: what's worked together once the groups inside it are
@@ -42,7 +42,7 @@ type _Parts = tuple[list[tuple[Path, Expression]], list[tuple[Operation, bool]]]
 
 class Mistake(StrEnum):
     """
-    A mistake in working out an expression, as STAAR's wrong answers show it. Values are stable
+    A mistake in working out an expression, as exams' wrong answers show it. Values are stable
     identifiers for the API and storage.
     """
 
