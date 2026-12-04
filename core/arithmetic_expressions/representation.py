@@ -3,9 +3,9 @@ Writing an arithmetic expression, inline and as pieces for a PDF to draw, and re
 text.
 
 Signs have a space each side, 28 + 7 x (12 - 4), with the minus sign rather than a hyphen. A group
-is written with the symbols it stores, as STAAR writes them, ( ) inside [ ]; with ``brackets``
+is written with the symbols it stores, as exams write them, ( ) inside [ ]; with ``brackets``
 off, every group is written in parentheses: 8 + ((9 - 5) x (3 + 7)) - 2. Groups nest at most two
-deep, the TEKS's "up to two levels of grouping".
+deep, grade 5's "up to two levels of grouping".
 
 An expression is written only if the text reads back as the same tree by the order of operations:
 20 - 5 + 3 is ``(20 - 5) + 3``, and ``20 - (5 + 3)`` has to be grouped to be written. A
@@ -190,7 +190,7 @@ def _operation_pieces(
     # 60 ÷ 6[2 + 8] is 60 ÷ (6[2 + 8]), just as 60 over 6[2 + 8] is: the missing sign joins 6 to
     # the brackets. Read left to right, as (60 ÷ 6)[2 + 8], it's misread, and often enough that a
     # key built on the right reading gets marked wrong. So the form is written only on request,
-    # for questions none of whose answers depend on it, as STAAR's one use (2025, the step where
+    # for questions none of whose answers depend on it, as exams' one use (the step where
     # an error first appears, inside the brackets) is.
     if (
         precedence == _PRECEDENCE[Operation.MULTIPLY]
@@ -237,7 +237,7 @@ def _precedence(calculation: Calculation) -> int:
 
 
 def _check_nesting(pieces: Pieces, brackets: bool) -> None:
-    """Raise ``ValueError`` if groups nest more than two deep, or as STAAR doesn't nest them."""
+    """Raise ``ValueError`` if groups nest more than two deep, or as exams don't nest them."""
     open_symbols: list[str] = []
     for character in "".join(piece for piece in pieces if isinstance(piece, str)):
         if character in "([":

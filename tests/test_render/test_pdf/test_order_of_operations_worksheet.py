@@ -2,7 +2,7 @@
 Tests for the order of operations worksheet PDFs, rendered from hand-built questions.
 
 The question generator is not used: each question is built by hand with its response, most of
-them from STAAR's released items.
+them from exams' released items.
 
 Each case's output is stored as text decoded from the PDF, in one file with a section per case:
 ``goldens/order_of_operations_worksheet_pdf_expecteds.txt``. The text includes every question,
@@ -48,7 +48,7 @@ from tests.data import REAL_CASE_SLOTS
 from tests.helpers import GOLDENS, pdf_text, read_sections, render_order_of_operations
 
 ADD, SUBTRACT, MULTIPLY, DIVIDE = Operation
-STAAR_24 = tuple(
+EXPRESSIONS_24 = tuple(
     parse(text) for text in ("(36 - 3) * 4", "2 * (8 + 4)", "96 ÷ (12 - 8)", "(40 + 8) ÷ 2")
 )
 SHOWN_28 = tuple(
@@ -62,7 +62,7 @@ NEXT_STEP = NextStepQuestionData(
 TWO_STEPS = NextStepQuestionData(
     parse("28 + 7 * (12 - 4)"), True, (parse("28 + 7 * 8"), parse("28 + 56")), SHOWN_28
 )
-DOES_NOT = HasValueQuestionData(STAAR_24, 24, False, True, STAAR_24[0])
+DOES_NOT = HasValueQuestionData(EXPRESSIONS_24, 24, False, True, EXPRESSIONS_24[0])
 FIRST = FirstOperationQuestionData(
     parse("40 ÷ (5 + 3) * 8 + 1"), True, FirstChoice(Pair(5, ADD, 3), Why.IN_PARENTHESES)
 )
@@ -115,7 +115,7 @@ CHOICES: list[OrderOfOperationsQuestion] = [
         ),
     ),
     Question(TWO_STEPS, MultipleChoice(SHOWN_28, frozenset({1, 3}))),
-    Question(DOES_NOT, MultipleChoice(STAAR_24, frozenset({0}))),
+    Question(DOES_NOT, MultipleChoice(EXPRESSIONS_24, frozenset({0}))),
     Question(
         FIRST,
         MultipleChoice(
@@ -171,8 +171,8 @@ CHOICES: list[OrderOfOperationsQuestion] = [
 LAST_CHOICES: list[OrderOfOperationsQuestion] = [
     Question(VALUE, MultipleChoice((1134, 198, 1206, "None of these"), frozenset({3}))),
     Question(
-        HasValueQuestionData(STAAR_24[1:], 24, False, True, STAAR_24[0]),
-        MultipleChoice((*STAAR_24[1:], ALL_HAVE), frozenset({3})),
+        HasValueQuestionData(EXPRESSIONS_24[1:], 24, False, True, EXPRESSIONS_24[0]),
+        MultipleChoice((*EXPRESSIONS_24[1:], ALL_HAVE), frozenset({3})),
     ),
     Question(
         FIND_ERROR,
@@ -201,8 +201,8 @@ TILES: list[OrderOfOperationsQuestion] = [
         StepBlankQuestionData(parse("28 + 7 * (12 - 4)"), True, parse("28 + 7 * 8"), (1, 1), 8),
         FreeResponse(),
     ),
-    Question(ValueCountQuestionData(STAAR_24, 24, True, 3), FreeResponse()),
-    Question(ValueCountQuestionData(STAAR_24, 132, True, 1), FreeResponse()),
+    Question(ValueCountQuestionData(EXPRESSIONS_24, 24, True, 3), FreeResponse()),
+    Question(ValueCountQuestionData(EXPRESSIONS_24, 132, True, 1), FreeResponse()),
     Question(
         FirstResultQuestionData(parse("10 ÷ 5 + 4(72 - 6)"), True, Pair(72, SUBTRACT, 6), 66),
         FreeResponse(),

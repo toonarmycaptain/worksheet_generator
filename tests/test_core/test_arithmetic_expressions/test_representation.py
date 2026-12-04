@@ -1,7 +1,7 @@
 """
 Tests for writing an arithmetic expression, inline and as pieces, and reading one from text.
 
-Most expressions are STAAR's, from 5.4(B), (E) and (F).
+Most expressions are exams'.
 """
 
 from decimal import Decimal
@@ -62,7 +62,7 @@ def test_value_pieces_errors() -> None:
 @pytest.mark.parametrize(
     ("text", "money"),
     [
-        # 5.4(E) and (F), with the wrong options' expressions
+        # order of operations items, with the wrong options' expressions
         (f"28 + 7 {TIMES} (12 {MINUS} 4)", False),
         (f"35 {TIMES} 12 {MINUS} 4", False),
         (f"28 + 84 {MINUS} 4", False),
@@ -100,7 +100,7 @@ def test_value_pieces_errors() -> None:
         (f"40 ÷ (5 + 3) {TIMES} 8 + 1", False),
         (f"10 ÷ 5 + 4(72 {MINUS} 6)", False),
         (f"3 {TIMES} (8 + 2) ÷ 2", False),
-        # 5.4(B)'s expressions, a letter for the unknown
+        # expressions for word problems, a letter for the unknown
         (f"3(p {MINUS} 10)", False),
         (f"3 {TIMES} p {MINUS} 10", False),
         (f"32 {TIMES} b + 30", False),
@@ -122,7 +122,7 @@ def test_value_pieces_errors() -> None:
     ],
 )
 def test_written_as_read(text: str, money: bool) -> None:
-    """Each expression is written as it was read: STAAR's symbols, signs left out and numbers."""
+    """Each expression is written as it was read: exams' symbols, signs left out and numbers."""
     assert expression_text(parse(text), money) == text
 
 
@@ -240,7 +240,7 @@ def test_expression_pieces(text: str, pieces: Pieces) -> None:
             False,
             f"((2 + 3) {TIMES} 4) {MINUS} 1",
         ),
-        # x or ÷ just before a multiplication without its sign, as STAAR's 2025 Q12
+        # x or ÷ just before a multiplication without its sign, as an exam item
         ("60 ÷ 6[2 + 8]", True, True, "60 ÷ 6[2 + 8]"),
         (
             f"60 ÷ 6[(1 {TIMES} 2) + (4 {TIMES} 2)]",
@@ -298,7 +298,7 @@ def test_writer_options(text: str, brackets: bool, sign_before_implied: bool, wr
             True,
             "Only a multiplication can leave out its sign.",
         ),
-        # STAAR's nesting: ( ) inside [ ], two deep at most
+        # exams' nesting: ( ) inside [ ], two deep at most
         (
             parse(f"((2 + 3) {TIMES} 4) {MINUS} 1"),
             True,

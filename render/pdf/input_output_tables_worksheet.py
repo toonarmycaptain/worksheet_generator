@@ -1,10 +1,17 @@
 """
 PDF worksheets of input-output tables, with an optional answer key page.
 
-A sheet of tables to complete has the sheet's instruction under its header, then its problems
-two to a row, each its number and rule above its titled table, which has empty cells for the
-numbers left out. A sheet for the self-check tiles case leaves one number out of each table, and
-ends with a page for the answer bank and pattern.
+A sheet the student writes on has its problems in their order. Tables to complete go two to a
+row, each its number and rule above its titled table, which has empty cells for the numbers left
+out; the sheet's instruction for them goes under its header. A problem asking for a table's rule
+goes full width: its instruction, the table, then what the student completes:
+- a sentence, with a blank for the operation and number;
+- the context's fact, with a blank for the rule's number;
+- the fact and the rule as its reason, with a blank for each;
+- or lines to write a statement of the rule on.
+A table alone before a rule's problem, or at the end, takes a row of its own. A sheet for the
+self-check tiles case has tables to complete only, each leaving out one number, and ends with a
+page for the answer bank and pattern.
 
 A multiple-choice sheet has its problems one under another, each saying what to do:
 - choose the table that matches a rule: the rule and question, then the lettered tables in rows
@@ -14,12 +21,12 @@ A multiple-choice sheet has its problems one under another, each saying what to 
 - choose the true statement about a table: the question, the table, then the lettered
   statements.
 
-Tables in two columns and tables in two rows take turns, by row of problems or by problem, so a
-sheet has both.
+Tables in two columns and tables in two rows take turns, by row of tables to complete or by
+problem, so a sheet has both.
 """
 
 from collections.abc import Collection, Sequence
-from typing import BinaryIO, TypeIs
+from typing import Any, BinaryIO, TypeIs
 
 from reportlab.lib.utils import simpleSplit
 from reportlab.pdfgen.canvas import Canvas
@@ -27,6 +34,7 @@ from reportlab.pdfgen.canvas import Canvas
 from core.input_output_tables.data import (
     InputOutputQuestion,
     InputOutputQuestionData,
+    InputOutputRuleQuestion,
     InputOutputRuleQuestionData,
     InputOutputTableQuestion,
     InputOutputTableQuestionData,
@@ -38,7 +46,10 @@ from core.input_output_tables.representation import (
     INSTRUCTION,
     STATEMENT_QUESTION,
     TILES_INSTRUCTION,
+    WRITTEN_RULE_INSTRUCTIONS,
     completed_sentence,
+    explained_with_blanks,
+    fact_with_blank,
     headings,
     input_output_tile_question,
     rule,
@@ -50,6 +61,7 @@ from core.input_output_tables.representation import (
     statement,
     table_question,
     table_title,
+    written_rule_solution,
 )
 from core.question import FreeResponse, MultipleChoice
 from render.pdf.page import (
@@ -89,6 +101,10 @@ CHOICE_ROW_GAP = 16  # between the rows of lettered tables
 ANSWER_GAP = 26  # from the bottom of a table down to the first line of the sentence or statements
 STATEMENT_GAP = 6  # between two lettered statements
 SENTENCE_CHOICES_GAP = 6  # between a sentence to complete and its row of lettered choices
+BLANK_LINE_HEIGHT = 26  # between the lines of a sentence or statement with blanks to write in
+ROW_INSTRUCTION_GAP = 6  # below a row of tables' own instruction, on a sheet mixed with rules
+WRITING_LINES = 2  # lines to write a statement of a rule on
+WRITING_LINE_GAP = 28  # between two of those lines
 
 TITLE_SIZE = 10
 TITLE_DROP = 10  # from the top of a table's title down to its baseline
@@ -115,34 +131,49 @@ def render_input_output_tables_worksheet(
     """
     Render input-output table problems, and the answer key if requested, to ``path``.
 
-    The questions are all tables to complete, or all multiple choice: tables to choose, and
-    sentences and statements of a table's rule. A row of problems, or a multiple-choice problem,
-    that would run past the bottom margin starts on the next page. The answer key gives each
-    table's rule as an equation, and for a table to complete, the numbers left out under each
-    heading; for a sentence, the completed sentence; for a lettered choice, the correct letter and
-    the rule. ``path`` is a filename or a binary file-like object.
+    The questions are all written, or all multiple choice. Written, they are tables to complete
+    and rules to write, in any mix, each rule's form other than ``RuleForm.STATEMENT``; multiple
+    choice, they are tables to choose, and sentences and statements of a table's rule. A row of
+    tables, or a problem, that would run past the bottom margin starts on the next page. The
+    answer key gives each table's rule as an equation, and for a table to complete, the numbers
+    left out under each heading; for a written rule, ``written_rule_solution``; for a lettered
+    choice, the correct letter and, for a sentence, the completed sentence, else the rule as an
+    equation. ``path`` is a filename or a binary file-like object.
 
     With ``slot_of``, the sheet is for the self-check tiles case: the answer bank and pattern
-    follow on a page of their own. Each table must leave out one number, and the numbers must be
-    distinct. ``slot_of[i]`` is the slot of question i + 1's answer, as in
-    ``core.self_check_tiles``, so there are at most 12 questions. The answer key adds each
-    answer's slot letter.
+    follow on a page of their own. Each question must be a table to complete leaving out one
+    number, and the numbers must be distinct. ``slot_of[i]`` is the slot of question i + 1's
+    answer, as in ``core.self_check_tiles``, so there are at most 12 questions. The answer key
+    adds each answer's slot letter.
 
-    Raises ``ValueError`` if tables to complete and multiple-choice questions are mixed.
+    Raises ``ValueError`` if written and multiple-choice questions are mixed, or if ``slot_of``
+    is given with other than tables to complete.
     """
     pdf = new_pdf(path, header.title)
     tables = [question for question in questions if _completes_table(question)]
-    if len(tables) == len(questions):
-        instruction = INSTRUCTION if slot_of is None else TILES_INSTRUCTION
-        y = draw_instruction(pdf, instruction, start_page(pdf, header))
-        for row, first in enumerate(range(0, len(tables), 2)):
-            y = _draw_row(pdf, header, first + 1, tables[first : first + 2], row % 2 == 1, y)
-    elif tables:
-        raise ValueError("Tables to complete can't share a sheet with multiple-choice questions.")
-    else:
-        y = start_page(pdf, header)
+    if slot_of is not None and len(tables) < len(questions):
+        raise ValueError("A self-check tiles sheet takes tables to complete only.")
+    y = start_page(pdf, header)
+    if any(isinstance(question.response, MultipleChoice) for question in questions):
         for index, question in enumerate(questions):
-            y = _draw_choice_problem(pdf, header, index + 1, question, index % 2 == 1, y)
+            response = question.response
+            if not isinstance(response, MultipleChoice):
+                raise ValueError("Written and multiple-choice questions can't share a sheet.")
+            horizontal = index % 2 == 1
+            y = _draw_choice_problem(
+                pdf, header, index + 1, question.data, response.options, horizontal, y
+            )
+    else:
+        instruction = INSTRUCTION if slot_of is None else TILES_INSTRUCTION
+        # alone, the tables share the sheet's instruction; among rules, each row has its own
+        row_instruction = instruction if 0 < len(tables) < len(questions) else None
+        if len(tables) == len(questions):
+            y = draw_instruction(pdf, instruction, y)
+        for turn, (number, row) in enumerate(_written_rows(questions)):
+            if isinstance(row, list):
+                y = _draw_row(pdf, header, number, row, turn % 2 == 1, y, row_instruction)
+            else:
+                y = _draw_written_rule(pdf, header, number, row.data, turn % 2 == 1, y)
 
     if slot_of is None:
         solutions = [_solution(question) for question in questions]
@@ -167,17 +198,42 @@ def _completes_table(question: InputOutputQuestion) -> TypeIs[InputOutputTableQu
     return _asks_for_table(question) and isinstance(question.response, FreeResponse)
 
 
+def _written_rows(
+    questions: Sequence[InputOutputQuestion],
+) -> list[tuple[int, list[InputOutputTableQuestion] | InputOutputRuleQuestion]]:
+    """
+    Return the rows of a written sheet, in order, each with its first problem's number: up to two
+    tables to complete together, or one rule to write. A table goes beside the one before it
+    when that table is alone in the row before.
+    """
+    rows: list[tuple[int, list[InputOutputTableQuestion] | InputOutputRuleQuestion]] = []
+    for number, question in enumerate(questions, start=1):
+        if not _asks_for_table(question):
+            rows.append((number, question))
+            continue
+        last = rows[-1][1] if rows else None
+        if isinstance(last, list) and len(last) == 1:
+            last.append(question)
+        else:
+            rows.append((number, [question]))
+    return rows
+
+
 def _solution(question: InputOutputQuestion) -> str:
     """
     Return the answer key's entry, after the correct letter for a lettered choice: a sentence's
-    is the sentence completed, a statement's the rule as an equation.
+    is the sentence completed, a statement's the rule as an equation. A written rule's is
+    ``written_rule_solution``.
     """
     if _asks_for_table(question):
         table_response = question.response
         if isinstance(table_response, MultipleChoice):
             return f"{correct_letters(table_response)}) {solution(question.data)}"
         return solution(question.data)
-    letters = correct_letters(question.response)
+    rule_response = question.response
+    if not isinstance(rule_response, MultipleChoice):
+        return written_rule_solution(question.data)
+    letters = correct_letters(rule_response)
     if question.data.form is RuleForm.SENTENCE:
         return f"{letters}) {completed_sentence(question.data)}"
     return f"{letters}) {rule_equation(question.data)}"
@@ -190,11 +246,17 @@ def _draw_row(
     questions: Sequence[InputOutputTableQuestion],
     horizontal: bool,
     y: float,
+    instruction: str | None = None,
 ) -> float:
     """
     Draw a row of up to two tables to complete, in two rows with ``horizontal``, else in two
-    columns, each under its number and rule from baseline ``y``. Returns the next row's baseline.
+    columns, each under its number and rule from baseline ``y``, or with ``instruction``, under
+    it. Returns the next row's baseline.
     """
+    instruction_lines = [] if instruction is None else wrap(instruction, RULE_SIZE, CONTENT_WIDTH)
+    above = len(instruction_lines) * RULE_LINE_HEIGHT
+    if instruction_lines:
+        above += ROW_INSTRUCTION_GAP
     rules = [wrap(rule(question.data), RULE_SIZE, RULE_WIDTH) for question in questions]
     layouts = [
         _layout(
@@ -210,7 +272,14 @@ def _draw_row(
         (len(lines) - 1) * RULE_LINE_HEIGHT + RULE_GAP + _table_height(layout)
         for lines, layout in zip(rules, layouts, strict=True)
     ]
-    y = make_room(pdf, header, y, max(drops))
+    y = make_room(pdf, header, y, above + max(drops))
+    if instruction_lines:
+        pdf.setFillColor("black")
+        pdf.setFont(FONT, RULE_SIZE)
+        for line in instruction_lines:
+            pdf.drawString(MARGIN, y, line)
+            y -= RULE_LINE_HEIGHT
+        y -= ROW_INSTRUCTION_GAP
     for column, (question, lines, layout) in enumerate(zip(questions, rules, layouts, strict=True)):
         x = MARGIN + column * (PROBLEM_WIDTH + COLUMN_GAP)
         _draw_lines(pdf, first_number + column, x, lines, y)
@@ -224,24 +293,21 @@ def _draw_choice_problem(
     pdf: Canvas,
     header: Header,
     number: int,
-    question: InputOutputQuestion,
+    data: InputOutputQuestionData,
+    options: Sequence[Any],
     horizontal: bool,
     y: float,
 ) -> float:
     """
-    Draw a multiple-choice problem from baseline ``y``, as its kind is drawn, with its tables in
-    two rows each with ``horizontal``, else in two columns. Returns the next problem's baseline.
+    Draw a multiple-choice problem with its lettered ``options`` from baseline ``y``, as its
+    kind is drawn, with its tables in two rows each with ``horizontal``, else in two columns.
+    Returns the next problem's baseline.
     """
-    if _asks_for_table(question):
-        table_response = question.response
-        if not isinstance(table_response, MultipleChoice):
-            raise ValueError("A table to choose must be multiple choice.")
-        data = question.data
-        return _draw_table_choice(pdf, header, number, data, table_response.options, horizontal, y)
-    options = question.response.options
-    if question.data.form is RuleForm.SENTENCE:
-        return _draw_sentence(pdf, header, number, question.data, options, horizontal, y)
-    return _draw_statements(pdf, header, number, question.data, options, horizontal, y)
+    if isinstance(data, InputOutputTableQuestionData):
+        return _draw_table_choice(pdf, header, number, data, options, horizontal, y)
+    if data.form is RuleForm.SENTENCE:
+        return _draw_sentence(pdf, header, number, data, options, horizontal, y)
+    return _draw_statements(pdf, header, number, data, options, horizontal, y)
 
 
 def _draw_table_choice(
@@ -366,6 +432,55 @@ def _draw_sentence(
         pdf.setFont(FONT, RULE_SIZE)
         pdf.drawString(choice_x + LETTER_WIDTH, baseline, sentence_choice(option, options))
     return baseline - PROBLEM_GAP
+
+
+def _draw_written_rule(
+    pdf: Canvas,
+    header: Header,
+    number: int,
+    data: InputOutputRuleQuestionData,
+    horizontal: bool,
+    y: float,
+) -> float:
+    """
+    Draw a rule to write from baseline ``y``: its number and its form's instruction, the table,
+    then the sentence or statement with its blanks, or for ``RuleForm.WRITTEN``, lines to write a
+    statement on. Returns the next problem's baseline.
+
+    Raises ``ValueError`` for ``RuleForm.STATEMENT``, which only multiple choice uses.
+    """
+    if data.form is RuleForm.STATEMENT:
+        raise ValueError("Lettered statements are multiple choice only.")
+    lines = wrap(WRITTEN_RULE_INSTRUCTIONS[data.form], RULE_SIZE, TEXT_WIDTH)
+    layout = _layout(data, data.pairs, horizontal)
+    x = MARGIN + NUMBER_WIDTH
+    if data.form is RuleForm.WRITTEN:
+        answer_drop = (WRITING_LINES - 1) * WRITING_LINE_GAP
+        baseline = _draw_question_and_table(
+            pdf, header, number, lines, data, layout, horizontal, answer_drop, y
+        )
+        pdf.setLineWidth(0.75)
+        for _ in range(WRITING_LINES):
+            pdf.line(x, baseline, x + TEXT_WIDTH, baseline)
+            baseline -= WRITING_LINE_GAP
+        return baseline + WRITING_LINE_GAP - PROBLEM_GAP
+    match data.form:
+        case RuleForm.SENTENCE:
+            text = sentence_with_blank(data)
+        case RuleForm.FACT:
+            text = fact_with_blank(data)
+        case _:
+            text = explained_with_blanks(data)
+    text_lines = wrap(text, RULE_SIZE, TEXT_WIDTH)
+    answer_drop = (len(text_lines) - 1) * BLANK_LINE_HEIGHT
+    baseline = _draw_question_and_table(
+        pdf, header, number, lines, data, layout, horizontal, answer_drop, y
+    )
+    pdf.setFont(FONT, RULE_SIZE)
+    for line in text_lines:
+        pdf.drawString(x, baseline, line)
+        baseline -= BLANK_LINE_HEIGHT
+    return baseline + BLANK_LINE_HEIGHT - PROBLEM_GAP
 
 
 def _draw_question_and_table(

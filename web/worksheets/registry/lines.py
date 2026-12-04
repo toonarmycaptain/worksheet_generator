@@ -24,7 +24,7 @@ LINE_NUMBER_STYLE_LABELS: dict[str, JsonValue] = {
 }
 
 
-SMALLEST_LARGEST_COORDINATE = 5  # STAAR's smallest grids run to 4, for graphing a line
+SMALLEST_LARGEST_COORDINATE = 5  # exams' smallest grids run to 4, for graphing a line
 
 
 SHEET_LARGEST_COORDINATE = 12  # the line sheets' default, so grids run from -12 to 12

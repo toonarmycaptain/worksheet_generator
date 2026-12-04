@@ -51,7 +51,7 @@ class Calculation:
     ``Calculation(SUBTRACT, Number(7), Number(3))``.
 
     ``grouping`` is the symbols written around it. A group keeps its symbols while its inside is
-    worked out, as STAAR's steps do: [27 - (1.1 x 3)] becomes [27 - 3.3], brackets with no
+    worked out, as exams' steps do: [27 - (1.1 x 3)] becomes [27 - 3.3], brackets with no
     parentheses left inside them. It loses them once it is a single number.
 
     ``implied`` writes a multiplication without its sign, beside a group or a variable:

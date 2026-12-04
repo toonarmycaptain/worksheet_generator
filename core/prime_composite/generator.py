@@ -1,5 +1,5 @@
 """
-Random generation of prime and composite questions: STAAR's ways of asking, written or as
+Random generation of prime and composite questions: exams' ways of asking, written or as
 multiple choice, and on a self-check tiles sheet, the counting forms whose answers the bank
 can't give away.
 """
@@ -57,7 +57,7 @@ LARGEST_NUMBER = 100  # the default largest number a student judges prime or com
 # 1, and its half with 2, so every number a student judges is still at most the largest.
 FACTOR_PAIR_REACH = 2
 WRONG_OPTIONS = 3  # beside the correct option, in a multiple-choice question
-COUNT_LENGTH = 5  # the numbers in a list to count, as STAAR's are
+COUNT_LENGTH = 5  # the numbers in a list to count, as exams' are
 TILE_COUNT_LENGTHS = range(5, 11)  # on a tiles sheet, so 12 different counts are possible
 CHOOSE_FROM = 5  # the numbers to choose two from
 PEOPLE = 4  # the people whose numbers are given
@@ -168,7 +168,7 @@ def _question(question_type: QuestionType, largest: int, choices: bool) -> Prime
 
 def _factor_pair_question(largest: int, choices: bool) -> PrimeCompositeQuestion:
     """
-    Make a question asking for a factor pair with only composite numbers, as STAAR asks it: of a
+    Make a question asking for a factor pair with only composite numbers, as exams ask it: of a
     number up to ``FACTOR_PAIR_REACH`` times the largest number with such a pair, and at least
     ``WRONG_OPTIONS`` pairs holding 1 or a prime, which are the wrong pairs. One such pair is
     chosen, and the wrong pairs at random.
@@ -326,7 +326,7 @@ def _missing_prime_question(largest: int, choices: bool) -> PrimeCompositeQuesti
     three primes between them. Any of the primes is the missing one, with even chance.
 
     With ``choices``, the wrong options are odd numbers between the two that aren't prime, as
-    STAAR's are (49, 39 and 33 for the primes between 30 and 50), and ``_ranked_pick`` draws the
+    exams' are (49, 39 and 33 for the primes between 30 and 50), and ``_ranked_pick`` draws the
     range, the missing prime and them, so the answer is as likely to be the smallest option as
     the largest, or either between. Odd multiples of 5 and 1 are wrong options only when the
     other odd numbers that aren't prime can't give the answer that place.
@@ -358,10 +358,10 @@ def _whose_number_question(largest: int, choices: bool) -> PrimeCompositeQuestio
     """
     Make a question giving four people's numbers, odd numbers between two multiples of ten, and
     asking whose is prime, or with even chance composite: the others are 1 and numbers of the
-    other kind. The numbers are all odd, as STAAR's are, so evenness doesn't pick out the
+    other kind. The numbers are all odd, as exams' are, so evenness doesn't pick out the
     answer. ``_ranked_pick`` draws the range and the numbers, so the answer is as likely to be
     the smallest number as the largest, or either between: the multiples of ten are
-    ``WHOSE_NUMBER_WIDTHS`` apart, 10, as STAAR's are, when such a range up to the largest
+    ``WHOSE_NUMBER_WIDTHS`` apart, 10, as exams' are, when such a range up to the largest
     number can give the answer its place, else 20. No range of 10 has three primes above a
     composite, for one. The names and their order are drawn at random.
     """
@@ -403,7 +403,7 @@ def _who_is_correct_question(largest: int, choices: bool) -> PrimeCompositeQuest
     with even chance whose reasoning is correct, which a claim with the right answer for a wrong
     reason needs. The wording is drawn first, then the verdict, each with even chance, so
     neither wording makes any verdict likelier. Then whether both claims are about one number,
-    as STAAR's are, or about two, with even chance. Each claim's reason is drawn from those that
+    as exams' are, or about two, with even chance. Each claim's reason is drawn from those that
     make it correct, or not, as the verdict needs, and that the wording allows, then its number
     from those the reason is about; a second claim about the same number has a reason of its
     own. Claims that can't be made, such as two correct claims about 1, are drawn again.

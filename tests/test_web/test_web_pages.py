@@ -660,7 +660,7 @@ def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], clien
             "tile_pattern",
             [(b"simple", b" checked", b"simple"), (b"complex", b"", b"complex")],
         ),
-        # the order of operations form's Groups inside groups: brackets by default, as STAAR
+        # the order of operations form's Groups inside groups: brackets by default, as in exams
         (
             "/worksheets/algebra-and-functions/order-of-operations/",
             "group_symbols",
@@ -929,15 +929,15 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             ],
             True,
         ),
-        # every multiple-choice question type by default, with an All box for the three
+        # every question type by default, with an All box for the three
         (
             "/worksheets/algebra-and-functions/input-output-tables/",
             b"/api/worksheets/input_output_tables.pdf",
             "question_types",
             [
-                (b"table", b" checked", b"Choose the table that matches a rule"),
+                (b"table", b" checked", b"Find the table that follows a rule"),
                 (b"sentence", b" checked", b"Complete a sentence about a table"),
-                (b"statement", b" checked", b"Choose the true statement about a table"),
+                (b"statement", b" checked", b"Give a true statement about a table"),
             ],
             True,
         ),
@@ -1104,7 +1104,7 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             ],
             True,
         ),
-        # one and two levels by default, as STAAR's are, with an All box for the three
+        # one and two levels by default, as exams' are, with an All box for the three
         (
             "/worksheets/algebra-and-functions/order-of-operations/",
             b"/api/worksheets/order_of_operations.pdf",
@@ -1471,18 +1471,18 @@ def test_the_place_value_page_keeps_from_and_to_different(
         ("/worksheets/legacy/", False),
     ],
 )
-def test_the_input_output_tables_page_swaps_fields_for_multiple_choice(
+def test_the_input_output_tables_page_shows_missing_table_values_only_for_tables_to_fill_in(
     client: Client, url: str, script: bool
 ) -> None:
     """
-    Only the input-output tables page includes the script that hides the Missing table values
-    radio buttons while multiple choice, which shows complete tables, is ticked, and shows the
-    question types only then.
+    Only the input-output tables page includes the script that shows the Missing table values
+    radio buttons only while the table type is ticked and multiple choice, which shows complete
+    tables, is not.
 
     Whether the script works is checked manually in a browser.
     """
     content = client.get(url).content
-    assert (b"function showChoiceFields()" in content) is script
+    assert (b"function showBlanks()" in content) is script
 
 
 @pytest.mark.parametrize(
@@ -1613,7 +1613,11 @@ def test_the_writing_page_shows_statements_only_with_vertical_or_horizontal_line
         ("/worksheets/basic-operations/multiplication-models/", None),
         ("/worksheets/place-value/", None),
         ("/worksheets/data-and-graphs/", None),
-        ("/worksheets/algebra-and-functions/input-output-tables/", None),
+        (
+            # tables to complete only
+            "/worksheets/algebra-and-functions/input-output-tables/",
+            b'<script id="tile-types" type="application/json">["table"]</script>',
+        ),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", None),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", None),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", None),
@@ -1675,12 +1679,13 @@ def test_the_tile_types_script_greys_out_types_tiles_cant_ask(
     client: Client, url: str, expected: bytes | None
 ) -> None:
     """
-    Only the prime and composite, order of operations, fractions on a number line, comparing,
-    equivalent and unit fractions, sorting shapes and solids, and quadrilaterals pages include
-    the script that greys out, while self-check tiles are ticked, the question types a tiles
-    sheet can't ask, with the data of those it keeps: on the first two, those with no form whose
-    answer the question doesn't print; on the others, the types with no single answer, such as
-    dividing a line.
+    Only the input-output tables, prime and composite, order of operations, fractions on a
+    number line, comparing, equivalent and unit fractions, sorting shapes and solids, and
+    quadrilaterals pages include the script that greys out, while self-check tiles are ticked,
+    the question types a tiles sheet can't ask, with the data of those it keeps: on the first,
+    every type but tables to complete; on the next two, those with no form whose answer the
+    question doesn't print; on the others, the types with no single answer, such as dividing a
+    line.
 
     Whether the script works is checked manually in a browser.
     """

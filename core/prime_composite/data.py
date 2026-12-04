@@ -1,5 +1,5 @@
 """
-Data for prime and composite questions: STAAR's ways of asking which numbers are prime or
+Data for prime and composite questions: exams' ways of asking which numbers are prime or
 composite, and counting versions of them whose answers a self-check tiles bank can't give away.
 """
 

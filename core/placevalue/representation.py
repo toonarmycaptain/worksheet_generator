@@ -77,7 +77,7 @@ def format_number(number: int, form: PlaceValueForm) -> str:
     - word: thirty-five thousand, forty-three, hyphenated from twenty-one to ninety-nine, with a
       comma after "thousand" and never "and", which is reserved for the decimal point
 
-    ``number`` must be from 1 to 999,999, which covers the numbers up to 100,000 in TEKS 3.2(A);
+    ``number`` must be from 1 to 999,999, which covers grade 3's numbers up to 100,000;
     otherwise ``ValueError`` is raised. Base-ten blocks are drawn, not written, so
     ``PlaceValueForm.BLOCKS`` raises ``ValueError`` too.
     """

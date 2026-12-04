@@ -1,6 +1,6 @@
 """
 Tests for working out an arithmetic expression: its value, the operations allowed next, and its
-steps one operation at a time. Most expressions and values are STAAR's.
+steps one operation at a time. Most expressions and values are exams'.
 """
 
 from decimal import Decimal
@@ -50,7 +50,7 @@ def test_calculate(
 @pytest.mark.parametrize(
     ("text", "variable_value", "expected"),
     [
-        # STAAR's answers
+        # exams' answers
         (f"28 + 7 {TIMES} (12 {MINUS} 4)", None, 84),
         (f"8 + [(9 {MINUS} 5) {TIMES} (3 + 7)] {MINUS} 2", None, 46),
         (f"2 {TIMES} [30 {MINUS} 20 ÷ (5 {TIMES} 2)]", None, 56),
@@ -141,7 +141,7 @@ def test_next_operations(text: str, operations: tuple[str, ...]) -> None:
                 "46",
             ),
         ),
-        # side-by-side groups together, as STAAR's [27 - 3.3] x 6.2
+        # side-by-side groups together, as an exam's [27 - 3.3] x 6.2
         (
             f"[27 {MINUS} (1.1 {TIMES} 3)] {TIMES} (5 + 1.2)",
             True,
@@ -162,7 +162,7 @@ def test_next_operations(text: str, operations: tuple[str, ...]) -> None:
         # a number beside a group keeps its parentheses, 10(7) and 72(8)
         ("10[3 + (7 + 5) ÷ 3]", False, False, ("10[3 + 12 ÷ 3]", "10[3 + 4]", "10(7)", "70")),
         ("(31 + 41)8", False, False, ("72(8)", "576")),
-        # STAAR's 2025 Q12, worked: 6[10] before the ÷ waiting for it
+        # an exam item, worked: 6[10] before the ÷ waiting for it
         (
             f"60 ÷ 6[(1 {TIMES} 2) + (4 {TIMES} 2)]",
             True,

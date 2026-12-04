@@ -107,7 +107,7 @@ class Grid:
 
 class LineFeature(StrEnum):
     """
-    What is asked about a line, worded as STAAR words it: the slope and the rate of change are
+    What is asked about a line, worded as exams word it: the slope and the rate of change are
     the same number, as are the x-intercept and the zero. Values are stable identifiers for the
     API and storage.
     """
@@ -117,13 +117,13 @@ class LineFeature(StrEnum):
     Y_INTERCEPT = "y_intercept"
     X_INTERCEPT = "x_intercept"
     ZERO = "zero"
-    SLOPE_AND_Y_INTERCEPT = "slope_and_y_intercept"  # both, as 8.4(C) asks in 9 of 22 items
+    SLOPE_AND_Y_INTERCEPT = "slope_and_y_intercept"  # both, as 9 of 22 exam items ask
 
 
 class Relation(StrEnum):
     """
     How a line asked for runs beside another line it's found from: through a given point,
-    parallel or perpendicular to it (TEKS A.2(E), (F) and, for the axes, (G)). Values are stable
+    parallel or perpendicular to it, or to an axis. Values are stable
     identifiers for the API and storage.
     """
 
@@ -134,7 +134,7 @@ class Relation(StrEnum):
 class Statement(StrEnum):
     """
     What a statement answer says about a vertical or horizontal line besides its equation, as
-    STAAR's A.2(G) items ask it. Values are stable identifiers for the API and storage.
+    exams ask it. Values are stable identifiers for the API and storage.
     """
 
     SLOPE = "slope"  # The equation of the line is x = -4, and the slope is undefined.
@@ -146,7 +146,7 @@ class Statement(StrEnum):
 FEATURE_GIVENS = tuple(
     form for form in LineForm if form not in (LineForm.SLOPE_AND_INTERCEPT, LineForm.INTERCEPTS)
 )
-# What a line's equation is written from (TEKS 8.5(I), A.2(B), (C), (E), (F) and (G)): an
+# What a line's equation is written from: an
 # equation in another form, a point and the slope, two points, a table, a graph, or a parallel or
 # perpendicular line and a point; and the forms it's written in. x = a and y = b are written,
 # never given.
@@ -168,7 +168,7 @@ EQUATION_FORMS = (
     LineForm.VERTICAL,
     LineForm.HORIZONTAL,
 )
-# What a line is graphed from (TEKS 8.5(I), A.3(C), A.2(G)): an equation, a point and slope, two
+# What a line is graphed from: an equation, a point and slope, two
 # points, the slope and y-intercept, or the intercepts; and what a table to complete is made
 # from: an equation or a graph. A graph and a table are what is asked.
 GRAPHING_GIVENS = (

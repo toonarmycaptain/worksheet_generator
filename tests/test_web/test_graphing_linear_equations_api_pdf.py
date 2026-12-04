@@ -90,7 +90,7 @@ FRACTION, DECIMAL, MIXED_NUMBER = NumberStyle
             "graphing_linear_equations-sheet-a.pdf",
         ),
         (
-            # multiple choice: y = 2/3x + 1 among STAAR's wrong graphs, the signs of its slope
+            # multiple choice: y = 2/3x + 1 among exams' wrong graphs, the signs of its slope
             # and y-intercept (the first set of mistakes), on one grid fitted to all four
             "/api/worksheets/graphing_linear_equations.pdf?multiple_choice=true&problems=1"
             "&sheet=1ab2c3",

@@ -10,13 +10,14 @@ from core.basic_operations.data import Operation
 from core.basic_operations.representation import SYMBOLS
 from core.input_output_tables.data import (
     Blanks,
-    ChoiceType,
     InputOutputQuestionData,
     InputOutputRuleQuestionData,
     InputOutputTableQuestionData,
+    QuestionType,
     Rule,
     RuleForm,
 )
+from core.question import BLANK
 from core.self_check_tiles import TileQuestion
 
 INPUT_OUTPUT_TABLES_NAME = "Input-Output Tables"
@@ -27,7 +28,15 @@ STATEMENT_QUESTION = "Based on the table, which statement is true?"
 # Above a table whose rule completes a sentence: with the operation and number, or the number only
 SENTENCE_INSTRUCTION = "Choose the operation and number that complete the sentence."
 NUMBER_INSTRUCTION = "Choose the number that completes the sentence."
-SENTENCE_BLANK = "______"  # where the chosen words go in the sentence
+SENTENCE_BLANK = "______"  # where the chosen words, or a written number, go in a sentence
+WRITE_IN_BLANK = "_" * 16  # where the student writes an operation and number, as in "divided by 7"
+# Above a table whose rule the student writes, for each form a free-response question takes
+WRITTEN_RULE_INSTRUCTIONS = {
+    RuleForm.SENTENCE: "Write the operation and number that complete the sentence.",
+    RuleForm.FACT: "Based on the table, write the number that makes the statement true.",
+    RuleForm.EXPLAINED: "Based on the table, complete the statement.",
+    RuleForm.WRITTEN: "Based on the table, write a true statement about its rule.",
+}
 OPERATION_WORDS = {
     Operation.ADD: "plus",
     Operation.SUBTRACT: "minus",
@@ -39,10 +48,10 @@ BLANKS_NAMES = {
     Blanks.OUTPUTS: "Outputs",
     Blanks.INPUTS_AND_OUTPUTS: "Inputs and outputs",
 }
-CHOICE_TYPE_NAMES = {
-    ChoiceType.TABLE: "Choose the table that matches a rule",
-    ChoiceType.SENTENCE: "Complete a sentence about a table",
-    ChoiceType.STATEMENT: "Choose the true statement about a table",
+QUESTION_TYPE_NAMES = {
+    QuestionType.TABLE: "Find the table that follows a rule",
+    QuestionType.SENTENCE: "Complete a sentence about a table",
+    QuestionType.STATEMENT: "Give a true statement about a table",
 }
 
 # The operations that take a context's smaller quantity to its larger, making the smaller the input
@@ -98,15 +107,20 @@ def sentence(data: InputOutputRuleQuestionData) -> tuple[str, str]:
     return _capitalized(input_noun), f"is equal to {output_noun}."
 
 
-def sentence_with_blank(data: InputOutputRuleQuestionData, options: Sequence[Rule | str]) -> str:
+def sentence_with_blank(
+    data: InputOutputRuleQuestionData, options: Sequence[Rule | str] = ()
+) -> str:
     """
     Return the sentence to complete with one of ``options``, with a blank where it goes: the
     rule's operation and number, or when the rules among the options share one operation, which
     the sentence states, its number only, as in "The number of cookies minus ______ is equal to
     the number of muffins." That operation is theirs, so beside "None of these" it can be one
-    the table doesn't follow.
+    the table doesn't follow. Without ``options``, for the student to write in, the blank is
+    ``WRITE_IN_BLANK``, for the operation and number.
     """
     start, end = sentence(data)
+    if not options:
+        return f"{start} {WRITE_IN_BLANK} {end}"
     if _one_operation(options):
         (operation, _), *_ = _rules(options)
         start = f"{start} {OPERATION_WORDS[operation]}"
@@ -156,6 +170,45 @@ def statement(data: InputOutputRuleQuestionData, option: Rule | str) -> str:
         fact = _fill(data.context.rule, number, data.name).removesuffix(".")
         return f"{fact}, because {reason} equals {output_noun}."
     return f"{_capitalized(reason)} is equal to {output_noun}."
+
+
+def fact_with_blank(data: InputOutputRuleQuestionData, blank: str = SENTENCE_BLANK) -> str:
+    """
+    Return the context's fact with ``blank`` for the rule's number, and its words agreeing with a
+    number other than 1, as in "There are ______ socks in each package."
+    """
+    return _fill(data.context.rule, blank, data.name)
+
+
+def explained_with_blanks(data: InputOutputRuleQuestionData) -> str:
+    """
+    Return ``statement``'s explained form to complete: the fact with a blank for the rule's
+    number, and its reason with ``WRITE_IN_BLANK`` for the operation and number, as in "There are
+    ______ socks in each package, because the number of packages ________________ equals the
+    number of socks."
+    """
+    input_noun, output_noun = nouns(data)
+    fact = fact_with_blank(data).removesuffix(".")
+    return f"{fact}, because {input_noun} {WRITE_IN_BLANK} equals {output_noun}."
+
+
+def written_rule_solution(data: InputOutputRuleQuestionData) -> str:
+    """
+    Return the answer key's entry for a rule the student writes, as ``data.form`` asks for it:
+    the sentence completed, the fact with its number, the explained statement, or for
+    ``RuleForm.WRITTEN``, the plain statement as a model answer.
+
+    Raises ``ValueError`` for ``RuleForm.STATEMENT``, which only multiple choice uses.
+    """
+    match data.form:
+        case RuleForm.SENTENCE | RuleForm.WRITTEN:
+            return completed_sentence(data)
+        case RuleForm.FACT:
+            return rule(data)
+        case RuleForm.EXPLAINED:
+            return statement(data, data.answer)
+        case RuleForm.STATEMENT:
+            raise ValueError("Lettered statements are multiple choice only.")
 
 
 def missing_numbers(data: InputOutputTableQuestionData) -> tuple[int, ...]:
@@ -208,8 +261,26 @@ def input_output_tile_question(data: InputOutputTableQuestionData) -> TileQuesti
     return TileQuestion(prompt=rule(data), answer=str(missing[0]), solution=solution(data))
 
 
-def _fill(text: str, number: int, name: str | None) -> str:
-    """Fill the slots of a context's text: the words agreeing with ``number``, then the rest."""
+def input_output_rule_tile_question(data: InputOutputRuleQuestionData) -> TileQuestion:
+    """
+    Convert a question asking for a table's rule as ``RuleForm.FACT`` to a ``TileQuestion`` for
+    the self-check tiles sheet: the prompt is the fact with ``BLANK`` for the rule's number, the
+    answer is that number, and the solution is the fact with it filled in.
+
+    Raises ``ValueError`` for any other form: only a fact's blank is one number.
+    """
+    if data.form is not RuleForm.FACT:
+        raise ValueError(f"A tile question needs the rule asked as a fact, not {data.form}.")
+    return TileQuestion(
+        prompt=fact_with_blank(data, BLANK), answer=str(data.number), solution=rule(data)
+    )
+
+
+def _fill(text: str, number: int | str, name: str | None) -> str:
+    """
+    Fill the slots of a context's text: the words agreeing with ``number``, then the rest.
+    ``number`` can be a blank, which the words agree with as with a number other than 1.
+    """
     agreeing = _AGREEING.sub(lambda match: match[1] if number == 1 else match[2], text)
     return agreeing.format(n=number, name=name)
 

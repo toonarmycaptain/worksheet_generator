@@ -1,6 +1,6 @@
 """
 Tests for working out an arithmetic expression with a common mistake: the values each mistake
-comes to and the next steps it writes. The expressions are STAAR's; the comments give the share of
+comes to and the next steps it writes. The expressions are exams'; the comments give the share of
 students choosing a wrong answer the mistake reproduces.
 """
 
@@ -96,7 +96,7 @@ def test_mistaken_values(text: str, mistake: Mistake, values: tuple[NumberValue,
 @pytest.mark.parametrize(
     ("text", "mistake", "money", "expected"),
     [
-        # STAAR's wrong options: 35 x 12 - 4, 6[3.7 x 2.3] + 39 and [25.9 x 3] x 6.2's step
+        # exams' wrong options: 35 x 12 - 4, 6[3.7 x 2.3] + 39 and [25.9 x 3] x 6.2's step
         (
             f"28 + 7 {TIMES} (12 {MINUS} 4)",
             GROUPS_IGNORED_LEFT_TO_RIGHT,
@@ -123,10 +123,10 @@ def test_mistaken_values(text: str, mistake: Mistake, values: tuple[NumberValue,
             False,
             (f"8 + [9 {MINUS} 5 {TIMES} 10] {MINUS} 2", f"8 + [4 {TIMES} 3 + 7] {MINUS} 2"),
         ),
-        # STAAR's 35 x 8, a step before
+        # an exam's 35 x 8, a step before
         (f"28 + 7 {TIMES} (12 {MINUS} 4)", LEFT_TO_RIGHT, False, (f"35 {TIMES} (12 {MINUS} 4)",)),
         (f"4[4.5 {MINUS} 2(1.2)]", LEFT_TO_RIGHT, False, ("4[2.5(1.2)]",)),
-        # STAAR's 28 + 84 - 4 and 12 + (1.7 x 2.3) + 39
+        # an exam's 28 + 84 - 4 and 12 + (1.7 x 2.3) + 39
         (f"28 + 7 {TIMES} (12 {MINUS} 4)", FIRST_NUMBER_MULTIPLIED, False, (f"28 + 84 {MINUS} 4",)),
         (
             f"6[2 + (1.7 {TIMES} 2.3)] + 39",
@@ -140,7 +140,7 @@ def test_mistaken_values(text: str, mistake: Mistake, values: tuple[NumberValue,
             False,
             (f"1,215 {MINUS} (6 + 3)",),
         ),
-        # STAAR's 2025 Q12 step 2, where the error first appears
+        # an exam item's step 2, where the error first appears
         ("60 ÷ 6[2 + 8]", FIRST_NUMBER_MULTIPLIED, False, ("60 ÷ 12 + 8",)),
         (f"[36 + (3 {TIMES} 2)] ÷ 6", LAST_OPERATION_LEFT_OUT, False, ()),
         (
@@ -155,7 +155,7 @@ def test_mistaken_values(text: str, mistake: Mistake, values: tuple[NumberValue,
             ),
         ),
         (NAKITA, FACTOR_LEFT_OUT, True, (f"[(3.50 {MINUS} 0.80) + 4.85 + 2.40] {MINUS} 3.00",)),
-        # STAAR's [27 - 3.3] x 6, a step before; only operations allowed next slip
+        # an exam's [27 - 3.3] x 6, a step before; only operations allowed next slip
         (
             f"[27 {MINUS} (1.1 {TIMES} 3)] {TIMES} (5 + 1.2)",
             DECIMAL_PARTS_LEFT_OUT,

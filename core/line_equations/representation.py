@@ -233,7 +233,7 @@ def _graphing_instruction(data: LineQuestionData) -> str:
     Return what a question that asks to graph a line or complete a table of it asks, for its
     given to follow: "Graph this equation:", "Graph the line through these points:", "Graph the
     line with these intercepts:", "Complete the table for this equation:", "Complete the table
-    for this line:" for a graph. A graph or table to choose is asked as STAAR asks it: "Which
+    for this line:" for a graph. A graph or table to choose is asked as exams ask it: "Which
     graph represents this equation?", "Which table represents this line?".
     """
     match data.given:
