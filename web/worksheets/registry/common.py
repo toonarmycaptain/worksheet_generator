@@ -173,7 +173,7 @@ def too_many_problems(
     possible: int,
     repeats: str,
     limits: str,
-    raises: Mapping[str, int | None],
+    raises: Mapping[str, int | str | None],
     unticks: Sequence[str] = (),
 ) -> ValueError:
     """
@@ -181,14 +181,19 @@ def too_many_problems(
 
     ``possible`` is how many problems ``limits`` allow without ``repeats``. ``raises`` maps each
     limit, named as in the message, to the smallest value that would allow the requested
-    problems, or to ``None`` when raising that limit alone cannot. ``unticks`` names, by their
+    problems, as a number or as written, such as the range "0-15", or to ``None`` when raising
+    that limit alone cannot. ``unticks`` names, by their
     labels, the ticked choices whose unticking together would allow them. When no problem is
     possible, lowering the number of problems can't help, so it isn't suggested.
     """
     fixes = [f"lower problems to {possible}"] if possible else []
     fixes += [f"untick {listed(unticks)}"] if unticks else []
     fixes += [
-        f"raise the {limit} to {value:,}" for limit, value in raises.items() if value is not None
+        f"raise the {limit} to {value:,}"
+        if isinstance(value, int)
+        else f"raise the {limit} to {value}"
+        for limit, value in raises.items()
+        if value is not None
     ]
     if possible:
         message = f"problems: at most {possible} without {repeats} for that {limits}."

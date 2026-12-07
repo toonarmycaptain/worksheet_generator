@@ -32,6 +32,7 @@ from core.basic_operations.data import (
     Unknown,
 )
 from core.basic_operations.generator import (
+    answer_bounds,
     count_possible_answers,
     count_possible_equation_choice_problems,
     count_possible_missing_number_questions,
@@ -44,6 +45,7 @@ from core.basic_operations.generator import (
     count_possible_two_step_equation_choice_problems,
     count_possible_two_step_problems,
     count_possible_word_problems,
+    generate_basic_operation_question,
     generate_basic_operation_questions,
     generate_equation_choice_problems,
     generate_missing_number_questions,
@@ -80,8 +82,9 @@ from tests.helpers import (
     choose_last,
     marked_last,
     randint_returns,
-    randint_returns_low,
     random_always_returns,
+    random_returns,
+    randrange_returns,
     reverse_shuffle,
     sample_first,
     sample_last,
@@ -92,15 +95,25 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
 
 
 @pytest.mark.parametrize(
-    ("operation", "low", "high", "wrong_answer_count", "drawn", "expected"),
+    (
+        "operation",
+        "ranges",
+        "negative_differences",
+        "answer_limit",
+        "wrong_answer_count",
+        "positions",
+        "expected",
+    ),
     [
-        # operands are kept in the order drawn, and sample takes the top of the wrong answers
+        # Pairs are numbered x by x, each x's ys from the lowest: 37 is 3 x 11 + 4. Operands keep
+        # the order drawn, and sample takes the top of the wrong answers.
         (
             Operation.ADD,
-            0,
-            10,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
             3,
-            [3, 4],
+            [37],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
@@ -110,10 +123,11 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
         ),
         (
             Operation.ADD,
-            0,
-            10,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
             3,
-            [4, 3],
+            [47],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (4, 3), 7),
@@ -123,10 +137,11 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
         ),
         (
             Operation.ADD,
-            0,
-            10,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
             3,
-            [0, 0],
+            [0],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (0, 0), 0),
@@ -134,13 +149,14 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
                 )
             ],
         ),
-        # the correct answer 20 is left out of the wrong answers
+        # the last pair; the correct answer 20 is left out of the wrong answers
         (
             Operation.ADD,
-            0,
-            10,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
             3,
-            [10, 10],
+            [120],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (10, 10), 20),
@@ -148,131 +164,14 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
                 )
             ],
         ),
-        (
-            Operation.SUBTRACT,
-            0,
-            10,
-            3,
-            [7, 3],
-            [
-                (
-                    BasicOperationQuestionData(Operation.SUBTRACT, (7, 3), 4),
-                    MultipleChoice((10, 9, 8, 4), frozenset({3})),
-                )
-            ],
-        ),
-        # drawn smaller first: swapped, so the answer is not negative
-        (
-            Operation.SUBTRACT,
-            0,
-            10,
-            3,
-            [3, 7],
-            [
-                (
-                    BasicOperationQuestionData(Operation.SUBTRACT, (7, 3), 4),
-                    MultipleChoice((10, 9, 8, 4), frozenset({3})),
-                )
-            ],
-        ),
-        (
-            Operation.SUBTRACT,
-            0,
-            10,
-            3,
-            [5, 5],
-            [
-                (
-                    BasicOperationQuestionData(Operation.SUBTRACT, (5, 5), 0),
-                    MultipleChoice((10, 9, 8, 0), frozenset({3})),
-                )
-            ],
-        ),
-        (
-            Operation.SUBTRACT,
-            0,
-            10,
-            3,
-            [0, 9],
-            [
-                (
-                    BasicOperationQuestionData(Operation.SUBTRACT, (9, 0), 9),
-                    MultipleChoice((10, 8, 7, 9), frozenset({3})),
-                )
-            ],
-        ),
-        (
-            Operation.SUBTRACT,
-            0,
-            10,
-            3,
-            [9, 0],
-            [
-                (
-                    BasicOperationQuestionData(Operation.SUBTRACT, (9, 0), 9),
-                    MultipleChoice((10, 8, 7, 9), frozenset({3})),
-                )
-            ],
-        ),
-        (
-            Operation.MULTIPLY,
-            0,
-            10,
-            3,
-            [6, 7],
-            [
-                (
-                    BasicOperationQuestionData(Operation.MULTIPLY, (6, 7), 42),
-                    MultipleChoice((100, 99, 98, 42), frozenset({3})),
-                ),
-            ],
-        ),
-        (
-            Operation.MULTIPLY,
-            0,
-            10,
-            3,
-            [7, 6],
-            [
-                (
-                    BasicOperationQuestionData(Operation.MULTIPLY, (7, 6), 42),
-                    MultipleChoice((100, 99, 98, 42), frozenset({3})),
-                ),
-            ],
-        ),
-        (
-            Operation.MULTIPLY,
-            0,
-            10,
-            3,
-            [0, 9],
-            [
-                (
-                    BasicOperationQuestionData(Operation.MULTIPLY, (0, 9), 0),
-                    MultipleChoice((100, 99, 98, 0), frozenset({3})),
-                ),
-            ],
-        ),
-        (
-            Operation.MULTIPLY,
-            0,
-            10,
-            3,
-            [10, 10],
-            [
-                (
-                    BasicOperationQuestionData(Operation.MULTIPLY, (10, 10), 100),
-                    MultipleChoice((99, 98, 97, 100), frozenset({3})),
-                ),
-            ],
-        ),
-        # the number of wrong answers
+        # one wrong answer, and five
         (
             Operation.ADD,
-            0,
-            10,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
             1,
-            [3, 4],
+            [37],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
@@ -282,25 +181,26 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
         ),
         (
             Operation.ADD,
-            0,
-            10,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
             5,
-            [3, 4],
+            [37],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
                     MultipleChoice((20, 19, 18, 17, 16, 7), frozenset({5})),
-                ),
+                )
             ],
         ),
-        # low and high reach every draw, and the top of the wrong answers follows the operation:
-        # twice high for sums, high for differences, high squared for products
+        # ranges not from 0: wrong answers still from 0, up to the largest sum
         (
             Operation.ADD,
-            2,
-            5,
+            (range(2, 6), range(2, 6)),
+            False,
+            None,
             3,
-            [3, 4],
+            [6],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
@@ -310,10 +210,11 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
         ),
         (
             Operation.ADD,
-            7,
-            7,
+            (range(7, 8), range(7, 8)),
+            False,
+            None,
             3,
-            [7, 7],
+            [0],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (7, 7), 14),
@@ -323,10 +224,11 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
         ),
         (
             Operation.ADD,
-            1,
-            12,
+            (range(1, 13), range(1, 13)),
+            False,
+            None,
             3,
-            [5, 8],
+            [55],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (5, 8), 13),
@@ -334,65 +236,14 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
                 )
             ],
         ),
-        (
-            Operation.SUBTRACT,
-            2,
-            5,
-            3,
-            [5, 3],
-            [
-                (
-                    BasicOperationQuestionData(Operation.SUBTRACT, (5, 3), 2),
-                    MultipleChoice((5, 4, 3, 2), frozenset({3})),
-                )
-            ],
-        ),
-        (
-            Operation.MULTIPLY,
-            2,
-            5,
-            3,
-            [3, 4],
-            [
-                (
-                    BasicOperationQuestionData(Operation.MULTIPLY, (3, 4), 12),
-                    MultipleChoice((25, 24, 23, 12), frozenset({3})),
-                ),
-            ],
-        ),
-        (
-            Operation.MULTIPLY,
-            0,
-            24,
-            3,
-            [2, 3],
-            [
-                (
-                    BasicOperationQuestionData(Operation.MULTIPLY, (2, 3), 6),
-                    MultipleChoice((576, 575, 574, 6), frozenset({3})),
-                ),
-            ],
-        ),
-        # tiny ranges: the top is raised to 3, the number of wrong answers, so there are enough
+        # answers smaller than the wrong answers needed: they go up to 3
         (
             Operation.ADD,
-            1,
-            1,
+            (range(0, 1), range(0, 1)),
+            False,
+            None,
             3,
-            [1, 1],
-            [
-                (
-                    BasicOperationQuestionData(Operation.ADD, (1, 1), 2),
-                    MultipleChoice((3, 1, 0, 2), frozenset({3})),
-                )
-            ],
-        ),
-        (
-            Operation.ADD,
-            0,
-            0,
-            3,
-            [0, 0],
+            [0],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (0, 0), 0),
@@ -402,10 +253,11 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
         ),
         (
             Operation.SUBTRACT,
-            0,
-            0,
+            (range(0, 1), range(0, 1)),
+            False,
+            None,
             3,
-            [0, 0],
+            [0],
             [
                 (
                     BasicOperationQuestionData(Operation.SUBTRACT, (0, 0), 0),
@@ -415,10 +267,11 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
         ),
         (
             Operation.MULTIPLY,
-            0,
-            0,
+            (range(0, 1), range(0, 1)),
+            False,
+            None,
             3,
-            [0, 0],
+            [0],
             [
                 (
                     BasicOperationQuestionData(Operation.MULTIPLY, (0, 0), 0),
@@ -426,13 +279,27 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
                 )
             ],
         ),
-        # the answer 0 is not repeated as a wrong answer
+        (
+            Operation.ADD,
+            (range(1, 2), range(1, 2)),
+            False,
+            None,
+            3,
+            [0],
+            [
+                (
+                    BasicOperationQuestionData(Operation.ADD, (1, 1), 2),
+                    MultipleChoice((3, 1, 0, 2), frozenset({3})),
+                )
+            ],
+        ),
         (
             Operation.MULTIPLY,
-            0,
-            1,
+            (range(0, 2), range(0, 2)),
+            False,
+            None,
             3,
-            [0, 1],
+            [1],
             [
                 (
                     BasicOperationQuestionData(Operation.MULTIPLY, (0, 1), 0),
@@ -440,13 +307,292 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
                 )
             ],
         ),
-        # a pair that was already used, in either order, is drawn again: 4 + 3 flips 3 + 4
+        # Subtraction pairs each x with the ys up to it: x's pairs start at x(x + 1) / 2, so 31
+        # is 7 - 3.
+        (
+            Operation.SUBTRACT,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
+            3,
+            [31],
+            [
+                (
+                    BasicOperationQuestionData(Operation.SUBTRACT, (7, 3), 4),
+                    MultipleChoice((10, 9, 8, 4), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            Operation.SUBTRACT,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
+            3,
+            [20],
+            [
+                (
+                    BasicOperationQuestionData(Operation.SUBTRACT, (5, 5), 0),
+                    MultipleChoice((10, 9, 8, 0), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            Operation.SUBTRACT,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
+            3,
+            [45],
+            [
+                (
+                    BasicOperationQuestionData(Operation.SUBTRACT, (9, 0), 9),
+                    MultipleChoice((10, 8, 7, 9), frozenset({3})),
+                )
+            ],
+        ),
+        # x of 2 has one y, 3 two, 4 three: 7 is 5 - 3, and the differences go up to 3
+        (
+            Operation.SUBTRACT,
+            (range(2, 6), range(2, 6)),
+            False,
+            None,
+            3,
+            [7],
+            [
+                (
+                    BasicOperationQuestionData(Operation.SUBTRACT, (5, 3), 2),
+                    MultipleChoice((3, 1, 0, 2), frozenset({3})),
+                )
+            ],
+        ),
+        # Negative differences: every pair. One wrong answer is the answer with its sign changed.
+        (
+            Operation.SUBTRACT,
+            (range(0, 11), range(0, 11)),
+            True,
+            None,
+            3,
+            [40],
+            [
+                (
+                    BasicOperationQuestionData(Operation.SUBTRACT, (3, 7), -4),
+                    MultipleChoice((10, 9, 4, -4), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            Operation.SUBTRACT,
+            (range(-3, 4), range(-3, 4)),
+            True,
+            None,
+            3,
+            [35],
+            [
+                (
+                    BasicOperationQuestionData(Operation.SUBTRACT, (2, -3), 5),
+                    MultipleChoice((6, 4, -5, 5), frozenset({3})),
+                )
+            ],
+        ),
+        # an answer of 0 has no sign to change
         (
             Operation.ADD,
-            0,
-            10,
+            (range(-1, 2), range(-1, 2)),
+            False,
+            None,
             3,
-            [3, 4, 4, 3, 5, 6],
+            [6],
+            [
+                (
+                    BasicOperationQuestionData(Operation.ADD, (1, -1), 0),
+                    MultipleChoice((3, 2, 1, 0), frozenset({3})),
+                )
+            ],
+        ),
+        # the changed sign, 3, is already a wrong answer
+        (
+            Operation.ADD,
+            (range(-3, 1), range(0, 1)),
+            False,
+            None,
+            3,
+            [0],
+            [
+                (
+                    BasicOperationQuestionData(Operation.ADD, (-3, 0), -3),
+                    MultipleChoice((3, 2, 1, -3), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            Operation.MULTIPLY,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
+            3,
+            [73],
+            [
+                (
+                    BasicOperationQuestionData(Operation.MULTIPLY, (6, 7), 42),
+                    MultipleChoice((100, 99, 98, 42), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            Operation.MULTIPLY,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
+            3,
+            [9],
+            [
+                (
+                    BasicOperationQuestionData(Operation.MULTIPLY, (0, 9), 0),
+                    MultipleChoice((100, 99, 98, 0), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            Operation.MULTIPLY,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
+            3,
+            [120],
+            [
+                (
+                    BasicOperationQuestionData(Operation.MULTIPLY, (10, 10), 100),
+                    MultipleChoice((99, 98, 97, 100), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            Operation.MULTIPLY,
+            (range(2, 6), range(2, 6)),
+            False,
+            None,
+            3,
+            [6],
+            [
+                (
+                    BasicOperationQuestionData(Operation.MULTIPLY, (3, 4), 12),
+                    MultipleChoice((25, 24, 23, 12), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            Operation.MULTIPLY,
+            (range(0, 25), range(0, 25)),
+            False,
+            None,
+            3,
+            [53],
+            [
+                (
+                    BasicOperationQuestionData(Operation.MULTIPLY, (2, 3), 6),
+                    MultipleChoice((576, 575, 574, 6), frozenset({3})),
+                )
+            ],
+        ),
+        # a negative product: -8 is from -8 to 8, whose top already holds 8
+        (
+            Operation.MULTIPLY,
+            (range(1, 5), range(-2, 3)),
+            False,
+            None,
+            3,
+            [15],
+            [
+                (
+                    BasicOperationQuestionData(Operation.MULTIPLY, (4, -2), -8),
+                    MultipleChoice((8, 7, 6, -8), frozenset({3})),
+                )
+            ],
+        ),
+        # Products within 0 to 100: x of 1 to 8 has 12 ys each, 9 has 11 (from 96), 10 has 10,
+        # 11 has 9 and 12 has 8 (from 126). The wrong answers stop at the limit, 100.
+        (
+            Operation.MULTIPLY,
+            (range(1, 13), range(1, 13)),
+            False,
+            range(0, 101),
+            3,
+            [133],
+            [
+                (
+                    BasicOperationQuestionData(Operation.MULTIPLY, (12, 8), 96),
+                    MultipleChoice((100, 99, 98, 96), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            Operation.MULTIPLY,
+            (range(1, 13), range(1, 13)),
+            False,
+            range(0, 101),
+            3,
+            [106],
+            [
+                (
+                    BasicOperationQuestionData(Operation.MULTIPLY, (9, 11), 99),
+                    MultipleChoice((100, 98, 97, 99), frozenset({3})),
+                )
+            ],
+        ),
+        # Sums within 5 to 8: x of 0 to 5 has 4 ys each, 6 has 3, 7 has 2 (from 27) and 8 one,
+        # 0 (at 29).
+        (
+            Operation.ADD,
+            (range(0, 11), range(0, 11)),
+            False,
+            range(5, 9),
+            3,
+            [29],
+            [
+                (
+                    BasicOperationQuestionData(Operation.ADD, (8, 0), 8),
+                    MultipleChoice((7, 6, 5, 8), frozenset({3})),
+                )
+            ],
+        ),
+        (
+            Operation.ADD,
+            (range(0, 11), range(0, 11)),
+            False,
+            range(5, 9),
+            3,
+            [0],
+            [
+                (
+                    BasicOperationQuestionData(Operation.ADD, (0, 5), 5),
+                    MultipleChoice((8, 7, 6, 5), frozenset({3})),
+                )
+            ],
+        ),
+        # a negative x: -3 times y is within -6 to 6 for y of 0 to 2
+        (
+            Operation.MULTIPLY,
+            (range(-3, 4), range(0, 6)),
+            False,
+            range(-6, 7),
+            3,
+            [2],
+            [
+                (
+                    BasicOperationQuestionData(Operation.MULTIPLY, (-3, 2), -6),
+                    MultipleChoice((6, 5, 4, -6), frozenset({3})),
+                )
+            ],
+        ),
+        # repeats are drawn again: 4 + 3 and 3 + 4 are one question
+        (
+            Operation.ADD,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
+            3,
+            [37, 47, 61],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
@@ -458,13 +604,13 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
                 ),
             ],
         ),
-        # 3 - 7 is drawn the other way round but makes the same pair as 7 - 3
         (
             Operation.SUBTRACT,
-            0,
-            10,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
             3,
-            [7, 3, 3, 7, 9, 2],
+            [31, 31, 47],
             [
                 (
                     BasicOperationQuestionData(Operation.SUBTRACT, (7, 3), 4),
@@ -476,12 +622,32 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
                 ),
             ],
         ),
+        # 3 - 7 and 7 - 3 differ
+        (
+            Operation.SUBTRACT,
+            (range(0, 11), range(0, 11)),
+            True,
+            None,
+            3,
+            [40, 80],
+            [
+                (
+                    BasicOperationQuestionData(Operation.SUBTRACT, (3, 7), -4),
+                    MultipleChoice((10, 9, 4, -4), frozenset({3})),
+                ),
+                (
+                    BasicOperationQuestionData(Operation.SUBTRACT, (7, 3), 4),
+                    MultipleChoice((10, 9, 8, 4), frozenset({3})),
+                ),
+            ],
+        ),
         (
             Operation.MULTIPLY,
-            0,
-            10,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
             3,
-            [6, 7, 7, 6, 6, 7, 2, 8],
+            [73, 83, 30],
             [
                 (
                     BasicOperationQuestionData(Operation.MULTIPLY, (6, 7), 42),
@@ -493,13 +659,13 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
                 ),
             ],
         ),
-        # the same pair twice in a row
         (
             Operation.ADD,
-            0,
-            10,
+            (range(0, 11), range(0, 11)),
+            False,
+            None,
             3,
-            [5, 5, 5, 5, 1, 2],
+            [60, 60, 13],
             [
                 (
                     BasicOperationQuestionData(Operation.ADD, (5, 5), 10),
@@ -515,192 +681,560 @@ Made = tuple[BasicOperationQuestionData, MultipleChoice[int]]
 )
 def test_questions_from_scripted_draws(
     operation: Operation,
-    low: int,
-    high: int,
+    ranges: tuple[range, range],
+    negative_differences: bool,
+    answer_limit: range | None,
     wrong_answer_count: int,
-    drawn: list[int],
+    positions: list[int],
     expected: list[Made],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
-    A sheet is determined by the operands drawn, the limits and the operation.
+    A sheet is determined by the pairs drawn, the ranges, the answer limit and the operation.
 
-    ``randint`` returns the scripted ``drawn`` operands and records the bounds of each call,
-    ``sample`` takes the top of the wrong-answer pool, and ``shuffle`` reverses the options. The
-    sheet requests as many questions as ``expected`` has. Each question's data and response
-    must match exactly, and every draw must span ``low`` to ``high``; a generator
-    that drew more or fewer times than scripted records different bounds.
+    - ``randrange`` returns the scripted ``positions``, each a pair's number among those
+      allowed, and rejects one outside them.
+    - ``sample`` takes the top of the wrong-answer pool.
+    - ``shuffle`` reverses the options, so the answer is last.
+    - ``random`` returns 0.99, though x and y swap only with ``mixed_order``, which is unset.
+
+    The sheet requests as many questions as ``expected`` has, and each question's data and
+    response must match exactly.
     """
-    bounds = randint_returns(monkeypatch, drawn)
+    randrange_returns(monkeypatch, positions)
     sample_last(monkeypatch)
     reverse_shuffle(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     questions = generate_basic_operation_questions(
-        len(expected), [operation], low=low, high=high, wrong_answer_count=wrong_answer_count
+        len(expected),
+        [operation],
+        {operation: ranges},
+        negative_differences=negative_differences,
+        answer_limits={} if answer_limit is None else {operation: answer_limit},
+        wrong_answer_count=wrong_answer_count,
     )
 
-    assert bounds == [(low, high)] * len(drawn)
     assert [(q.data, q.response) for q in questions] == expected
 
 
-def test_the_default_operands_are_0_to_10(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("operation", "ranges", "negative_differences", "answer_limit", "expected"),
+    [
+        # sums within 2 to 3
+        (
+            Operation.ADD,
+            (range(0, 4), range(0, 4)),
+            False,
+            range(2, 4),
+            [(0, 2), (0, 3), (1, 1), (1, 2), (2, 0), (2, 1), (3, 0)],
+        ),
+        # products within 0 to 6
+        (
+            Operation.MULTIPLY,
+            (range(1, 5), range(1, 5)),
+            False,
+            range(0, 7),
+            [(1, 1), (1, 2), (1, 3), (1, 4), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (4, 1)],
+        ),
+        # an x of 0 or 1 has no product within 4 to 6
+        (
+            Operation.MULTIPLY,
+            (range(0, 3), range(1, 4)),
+            False,
+            range(4, 7),
+            [(2, 2), (2, 3)],
+        ),
+        # negative x: the ys are found the other way round
+        (
+            Operation.MULTIPLY,
+            (range(-2, 0), range(-2, 3)),
+            False,
+            range(1, 3),
+            [(-2, -1), (-1, -2), (-1, -1)],
+        ),
+        # an x of 3 has no y at most 3
+        (
+            Operation.SUBTRACT,
+            (range(3, 6), range(4, 7)),
+            False,
+            None,
+            [(4, 4), (5, 4), (5, 5)],
+        ),
+        (
+            Operation.SUBTRACT,
+            (range(0, 2), range(0, 2)),
+            True,
+            None,
+            [(0, 0), (0, 1), (1, 0), (1, 1)],
+        ),
+        # negative sums
+        (
+            Operation.ADD,
+            (range(-2, 1), range(0, 2)),
+            False,
+            range(-1, 1),
+            [(-2, 1), (-1, 0), (-1, 1), (0, 0)],
+        ),
+    ],
+)
+def test_every_position_draws_each_allowed_pair_once(
+    operation: Operation,
+    ranges: tuple[range, range],
+    negative_differences: bool,
+    answer_limit: range | None,
+    expected: list[tuple[int, int]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """
-    With no limits given, each operand is drawn from 0 to 10.
+    Drawing each position in turn gives every allowed pair once, x by x, and nothing else.
 
-    ``randint_returns_low`` records the bounds of each draw. This cannot be a row of the test above,
-    whose columns always pass the limits.
+    ``randrange`` returns 0, 1, 2 and so on, one per question, and records its stop, which must
+    be the number of pairs each time. No wrong answers are requested.
     """
-    bounds = randint_returns_low(monkeypatch)
-    generate_basic_operation_questions(1, [Operation.ADD])
-    assert bounds == [(0, 10), (0, 10)]
+    stops = randrange_returns(monkeypatch, list(range(len(expected))))
+
+    pairs = [
+        generate_basic_operation_question(
+            operation,
+            ranges,
+            negative_differences=negative_differences,
+            answer_limit=answer_limit,
+            wrong_answer_count=0,
+        ).data.operands
+        for _ in expected
+    ]
+
+    assert (pairs, stops) == (expected, [len(expected)] * len(expected))
 
 
 @pytest.mark.parametrize(
-    ("operation", "count", "low", "high"),
+    ("operation", "ranges", "negative_differences", "answer_limit", "message"),
     [
-        (Operation.ADD, 10, 0, 10),
-        (Operation.SUBTRACT, 10, 0, 10),
-        (Operation.MULTIPLY, 10, 0, 10),
-        (Operation.ADD, 21, 0, 5),  # every possible pair, in either order, used once
-        (Operation.SUBTRACT, 21, 0, 5),
-        (Operation.MULTIPLY, 21, 0, 5),
-        (Operation.MULTIPLY, 1, 3, 3),
-        (Operation.DIVIDE, 37, 0, 10),  # every division fact with a dividend up to 10
-        (Operation.DIVIDE, 27, 2, 20),  # every one with a divisor and quotient of at least 2
+        (
+            Operation.ADD,
+            (range(0, 11), range(0, 11)),
+            False,
+            range(50, 61),
+            "No x and y meet the limits.",
+        ),
+        (
+            Operation.SUBTRACT,
+            (range(0, 3), range(5, 7)),
+            False,
+            None,
+            "No x and y meet the limits.",
+        ),
+        # products skip 101 to 109
+        (
+            Operation.MULTIPLY,
+            (range(10, 12), range(10, 12)),
+            False,
+            range(101, 110),
+            "No x and y meet the limits.",
+        ),
+        (
+            Operation.DIVIDE,
+            (range(0, 11), range(0, 1)),
+            False,
+            None,
+            "No x and y meet the limits.",
+        ),
+    ],
+)
+def test_basic_operation_question_errors(
+    operation: Operation,
+    ranges: tuple[range, range],
+    negative_differences: bool,
+    answer_limit: range | None,
+    message: str,
+) -> None:
+    """A question with no x and y its settings allow raises ``ValueError`` saying so."""
+    with pytest.raises(ValueError) as error:
+        generate_basic_operation_question(
+            operation,
+            ranges,
+            negative_differences=negative_differences,
+            answer_limit=answer_limit,
+        )
+    assert str(error.value) == message
+
+
+@pytest.mark.parametrize(
+    ("operation", "positions", "drawn", "expected"),
+    [
+        # 1 to 9 and 10 to 99 differ, so x and y swap when random is below 0.5
+        (Operation.MULTIPLY, [0], [0.4], [(10, 1)]),
+        (Operation.MULTIPLY, [0], [0.6], [(1, 10)]),
+        (Operation.ADD, [0], [0.4], [(10, 1)]),
+        (Operation.ADD, [0], [0.6], [(1, 10)]),
+        # 1 x 10 swapped back is a repeat of 10 x 1
+        (Operation.MULTIPLY, [0, 0, 1], [0.4, 0.6, 0.6], [(10, 1), (1, 11)]),
+    ],
+)
+def test_mixed_order_swaps_x_and_y_half_the_time(
+    operation: Operation,
+    positions: list[int],
+    drawn: list[float],
+    expected: list[tuple[int, int]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    With ``mixed_order``, a pair from different ranges is swapped when ``random`` is below 0.5.
+
+    - ``randrange`` returns the scripted ``positions``, with x from 1 to 9 and y from 10 to 99.
+    - ``random`` returns ``drawn`` in turn; one left over or too few fails the test.
+
+    No wrong answers are requested.
+    """
+    randrange_returns(monkeypatch, positions)
+    random_returns(monkeypatch, drawn)
+
+    questions = generate_basic_operation_questions(
+        len(expected),
+        [operation],
+        {operation: (range(1, 10), range(10, 100))},
+        mixed_order=[operation],
+        wrong_answer_count=0,
+    )
+
+    assert [question.data.operands for question in questions] == expected
+
+
+def test_mixed_order_draws_nothing_when_x_and_y_match(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    With ``mixed_order`` and the same range for x and y, nothing is swapped and ``random`` is
+    not called: its fake has no values, so a call fails the test. ``randrange`` returns 37.
+    """
+    randrange_returns(monkeypatch, [37])
+    random_returns(monkeypatch, [])
+
+    questions = generate_basic_operation_questions(
+        1,
+        [Operation.ADD],
+        {Operation.ADD: (range(0, 11), range(0, 11))},
+        mixed_order=[Operation.ADD],
+        wrong_answer_count=0,
+    )
+
+    assert [question.data.operands for question in questions] == [(3, 4)]
+
+
+@pytest.mark.parametrize(
+    ("operation", "positions", "divisors", "quotients", "expected"),
+    [
+        # 121 pairs of 0 to 10
+        (Operation.ADD, [37], [], [], ([121], [], [])),
+        # 66 pairs with x ≥ y
+        (Operation.SUBTRACT, [31], [], [], ([66], [], [])),
+        (Operation.MULTIPLY, [73], [], [], ([121], [], [])),
+        # divisors 1 to 10, and quotients keeping the dividend within 0 to 100
+        (Operation.DIVIDE, [], [4], [7], ([], [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]], [(0, 25)])),
+    ],
+)
+def test_the_default_ranges(
+    operation: Operation,
+    positions: list[int],
+    divisors: list[int],
+    quotients: list[int],
+    expected: tuple[list[int], list[list[int]], list[tuple[int, int]]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    With no ranges given, x and y are 0 to 10, and for division, dividends 0 to 100 and divisors
+    1 to 10.
+
+    - ``randrange`` returns ``positions`` and records each stop: the number of pairs.
+    - ``choice`` returns ``divisors`` and records the divisors offered.
+    - ``randint`` returns ``quotients`` and records each call's bounds.
+    """
+    stops = randrange_returns(monkeypatch, positions)
+    offered = choice_returns(monkeypatch, divisors)
+    bounds = randint_returns(monkeypatch, quotients)
+
+    generate_basic_operation_questions(1, [operation], wrong_answer_count=0)
+
+    assert (stops, offered, bounds) == expected
+
+
+@pytest.mark.parametrize(
+    ("operation", "ranges", "negative_differences", "answer_limit", "mixed", "count"),
+    [
+        (Operation.ADD, (range(0, 11), range(0, 11)), False, None, False, 10),
+        (Operation.SUBTRACT, (range(0, 11), range(0, 11)), False, None, False, 10),
+        (Operation.MULTIPLY, (range(0, 11), range(0, 11)), False, None, False, 10),
+        # every possible pair, in either order, used once
+        (Operation.ADD, (range(0, 6), range(0, 6)), False, None, False, 21),
+        (Operation.SUBTRACT, (range(0, 6), range(0, 6)), False, None, False, 21),
+        (Operation.MULTIPLY, (range(0, 6), range(0, 6)), False, None, False, 21),
+        (Operation.MULTIPLY, (range(3, 4), range(3, 4)), False, None, False, 1),
+        # every division fact with a dividend up to 10
+        (Operation.DIVIDE, (range(0, 11), range(1, 11)), False, None, False, 37),
+        # every one with a divisor of at least 2 and a dividend up to 20
+        (Operation.DIVIDE, (range(0, 21), range(2, 11)), False, None, False, 45),
+        # every pair of -2 to 2, in either order: 3 - (-1) and -1 - 3 differ
+        (Operation.SUBTRACT, (range(-2, 3), range(-2, 3)), True, None, False, 25),
+        (Operation.ADD, (range(-2, 3), range(-2, 3)), False, None, False, 15),
+        # mixed order: 1 x 3 and 3 x 1 are the same question
+        (Operation.MULTIPLY, (range(1, 3), range(3, 5)), False, None, True, 4),
+        # every pair of 1 to 12 with a product up to 100
+        (Operation.MULTIPLY, (range(1, 13), range(1, 13)), False, range(0, 101), False, 72),
     ],
 )
 def test_random_questions_have_no_repeats_even_when_flipped(
-    operation: Operation, count: int, low: int, high: int
+    operation: Operation,
+    ranges: tuple[range, range],
+    negative_differences: bool,
+    answer_limit: range | None,
+    mixed: bool,
+    count: int,
 ) -> None:
     """
-    A sheet of the requested size is always produced, with no pair repeated in either order.
+    A sheet of the requested size is always produced, with no question repeated: for addition
+    and multiplication, not even in the other order.
 
     This uses real random draws, including sheets that need every possible pair and so finish
     only once the last unused pair is drawn.
     """
-    questions = generate_basic_operation_questions(count, [operation], low=low, high=high)
-    pairs = [tuple(sorted(question.data.operands)) for question in questions]
+    questions = generate_basic_operation_questions(
+        count,
+        [operation],
+        {operation: ranges},
+        mixed_order=[operation] if mixed else [],
+        negative_differences=negative_differences,
+        answer_limits={} if answer_limit is None else {operation: answer_limit},
+    )
+    pairs = [
+        tuple(sorted(question.data.operands))
+        if operation in (Operation.ADD, Operation.MULTIPLY)
+        else question.data.operands
+        for question in questions
+    ]
     assert len(questions) == count
     assert len(set(pairs)) == count
 
 
 @pytest.mark.parametrize(
-    ("operation", "count", "low", "high", "largest_divisor", "distinct_answers", "message"),
+    (
+        "operation",
+        "ranges",
+        "negative_differences",
+        "answer_limit",
+        "distinct_answers",
+        "count",
+        "message",
+    ),
     [
         # 3 numbers make only 6 different pairs
         (
             Operation.MULTIPLY,
-            7,
-            1,
-            3,
+            (range(1, 4), range(1, 4)),
+            False,
             None,
             False,
+            7,
             "Cannot make 7 different questions: only 6 possible.",
         ),
         (
             Operation.MULTIPLY,
-            22,
-            0,
-            5,
+            (range(0, 6), range(0, 6)),
+            False,
             None,
             False,
+            22,
             "Cannot make 22 different questions: only 21 possible.",
         ),
         (
             Operation.MULTIPLY,
-            2,
-            3,
-            3,
+            (range(3, 4), range(3, 4)),
+            False,
             None,
             False,
+            2,
             "Cannot make 2 different questions: only 1 possible.",
         ),
         (
             Operation.DIVIDE,
-            38,
-            0,
-            10,
+            (range(0, 11), range(1, 11)),
+            False,
             None,
             False,
+            38,
             "Cannot make 38 different questions: only 37 possible.",
         ),
         (
             Operation.DIVIDE,
-            18,
-            0,
-            10,
-            2,
+            (range(0, 11), range(1, 3)),
             False,
+            None,
+            False,
+            18,
             "Cannot make 18 different questions: only 17 possible.",
         ),
         (
             Operation.DIVIDE,
-            3,
-            0,
-            1,
-            1,
+            (range(0, 2), range(1, 2)),
             False,
+            None,
+            False,
+            3,
             "Cannot make 3 different questions: only 2 possible.",
+        ),
+        # no number is in both ranges, so no pair is the reverse of another: 9 x 90
+        (
+            Operation.ADD,
+            (range(1, 10), range(10, 100)),
+            False,
+            None,
+            False,
+            811,
+            "Cannot make 811 different questions: only 810 possible.",
+        ),
+        # 16 pairs, but 2 + 3 and 3 + 2 are one question
+        (
+            Operation.ADD,
+            (range(0, 4), range(2, 6)),
+            False,
+            None,
+            False,
+            16,
+            "Cannot make 16 different questions: only 15 possible.",
+        ),
+        (
+            Operation.SUBTRACT,
+            (range(0, 3), range(0, 3)),
+            True,
+            None,
+            False,
+            10,
+            "Cannot make 10 different questions: only 9 possible.",
+        ),
+        (
+            Operation.SUBTRACT,
+            (range(0, 3), range(0, 3)),
+            False,
+            None,
+            False,
+            7,
+            "Cannot make 7 different questions: only 6 possible.",
+        ),
+        # every y is larger than every x
+        (
+            Operation.SUBTRACT,
+            (range(0, 3), range(5, 7)),
+            False,
+            None,
+            False,
+            1,
+            "Cannot make 1 different questions: only 0 possible.",
+        ),
+        # products skip 101 to 109
+        (
+            Operation.MULTIPLY,
+            (range(10, 12), range(10, 12)),
+            False,
+            range(101, 110),
+            False,
+            1,
+            "Cannot make 1 different questions: only 0 possible.",
+        ),
+        # sums of 5 to 8: 3 + 4 + 4 + 5 pairs
+        (
+            Operation.ADD,
+            (range(0, 11), range(0, 11)),
+            False,
+            range(5, 9),
+            False,
+            17,
+            "Cannot make 17 different questions: only 16 possible.",
+        ),
+        (
+            Operation.DIVIDE,
+            (range(0, 11), range(0, 1)),
+            False,
+            None,
+            False,
+            1,
+            "Cannot make 1 different questions: only 0 possible.",
         ),
         # distinct answers: 11 sums
         (
             Operation.ADD,
-            12,
-            0,
-            5,
+            (range(0, 6), range(0, 6)),
+            False,
             None,
             True,
+            12,
             "Cannot make 12 questions with different answers: only 11 possible.",
         ),
         # 11 differences
         (
             Operation.SUBTRACT,
-            12,
-            0,
-            10,
+            (range(0, 11), range(0, 11)),
+            False,
             None,
             True,
+            12,
             "Cannot make 12 questions with different answers: only 11 possible.",
         ),
         # 15 products
         (
             Operation.MULTIPLY,
-            16,
-            0,
-            5,
+            (range(0, 6), range(0, 6)),
+            False,
             None,
             True,
+            16,
             "Cannot make 16 questions with different answers: only 15 possible.",
         ),
         # 0 1 2 3 4 6 9
         (
             Operation.MULTIPLY,
-            8,
-            0,
-            3,
+            (range(0, 4), range(0, 4)),
+            False,
             None,
             True,
+            8,
             "Cannot make 8 questions with different answers: only 7 possible.",
         ),
         (
             Operation.DIVIDE,
-            12,
-            0,
-            10,
+            (range(0, 11), range(1, 11)),
+            False,
             None,
             True,
+            12,
             "Cannot make 12 questions with different answers: only 11 possible.",
+        ),
+        # the sums 5 to 8
+        (
+            Operation.ADD,
+            (range(0, 11), range(0, 11)),
+            False,
+            range(5, 9),
+            True,
+            5,
+            "Cannot make 5 questions with different answers: only 4 possible.",
+        ),
+        # the differences -6 to 6
+        (
+            Operation.SUBTRACT,
+            (range(-3, 4), range(-3, 4)),
+            True,
+            None,
+            True,
+            14,
+            "Cannot make 14 questions with different answers: only 13 possible.",
         ),
     ],
 )
 def test_basic_operation_sheet_errors(
     operation: Operation,
-    count: int,
-    low: int,
-    high: int,
-    largest_divisor: int | None,
+    ranges: tuple[range, range],
+    negative_differences: bool,
+    answer_limit: range | None,
     distinct_answers: bool,
+    count: int,
     message: str,
 ) -> None:
     """
@@ -713,105 +1247,165 @@ def test_basic_operation_sheet_errors(
         generate_basic_operation_questions(
             count,
             [operation],
-            low=low,
-            high=high,
-            largest_divisor=largest_divisor,
+            {operation: ranges},
+            negative_differences=negative_differences,
+            answer_limits={} if answer_limit is None else {operation: answer_limit},
             distinct_answers=distinct_answers,
         )
     assert str(error.value) == message
 
 
 @pytest.mark.parametrize(
-    ("operation", "high", "drawn", "expected"),
+    ("operation", "positions", "expected", "stops"),
     [
         # 2 + 5 is skipped: its answer 7 is already used by 3 + 4
         (
             Operation.ADD,
-            10,
-            [3, 4, 2, 5, 1, 2],
+            [37, 27, 13],
             [
                 BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
                 BasicOperationQuestionData(Operation.ADD, (1, 2), 3),
             ],
+            [121, 121, 121],
         ),
         # 9 - 5 is skipped: its answer 4 is already used by 7 - 3
         (
             Operation.SUBTRACT,
-            10,
-            [7, 3, 9, 5, 8, 2],
+            [31, 50, 38],
             [
                 BasicOperationQuestionData(Operation.SUBTRACT, (7, 3), 4),
                 BasicOperationQuestionData(Operation.SUBTRACT, (8, 2), 6),
             ],
+            [66, 66, 66],
         ),
         # 3 x 4 is skipped: its answer 12 is already used by 2 x 6
         (
             Operation.MULTIPLY,
-            10,
-            [2, 6, 3, 4, 1, 5],
+            [28, 37, 16],
             [
                 BasicOperationQuestionData(Operation.MULTIPLY, (2, 6), 12),
                 BasicOperationQuestionData(Operation.MULTIPLY, (1, 5), 5),
             ],
+            [121, 121, 121],
         ),
-        # a repeated pair is still skipped, even with a different answer order
+        # a repeated pair is still skipped, even in the other order
         (
             Operation.ADD,
-            10,
-            [3, 4, 4, 3, 1, 2],
+            [37, 47, 13],
             [
                 BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
                 BasicOperationQuestionData(Operation.ADD, (1, 2), 3),
             ],
+            [121, 121, 121],
         ),
     ],
 )
 def test_distinct_answers_from_scripted_draws(
     operation: Operation,
-    high: int,
-    drawn: list[int],
+    positions: list[int],
     expected: list[BasicOperationQuestionData],
+    stops: list[int],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
     With ``distinct_answers``, a pair whose answer is already used is redrawn.
 
-    No wrong answers are requested, so only operands are drawn. Every scripted draw must be
-    made, from 0 to ``high``.
+    - ``randrange`` returns the scripted ``positions``, each a pair's number among those of 0
+      to 10, and records each stop, the number of pairs.
+
+    No wrong answers are requested, so only operands are drawn, and every position must be used.
     """
-    bounds = randint_returns(monkeypatch, drawn)
+    asked = randrange_returns(monkeypatch, positions)
 
     questions = generate_basic_operation_questions(
-        len(expected), [operation], high=high, wrong_answer_count=0, distinct_answers=True
+        len(expected),
+        [operation],
+        {operation: (range(0, 11), range(0, 11))},
+        wrong_answer_count=0,
+        distinct_answers=True,
     )
 
-    assert bounds == [(0, high)] * len(drawn)
-    assert [question.data for question in questions] == expected
+    assert ([question.data for question in questions], asked) == (expected, stops)
 
 
 @pytest.mark.parametrize(
-    ("operations", "count", "high"),
+    ("operations", "ranges", "negative_differences", "answer_limits", "count"),
     [
-        ([Operation.ADD], 11, 5),  # the sums 0 to 10, each once
-        ([Operation.SUBTRACT], 11, 10),  # the differences 0 to 10
-        ([Operation.MULTIPLY], 15, 5),  # 0 1 2 3 4 5 6 8 9 10 12 15 16 20 25
-        ([Operation.ADD], 12, 10),
-        ([Operation.DIVIDE], 11, 10),  # the quotients 0 to 10
-        ([Operation.DIVIDE], 12, 11),  # 0 to 11, where 6 to 11 come only from dividing by 1
+        # the sums 0 to 10, each once
+        ([Operation.ADD], {Operation.ADD: (range(0, 6), range(0, 6))}, False, {}, 11),
+        # the differences 0 to 10
+        ([Operation.SUBTRACT], {Operation.SUBTRACT: (range(0, 11), range(0, 11))}, False, {}, 11),
+        # 0 1 2 3 4 5 6 8 9 10 12 15 16 20 25
+        ([Operation.MULTIPLY], {Operation.MULTIPLY: (range(0, 6), range(0, 6))}, False, {}, 15),
+        ([Operation.ADD], {Operation.ADD: (range(0, 11), range(0, 11))}, False, {}, 12),
+        # the quotients 0 to 10
+        ([Operation.DIVIDE], {Operation.DIVIDE: (range(0, 11), range(1, 11))}, False, {}, 11),
+        # 0 to 11, where 6 to 11 come only from dividing by 1
+        ([Operation.DIVIDE], {Operation.DIVIDE: (range(0, 12), range(1, 12))}, False, {}, 12),
+        # the differences -6 to 6
+        ([Operation.SUBTRACT], {Operation.SUBTRACT: (range(-3, 4), range(-3, 4))}, True, {}, 13),
+        # the sums 5 to 8
+        (
+            [Operation.ADD],
+            {Operation.ADD: (range(0, 11), range(0, 11))},
+            False,
+            {Operation.ADD: range(5, 9)},
+            4,
+        ),
         # every answer from 0 to 10, 5 of them differences up to 5
-        ([Operation.ADD, Operation.SUBTRACT], 11, 5),
+        (
+            [Operation.ADD, Operation.SUBTRACT],
+            {
+                Operation.ADD: (range(0, 6), range(0, 6)),
+                Operation.SUBTRACT: (range(0, 6), range(0, 6)),
+            },
+            False,
+            {},
+            11,
+        ),
         # every answer from 0 to 4
-        ([Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY], 5, 2),
+        (
+            [Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY],
+            {
+                Operation.ADD: (range(0, 3), range(0, 3)),
+                Operation.SUBTRACT: (range(0, 3), range(0, 3)),
+                Operation.MULTIPLY: (range(0, 3), range(0, 3)),
+            },
+            False,
+            {},
+            5,
+        ),
         # 3 each: subtraction and division have only 11 answers, too few for 12 drawn at random
-        ([Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY, Operation.DIVIDE], 12, 10),
+        (
+            [Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY, Operation.DIVIDE],
+            {
+                Operation.ADD: (range(0, 11), range(0, 11)),
+                Operation.SUBTRACT: (range(0, 11), range(0, 11)),
+                Operation.MULTIPLY: (range(0, 11), range(0, 11)),
+                Operation.DIVIDE: (range(0, 11), range(1, 11)),
+            },
+            False,
+            {},
+            12,
+        ),
     ],
 )
 def test_random_questions_have_distinct_answers(
-    operations: list[Operation], count: int, high: int
+    operations: list[Operation],
+    ranges: dict[Operation, tuple[range, range]],
+    negative_differences: bool,
+    answer_limits: dict[Operation, range],
+    count: int,
 ) -> None:
     """A sheet is produced even when it needs every possible answer, with no answer repeated."""
     questions = generate_basic_operation_questions(
-        count, operations, high=high, wrong_answer_count=0, distinct_answers=True
+        count,
+        operations,
+        ranges,
+        negative_differences=negative_differences,
+        answer_limits=answer_limits,
+        wrong_answer_count=0,
+        distinct_answers=True,
     )
     answers = [question.data.answer for question in questions]
     assert len(answers) == count
@@ -819,167 +1413,339 @@ def test_random_questions_have_distinct_answers(
 
 
 @pytest.mark.parametrize(
-    ("operations", "picks", "largest_dividend", "largest_divisor", "drawn", "bounds", "expected"),
+    ("operations", "ranges", "picks", "positions", "divisors", "quotients", "expected", "asked"),
     [
         # 3 + 4 and 4 - 3 share a pair, but not an operation, so both are kept
         (
             [Operation.ADD, Operation.SUBTRACT],
+            {
+                Operation.ADD: (range(0, 11), range(0, 11)),
+                Operation.SUBTRACT: (range(0, 11), range(0, 11)),
+            },
             [Operation.ADD, Operation.SUBTRACT],
-            None,
-            None,
-            [3, 4, 4, 3],
-            [(0, 10), (0, 10), (0, 10), (0, 10)],
+            [37, 13],
+            [],
+            [],
             [
                 BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
                 BasicOperationQuestionData(Operation.SUBTRACT, (4, 3), 1),
             ],
+            ([121, 66], [], []),
         ),
-        # addition's operands are up to 10, and division's dividend up to 20: a divisor of 1 to
-        # 5, then a quotient of up to 20 over it
+        # addition's x and y are 0 to 10, and division's dividend 0 to 20: a divisor of 1 to 5,
+        # then a quotient keeping the dividend within 20
         (
             [Operation.ADD, Operation.DIVIDE],
+            {
+                Operation.ADD: (range(0, 11), range(0, 11)),
+                Operation.DIVIDE: (range(0, 21), range(1, 6)),
+            },
             [Operation.ADD, Operation.DIVIDE],
-            20,
-            5,
-            [3, 4, 4, 5],
-            [(0, 10), (0, 10), (1, 5), (0, 5)],
+            [37],
+            [4],
+            [5],
             [
                 BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
                 BasicOperationQuestionData(Operation.DIVIDE, (20, 4), 5),
             ],
+            ([121], [[1, 2, 3, 4, 5]], [(0, 5)]),
         ),
     ],
 )
 def test_mixed_questions_from_scripted_draws(
     operations: list[Operation],
+    ranges: dict[Operation, tuple[range, range]],
     picks: list[Operation],
-    largest_dividend: int | None,
-    largest_divisor: int | None,
-    drawn: list[int],
-    bounds: list[tuple[int, int]],
+    positions: list[int],
+    divisors: list[int],
+    quotients: list[int],
     expected: list[BasicOperationQuestionData],
+    asked: tuple[list[int], list[list[int]], list[tuple[int, int]]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
-    Each question's operation is drawn from those given, and its operands are drawn for it.
+    Each question's operation is drawn from those given, and its operands are drawn for it from
+    that operation's ranges.
 
-    ``picks`` are the operations drawn. No wrong answers are requested, so only operands are
-    drawn, and every scripted draw must be made, within ``bounds``.
+    - ``choices`` returns ``picks``, the operation for each question.
+    - ``randrange`` returns ``positions`` and records each stop, the number of pairs.
+    - ``choice`` returns ``divisors`` and records the divisors offered.
+    - ``randint`` returns ``quotients`` and records each call's bounds.
+
+    No wrong answers are requested, so only operands are drawn.
     """
-    drawn_from = randint_returns(monkeypatch, drawn)
     choices_returns(monkeypatch, picks)
+    stops = randrange_returns(monkeypatch, positions)
+    offered = choice_returns(monkeypatch, divisors)
+    bounds = randint_returns(monkeypatch, quotients)
 
     questions = generate_basic_operation_questions(
-        len(expected),
-        operations,
-        largest_dividend=largest_dividend,
-        largest_divisor=largest_divisor,
-        wrong_answer_count=0,
+        len(expected), operations, ranges, wrong_answer_count=0
     )
 
-    assert drawn_from == bounds
     assert [question.data for question in questions] == expected
+    assert (stops, offered, bounds) == asked
 
 
 @pytest.mark.parametrize(
-    ("operations", "high", "drawn", "expected"),
+    ("operations", "ranges", "answer_limits", "positions", "expected", "stops"),
     [
         # 10 - 3 is redrawn: 3 + 4 already has its answer, 7
         (
             [Operation.ADD, Operation.SUBTRACT],
-            10,
-            [3, 4, 10, 3, 9, 3],
+            {
+                Operation.ADD: (range(0, 11), range(0, 11)),
+                Operation.SUBTRACT: (range(0, 11), range(0, 11)),
+            },
+            {},
+            [37, 58, 48],
             [
                 BasicOperationQuestionData(Operation.SUBTRACT, (9, 3), 6),
                 BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
             ],
+            [121, 66, 66],
         ),
-        # subtraction up to 1 has 2 answers to addition's 3, so it is generated first, and
+        # subtraction of 0 and 1 has 2 answers to addition's 3, so it is generated first, and
         # addition takes the extra question
         (
             [Operation.ADD, Operation.SUBTRACT],
-            1,
-            [1, 0, 1, 1, 0, 0],
+            {
+                Operation.ADD: (range(0, 2), range(0, 2)),
+                Operation.SUBTRACT: (range(0, 2), range(0, 2)),
+            },
+            {},
+            [1, 3, 0],
             [
                 BasicOperationQuestionData(Operation.ADD, (0, 0), 0),
                 BasicOperationQuestionData(Operation.ADD, (1, 1), 2),
                 BasicOperationQuestionData(Operation.SUBTRACT, (1, 0), 1),
             ],
+            [3, 4, 4],
         ),
         # all three have the 4 answers needed, a tie, so they keep the sampled order, and the
         # extra question goes to the last, multiplication
         (
             [Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY],
-            10,
-            [3, 4, 9, 5, 2, 3, 5, 1],
+            {
+                Operation.ADD: (range(0, 11), range(0, 11)),
+                Operation.SUBTRACT: (range(0, 11), range(0, 11)),
+                Operation.MULTIPLY: (range(0, 11), range(0, 11)),
+            },
+            {},
+            [37, 50, 25, 56],
             [
                 BasicOperationQuestionData(Operation.MULTIPLY, (5, 1), 5),
                 BasicOperationQuestionData(Operation.MULTIPLY, (2, 3), 6),
                 BasicOperationQuestionData(Operation.SUBTRACT, (9, 5), 4),
                 BasicOperationQuestionData(Operation.ADD, (3, 4), 7),
             ],
+            [121, 66, 121, 121],
+        ),
+        # sums of 5 and 6 are only 2 answers, so addition goes first; 2 x 3 is redrawn, as
+        # 6 + 0 has its answer
+        (
+            [Operation.ADD, Operation.MULTIPLY],
+            {
+                Operation.ADD: (range(0, 11), range(0, 11)),
+                Operation.MULTIPLY: (range(0, 11), range(0, 11)),
+            },
+            {Operation.ADD: range(5, 7)},
+            [12, 25, 56, 120],
+            [
+                BasicOperationQuestionData(Operation.MULTIPLY, (10, 10), 100),
+                BasicOperationQuestionData(Operation.MULTIPLY, (5, 1), 5),
+                BasicOperationQuestionData(Operation.ADD, (6, 0), 6),
+            ],
+            [13, 121, 121, 121],
         ),
     ],
 )
 def test_dealt_questions_from_scripted_draws(
     operations: list[Operation],
-    high: int,
-    drawn: list[int],
+    ranges: dict[Operation, tuple[range, range]],
+    answer_limits: dict[Operation, range],
+    positions: list[int],
     expected: list[BasicOperationQuestionData],
+    stops: list[int],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
     With ``distinct_answers``, the operations are dealt out evenly instead of drawn.
 
     They are generated from fewest possible answers to most, then the sheet is shuffled.
-    ``sample`` keeps the operations' order, which decides between equal counts, and ``shuffle``
-    reverses the sheet. No wrong answers are requested, so only operands are drawn, and every
-    scripted draw must be made, from 0 to ``high``.
+
+    - ``sample`` keeps the operations' order, which decides between equal counts.
+    - ``shuffle`` reverses the sheet.
+    - ``randrange`` returns the scripted ``positions`` and records each stop, the number of
+      pairs; every position must be used.
+
+    No wrong answers are requested, so only operands are drawn.
     """
-    bounds = randint_returns(monkeypatch, drawn)
+    asked = randrange_returns(monkeypatch, positions)
     sample_first(monkeypatch)
     reverse_shuffle(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     questions = generate_basic_operation_questions(
-        len(expected), operations, high=high, wrong_answer_count=0, distinct_answers=True
+        len(expected),
+        operations,
+        ranges,
+        answer_limits=answer_limits,
+        wrong_answer_count=0,
+        distinct_answers=True,
     )
 
-    assert bounds == [(0, high)] * len(drawn)
-    assert [question.data for question in questions] == expected
+    assert ([question.data for question in questions], asked) == (expected, stops)
 
 
 @pytest.mark.parametrize(
-    ("operations", "high", "largest_dividend", "distinct_answers", "up_to", "expected"),
+    (
+        "operations",
+        "ranges",
+        "negative_differences",
+        "answer_limits",
+        "distinct_answers",
+        "up_to",
+        "expected",
+    ),
     [
-        # every pair from 0 to 10, as in count_possible_questions
-        ([Operation.ADD], 10, None, False, 100, 66),
-        # the fewer of addition's 66 and the 8 division facts with dividends up to 3
-        ([Operation.ADD, Operation.DIVIDE], 10, 3, False, 100, 8),
+        # every pair of 0 to 10, as in count_possible_questions
+        ([Operation.ADD], {Operation.ADD: (range(0, 11), range(0, 11))}, False, {}, False, 100, 66),
+        # the fewer of addition's 66 and the 8 division facts with dividends and divisors up to 3
+        (
+            [Operation.ADD, Operation.DIVIDE],
+            {
+                Operation.ADD: (range(0, 11), range(0, 11)),
+                Operation.DIVIDE: (range(0, 4), range(1, 4)),
+            },
+            False,
+            {},
+            False,
+            100,
+            8,
+        ),
         # dealt 5 and 6: subtraction has 6 answers (0 to 5), and addition 11 (0 to 10) for all
-        ([Operation.ADD, Operation.SUBTRACT], 5, None, True, 100, 11),
+        (
+            [Operation.ADD, Operation.SUBTRACT],
+            {
+                Operation.ADD: (range(0, 6), range(0, 6)),
+                Operation.SUBTRACT: (range(0, 6), range(0, 6)),
+            },
+            False,
+            {},
+            True,
+            100,
+            11,
+        ),
         # dealt 2 and 3: subtraction's 2 answers (0 and 1) allow no more, so division takes the
         # extra question
-        ([Operation.SUBTRACT, Operation.DIVIDE], 1, 100, True, 100, 5),
+        (
+            [Operation.SUBTRACT, Operation.DIVIDE],
+            {
+                Operation.SUBTRACT: (range(0, 2), range(0, 2)),
+                Operation.DIVIDE: (range(0, 101), range(1, 11)),
+            },
+            False,
+            {},
+            True,
+            100,
+            5,
+        ),
         # every answer from 0 to 4: subtraction has 3, multiplication 4 and addition 5
-        ([Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY], 2, None, True, 100, 5),
+        (
+            [Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY],
+            {
+                Operation.ADD: (range(0, 3), range(0, 3)),
+                Operation.SUBTRACT: (range(0, 3), range(0, 3)),
+                Operation.MULTIPLY: (range(0, 3), range(0, 3)),
+            },
+            False,
+            {},
+            True,
+            100,
+            5,
+        ),
         # the defaults with tiles: 3 each, though subtraction has only 11 answers
         (
             [Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY, Operation.DIVIDE],
-            10,
-            100,
+            {
+                Operation.ADD: (range(0, 11), range(0, 11)),
+                Operation.SUBTRACT: (range(0, 11), range(0, 11)),
+                Operation.MULTIPLY: (range(0, 11), range(0, 11)),
+                Operation.DIVIDE: (range(0, 101), range(1, 11)),
+            },
+            False,
+            {},
             True,
             12,
             12,
         ),
         # capped
-        ([Operation.ADD, Operation.SUBTRACT], 10, None, False, 4, 4),
+        (
+            [Operation.ADD, Operation.SUBTRACT],
+            {
+                Operation.ADD: (range(0, 11), range(0, 11)),
+                Operation.SUBTRACT: (range(0, 11), range(0, 11)),
+            },
+            False,
+            {},
+            False,
+            4,
+            4,
+        ),
+        # the differences -6 to 6
+        (
+            [Operation.SUBTRACT],
+            {Operation.SUBTRACT: (range(-3, 4), range(-3, 4))},
+            True,
+            {},
+            True,
+            100,
+            13,
+        ),
+        # without negative answers, only 0 to 6
+        (
+            [Operation.SUBTRACT],
+            {Operation.SUBTRACT: (range(-3, 4), range(-3, 4))},
+            False,
+            {},
+            True,
+            100,
+            7,
+        ),
+        # dealt 4 and 5: addition's sums of 5 to 8 are 4 answers
+        (
+            [Operation.ADD, Operation.MULTIPLY],
+            {
+                Operation.ADD: (range(0, 11), range(0, 11)),
+                Operation.MULTIPLY: (range(0, 11), range(0, 11)),
+            },
+            False,
+            {Operation.ADD: range(5, 9)},
+            True,
+            100,
+            9,
+        ),
+        # the 16 pairs with sums of 5 to 8, fewer than multiplication's 66
+        (
+            [Operation.ADD, Operation.MULTIPLY],
+            {
+                Operation.ADD: (range(0, 11), range(0, 11)),
+                Operation.MULTIPLY: (range(0, 11), range(0, 11)),
+            },
+            False,
+            {Operation.ADD: range(5, 9)},
+            False,
+            100,
+            16,
+        ),
     ],
 )
 def test_count_possible_sheet_questions(
     operations: list[Operation],
-    high: int,
-    largest_dividend: int | None,
+    ranges: dict[Operation, tuple[range, range]],
+    negative_differences: bool,
+    answer_limits: dict[Operation, range],
     distinct_answers: bool,
     up_to: int,
     expected: int,
@@ -990,8 +1756,9 @@ def test_count_possible_sheet_questions(
     """
     possible = count_possible_sheet_questions(
         operations,
-        high=high,
-        largest_dividend=largest_dividend,
+        ranges,
+        negative_differences=negative_differences,
+        answer_limits=answer_limits,
         distinct_answers=distinct_answers,
         up_to=up_to,
     )
@@ -999,43 +1766,72 @@ def test_count_possible_sheet_questions(
 
 
 @pytest.mark.parametrize(
-    ("operation", "low", "high", "up_to", "count"),
+    ("operation", "ranges", "negative_differences", "answer_limit", "up_to", "count"),
     [
-        (Operation.ADD, 0, 2, 100, 5),  # 0 1 2 3 4
-        (Operation.ADD, 3, 4, 100, 3),  # 6 7 8
-        (Operation.SUBTRACT, 0, 3, 100, 4),  # 0 1 2 3
-        (Operation.SUBTRACT, 5, 7, 100, 3),  # 0 1 2
-        (Operation.MULTIPLY, 0, 3, 100, 7),  # 0 1 2 3 4 6 9
-        (Operation.MULTIPLY, 2, 3, 100, 3),  # 4 6 9
-        (Operation.ADD, 0, 2, 5, 5),  # exactly up_to
-        (Operation.MULTIPLY, 0, 3, 7, 7),
-        (Operation.ADD, 0, 2, 3, 3),  # more than up_to stops at up_to
-        (Operation.SUBTRACT, 0, 3, 3, 3),
-        (Operation.MULTIPLY, 0, 3, 3, 3),
-        (Operation.ADD, 0, 999999, 12, 12),  # a huge range is quick: it stops at up_to
-        (Operation.SUBTRACT, 0, 999999, 12, 12),
-        (Operation.MULTIPLY, 0, 999999, 12, 12),
-        (Operation.DIVIDE, 0, 10, 100, 11),  # the quotients 0 to 10
-        (Operation.DIVIDE, 2, 20, 100, 9),  # 2 to 10: divisors of at least 2 into 20
-        (Operation.DIVIDE, 0, 999, 12, 12),
+        (Operation.ADD, (range(0, 3), range(0, 3)), False, None, 100, 5),  # 0 1 2 3 4
+        (Operation.ADD, (range(3, 5), range(3, 5)), False, None, 100, 3),  # 6 7 8
+        (Operation.SUBTRACT, (range(0, 4), range(0, 4)), False, None, 100, 4),  # 0 1 2 3
+        (Operation.SUBTRACT, (range(5, 8), range(5, 8)), False, None, 100, 3),  # 0 1 2
+        (Operation.MULTIPLY, (range(0, 4), range(0, 4)), False, None, 100, 7),  # 0 1 2 3 4 6 9
+        (Operation.MULTIPLY, (range(2, 4), range(2, 4)), False, None, 100, 3),  # 4 6 9
+        (Operation.ADD, (range(0, 3), range(0, 3)), False, None, 5, 5),  # exactly up_to
+        (Operation.MULTIPLY, (range(0, 4), range(0, 4)), False, None, 7, 7),
+        # more than up_to stops at up_to
+        (Operation.ADD, (range(0, 3), range(0, 3)), False, None, 3, 3),
+        (Operation.SUBTRACT, (range(0, 4), range(0, 4)), False, None, 3, 3),
+        (Operation.MULTIPLY, (range(0, 4), range(0, 4)), False, None, 3, 3),
+        (Operation.MULTIPLY, (range(0, 1000), range(0, 1000)), False, None, 12, 12),
+        (Operation.DIVIDE, (range(0, 11), range(1, 11)), False, None, 100, 11),  # 0 to 10
+        (Operation.DIVIDE, (range(0, 21), range(2, 11)), False, None, 100, 11),  # 0 to 10
+        (Operation.DIVIDE, (range(0, 1000), range(1, 1000)), False, None, 12, 12),
+        (Operation.ADD, (range(1, 10), range(10, 100)), False, None, 1000, 98),  # 11 to 108
+        (Operation.SUBTRACT, (range(-3, 4), range(-3, 4)), True, None, 100, 13),  # -6 to 6
+        # every y is larger than every x
+        (Operation.SUBTRACT, (range(0, 3), range(5, 7)), False, None, 100, 0),
+        # 10 - 6 down to 0, as 0 - 5 is left out
+        (Operation.SUBTRACT, (range(0, 11), range(5, 7)), False, None, 100, 6),
+        (Operation.ADD, (range(0, 11), range(0, 11)), False, range(5, 9), 100, 4),  # 5 to 8
+        # no sum reaches 50
+        (Operation.ADD, (range(0, 11), range(0, 11)), False, range(50, 61), 100, 0),
+        # products skip 101 to 109
+        (Operation.MULTIPLY, (range(10, 12), range(10, 12)), False, range(101, 110), 100, 0),
+        (Operation.MULTIPLY, (range(1, 13), range(1, 13)), False, range(0, 101), 100, 53),
+        # -9 -6 -4 -3 -2 -1 0 1 2 3 4 6 9
+        (Operation.MULTIPLY, (range(-3, 4), range(-3, 4)), False, None, 100, 13),
+        # -10 to 10, dividing by 1 or -1
+        (Operation.DIVIDE, (range(-10, 11), range(-2, 3)), False, None, 100, 21),
+        # -10 to 0, dividing by -1
+        (Operation.DIVIDE, (range(0, 11), range(-2, 0)), False, None, 100, 11),
     ],
 )
 def test_count_possible_answers(
-    operation: Operation, low: int, high: int, up_to: int, count: int
+    operation: Operation,
+    ranges: tuple[range, range],
+    negative_differences: bool,
+    answer_limit: range | None,
+    up_to: int,
+    count: int,
 ) -> None:
-    assert count_possible_answers(operation, low=low, high=high, up_to=up_to) == count
+    possible = count_possible_answers(
+        operation,
+        ranges,
+        negative_differences=negative_differences,
+        answer_limit=answer_limit,
+        up_to=up_to,
+    )
+    assert possible == count
 
 
 @pytest.mark.parametrize(
-    ("low", "high", "largest_divisor", "drawn", "bounds", "expected"),
+    ("ranges", "divisors", "quotients", "offered", "bounds", "expected"),
     [
-        # a divisor, then a quotient that keeps the dividend within high
+        # a divisor, then a quotient that keeps the dividend within 100
         (
-            0,
-            100,
-            10,
-            [4, 7],
-            [(1, 10), (0, 25)],
+            (range(0, 101), range(1, 11)),
+            [4],
+            [7],
+            [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+            [(0, 25)],
             [
                 (
                     BasicOperationQuestionData(Operation.DIVIDE, (28, 4), 7),
@@ -1045,11 +1841,11 @@ def test_count_possible_answers(
         ),
         # a quotient of 0
         (
-            0,
-            100,
-            10,
-            [3, 0],
-            [(1, 10), (0, 33)],
+            (range(0, 101), range(1, 11)),
+            [3],
+            [0],
+            [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+            [(0, 33)],
             [
                 (
                     BasicOperationQuestionData(Operation.DIVIDE, (0, 3), 0),
@@ -1057,13 +1853,12 @@ def test_count_possible_answers(
                 )
             ],
         ),
-        # with no largest divisor, the divisor goes up to high
         (
-            0,
-            12,
-            None,
-            [12, 1],
-            [(1, 12), (0, 1)],
+            (range(0, 13), range(1, 13)),
+            [12],
+            [1],
+            [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
+            [(0, 1)],
             [
                 (
                     BasicOperationQuestionData(Operation.DIVIDE, (12, 12), 1),
@@ -1071,13 +1866,28 @@ def test_count_possible_answers(
                 )
             ],
         ),
-        # a largest divisor above high is held to high
+        # 0 is never a divisor
         (
-            0,
-            6,
-            10,
-            [6, 1],
-            [(1, 6), (0, 1)],
+            (range(0, 11), range(0, 4)),
+            [2],
+            [5],
+            [[1, 2, 3]],
+            [(0, 5)],
+            [
+                (
+                    BasicOperationQuestionData(Operation.DIVIDE, (10, 2), 5),
+                    MultipleChoice((10, 9, 8, 5), frozenset({3})),
+                )
+            ],
+        ),
+        # dividends of 5 and 6 rule out divisors 4 and 7 to 10, whose quotients would not be
+        # whole, and the answers are at least 1
+        (
+            (range(5, 7), range(1, 11)),
+            [6],
+            [1],
+            [[1, 2, 3, 5, 6]],
+            [(1, 1)],
             [
                 (
                     BasicOperationQuestionData(Operation.DIVIDE, (6, 6), 1),
@@ -1085,27 +1895,46 @@ def test_count_possible_answers(
                 )
             ],
         ),
-        # low is the smallest divisor and quotient, so a dividend of 20 allows divisors up to 10
+        # a negative divisor: the quotient keeps the dividend within -60 to 60, and the
+        # answer with its sign changed is one wrong answer
         (
-            2,
-            20,
-            None,
-            [5, 4],
-            [(2, 10), (2, 4)],
+            (range(-60, 61), range(-9, 10)),
+            [-4],
+            [3],
+            [[-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9]],
+            [(-15, 15)],
             [
                 (
-                    BasicOperationQuestionData(Operation.DIVIDE, (20, 5), 4),
-                    MultipleChoice((20, 19, 18, 4), frozenset({3})),
+                    BasicOperationQuestionData(Operation.DIVIDE, (-12, -4), 3),
+                    MultipleChoice((60, 59, -3, 3), frozenset({3})),
+                )
+            ],
+        ),
+        # negative dividends only
+        (
+            (range(-20, 0), range(1, 6)),
+            [5],
+            [-3],
+            [[1, 2, 3, 4, 5]],
+            [(-4, -1)],
+            [
+                (
+                    BasicOperationQuestionData(Operation.DIVIDE, (-15, 5), -3),
+                    MultipleChoice((20, 19, 3, -3), frozenset({3})),
                 )
             ],
         ),
         # a fact already used is drawn again
         (
-            0,
-            100,
-            10,
-            [4, 7, 4, 7, 2, 3],
-            [(1, 10), (0, 25), (1, 10), (0, 25), (1, 10), (0, 50)],
+            (range(0, 101), range(1, 11)),
+            [4, 4, 2],
+            [7, 7, 3],
+            [
+                [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            ],
+            [(0, 25), (0, 25), (0, 50)],
             [
                 (
                     BasicOperationQuestionData(Operation.DIVIDE, (28, 4), 7),
@@ -1120,96 +1949,166 @@ def test_count_possible_answers(
     ],
 )
 def test_division_from_scripted_draws(
-    low: int,
-    high: int,
-    largest_divisor: int | None,
-    drawn: list[int],
+    ranges: tuple[range, range],
+    divisors: list[int],
+    quotients: list[int],
+    offered: list[list[int]],
     bounds: list[tuple[int, int]],
     expected: list[Made],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
-    A division sheet is determined by the divisors and quotients drawn and the limits.
+    A division sheet is determined by the divisors and quotients drawn and the ranges.
 
-    ``randint`` returns the scripted ``drawn`` values, a divisor then a quotient, and records the
-    bounds of each draw. Wrong answers range from 0 to ``high``; ``sample`` takes the top of them
-    and ``shuffle`` reverses the options.
+    - ``choice`` returns ``divisors`` and records the divisors offered.
+    - ``randint`` returns ``quotients`` and records each call's bounds.
+    - ``sample`` takes the top of the wrong-answer pool.
+    - ``shuffle`` reverses the options, so the answer is last.
     """
-    asked = randint_returns(monkeypatch, drawn)
+    asked = choice_returns(monkeypatch, divisors)
+    drawn_from = randint_returns(monkeypatch, quotients)
     sample_last(monkeypatch)
     reverse_shuffle(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     questions = generate_basic_operation_questions(
-        len(expected), [Operation.DIVIDE], low=low, high=high, largest_divisor=largest_divisor
+        len(expected), [Operation.DIVIDE], {Operation.DIVIDE: ranges}
     )
 
-    assert asked == bounds
+    assert (asked, drawn_from) == (offered, bounds)
     assert [(q.data, q.response) for q in questions] == expected
 
 
 @pytest.mark.parametrize(
-    ("operation", "low", "high", "largest_divisor", "up_to", "count"),
+    ("operation", "ranges", "negative_differences", "answer_limit", "up_to", "count"),
     [
         # pairs of operands, ignoring their order
-        (Operation.ADD, 0, 10, None, 100, 66),
-        (Operation.SUBTRACT, 0, 5, None, 100, 21),
-        (Operation.MULTIPLY, 1, 3, None, 100, 6),
-        (Operation.MULTIPLY, 0, 10, None, 20, 20),  # more than up_to stops at up_to
+        (Operation.ADD, (range(0, 11), range(0, 11)), False, None, 100, 66),
+        (Operation.SUBTRACT, (range(0, 6), range(0, 6)), False, None, 100, 21),
+        (Operation.MULTIPLY, (range(1, 4), range(1, 4)), False, None, 100, 6),
+        # more than up_to stops at up_to
+        (Operation.MULTIPLY, (range(0, 11), range(0, 11)), False, None, 20, 20),
         # division facts: 11 dividing by 1 (the quotients 0 to 10), 6 by 2, 4 by 3, 3 each by 4
         # and 5, and 2 each by 6 to 10
-        (Operation.DIVIDE, 0, 10, None, 100, 37),
-        (Operation.DIVIDE, 0, 10, 2, 100, 17),  # dividing by 1 and 2 only
-        (Operation.DIVIDE, 0, 100, 10, 1000, 301),  # the basic operations page's defaults
-        (Operation.DIVIDE, 2, 20, None, 100, 27),  # divisors and quotients of at least 2
-        (Operation.DIVIDE, 0, 1, 1, 100, 2),  # 0 ÷ 1 and 1 ÷ 1
-        (Operation.DIVIDE, 0, 100, 10, 20, 20),
+        (Operation.DIVIDE, (range(0, 11), range(1, 11)), False, None, 100, 37),
+        (Operation.DIVIDE, (range(0, 11), range(1, 3)), False, None, 100, 17),
+        # the basic operations page's defaults
+        (Operation.DIVIDE, (range(0, 101), range(1, 11)), False, None, 1000, 301),
+        # 11 + 7 + 6 + 5 + 4 + 3 + 3 + 3 + 3, dividing by 2 to 10
+        (Operation.DIVIDE, (range(0, 21), range(2, 11)), False, None, 100, 45),
+        (Operation.DIVIDE, (range(0, 2), range(1, 2)), False, None, 100, 2),  # 0 ÷ 1 and 1 ÷ 1
+        (Operation.DIVIDE, (range(0, 101), range(1, 11)), False, None, 20, 20),
+        # no number is in both ranges, so no pair is the reverse of another
+        (Operation.ADD, (range(1, 10), range(10, 100)), False, None, 1000, 810),
+        # 16 pairs, but 2 + 3 and 3 + 2 are one question
+        (Operation.ADD, (range(0, 4), range(2, 6)), False, None, 100, 15),
+        (Operation.MULTIPLY, (range(1, 13), range(1, 13)), False, range(0, 101), 100, 72),
+        # sums of 5 to 8: 3 + 4 + 4 + 5 pairs
+        (Operation.ADD, (range(0, 11), range(0, 11)), False, range(5, 9), 100, 16),
+        (Operation.SUBTRACT, (range(0, 3), range(0, 3)), True, None, 100, 9),
+        (Operation.SUBTRACT, (range(-2, 3), range(-2, 3)), True, None, 100, 25),
+        # every y is larger than every x
+        (Operation.SUBTRACT, (range(0, 3), range(5, 7)), False, None, 100, 0),
+        # 0 is never a divisor: 11 + 6 + 4
+        (Operation.DIVIDE, (range(0, 11), range(0, 4)), False, None, 100, 21),
+        # 13 each dividing by 1 and -1, and 7 each by 2 and -2
+        (Operation.DIVIDE, (range(-6, 7), range(-2, 3)), False, None, 100, 40),
+        # products skip 101 to 109
+        (Operation.MULTIPLY, (range(10, 12), range(10, 12)), False, range(101, 110), 100, 0),
+        # 20 pairs, less 0 x 1, 0 x 2 and 1 x 2 reversed
+        (Operation.MULTIPLY, (range(-2, 3), range(0, 4)), False, None, 100, 17),
     ],
 )
 def test_count_possible_questions(
     operation: Operation,
-    low: int,
-    high: int,
-    largest_divisor: int | None,
+    ranges: tuple[range, range],
+    negative_differences: bool,
+    answer_limit: range | None,
     up_to: int,
     count: int,
 ) -> None:
     possible = count_possible_questions(
-        operation, low=low, high=high, largest_divisor=largest_divisor, up_to=up_to
+        operation,
+        ranges,
+        negative_differences=negative_differences,
+        answer_limit=answer_limit,
+        up_to=up_to,
     )
     assert possible == count
 
 
 @pytest.mark.parametrize(
-    ("unknown", "distinct_answers", "high", "largest_divisor", "drawn", "bounds", "expected"),
+    ("operation", "ranges", "negative_differences", "answer_limit", "expected"),
     [
-        # a divisor, then a quotient of at least 1 that keeps the dividend within high
+        (Operation.ADD, (range(0, 11), range(0, 11)), False, None, (0, 20)),
+        (Operation.ADD, (range(0, 11), range(0, 11)), False, range(5, 9), (5, 8)),
+        # a limit holding no sum leaves the lowest above the highest
+        (Operation.ADD, (range(0, 11), range(0, 11)), False, range(50, 61), (50, 20)),
+        (Operation.MULTIPLY, (range(1, 13), range(1, 13)), False, range(0, 101), (1, 100)),
+        (Operation.MULTIPLY, (range(-3, 4), range(0, 6)), False, None, (-15, 15)),
+        (Operation.MULTIPLY, (range(-3, 0), range(2, 5)), False, None, (-12, -2)),
+        (Operation.SUBTRACT, (range(0, 11), range(0, 11)), False, None, (0, 10)),
+        (Operation.SUBTRACT, (range(0, 11), range(0, 11)), True, None, (-10, 10)),
+        # no pair with x ≥ y leaves the lowest above the highest
+        (Operation.SUBTRACT, (range(0, 3), range(5, 7)), False, None, (0, -3)),
+        (Operation.DIVIDE, (range(0, 101), range(1, 11)), False, None, (0, 100)),
+        (Operation.DIVIDE, (range(-60, 61), range(-9, 10)), False, None, (-60, 60)),
+        # 6 ÷ 6 and 6 ÷ 1
+        (Operation.DIVIDE, (range(5, 7), range(1, 11)), False, None, (1, 6)),
+        # 0 is never a divisor
+        (Operation.DIVIDE, (range(0, 11), range(0, 4)), False, None, (0, 10)),
+    ],
+)
+def test_answer_bounds(
+    operation: Operation,
+    ranges: tuple[range, range],
+    negative_differences: bool,
+    answer_limit: range | None,
+    expected: tuple[int, int],
+) -> None:
+    bounds = answer_bounds(
+        operation, ranges, negative_differences=negative_differences, answer_limit=answer_limit
+    )
+    assert bounds == expected
+
+
+@pytest.mark.parametrize(
+    ("unknown", "distinct_answers", "ranges", "divisors", "quotients", "asked", "expected"),
+    [
+        # a divisor, then a quotient other than 0 that keeps the dividend within 100
         (
             Unknown.FIRST,
             False,
-            100,
-            10,
-            [4, 7],
-            [(1, 10), (1, 25)],
+            (range(0, 101), range(1, 11)),
+            [4],
+            [6],
+            ([[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]], [(0, 24)]),
             [MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, 4, 7, 28)],
         ),
         (
             Unknown.SECOND,
             False,
-            100,
-            10,
-            [4, 7],
-            [(1, 10), (1, 25)],
+            (range(0, 101), range(1, 11)),
+            [4],
+            [6],
+            ([[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]], [(0, 24)]),
             [MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 28, 7, 4)],
         ),
         # □ ÷ 7 = 4 is from the family of □ ÷ 4 = 7, so it is drawn again; the sheet is reversed
         (
             Unknown.FIRST,
             False,
-            100,
-            10,
-            [4, 7, 7, 4, 2, 3],
-            [(1, 10), (1, 25), (1, 10), (1, 14), (1, 10), (1, 50)],
+            (range(0, 101), range(1, 11)),
+            [4, 7, 2],
+            [6, 3, 2],
+            (
+                [
+                    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                ],
+                [(0, 24), (0, 13), (0, 49)],
+            ),
             [
                 MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, 2, 3, 6),
                 MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, 4, 7, 28),
@@ -1219,10 +2118,13 @@ def test_count_possible_questions(
         (
             None,
             False,
-            100,
-            10,
-            [4, 7, 3, 5],
-            [(1, 10), (1, 25), (1, 10), (1, 33)],
+            (range(0, 101), range(1, 11)),
+            [4, 3],
+            [6, 4],
+            (
+                [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+                [(0, 24), (0, 32)],
+            ),
             [
                 MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, 3, 5, 15),
                 MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 28, 7, 4),
@@ -1232,36 +2134,44 @@ def test_count_possible_questions(
         (
             Unknown.FIRST,
             True,
-            100,
-            10,
-            [4, 7, 2, 14, 3, 5],
-            [(1, 10), (1, 25), (1, 10), (1, 50), (1, 10), (1, 33)],
+            (range(0, 101), range(1, 11)),
+            [4, 2, 3],
+            [6, 13, 4],
+            (
+                [
+                    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                ],
+                [(0, 24), (0, 49), (0, 32)],
+            ),
             [
                 MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, 3, 5, 15),
                 MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, 4, 7, 28),
             ],
         ),
-        # Every divisor from 1 to 10, which drawing one at a time could deadlock on. From 10
-        # down, each divisor takes its largest quotient whose family is still free, so 2 takes
-        # 3 rather than 5 or 4, and 1 takes 5 rather than 10 to 6. Nothing is drawn by randint.
+        # Every divisor from 1 to 10, which drawing one at a time could deadlock on. In order
+        # from 1, each divisor takes its largest quotient whose family is still free; 10 finds
+        # its only family, {1, 10}, held by 1, which moves on to 4. Nothing is drawn by choice
+        # or randint.
         (
             Unknown.SECOND,
             True,
-            10,
-            10,
+            (range(0, 11), range(1, 11)),
             [],
             [],
+            ([], []),
             [
-                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 5, 5, 1),
-                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 6, 3, 2),
-                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 9, 3, 3),
-                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 8, 2, 4),
-                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 10, 2, 5),
-                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 6, 1, 6),
-                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 7, 1, 7),
-                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 8, 1, 8),
-                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 9, 1, 9),
                 MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 10, 1, 10),
+                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 9, 1, 9),
+                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 8, 1, 8),
+                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 7, 1, 7),
+                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 6, 1, 6),
+                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 5, 1, 5),
+                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 8, 2, 4),
+                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 9, 3, 3),
+                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 10, 5, 2),
+                MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 4, 4, 1),
             ],
         ),
         # mixed with distinct answers: the missing divisor 1 (100 ÷ □ = 100) rules out the
@@ -1269,75 +2179,105 @@ def test_count_possible_questions(
         (
             None,
             True,
-            100,
-            10,
-            [1, 1, 4, 7],
-            [(1, 10), (1, 100), (1, 10), (1, 25)],
+            (range(0, 101), range(1, 11)),
+            [1, 4],
+            [0, 6],
+            (
+                [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+                [(0, 99), (0, 24)],
+            ),
             [
                 MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, 4, 7, 28),
                 MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 100, 100, 1),
             ],
+        ),
+        # negatives: a quotient of -3 stays -3, and 0 drawn becomes 1, as 0 is skipped
+        (
+            Unknown.FIRST,
+            False,
+            (range(-60, 61), range(-9, 10)),
+            [-4, 3],
+            [-3, 0],
+            (
+                [
+                    [-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                    [-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                ],
+                [(-15, 14), (-20, 19)],
+            ),
+            [
+                MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, 3, 1, 3),
+                MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, -4, -3, 12),
+            ],
+        ),
+        # dividends from 5 leave quotients of 3 to 10 dividing by 2, none of them 0
+        (
+            Unknown.SECOND,
+            False,
+            (range(5, 21), range(2, 3)),
+            [2],
+            [4],
+            ([[2]], [(3, 10)]),
+            [MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 8, 4, 2)],
         ),
     ],
 )
 def test_missing_number_questions_from_scripted_draws(
     unknown: Unknown | None,
     distinct_answers: bool,
-    high: int,
-    largest_divisor: int,
-    drawn: list[int],
-    bounds: list[tuple[int, int]],
+    ranges: tuple[range, range],
+    divisors: list[int],
+    quotients: list[int],
+    asked: tuple[list[list[int]], list[tuple[int, int]]],
     expected: list[MissingNumberQuestionData],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
-    A missing-number sheet is determined by the facts drawn, the limits and the missing number.
+    A missing-number sheet is determined by the facts drawn, the ranges and the missing number.
 
-    ``randint`` returns the scripted ``drawn`` values, a divisor then a quotient, and records the
-    bounds of each draw. Missing divisors with distinct answers are generated differently:
-    ``sample`` takes the first divisors and ``choice`` the largest quotient whose family is
-    free. ``shuffle`` reverses the finished sheet.
+    - ``choice`` returns ``divisors`` and records the divisors offered.
+    - ``randint`` returns ``quotients`` and records each call's bounds; a quotient range holding
+      0 is drawn one shorter, with 0 and up moved one higher.
+    - ``sample`` takes the divisors in order and ``shuffle`` reverses: missing divisors with
+      distinct answers are matched together, each divisor trying its quotients from the
+      largest, and the finished sheet is reversed.
     """
-    asked = randint_returns(monkeypatch, drawn)
+    offered = choice_returns(monkeypatch, divisors)
+    bounds = randint_returns(monkeypatch, quotients)
     sample_first(monkeypatch)
-    choose_last(monkeypatch)
     reverse_shuffle(monkeypatch)
     random_always_returns(monkeypatch, 0.99)
 
     questions = generate_missing_number_questions(
-        len(expected),
-        Operation.DIVIDE,
-        unknown,
-        high=high,
-        largest_divisor=largest_divisor,
-        distinct_answers=distinct_answers,
+        len(expected), Operation.DIVIDE, unknown, ranges, distinct_answers=distinct_answers
     )
 
-    assert asked == bounds
     assert [question.data for question in questions] == expected
+    assert (offered, bounds) == asked
 
 
 @pytest.mark.parametrize(
-    ("unknown", "distinct_answers", "high", "largest_divisor", "count"),
+    ("unknown", "distinct_answers", "ranges", "count"),
     [
         # every divisor: drawing one at a time deadlocked on about a third of these sheets
-        (Unknown.SECOND, True, 10, 10, 10),
-        (Unknown.SECOND, True, 12, 12, 12),
-        (Unknown.SECOND, True, 20, 10, 10),
-        (Unknown.SECOND, True, 100, 10, 10),
-        (Unknown.FIRST, True, 10, 10, 10),  # every dividend from 1 to 10
-        (None, True, 10, 10, 7),  # 3 missing divisors and 4 missing dividends
+        (Unknown.SECOND, True, (range(0, 11), range(1, 11)), 10),
+        (Unknown.SECOND, True, (range(0, 13), range(1, 13)), 12),
+        (Unknown.SECOND, True, (range(0, 21), range(1, 11)), 10),
+        (Unknown.SECOND, True, (range(0, 101), range(1, 11)), 10),
+        (Unknown.SECOND, True, (range(-10, 11), range(-10, 11)), 20),
+        (Unknown.FIRST, True, (range(0, 11), range(1, 11)), 10),  # every dividend from 1 to 10
+        # 3 missing divisors and 4 missing dividends
+        (None, True, (range(0, 11), range(1, 11)), 7),
         # every fact family
-        (Unknown.SECOND, False, 10, 10, 15),
-        (Unknown.FIRST, False, 10, 10, 15),
-        (None, False, 10, 10, 15),
+        (Unknown.SECOND, False, (range(0, 11), range(1, 11)), 15),
+        (Unknown.FIRST, False, (range(0, 11), range(1, 11)), 15),
+        (None, False, (range(0, 11), range(1, 11)), 15),
     ],
 )
 def test_missing_number_sheets_can_always_be_finished(
     unknown: Unknown | None,
     distinct_answers: bool,
-    high: int,
-    largest_divisor: int,
+    ranges: tuple[range, range],
     count: int,
 ) -> None:
     """
@@ -1349,12 +2289,7 @@ def test_missing_number_sheets_can_always_be_finished(
     """
     sheets = [
         generate_missing_number_questions(
-            count,
-            Operation.DIVIDE,
-            unknown,
-            high=high,
-            largest_divisor=largest_divisor,
-            distinct_answers=distinct_answers,
+            count, Operation.DIVIDE, unknown, ranges, distinct_answers=distinct_answers
         )
         for _ in range(50)
     ]
@@ -1376,51 +2311,56 @@ def test_missing_number_sheets_can_always_be_finished(
 
 
 @pytest.mark.parametrize(
-    ("unknown", "distinct_answers", "high", "largest_divisor", "up_to", "count"),
+    ("unknown", "distinct_answers", "ranges", "up_to", "count"),
     [
         # the fact families, whichever number is missing
-        (Unknown.FIRST, False, 10, 10, 100, 15),
-        (Unknown.SECOND, False, 10, 10, 100, 15),
-        (None, False, 10, 10, 100, 15),
-        (Unknown.SECOND, False, 1, 1, 100, 1),  # 1 ÷ 1 only
-        (Unknown.SECOND, False, 100, 10, 12, 12),  # more than up_to stops at up_to
+        (Unknown.FIRST, False, (range(0, 11), range(1, 11)), 100, 15),
+        (Unknown.SECOND, False, (range(0, 11), range(1, 11)), 100, 15),
+        (None, False, (range(0, 11), range(1, 11)), 100, 15),
+        (Unknown.SECOND, False, (range(0, 2), range(1, 2)), 100, 1),  # 1 ÷ 1 only
+        # more than up_to stops at up_to
+        (Unknown.SECOND, False, (range(0, 101), range(1, 11)), 12, 12),
         # with distinct answers: the divisors, or the dividends
-        (Unknown.SECOND, True, 10, 10, 100, 10),
-        (Unknown.SECOND, True, 100, 3, 100, 3),
-        (Unknown.FIRST, True, 10, 10, 100, 10),
+        (Unknown.SECOND, True, (range(0, 11), range(1, 11)), 100, 10),
+        (Unknown.SECOND, True, (range(0, 101), range(1, 4)), 100, 3),
+        (Unknown.FIRST, True, (range(0, 11), range(1, 11)), 100, 10),
         # mixed: 3 missing divisors can use up 6 of the 10 dividends, which leaves 4
-        (None, True, 10, 10, 100, 7),
+        (None, True, (range(0, 11), range(1, 11)), 100, 7),
         # mixed with only 2 divisors: 2 missing divisors and 3 missing dividends
-        (None, True, 100, 2, 100, 5),
+        (None, True, (range(0, 101), range(1, 3)), 100, 5),
+        # 11 and 12 have no quotient but 0 with dividends up to 10
+        (Unknown.SECOND, True, (range(0, 11), range(1, 13)), 100, 10),
+        # 0 is never a divisor: 10 families dividing by 1, then {2, 2} to {2, 5} and {3, 3}
+        (Unknown.FIRST, False, (range(0, 11), range(0, 4)), 100, 15),
+        # the dividends -6 to 6 but 0
+        (Unknown.FIRST, True, (range(-6, 7), range(-2, 3)), 100, 12),
+        # the divisors -2, -1, 1 and 2
+        (Unknown.SECOND, True, (range(-6, 7), range(-2, 3)), 100, 4),
+        (Unknown.FIRST, False, (range(-6, 7), range(-2, 3)), 100, 30),
     ],
 )
 def test_count_possible_missing_number_questions(
     unknown: Unknown | None,
     distinct_answers: bool,
-    high: int,
-    largest_divisor: int,
+    ranges: tuple[range, range],
     up_to: int,
     count: int,
 ) -> None:
     possible = count_possible_missing_number_questions(
-        Operation.DIVIDE,
-        unknown,
-        high=high,
-        largest_divisor=largest_divisor,
-        distinct_answers=distinct_answers,
-        up_to=up_to,
+        Operation.DIVIDE, unknown, ranges, distinct_answers=distinct_answers, up_to=up_to
     )
     assert possible == count
 
 
 @pytest.mark.parametrize(
-    ("operation", "unknown", "distinct_answers", "count", "exception", "message"),
+    ("operation", "unknown", "distinct_answers", "ranges", "count", "exception", "message"),
     [
         # one equation more than dividends and divisors up to 10 allow
         (
             Operation.DIVIDE,
             Unknown.SECOND,
             True,
+            (range(0, 11), range(1, 11)),
             11,
             ValueError,
             "Cannot make 11 questions with different answers: only 10 possible.",
@@ -1429,6 +2369,7 @@ def test_count_possible_missing_number_questions(
             Operation.DIVIDE,
             None,
             True,
+            (range(0, 11), range(1, 11)),
             8,
             ValueError,
             "Cannot make 8 questions with different answers: only 7 possible.",
@@ -1437,15 +2378,27 @@ def test_count_possible_missing_number_questions(
             Operation.DIVIDE,
             Unknown.FIRST,
             False,
+            (range(0, 11), range(1, 11)),
             16,
             ValueError,
             "Cannot make 16 different questions: only 15 possible.",
+        ),
+        # a dividend of 0 has only the quotient 0, which a missing number never has
+        (
+            Operation.DIVIDE,
+            Unknown.FIRST,
+            False,
+            (range(0, 1), range(1, 11)),
+            1,
+            ValueError,
+            "Cannot make 1 different questions: only 0 possible.",
         ),
         # an operation other than division
         (
             Operation.ADD,
             Unknown.FIRST,
             False,
+            (range(0, 11), range(1, 11)),
             1,
             NotImplementedError,
             "Missing numbers are built for division only.",
@@ -1454,6 +2407,7 @@ def test_count_possible_missing_number_questions(
             Operation.SUBTRACT,
             Unknown.FIRST,
             False,
+            (range(0, 11), range(1, 11)),
             1,
             NotImplementedError,
             "Missing numbers are built for division only.",
@@ -1462,6 +2416,7 @@ def test_count_possible_missing_number_questions(
             Operation.MULTIPLY,
             Unknown.FIRST,
             False,
+            (range(0, 11), range(1, 11)),
             1,
             NotImplementedError,
             "Missing numbers are built for division only.",
@@ -1472,6 +2427,7 @@ def test_missing_number_sheet_errors(
     operation: Operation,
     unknown: Unknown | None,
     distinct_answers: bool,
+    ranges: tuple[range, range],
     count: int,
     exception: type[Exception],
     message: str,
@@ -1479,17 +2435,12 @@ def test_missing_number_sheet_errors(
     """
     A missing-number sheet the settings cannot produce raises an error naming the reason.
 
-    The limits are dividends and divisors up to 10. Missing numbers are built only for division,
-    and any other operation raises ``NotImplementedError`` before the count is checked.
+    Missing numbers are built only for division, and any other operation raises
+    ``NotImplementedError`` before the count is checked.
     """
     with pytest.raises(exception) as error:
         generate_missing_number_questions(
-            count,
-            operation,
-            unknown,
-            high=10,
-            largest_divisor=10,
-            distinct_answers=distinct_answers,
+            count, operation, unknown, ranges, distinct_answers=distinct_answers
         )
     assert str(error.value) == message
 
@@ -5175,7 +6126,7 @@ def test_last_choices_on_arithmetic(right_share: float, monkeypatch: pytest.Monk
     monkeypatch.setattr("core.question.EVERY_SHARE", 1.0)
     monkeypatch.setattr("core.question.EVERY_RIGHT_SHARE", right_share)
 
-    questions = generate_basic_operation_questions(20, list(Operation), high=10)
+    questions = generate_basic_operation_questions(20, list(Operation))
 
     assert {
         (marked_last(question), question.data.answer in question.response.options)

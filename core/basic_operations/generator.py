@@ -4,10 +4,13 @@ step or two.
 """
 
 import random
-from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
+from bisect import bisect_right
+from collections import deque
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import replace
 from functools import partial
 from itertools import accumulate, islice
+from types import MappingProxyType
 from typing import Literal, assert_never
 
 from core.base_ten_blocks import LARGEST_BLOCKS_OPERAND
@@ -56,10 +59,34 @@ from core.basic_operations.word_problems import (
 from core.question import FreeResponse, Question, with_every
 from core.wrong_answers import WRONG_ANSWER_COUNT, random_wrong_answers
 
-DEFAULT_LARGEST_OPERAND = 10  # the default for ``high``, the largest operand or dividend
-DEFAULT_LARGEST_DIVIDEND = 100  # a division sheet's default ``high``
-DEFAULT_LARGEST_DIVISOR = 10  # a division sheet's default ``largest_divisor``
-MAXIMUM_OPERAND = 999  # the most a sheet allows for ``high`` and ``largest_divisor``
+# One operation's operand ranges: the values x may take, then y, each a step-1 ``range``. For
+# division, x is the dividend and y the divisor.
+type OperandRanges = tuple[range, range]
+
+DEFAULT_LARGEST_OPERAND = 10  # the default largest x and y, but for division
+DEFAULT_LARGEST_DIVIDEND = 100  # the default largest x for division
+DEFAULT_LARGEST_DIVISOR = 10  # the default largest y for division
+MAXIMUM_OPERAND = 999  # the most a sheet allows for an operand, either side of 0
+# Each operation's default operand ranges: 0 to 10, and for division, dividends 0 to 100 and
+# divisors 1 to 10
+DEFAULT_RANGES: Mapping[Operation, OperandRanges] = MappingProxyType(
+    {
+        operation: (range(DEFAULT_LARGEST_OPERAND + 1), range(DEFAULT_LARGEST_OPERAND + 1))
+        for operation in (Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY)
+    }
+    | {
+        Operation.DIVIDE: (
+            range(DEFAULT_LARGEST_DIVIDEND + 1),
+            range(1, DEFAULT_LARGEST_DIVISOR + 1),
+        )
+    }
+)
+# The largest a sum and a product can be, either side of 0, with operands within MAXIMUM_OPERAND:
+# the bounds of an answer limit
+ANSWER_LIMIT_BOUNDS: Mapping[Operation, int] = MappingProxyType(
+    {Operation.ADD: 2 * MAXIMUM_OPERAND, Operation.MULTIPLY: MAXIMUM_OPERAND**2}
+)
+NO_ANSWER_LIMITS: Mapping[Operation, range] = MappingProxyType({})
 
 # The smallest operand of an addition or subtraction word problem. The bank's templates make
 # their words agree with 1: "1 sticker", "There was 1".
@@ -96,109 +123,153 @@ MULTIPLICATION_MODELS_EXCLUDED_OPERANDS = frozenset({(2, 2)})
 
 def generate_basic_operation_question(
     operation: Operation,
+    ranges: OperandRanges,
     *,
-    low: int = 0,
-    high: int = DEFAULT_LARGEST_OPERAND,
-    largest_divisor: int | None = None,
+    mixed_order: bool = False,
+    negative_differences: bool = False,
+    answer_limit: range | None = None,
     wrong_answer_count: int = WRONG_ANSWER_COUNT,
 ) -> BasicOperationMultipleChoiceQuestion:
     """
-    Generate a random question with whole-number operands from ``low`` to ``high``.
+    Generate a random question x ``operation`` y, with x from ``ranges[0]`` and y from
+    ``ranges[1]``.
 
-    Subtraction puts the larger operand first, so the answer is never negative. For division,
-    the operands are the dividend, at most ``high``, and the divisor, from ``max(low, 1)`` to
-    ``largest_divisor`` (``high`` when ``None``); the quotient is at least ``low``.
+    Addition and multiplication draw every pair equally often, or with ``answer_limit``, every
+    pair whose sum or product it holds; other operations ignore it. With ``mixed_order`` and
+    ranges that differ, the two are then swapped half the time, so 3 x 42 and 42 x 3 both
+    appear. Subtraction draws every pair with x ≥ y equally often, so the answer is never
+    negative, unless ``negative_differences``, when it draws every pair. Division draws its
+    divisor from y's range, never 0, each divisor that has a quotient equally likely, then a
+    quotient that keeps the dividend in x's range.
 
-    Wrong answers are drawn at random from 0 to the largest answer the operands allow, or to
-    ``wrong_answer_count`` if that is larger, so there are always enough to choose from.
+    Wrong answers are drawn at random up to the largest answer the ranges and ``answer_limit``
+    allow, or ``wrong_answer_count`` if that is larger, with negatives when an answer can be
+    negative. When the question has a negative number, one wrong answer is its answer with the
+    sign changed.
+
+    Raises ``ValueError`` if the settings allow no such question.
     """
-    if operation is Operation.DIVIDE:
-        divisor, quotient = _division_fact(low, high, largest_divisor, smallest_quotient=low)
-        data = BasicOperationQuestionData(operation, (divisor * quotient, divisor), quotient)
-        wrong_answers = random_wrong_answers(
-            quotient, count=wrong_answer_count, high=max(high, wrong_answer_count)
-        )
-        return Question(data, with_every(quotient, wrong_answers))
-
-    first = random.randint(low, high)
-    second = random.randint(low, high)
+    xs, ys = ranges
     match operation:
-        case Operation.ADD:
-            answer = first + second
-            largest_answer = 2 * high
+        case Operation.ADD | Operation.MULTIPLY:
+            x, y = _drawn_pair(xs, _runs(operation, ranges, answer_limit=answer_limit))
+            if mixed_order and xs != ys and random.random() < 0.5:
+                x, y = y, x
+            answer = x + y if operation is Operation.ADD else x * y
         case Operation.SUBTRACT:
-            first, second = max(first, second), min(first, second)
-            answer = first - second
-            largest_answer = high
-        case Operation.MULTIPLY:
-            answer = first * second
-            largest_answer = high * high
+            runs = _runs(operation, ranges, negative_differences=negative_differences)
+            x, y = _drawn_pair(xs, runs)
+            answer = x - y
+        case Operation.DIVIDE:
+            y, answer = _division_fact(ranges, nonzero_quotient=False)
+            x = y * answer
         case _:
             assert_never(operation)
 
-    data = BasicOperationQuestionData(operation, (first, second), answer)
-    wrong_answers = random_wrong_answers(
-        answer, count=wrong_answer_count, high=max(largest_answer, wrong_answer_count)
+    data = BasicOperationQuestionData(operation, (x, y), answer)
+    lowest, highest = answer_bounds(
+        operation, ranges, negative_differences=negative_differences, answer_limit=answer_limit
     )
+    wrong_answers = random_wrong_answers(
+        answer,
+        count=wrong_answer_count,
+        high=max(abs(lowest), abs(highest), wrong_answer_count),
+        allow_negatives=lowest < 0,
+    )
+    if answer != 0 and min(x, y, answer) < 0 and -answer not in wrong_answers:
+        # a sign slip is the usual mistake with negatives
+        wrong_answers = (-answer, *wrong_answers[1:])
     return Question(data, with_every(answer, wrong_answers))
 
 
 def count_possible_answers(
-    operation: Operation, *, low: int = 0, high: int = DEFAULT_LARGEST_OPERAND, up_to: int
+    operation: Operation,
+    ranges: OperandRanges,
+    *,
+    negative_differences: bool = False,
+    answer_limit: range | None = None,
+    up_to: int,
 ) -> int:
     """
-    Count the distinct answers available with operands from ``low`` to ``high``.
+    Count the distinct answers ``generate_basic_operation_question`` can give with ``ranges``
+    and, for addition and multiplication, ``answer_limit``.
 
     The count is capped at ``up_to``; a result of ``up_to`` means at least that many.
     """
     match operation:
-        case Operation.ADD:
-            return min(2 * (high - low) + 1, up_to)  # every sum from 2 * low to 2 * high
-        case Operation.SUBTRACT:
-            return min(high - low + 1, up_to)  # every difference from 0 to high - low
+        case Operation.ADD | Operation.SUBTRACT:
+            # the sums, or differences, of two runs of whole numbers fill a run between the
+            # extremes, and a limit cuts that to another run
+            lowest, highest = answer_bounds(
+                operation,
+                ranges,
+                negative_differences=negative_differences,
+                answer_limit=answer_limit,
+            )
+            return min(max(highest - lowest + 1, 0), up_to)
         case Operation.MULTIPLY:
             # The distinct products have no closed-form count, so collect them until there are
-            # enough. Starting from the largest first operand finds new products fastest, since
+            # enough. Starting from the x farthest from 0 finds new products fastest, since
             # small operands repeat (0 times anything is 0).
+            runs = zip(ranges[0], _runs(operation, ranges, answer_limit=answer_limit), strict=True)
             products: set[int] = set()
-            for first in range(high, low - 1, -1):
-                for second in range(first, high + 1):
-                    products.add(first * second)
+            for x, ys in sorted(runs, key=lambda run: abs(run[0]), reverse=True):
+                for y in ys:
+                    products.add(x * y)
                     if len(products) >= up_to:
                         return up_to
             return len(products)
         case Operation.DIVIDE:
-            # every quotient from low to the largest dividend over the smallest divisor
-            return min(high // max(low, 1) - low + 1, up_to)
+            quotients: set[int] = set()
+            for divisor in _divisors(ranges, nonzero_quotient=False):
+                quotients.update(_quotients(ranges[0], divisor))
+                if len(quotients) >= up_to:
+                    return up_to
+            return len(quotients)
         case _:
             assert_never(operation)
 
 
 def count_possible_questions(
     operation: Operation,
+    ranges: OperandRanges,
     *,
-    low: int = 0,
-    high: int = DEFAULT_LARGEST_OPERAND,
-    largest_divisor: int | None = None,
+    negative_differences: bool = False,
+    answer_limit: range | None = None,
     up_to: int,
 ) -> int:
     """
     Count the distinct questions available when answers may repeat.
 
     This is the limit for ``generate_basic_operation_questions`` without ``distinct_answers``.
-    For addition, subtraction and multiplication it is the number of unordered operand pairs
-    from ``low`` to ``high``, since a reversed pair counts as a repeat. For division it is the
-    number of division facts ``generate_basic_operation_question`` can draw, as no two facts
-    share their operands in either order. The count is capped at ``up_to``; a result of
-    ``up_to`` means at least that many.
+    For addition and multiplication it is the number of operand pairs whose answer
+    ``answer_limit`` holds, if given, a reversed pair counting as a repeat: each such pair of
+    different numbers that both ranges hold is drawn both ways round. For subtraction it is the
+    pairs with x ≥ y, or every pair with ``negative_differences``, as 7 - 3 and 3 - 7 differ.
+    For division it is the number of division facts ``generate_basic_operation_question`` can
+    draw. The count is capped at ``up_to``; a result of ``up_to`` means at least that many.
     """
+    xs, ys = ranges
     match operation:
-        case Operation.ADD | Operation.SUBTRACT | Operation.MULTIPLY:
-            values = high - low + 1
-            possible = values * (values + 1) // 2
+        case Operation.ADD | Operation.MULTIPLY:
+            runs = _runs(operation, ranges, answer_limit=answer_limit)
+            shared = range(max(xs.start, ys.start), min(xs.stop, ys.stop))
+            # The pairs (a, b) and (b, a) of different numbers in shared, each counted once in
+            # the runs; the sum or product, and so the limit's verdict, is the same both ways.
+            both_ways = sum(
+                len(_clipped(run, shared.start, shared.stop - 1)) - (x in run)
+                for x, run in zip(xs, runs, strict=True)
+                if x in shared
+            )
+            possible = sum(map(len, runs)) - both_ways // 2
+        case Operation.SUBTRACT:
+            runs = _runs(operation, ranges, negative_differences=negative_differences)
+            possible = sum(map(len, runs))
         case Operation.DIVIDE:
-            facts = _division_facts(low, high, largest_divisor, smallest_quotient=low)
-            possible = len(list(facts))
+            possible = sum(
+                len(_quotients(xs, divisor))
+                for divisor in _divisors(ranges, nonzero_quotient=False)
+            )
         case _:
             assert_never(operation)
     return min(possible, up_to)
@@ -206,11 +277,10 @@ def count_possible_questions(
 
 def count_possible_sheet_questions(
     operations: Sequence[Operation],
+    ranges: Mapping[Operation, OperandRanges] = DEFAULT_RANGES,
     *,
-    low: int = 0,
-    high: int = DEFAULT_LARGEST_OPERAND,
-    largest_dividend: int | None = None,
-    largest_divisor: int | None = None,
+    negative_differences: bool = False,
+    answer_limits: Mapping[Operation, range] = NO_ANSWER_LIMITS,
     distinct_answers: bool = False,
     up_to: int,
 ) -> int:
@@ -229,11 +299,12 @@ def count_possible_sheet_questions(
     operations before it, since those questions take at most one fewer. The count is the most
     questions for which that holds for every operation.
 
-    The count is capped at ``up_to``.
+    Each operation's operands come from its ``ranges``, and its answers are limited by its
+    entry in ``answer_limits``, if any. The count is capped at ``up_to``.
     """
     if distinct_answers:
         ranked = _rank_by_answers(
-            operations, low=low, high=high, largest_dividend=largest_dividend, up_to=up_to
+            operations, ranges, negative_differences, answer_limits, up_to=up_to
         )
         possible = 0
         while possible < up_to and _can_deal(possible + 1, ranked):
@@ -242,9 +313,9 @@ def count_possible_sheet_questions(
     return min(
         count_possible_questions(
             operation,
-            low=low,
-            high=_largest_operand(operation, high, largest_dividend),
-            largest_divisor=largest_divisor,
+            ranges[operation],
+            negative_differences=negative_differences,
+            answer_limit=answer_limits.get(operation),
             up_to=up_to,
         )
         for operation in operations
@@ -254,35 +325,35 @@ def count_possible_sheet_questions(
 def generate_basic_operation_questions(
     count: int,
     operations: Sequence[Operation],
+    ranges: Mapping[Operation, OperandRanges] = DEFAULT_RANGES,
     *,
-    low: int = 0,
-    high: int = DEFAULT_LARGEST_OPERAND,
-    largest_dividend: int | None = None,
-    largest_divisor: int | None = None,
+    mixed_order: Collection[Operation] = (),
+    negative_differences: bool = False,
+    answer_limits: Mapping[Operation, range] = NO_ANSWER_LIMITS,
     wrong_answer_count: int = WRONG_ANSWER_COUNT,
     distinct_answers: bool = False,
 ) -> list[BasicOperationMultipleChoiceQuestion]:
     """
     Generate ``count`` questions, each with an operation from ``operations``.
 
-    Each question's operation is drawn at random. No two questions of the same operation have
-    the same operand pair, in either order. With ``distinct_answers``, no two questions share an
-    answer either, whatever their operations, so 3 + 4 excludes 2 + 5 and 10 - 3. The
-    operations are then dealt out as evenly as possible instead of drawn, with any extra
-    questions going to the operations with the most possible answers, and the questions are
-    returned in random order. Operands are from ``low`` to ``high``, except that a
-    division's dividend is at most ``largest_dividend`` (``high`` when ``None``) and its divisor
-    at most ``largest_divisor``, as in ``generate_basic_operation_question``.
+    Each question's operation is drawn at random. No two questions have the same operation and
+    operands; for addition and multiplication, a reversed pair is a repeat too. With
+    ``distinct_answers``, no two questions share an answer either, whatever their operations,
+    so 3 + 4 excludes 2 + 5 and 10 - 3. The operations are then dealt out as evenly as possible
+    instead of drawn, with any extra questions going to the operations with the most possible
+    answers, and the questions are returned in random order. Each operation's operands come
+    from its ``ranges``, mixed in order if it is in ``mixed_order``, with its answers limited by
+    its entry in ``answer_limits``, if any, as in ``generate_basic_operation_question``, which
+    ``negative_differences`` is passed to.
 
     Raises ``ValueError`` if the settings allow fewer than ``count`` such questions, as counted
     by ``count_possible_sheet_questions``.
     """
     possible = count_possible_sheet_questions(
         operations,
-        low=low,
-        high=high,
-        largest_dividend=largest_dividend,
-        largest_divisor=largest_divisor,
+        ranges,
+        negative_differences=negative_differences,
+        answer_limits=answer_limits,
         distinct_answers=distinct_answers,
         up_to=count,
     )
@@ -296,9 +367,9 @@ def generate_basic_operation_questions(
         # extra questions.
         ranked = _rank_by_answers(
             random.sample(operations, k=len(operations)),
-            low=low,
-            high=high,
-            largest_dividend=largest_dividend,
+            ranges,
+            negative_differences,
+            answer_limits,
             up_to=count,
         )
         shares = _shares(count, len(ranked))
@@ -317,12 +388,16 @@ def generate_basic_operation_questions(
         while True:
             question = generate_basic_operation_question(
                 operation,
-                low=low,
-                high=_largest_operand(operation, high, largest_dividend),
-                largest_divisor=largest_divisor,
+                ranges[operation],
+                mixed_order=operation in mixed_order,
+                negative_differences=negative_differences,
+                answer_limit=answer_limits.get(operation),
                 wrong_answer_count=wrong_answer_count,
             )
-            pair = (operation, tuple(sorted(question.data.operands)))
+            operands = question.data.operands
+            if operation in (Operation.ADD, Operation.MULTIPLY):
+                operands = (min(operands), max(operands))
+            pair = (operation, operands)
             answer = question.data.answer
             if pair not in seen_pairs and not (distinct_answers and answer in seen_answers):
                 break
@@ -335,19 +410,110 @@ def generate_basic_operation_questions(
     return questions
 
 
-def _largest_operand(operation: Operation, high: int, largest_dividend: int | None) -> int:
-    """Return ``largest_dividend`` for division, if given, and otherwise ``high``."""
-    if operation is Operation.DIVIDE and largest_dividend is not None:
-        return largest_dividend
-    return high
+def answer_bounds(
+    operation: Operation,
+    ranges: OperandRanges,
+    *,
+    negative_differences: bool = False,
+    answer_limit: range | None = None,
+) -> tuple[int, int]:
+    """
+    Return the lowest and highest answers ``generate_basic_operation_question`` can give, or
+    for addition and multiplication with ``answer_limit``, those bounds cut to its ends.
+
+    A subtraction's lowest is above its highest when the ranges have no pair with x ≥ y and
+    negative differences aren't allowed, and a limited sum's or product's when the limit holds
+    no answer outside it. Between cut bounds, a product may still have none: 10 x 10 and 10 x 11
+    have none from 101 to 109. A division's bounds are found over its divisors.
+    """
+    xs, ys = ranges
+    match operation:
+        case Operation.ADD | Operation.MULTIPLY:
+            if operation is Operation.ADD:
+                lowest, highest = xs[0] + ys[0], xs[-1] + ys[-1]
+            else:
+                corners = [x * y for x in (xs[0], xs[-1]) for y in (ys[0], ys[-1])]
+                lowest, highest = min(corners), max(corners)
+            if answer_limit is None:
+                return lowest, highest
+            return max(lowest, answer_limit.start), min(highest, answer_limit.stop - 1)
+        case Operation.SUBTRACT:
+            lowest = xs[0] - ys[-1]
+            return lowest if negative_differences else max(lowest, 0), xs[-1] - ys[0]
+        case Operation.DIVIDE:
+            ends = [
+                end
+                for divisor in _divisors(ranges, nonzero_quotient=False)
+                for end in (_quotients(xs, divisor)[0], _quotients(xs, divisor)[-1])
+            ]
+            return min(ends), max(ends)
+        case _:
+            assert_never(operation)
+
+
+def _runs(
+    operation: Literal[Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY],
+    ranges: OperandRanges,
+    *,
+    answer_limit: range | None = None,
+    negative_differences: bool = False,
+) -> list[range]:
+    """
+    Return, for each x in ``ranges[0]``, the ys in ``ranges[1]`` it may be paired with: those
+    whose sum or product with x ``answer_limit`` holds, if given, and for subtraction, those at
+    most x, unless ``negative_differences``. Each x's ys are a run, possibly empty, as the
+    answer moves one way as y grows.
+    """
+    xs, ys = ranges
+    if operation is Operation.SUBTRACT:
+        return [ys if negative_differences else _clipped(ys, ys.start, x) for x in xs]
+    if answer_limit is None:
+        return [ys] * len(xs)
+    lowest, highest = answer_limit.start, answer_limit.stop - 1
+    if operation is Operation.ADD:
+        return [_clipped(ys, lowest - x, highest - x) for x in xs]
+    return [_factor_run(x, ys, lowest, highest) for x in xs]
+
+
+def _factor_run(x: int, ys: range, lowest: int, highest: int) -> range:
+    """Return the ys in ``ys`` whose product with ``x`` is from ``lowest`` to ``highest``."""
+    # y from lowest / x to highest / x, rounded inwards (-(-a // b) rounds a / b up), the other
+    # way round when x is negative, as dividing by it flips the order
+    if x > 0:
+        return _clipped(ys, -(-lowest // x), highest // x)
+    if x < 0:
+        return _clipped(ys, -(-highest // x), lowest // x)
+    return ys if lowest <= 0 <= highest else range(0)
+
+
+def _clipped(numbers: range, lowest: int, highest: int) -> range:
+    """Return the numbers in ``numbers`` (step 1) from ``lowest`` to ``highest``."""
+    return range(max(numbers.start, lowest), min(numbers.stop, highest + 1))
+
+
+def _drawn_pair(xs: range, runs: Sequence[range]) -> tuple[int, int]:
+    """
+    Draw x from ``xs`` and y from its run in ``runs``, as ``_runs`` gives them, every such pair
+    equally likely.
+
+    Raises ``ValueError`` if every run is empty.
+    """
+    # the pairs, numbered x by x: each x has len(run) of them, y from the run's start up
+    totals = list(accumulate(map(len, runs)))
+    if not totals or not totals[-1]:
+        raise ValueError("No x and y meet the limits.")
+    position = random.randrange(totals[-1])
+    index = bisect_right(totals, position)
+    before = totals[index - 1] if index else 0
+    return xs[index], runs[index][position - before]
 
 
 def _rank_by_answers(
     operations: Sequence[Operation],
+    ranges: Mapping[Operation, OperandRanges],
+    negative_differences: bool,
+    answer_limits: Mapping[Operation, range],
     *,
-    low: int,
-    high: int,
-    largest_dividend: int | None,
     up_to: int,
 ) -> list[tuple[Operation, int]]:
     """
@@ -361,8 +527,9 @@ def _rank_by_answers(
             operation,
             count_possible_answers(
                 operation,
-                low=low,
-                high=_largest_operand(operation, high, largest_dividend),
+                ranges[operation],
+                negative_differences=negative_differences,
+                answer_limit=answer_limits.get(operation),
                 up_to=up_to,
             ),
         )
@@ -398,24 +565,19 @@ def _can_deal(count: int, ranked: Sequence[tuple[Operation, int]]) -> bool:
 def generate_missing_number_question(
     operation: Operation,
     unknown: Unknown,
-    *,
-    low: int = 0,
-    high: int = DEFAULT_LARGEST_OPERAND,
-    largest_divisor: int | None = None,
+    ranges: OperandRanges = DEFAULT_RANGES[Operation.DIVIDE],
 ) -> MissingNumberFreeResponseQuestion:
     """
     Generate an equation with its ``unknown`` operand left blank, to be filled in.
 
     A fill-in question has no wrong answers. Only division is implemented; other operations
-    raise ``NotImplementedError``. The dividend is at most ``high``, the divisor is from
-    ``max(low, 1)`` to ``largest_divisor`` (``high`` when ``None``), and the quotient is at
-    least ``max(low, 1)``, since 0 ÷ □ = 0 holds for every divisor.
+    raise ``NotImplementedError``. The dividend is from ``ranges[0]`` and the divisor from
+    ``ranges[1]``, as in ``generate_basic_operation_question``, but the quotient is never 0,
+    since 0 ÷ □ = 0 holds for every divisor.
     """
     match operation:
         case Operation.DIVIDE:
-            divisor, quotient = _division_fact(
-                low, high, largest_divisor, smallest_quotient=max(low, 1)
-            )
+            divisor, quotient = _division_fact(ranges, nonzero_quotient=True)
             dividend = divisor * quotient
             match unknown:
                 case Unknown.FIRST:
@@ -435,10 +597,8 @@ def generate_missing_number_question(
 def count_possible_missing_number_questions(
     operation: Operation,
     unknown: Unknown | None,
+    ranges: OperandRanges = DEFAULT_RANGES[Operation.DIVIDE],
     *,
-    low: int = 0,
-    high: int = DEFAULT_LARGEST_OPERAND,
-    largest_divisor: int | None = None,
     distinct_answers: bool = False,
     up_to: int,
 ) -> int:
@@ -446,18 +606,21 @@ def count_possible_missing_number_questions(
     Count the questions ``generate_missing_number_questions`` can produce with these settings.
 
     Without ``distinct_answers``, this is the number of fact families. With it, it is the number
-    of distinct answers: the divisors when the divisor is missing, or the distinct dividends
-    when the dividend is. When ``unknown`` is ``None`` (mixed), the missing-divisor questions
-    are generated first, and each can exclude two dividends, its answer and its own dividend,
-    so it counts twice against the dividends. The count is capped at ``up_to``.
+    of distinct answers: the divisors that can each have a fact family of their own
+    (``_match_families``) when the divisor is missing, or the distinct dividends when the
+    dividend is. When ``unknown`` is ``None`` (mixed), the missing-divisor questions are
+    generated first, and each can exclude two dividends, its answer and its own dividend, so it
+    counts twice against the dividends. The count is capped at ``up_to``.
     """
     if operation is not Operation.DIVIDE:
         raise NotImplementedError("Missing numbers are built for division only.")
-    facts = list(_division_facts(low, high, largest_divisor, smallest_quotient=max(low, 1)))
+    facts = list(_division_facts(ranges, nonzero_quotient=True))
     if not distinct_answers:
         families = {(min(divisor, quotient), max(divisor, quotient)) for divisor, quotient in facts}
         return min(len(families), up_to)
-    divisors = len({divisor for divisor, _ in facts})
+    divisors = len(
+        _match_families(_divisors(ranges, nonzero_quotient=True), ranges[0], up_to=up_to)
+    )
     if unknown is Unknown.SECOND:
         return min(divisors, up_to)
     dividends = len({divisor * quotient for divisor, quotient in facts})
@@ -477,10 +640,8 @@ def generate_missing_number_questions(
     count: int,
     operation: Operation,
     unknown: Unknown | None,
+    ranges: OperandRanges = DEFAULT_RANGES[Operation.DIVIDE],
     *,
-    low: int = 0,
-    high: int = DEFAULT_LARGEST_OPERAND,
-    largest_divisor: int | None = None,
     distinct_answers: bool = False,
 ) -> list[MissingNumberFreeResponseQuestion]:
     """
@@ -494,13 +655,7 @@ def generate_missing_number_questions(
     Raises ``ValueError`` if the settings allow fewer than ``count`` such questions.
     """
     possible = count_possible_missing_number_questions(
-        operation,
-        unknown,
-        low=low,
-        high=high,
-        largest_divisor=largest_divisor,
-        distinct_answers=distinct_answers,
-        up_to=count,
+        operation, unknown, ranges, distinct_answers=distinct_answers, up_to=count
     )
     if count > possible:
         kind = "questions with different answers" if distinct_answers else "different questions"
@@ -515,15 +670,11 @@ def generate_missing_number_questions(
     if distinct_answers:
         # Drawing missing divisors with distinct answers one at a time can deadlock, so they are
         # generated together first; see _distinct_missing_divisors.
-        questions += _distinct_missing_divisors(
-            unknowns.count(Unknown.SECOND), low, high, largest_divisor
-        )
+        questions += _distinct_missing_divisors(unknowns.count(Unknown.SECOND), ranges)
     families = {_fact_family(question.data) for question in questions}
     answers = {question.data.answer for question in questions}
     while len(questions) < count:
-        question = generate_missing_number_question(
-            operation, unknowns[len(questions)], low=low, high=high, largest_divisor=largest_divisor
-        )
+        question = generate_missing_number_question(operation, unknowns[len(questions)], ranges)
         family = _fact_family(question.data)
         answer = question.data.answer
         if family in families or (distinct_answers and answer in answers):
@@ -2114,72 +2265,138 @@ def _second_steps(
 
 
 def _distinct_missing_divisors(
-    count: int, low: int, high: int, largest_divisor: int | None
+    count: int, ranges: OperandRanges
 ) -> list[MissingNumberFreeResponseQuestion]:
     """
     Generate ``count`` missing-divisor equations with distinct divisors and fact families.
 
     Drawing them one at a time and rejecting conflicts can deadlock. With dividends up to 10,
     10 ÷ □ = 10 (divisor 1) takes the family {1, 10}, the only family available to divisor 10,
-    so no later draw for divisor 10 can succeed. Instead, the divisors are sampled first and
-    assigned quotients from the largest divisor down, each choosing at random among the
-    quotients whose family is still free. This cannot fail: the family of divisor ``d`` and the
-    smallest quotient ``s`` could only have been taken by divisor ``s``, but every divisor
-    assigned before ``d`` is larger than ``d``, which is at least ``s``.
+    so no later draw for divisor 10 can succeed. Instead, the divisors are tried in random
+    order and matched to families by ``_match_families``, each trying its quotients in random
+    order, which finds ``count`` whenever ``count_possible_missing_number_questions`` allows it.
     """
-    smallest_quotient = max(low, 1)
-    divisors = random.sample(_divisors(low, high, largest_divisor, smallest_quotient), count)
-    questions: list[MissingNumberFreeResponseQuestion] = []
-    families: set[tuple[int, int]] = set()
-    for divisor in sorted(divisors, reverse=True):
-        candidates = [
+    divisors = _divisors(ranges, nonzero_quotient=True)
+    quotient_of = _match_families(
+        random.sample(divisors, len(divisors)), ranges[0], up_to=count, shuffled=True
+    )
+    return [
+        Question(
             MissingNumberQuestionData(
                 Operation.DIVIDE, Unknown.SECOND, divisor * quotient, quotient, divisor
-            )
-            for quotient in range(smallest_quotient, high // divisor + 1)
-        ]
-        free = [candidate for candidate in candidates if _fact_family(candidate) not in families]
-        data = random.choice(free)
-        families.add(_fact_family(data))
-        questions.append(Question(data, FreeResponse()))
-    return questions
+            ),
+            FreeResponse(),
+        )
+        for divisor, quotient in quotient_of.items()
+    ]
 
 
-def _divisors(low: int, high: int, largest_divisor: int | None, smallest_quotient: int) -> range:
+def _match_families(
+    divisors: Sequence[int], dividends: range, *, up_to: int, shuffled: bool = False
+) -> dict[int, int]:
     """
-    Return the divisors that leave room for ``smallest_quotient`` within a dividend of ``high``.
+    Give as many ``divisors`` as possible, at most ``up_to``, a quotient each, no two sharing a
+    fact family, and return each matched divisor's quotient.
 
-    They run from ``max(low, 1)`` to ``largest_divisor`` (``high`` when ``None``).
+    A quotient is never 0, and keeps the dividend in ``dividends``. The divisors are tried in
+    the order given. Each takes a free family if it has one, and otherwise one held by a divisor
+    already matched that can move to another family of its own, and so on along the chain,
+    found breadth first (an augmenting path). This matches the most divisors possible, up to
+    ``up_to``, since a divisor that can't be matched when tried can't be matched later either.
+    With ``shuffled``, each divisor tries its quotients in random order.
     """
-    top = high // max(smallest_quotient, 1)
-    return range(max(low, 1), min(high if largest_divisor is None else largest_divisor, top) + 1)
+    quotient_of: dict[int, int] = {}
+    holder: dict[tuple[int, int], int] = {}  # each taken family's divisor
+    options: dict[int, list[int]] = {}
+
+    def quotients(divisor: int) -> list[int]:
+        if divisor not in options:
+            options[divisor] = [q for q in _quotients(dividends, divisor) if q != 0]
+            if shuffled:
+                random.shuffle(options[divisor])
+        return options[divisor]
+
+    for start in divisors:
+        if len(quotient_of) >= up_to:
+            break
+        reached_from: dict[tuple[int, int], int] = {}  # each family seen, and its finder
+        queue = deque([start])
+        free: tuple[int, int] | None = None
+        while queue and free is None:
+            divisor = queue.popleft()
+            for quotient in quotients(divisor):
+                family = (min(divisor, quotient), max(divisor, quotient))
+                if family in reached_from:
+                    continue
+                reached_from[family] = divisor
+                if family not in holder:
+                    free = family
+                    break
+                queue.append(holder[family])
+        # Move each divisor on the chain to the family it found, from the free one back to start,
+        # which held none.
+        family_to_take = free
+        while family_to_take is not None:
+            divisor = reached_from[family_to_take]
+            held = quotient_of.get(divisor)
+            holder[family_to_take] = divisor
+            quotient_of[divisor] = sum(family_to_take) - divisor
+            family_to_take = None if held is None else (min(divisor, held), max(divisor, held))
+    return quotient_of
 
 
-def _division_fact(
-    low: int, high: int, largest_divisor: int | None, smallest_quotient: int
-) -> tuple[int, int]:
+def _quotients(dividends: range, divisor: int) -> range:
+    """Return the quotients, lowest first, giving a dividend in ``dividends``; ``divisor`` ≠ 0."""
+    low, high = dividends[0], dividends[-1]
+    if divisor < 0:  # dividing by a negative turns the dividends' order round
+        low, high = high, low
+    return range(-(-low // divisor), high // divisor + 1)
+
+
+def _divisors(ranges: OperandRanges, *, nonzero_quotient: bool) -> list[int]:
     """
-    Draw a random (divisor, quotient) pair whose dividend is at most ``high``.
-
-    The divisor is drawn first, uniformly, so every divisor is equally likely however many
-    quotients it allows. The quotient is then drawn from ``smallest_quotient`` upward.
+    Return the divisors from ``ranges[1]`` with a quotient that keeps the dividend in
+    ``ranges[0]``: not 0, nor any with only a quotient of 0 when ``nonzero_quotient``.
     """
+    dividends, divisors = ranges
+    return [
+        divisor
+        for divisor in divisors
+        if divisor != 0
+        and any(q != 0 or not nonzero_quotient for q in _quotients(dividends, divisor)[:2])
+    ]
+
+
+def _division_fact(ranges: OperandRanges, *, nonzero_quotient: bool) -> tuple[int, int]:
+    """
+    Draw a random (divisor, quotient) pair, the divisor from ``ranges[1]`` and the dividend from
+    ``ranges[0]``, with a quotient that isn't 0 if ``nonzero_quotient``.
+
+    The divisor is drawn first, uniformly from ``_divisors``, so every divisor is equally likely
+    however many quotients it allows. The quotient is then drawn uniformly.
+
+    Raises ``ValueError`` if there is no divisor to draw.
+    """
+    divisors = _divisors(ranges, nonzero_quotient=nonzero_quotient)
+    if not divisors:
+        raise ValueError("No x and y meet the limits.")
     # Possible refinement: every divisor, including 1, is equally likely, so at the default
-    # limits about one question in ten divides by 1. Weighting this choice, or starting
-    # _divisors at 2, would change that. The counts follow _divisors, except the division case
-    # of count_possible_answers, which assumes the smallest divisor is 1 (or low).
-    divisors = _divisors(low, high, largest_divisor, smallest_quotient)
-    divisor = random.randint(divisors.start, divisors.stop - 1)
-    return divisor, random.randint(smallest_quotient, high // divisor)
+    # limits about one question in ten divides by 1. Weighting this choice would change that.
+    divisor = random.choice(divisors)
+    quotients = _quotients(ranges[0], divisor)
+    if not (nonzero_quotient and 0 in quotients):
+        return divisor, random.randint(quotients[0], quotients[-1])
+    # one fewer to draw from, the numbers from 0 up moved one higher, so 0 is skipped
+    quotient = random.randint(quotients[0], quotients[-1] - 1)
+    return divisor, quotient + 1 if quotient >= 0 else quotient
 
 
-def _division_facts(
-    low: int, high: int, largest_divisor: int | None, smallest_quotient: int
-) -> Iterator[tuple[int, int]]:
+def _division_facts(ranges: OperandRanges, *, nonzero_quotient: bool) -> Iterator[tuple[int, int]]:
     """Yield every (divisor, quotient) pair that ``_division_fact`` can draw."""
-    for divisor in _divisors(low, high, largest_divisor, smallest_quotient):
-        for quotient in range(smallest_quotient, high // divisor + 1):
-            yield divisor, quotient
+    for divisor in _divisors(ranges, nonzero_quotient=nonzero_quotient):
+        for quotient in _quotients(ranges[0], divisor):
+            if quotient != 0 or not nonzero_quotient:
+                yield divisor, quotient
 
 
 def _fact_family(data: MissingNumberQuestionData) -> tuple[int, int]:

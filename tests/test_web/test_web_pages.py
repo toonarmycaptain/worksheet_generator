@@ -50,10 +50,20 @@ def test_pages(client: Client) -> None:
                 b"operations",
                 b"operations",
                 b"operations",
+                b"addition_x",
+                b"addition_y",
+                b"addition_sum_range",
+                b"addition_mix_xy_yx",
+                b"subtraction_x",
+                b"subtraction_y",
+                b"subtraction_allow_negative_answers",
+                b"multiplication_x",
+                b"multiplication_y",
+                b"multiplication_product_range",
+                b"multiplication_mix_xy_yx",
+                b"division_x",
+                b"division_y",
                 b"missing_number",
-                b"max_number",
-                b"largest_dividend",
-                b"largest_divisor",
                 b"answer_key",
                 b"self_check_tiles",
                 b"tile_pattern",  # a radio button for each pattern
@@ -2017,10 +2027,26 @@ def test_only_core_forms_check_their_options_before_opening_a_tab(
                 (b"label", b"Label"),
                 (b"name_line", b"Add Name/Date blanks"),
                 (b"problems", b"Problems"),
+                (b"addition_x", b"Addition x"),
+                (b"addition_y", b"Addition y"),
+                (b"addition_sum_range", b"Addition Sum range"),
+                (b"addition_mix_xy_yx", b"Addition Mix x+y, y+x"),
+                (b"subtraction_x", b"Subtraction x"),
+                (b"subtraction_y", b"Subtraction y"),
+                (
+                    b"subtraction_allow_negative_answers",
+                    b"Subtraction Allow negative answers",
+                ),
+                (b"multiplication_x", b"Multiplication x"),
+                (b"multiplication_y", b"Multiplication y"),
+                (b"multiplication_product_range", b"Multiplication Product range"),
+                (
+                    b"multiplication_mix_xy_yx",
+                    "Multiplication Mix x\N{DOT OPERATOR}y, y\N{DOT OPERATOR}x".encode(),
+                ),
+                (b"division_x", b"Division x"),
+                (b"division_y", b"Division y"),
                 (b"missing_number", b"Missing number"),
-                (b"max_number", b"Largest number"),
-                (b"largest_dividend", b"Largest dividend"),
-                (b"largest_divisor", b"Largest divisor"),
                 (b"answer_key", b"Add an answer key page"),
                 (b"self_check_tiles", b"Self-check tile answers"),
             ],
@@ -2611,3 +2637,28 @@ def test_the_odd_and_even_page_greys_out_missing_digits_below_its_smallest_large
         b"Number(largest.value) < 19" in content,
         b"Find a missing ones digit needs a largest number of 19 or more." in content,
     ) == (script, script, script)
+
+
+def test_the_arithmetic_page_heads_each_operation_s_row_and_shows_it_while_the_operation_is_ticked(
+    client: Client,
+) -> None:
+    """
+    The arithmetic page has one row of boxes per operation, each in a fieldset whose
+    ``data-operations`` names the operation that shows it and whose legend heads the row with the
+    operation's name and its x and y.
+
+    Whether the row is shown only while its operation is ticked is checked manually in a browser.
+    """
+    content = client.get("/worksheets/basic-operations/arithmetic/").content
+
+    assert re.findall(
+        rb'<fieldset class="operation-row" data-operations="([^"]*)" data-name="([^"]*)">\s*'
+        rb"<legend>(.*?)</legend>",
+        content,
+        re.S,
+    ) == [
+        (b"add", b"Addition", b"Addition: x + y"),
+        (b"subtract", b"Subtraction", "Subtraction: x \N{MINUS SIGN} y".encode()),
+        (b"multiply", b"Multiplication", "Multiplication: x \N{DOT OPERATOR} y".encode()),
+        (b"divide", b"Division", "Division: x \N{DIVISION SIGN} y".encode()),
+    ]

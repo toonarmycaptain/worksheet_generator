@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-from typing import BinaryIO, Literal, Self
+from typing import Any, BinaryIO, Literal, Self
 
 from ninja import Field
 from pydantic import model_validator
 
 from core.basic_operations.data import Operation, Unknown
 from core.basic_operations.generator import (
-    DEFAULT_LARGEST_DIVIDEND,
-    DEFAULT_LARGEST_DIVISOR,
-    DEFAULT_LARGEST_OPERAND,
+    ANSWER_LIMIT_BOUNDS,
+    DEFAULT_RANGES,
     MAXIMUM_OPERAND,
+    OperandRanges,
+    answer_bounds,
     count_possible_missing_number_questions,
+    count_possible_questions,
     count_possible_sheet_questions,
     generate_basic_operation_questions,
     generate_missing_number_questions,
@@ -22,7 +24,10 @@ from core.basic_operations.representation import (
     OPERATION_NAMES,
     basic_operation_tile_question,
     missing_number_tile_question,
+    number_range,
+    number_text,
     operations_name,
+    range_text,
 )
 from render.pdf.basic_operations_worksheet import (
     render_basic_operations_worksheet,
@@ -39,14 +44,62 @@ from .common import (
     TilePattern,
     Title,
     at_most_one_question_per_tile,
-    smallest_raise,
     ticked_operations,
     tile_slots,
-    too_many_problems,
 )
 
 # A basic operations sheet's missing number -> the operand left out, or None for mixed
 MISSING_NUMBERS = {"dividend": Unknown.FIRST, "divisor": Unknown.SECOND, "mixed": None}
+
+
+# Each operation's row of fields on the page: its name, which leads its row's heading and names
+# its fields in messages ("Multiplication y"), and what the heading shows after it
+ROWS = {
+    Operation.ADD: ("Addition", "x + y"),
+    Operation.SUBTRACT: ("Subtraction", "x \N{MINUS SIGN} y"),
+    # a dot, as a times sign beside the letter x is hard to tell from it; sheets keep the sign
+    Operation.MULTIPLY: ("Multiplication", "x \N{DOT OPERATOR} y"),
+    Operation.DIVIDE: ("Division", "x \N{DIVISION SIGN} y"),
+}
+# Each operation -> the names of its x and y fields, such as addition_x and addition_y
+RANGE_FIELDS = {
+    operation: (f"{name.lower()}_x", f"{name.lower()}_y") for operation, (name, _) in ROWS.items()
+}
+# Each operation with an answer limit -> what its answer is called, which names its field
+# (addition_sum_range) and its label (Sum range)
+ANSWER_NOUNS = {Operation.ADD: "sum", Operation.MULTIPLY: "product"}
+LIMIT_FIELDS = {
+    operation: f"{ROWS[operation][0].lower()}_{noun}_range"
+    for operation, noun in ANSWER_NOUNS.items()
+}
+
+
+def _in_row(operation: Operation) -> dict[str, Any]:
+    """Return the schema entries that put a field in ``operation``'s row (see views._forms)."""
+    return {"row": list(ROWS[operation]), "operations": [operation.value]}
+
+
+def _range_field(operation: Operation, side: str) -> Any:
+    """Return the field for ``operation``'s x or y, by ``side``, with its default range."""
+    default = DEFAULT_RANGES[operation]["xy".index(side)]
+    return Field(
+        range_text(default), max_length=20, title=side, json_schema_extra=_in_row(operation)
+    )
+
+
+def _limit_field(operation: Operation) -> Any:
+    """
+    Return the field for ``operation``'s answer limit, blank for none. A blank box shows, greyed,
+    the answers the default x and y allow, which the page follows as they change (builder.html).
+    """
+    lowest, highest = answer_bounds(operation, DEFAULT_RANGES[operation])
+    return Field(
+        "",
+        max_length=20,
+        title=f"{ANSWER_NOUNS[operation].capitalize()} range",
+        json_schema_extra=_in_row(operation)
+        | {"placeholder": range_text(range(lowest, highest + 1))},
+    )
 
 
 class BasicOperationOptions(HeaderOptions):
@@ -59,22 +112,38 @@ class BasicOperationOptions(HeaderOptions):
     # Each question's operation is drawn at random from those ticked, or with tiles, dealt out
     # evenly among them.
     operations: Operations = Field(["add"])
+    # Each operation's x and y, as number_range reads them, in a row of its own on the page
+    addition_x: str = _range_field(Operation.ADD, "x")
+    addition_y: str = _range_field(Operation.ADD, "y")
+    # Addition's and multiplication's answer limit, read as x and y are, or blank for none
+    addition_sum_range: str = _limit_field(Operation.ADD)
+    addition_mix_xy_yx: bool = Field(
+        True, title="Mix x+y, y+x", json_schema_extra=_in_row(Operation.ADD)
+    )
+    subtraction_x: str = _range_field(Operation.SUBTRACT, "x")
+    subtraction_y: str = _range_field(Operation.SUBTRACT, "y")
+    subtraction_allow_negative_answers: bool = Field(
+        False,
+        title="Allow negative answers",
+        json_schema_extra=_in_row(Operation.SUBTRACT),
+    )
+    multiplication_x: str = _range_field(Operation.MULTIPLY, "x")
+    multiplication_y: str = _range_field(Operation.MULTIPLY, "y")
+    multiplication_product_range: str = _limit_field(Operation.MULTIPLY)
+    multiplication_mix_xy_yx: bool = Field(
+        True,
+        title="Mix x\N{DOT OPERATOR}y, y\N{DOT OPERATOR}x",
+        json_schema_extra=_in_row(Operation.MULTIPLY),
+    )
+    # division's x is the dividend and y the divisor; the quotient follows from them
+    division_x: str = _range_field(Operation.DIVIDE, "x")
+    division_y: str = _range_field(Operation.DIVIDE, "y")
     # Division alone: any value but answer produces fill-in equations, such as □ ÷ 4 = 7
     missing_number: Literal["answer", "dividend", "divisor", "mixed"] = Field(
         "answer",
         title="Missing number",
         description="Can leave out the dividend or the divisor instead of the answer, as a "
         "square to write it in.",
-    )
-    max_number: int = Field(
-        DEFAULT_LARGEST_OPERAND, ge=1, le=MAXIMUM_OPERAND, title="Largest number"
-    )
-    # Division's limits, used instead of max_number; the quotient follows from them.
-    largest_dividend: int = Field(
-        DEFAULT_LARGEST_DIVIDEND, ge=1, le=MAXIMUM_OPERAND, title="Largest dividend"
-    )
-    largest_divisor: int = Field(
-        DEFAULT_LARGEST_DIVISOR, ge=1, le=MAXIMUM_OPERAND, title="Largest divisor"
     )
     answer_key: AnswerKey = False
     self_check_tiles: SelfCheckTiles = False
@@ -84,6 +153,86 @@ class BasicOperationOptions(HeaderOptions):
     def chosen_operations(self) -> list[Operation]:
         """The ticked operations, each once, in the order of ``Operation``."""
         return ticked_operations(self.operations)
+
+    @property
+    def ranges(self) -> dict[Operation, OperandRanges]:
+        """Each operation's x and y, read from their fields."""
+        return {
+            operation: (number_range(getattr(self, x)), number_range(getattr(self, y)))
+            for operation, (x, y) in RANGE_FIELDS.items()
+        }
+
+    @property
+    def answer_limits(self) -> dict[Operation, range]:
+        """Each operation's answer limit, read from its field, if it has one and it isn't blank."""
+        return {
+            operation: number_range(getattr(self, name))
+            for operation, name in LIMIT_FIELDS.items()
+            if getattr(self, name).strip()
+        }
+
+    @property
+    def mixed_order(self) -> list[Operation]:
+        """The operations whose x and y swap places half the time."""
+        mixed = {
+            Operation.ADD: self.addition_mix_xy_yx,
+            Operation.MULTIPLY: self.multiplication_mix_xy_yx,
+        }
+        return [operation for operation, ticked in mixed.items() if ticked]
+
+    def _row_problems(self) -> tuple[list[str], set[Operation]]:
+        """
+        Return a line for every problem with the operations' boxes, each led by its operation
+        as the page shows it under that operation's row (builder.html), and the operations with
+        one. Every box is read, ticked or not, as ``ranges`` reads them all; an operation whose
+        boxes can't be read gets no further checks.
+        """
+        lines: list[str] = []
+        unread: set[Operation] = set()
+
+        def read(operation: Operation, box: str, text: str, bound: int) -> None:
+            try:
+                numbers = number_range(text)
+            except ValueError as error:
+                lines.append(f"{operation.value}: In {box}, {error}.")
+                unread.add(operation)
+                return
+            if numbers[0] < -bound or numbers[-1] > bound:
+                lowest = number_text(-bound, commas=False)
+                lines.append(f"{operation.value}: Keep {box} between {lowest} and {bound}.")
+                unread.add(operation)
+
+        for operation, names in RANGE_FIELDS.items():
+            for box, name in zip("xy", names, strict=True):
+                read(operation, box, getattr(self, name), MAXIMUM_OPERAND)
+        for operation, name in LIMIT_FIELDS.items():
+            if getattr(self, name).strip():
+                box = f"the {ANSWER_NOUNS[operation]} range"
+                read(operation, box, getattr(self, name), ANSWER_LIMIT_BOUNDS[operation])
+        troubled = set(unread)
+        operations = [operation for operation in self.chosen_operations if operation not in unread]
+        if Operation.DIVIDE in operations and number_range(self.division_y) == range(0, 1):
+            lines.append("divide: Cannot divide by zero. Change y.")
+            troubled.add(Operation.DIVIDE)
+        if Operation.SUBTRACT in operations and not self.subtraction_allow_negative_answers:
+            xs, ys = number_range(self.subtraction_x), number_range(self.subtraction_y)
+            if ys[0] > xs[-1]:
+                lines.append(
+                    "subtract: Every y is larger than every x, so every answer would be "
+                    "negative. Change x or y, or tick Allow negative answers."
+                )
+                troubled.add(Operation.SUBTRACT)
+        for operation in operations:
+            limit_field = LIMIT_FIELDS.get(operation)
+            if limit_field is None or not getattr(self, limit_field).strip():
+                continue
+            limit = number_range(getattr(self, limit_field))
+            x, y = RANGE_FIELDS[operation]
+            pair = (number_range(getattr(self, x)), number_range(getattr(self, y)))
+            if not count_possible_questions(operation, pair, answer_limit=limit, up_to=1):
+                lines.append(_nothing_within(operation, pair, limit))
+                troubled.add(operation)
+        return lines, troubled
 
     @model_validator(mode="after")
     def _title_follows_the_operations(self) -> Self:
@@ -105,15 +254,18 @@ class BasicOperationOptions(HeaderOptions):
         if self.self_check_tiles:
             at_most_one_question_per_tile(self.problems)
 
-        def possible_with(largest: int, dividend: int, divisor: int) -> int:
+        def possible_with(
+            ranges: dict[Operation, OperandRanges],
+            limits: dict[Operation, range],
+            negatives: bool = self.subtraction_allow_negative_answers,
+        ) -> int:
             if self.missing_number != "answer":
                 # No fact family twice (28 ÷ 4 = 7 and 28 ÷ 7 = 4), and with tiles no answer
                 # twice.
                 return count_possible_missing_number_questions(
                     Operation.DIVIDE,
                     MISSING_NUMBERS[self.missing_number],
-                    high=dividend,
-                    largest_divisor=divisor,
+                    ranges[Operation.DIVIDE],
                     distinct_answers=self.self_check_tiles,
                     up_to=self.problems,
                 )
@@ -122,51 +274,83 @@ class BasicOperationOptions(HeaderOptions):
             # operations are dealt out evenly.
             return count_possible_sheet_questions(
                 operations,
-                high=largest,
-                largest_dividend=dividend,
-                largest_divisor=divisor,
+                ranges,
+                negative_differences=negatives,
+                answer_limits=limits,
                 distinct_answers=self.self_check_tiles,
                 up_to=self.problems,
             )
 
-        possible = possible_with(self.max_number, self.largest_dividend, self.largest_divisor)
+        # Every problem shows at once: the boxes' own, then too few questions among the
+        # operations without one.
+        lines, troubled = self._row_problems()
+        operations = [operation for operation in operations if operation not in troubled]
+        if not operations:
+            raise ValueError("\n".join(lines))
+        ranges = {
+            operation: (number_range(getattr(self, x)), number_range(getattr(self, y)))
+            for operation, (x, y) in RANGE_FIELDS.items()
+            if operation in operations
+        }
+        limits = {
+            operation: number_range(getattr(self, name))
+            for operation, name in LIMIT_FIELDS.items()
+            if operation in operations and getattr(self, name).strip()
+        }
+        possible = possible_with(ranges, limits)
         if self.problems <= possible:
+            if lines:
+                raise ValueError("\n".join(lines))
             return self
-        division = Operation.DIVIDE in operations
-        others = any(operation is not Operation.DIVIDE for operation in operations)
-        raises: dict[str, int | None] = {}
-        if others:
-            raises["largest number"] = smallest_raise(
-                lambda largest: possible_with(largest, self.largest_dividend, self.largest_divisor),
-                self.problems,
-                self.max_number,
-                MAXIMUM_OPERAND,
+
+        # The line under each short operation's row says what's short and which boxes are its,
+        # never which to change or how: "subtract: Insufficient possible questions, try
+        # changing x or y, or tick Allow negative answers." An operation is short if the sheet
+        # can't be made with every other operation's x and y holding every number allowed and
+        # no answer limit; if no one operation is, as when either of two could make up the
+        # difference, each ticked one gets the line.
+        full = range(-MAXIMUM_OPERAND, MAXIMUM_OPERAND + 1)
+
+        def possible_without_limits_but(operation: Operation) -> int:
+            wider = {other: (full, full) for other in operations} | {operation: ranges[operation]}
+            kept = {operation: limits[operation]} if operation in limits else {}
+            return possible_with(wider, kept)
+
+        short = [
+            operation
+            for operation in operations
+            if possible_without_limits_but(operation) < self.problems
+        ] or operations
+        for operation in short:
+            boxes = ["x", "y"] + (
+                [f"the {ANSWER_NOUNS[operation]} range"] if operation in limits else []
             )
-        if division:
-            raises["largest dividend"] = smallest_raise(
-                lambda dividend: possible_with(self.max_number, dividend, self.largest_divisor),
-                self.problems,
-                self.largest_dividend,
-                MAXIMUM_OPERAND,
-            )
-            raises["largest divisor"] = smallest_raise(
-                lambda divisor: possible_with(self.max_number, self.largest_dividend, divisor),
-                self.problems,
-                self.largest_divisor,
-                MAXIMUM_OPERAND,
-            )
-        if division and others:
-            limits = "largest number, dividend and divisor"
-        elif division:
-            limits = "largest dividend and divisor"
-        else:
-            limits = "largest number"
-        repeats = "repeated answers" if self.self_check_tiles else "repeats"
-        raise too_many_problems(possible, repeats, limits, raises)
+            change = f"try changing {', '.join(boxes[:-1])} or {boxes[-1]}"
+            if operation is Operation.SUBTRACT and not self.subtraction_allow_negative_answers:
+                change += ", or tick Allow negative answers"
+            lines.append(f"{operation.value}: Insufficient possible questions, {change}.")
+        raise ValueError("\n".join(lines))
+
+
+def _nothing_within(operation: Operation, ranges: OperandRanges, limit: range) -> str:
+    """
+    Return the line for an answer limit that no x and y of ``ranges`` meet, led by the
+    operation: "multiply: Every product is larger than 3. Change x, y or the product range."
+    """
+    noun = ANSWER_NOUNS[operation]
+    lowest, highest = answer_bounds(operation, ranges)
+    change = f"Change x, y or the {noun} range."
+    if limit[-1] < lowest:
+        top = number_text(limit[-1], commas=False)
+        return f"{operation.value}: Every {noun} is larger than {top}. {change}"
+    if limit.start > highest:
+        bottom = number_text(limit.start, commas=False)
+        return f"{operation.value}: Every {noun} is smaller than {bottom}. {change}"
+    # products can skip a range: 10 x 10 and 10 x 11 have none from 101 to 109
+    return f"{operation.value}: No {noun} of those x and y is in {range_text(limit)}. {change}"
 
 
 def draw(options: BasicOperationOptions, out: BinaryIO) -> None:
-    # Division's largest operand is its dividend. Only division uses largest_divisor.
     if options.missing_number != "answer":
         _missing_number(options, Operation.DIVIDE, out)
     elif options.self_check_tiles:
@@ -174,9 +358,10 @@ def draw(options: BasicOperationOptions, out: BinaryIO) -> None:
         questions = generate_basic_operation_questions(
             options.problems,
             options.chosen_operations,
-            high=options.max_number,
-            largest_dividend=options.largest_dividend,
-            largest_divisor=options.largest_divisor,
+            options.ranges,
+            mixed_order=options.mixed_order,
+            negative_differences=options.subtraction_allow_negative_answers,
+            answer_limits=options.answer_limits,
             wrong_answer_count=0,
             distinct_answers=True,
         )
@@ -191,9 +376,10 @@ def draw(options: BasicOperationOptions, out: BinaryIO) -> None:
         questions = generate_basic_operation_questions(
             options.problems,
             options.chosen_operations,
-            high=options.max_number,
-            largest_dividend=options.largest_dividend,
-            largest_divisor=options.largest_divisor,
+            options.ranges,
+            mixed_order=options.mixed_order,
+            negative_differences=options.subtraction_allow_negative_answers,
+            answer_limits=options.answer_limits,
         )
         render_basic_operations_worksheet(
             questions=questions,
@@ -209,8 +395,7 @@ def _missing_number(options: BasicOperationOptions, operation: Operation, out: B
         options.problems,
         operation,
         MISSING_NUMBERS[options.missing_number],
-        high=options.largest_dividend,
-        largest_divisor=options.largest_divisor,
+        options.ranges[operation],
         distinct_answers=options.self_check_tiles,
     )
     if options.self_check_tiles:

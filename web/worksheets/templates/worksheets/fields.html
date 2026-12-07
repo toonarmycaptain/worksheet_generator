@@ -1,6 +1,12 @@
 {# a list of fields, from views._forms; builder.html includes this per section #}
 {% for field in fields %}
-{% if field.nested %}
+{% if field.members %}
+{# an operation's row, such as its x and y, under its heading: shown while it's ticked #}
+<fieldset class="operation-row" data-operations="{{ field.operations|join:' ' }}" data-name="{{ field.members.0.row.0 }}">
+  <legend>{{ field.heading }}</legend>
+  {% for member in field.members %}{% include "worksheets/field.html" with field=member %}{% endfor %}
+</fieldset>
+{% elif field.nested %}
 {# a field with others under it, such as the tiles box and its pattern: one grid cell #}
 <div class="nest">
   {% include "worksheets/field.html" %}

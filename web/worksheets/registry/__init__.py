@@ -4,8 +4,9 @@ The worksheet kinds the site serves, and how to render each one.
 Each kind pairs an options schema, validated from the query string, with an adapter that
 renders the PDF into a buffer. A legacy kind's adapter does what its script's ``main()`` does,
 and its option names match the script's CLI flags (``--no-regroup`` becomes ``no_regroup``).
-Every boolean defaults to False, so an unticked HTML checkbox, which the browser does not
-submit, means the default.
+A legacy kind's booleans default to False, so an unticked HTML checkbox, which the browser
+does not submit, means the default. A core kind's page sends an unticked box as false (see
+builder.html), so a core boolean may default to True.
 
 Temporary: the phase 5 CLI and the shared core replace these adapters.
 """

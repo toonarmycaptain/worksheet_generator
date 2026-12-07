@@ -178,6 +178,16 @@ main > .card { max-width: 48rem; }
 /* the answers stack in their order, from how students answer down */
 .answers { display: flex; flex-direction: column; }
 /* the fields under another are indented to line up with its text, like its hint */
+/* an operation's row (see fields.html): its heading, then its fields side by side */
+.fields > .operation-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.operation-row > legend { padding: 0; margin-bottom: 0.3rem; font-weight: 600; }
+/* a row's label sits beside its box: x [0-10]. No label breaks across lines: a field that
+   doesn't fit moves to the next line whole. */
+.operation-row > label { white-space: nowrap; }
+/* a refusal about the row's settings, on a line of its own under them */
+.operation-row > .warning { flex-basis: 100%; }
+.operation-row > label:has(> input[type=text]) { display: flex; align-items: center; gap: 0.4rem; }
+.operation-row > label > input[type=text] { width: 5rem; margin-top: 0; }
 .nest > * + * { margin: 0.75rem 0 0 1.45rem; }
 /* boxes under a dropdown, such as From's question forms, stack in its column, lined up with it */
 .nest:has(> label > select) > [role=group] { display: grid; justify-items: start; gap: 0.4rem; margin-left: 0; }
