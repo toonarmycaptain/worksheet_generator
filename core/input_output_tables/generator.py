@@ -78,6 +78,9 @@ DISTINCT_RULE_FORMS = {QuestionType.STATEMENT: (RuleForm.FACT,)}
 WRONG_RULE_PATTERNS = ("numbers", "numbers", "other operation", "reverse")
 # The same for a comparison, which can't state multiplying or dividing
 COMPARISON_PATTERNS = ("numbers", "numbers", "reverse")  # the reverse swaps the two quantities
+# How often the row a wrong rule of the other operation fits is the first, the row students
+# check first; otherwise it is one of the others, with even chance
+MATCHING_FIRST_ROW_SHARE = 0.75
 
 _INVERSES = {
     Operation.ADD: Operation.SUBTRACT,
@@ -85,12 +88,13 @@ _INVERSES = {
     Operation.MULTIPLY: Operation.DIVIDE,
     Operation.DIVIDE: Operation.MULTIPLY,
 }
-# The operations of the other kind: multiplying and dividing against adding and subtracting
-_OTHER_KIND = {
-    Operation.ADD: (Operation.MULTIPLY, Operation.DIVIDE),
-    Operation.SUBTRACT: (Operation.MULTIPLY, Operation.DIVIDE),
-    Operation.MULTIPLY: (Operation.ADD, Operation.SUBTRACT),
-    Operation.DIVIDE: (Operation.ADD, Operation.SUBTRACT),
+# The operation of the other kind going the same way, which can fit a row of the rule's table:
+# adding against multiplying, subtracting against dividing
+_MATCHING = {
+    Operation.ADD: Operation.MULTIPLY,
+    Operation.MULTIPLY: Operation.ADD,
+    Operation.SUBTRACT: Operation.DIVIDE,
+    Operation.DIVIDE: Operation.SUBTRACT,
 }
 _COLUMNS = {Blanks.OUTPUTS: (1,), Blanks.INPUTS: (0,), Blanks.INPUTS_AND_OUTPUTS: (0, 1)}
 
@@ -112,8 +116,11 @@ class _Plan:
     comparison with the larger quantity as subject with ``larger_subject``, and its table is
     evenly spaced with ``even_gap``. As multiple choice, its wrong rules follow ``pattern`` with
     ``rank`` wrong numbers below the rule's and ``read_offs`` read off the table, and the table
-    holds the rule's number with ``rule_in_table``, as ``_wrong_rules`` describes. Fields a
-    question doesn't use keep their defaults.
+    holds the rule's number with ``rule_in_table``, as ``_wrong_rules`` describes. In the
+    ``"other operation"`` pattern, a wrong rule fits the pair at ``matching_row``, and its twin
+    is below it with ``matching_rank`` 1, above it with 0; the twin read off the table, if
+    ``read_offs`` is 1, is its twin with ``matching_read_off``, else the rule's, as
+    ``_matching_rules`` describes. Fields a question doesn't use keep their defaults.
     """
 
     question_type: QuestionType
@@ -131,6 +138,9 @@ class _Plan:
     even_gap: bool = False
     read_offs: int = 0
     rule_in_table: bool = False
+    matching_row: int = 0
+    matching_rank: int = 0
+    matching_read_off: bool = False
 
 
 @dataclass(frozen=True)
@@ -371,7 +381,8 @@ def _plan(
     can take: each wrong number below the rule's is at least ``WRONG_RULE_LOWEST``, so dividing
     by 2, the only division rule when the largest divisor is 2, has none below it. A comparison
     draws its operation from those of ``operations`` whose relation has a context with
-    comparisons.
+    comparisons. A rule to choose in the ``"other operation"`` pattern draws its one operation
+    here, so it isn't drawn again with new numbers.
     """
     if question_type is QuestionType.TABLE:
         if not multiple_choice:
@@ -433,6 +444,30 @@ def _plan(
         for number in limits.rule_numbers[operation]
     )
     rank = random.randrange(min(count, room) + 1)
+    larger_subject = random.choice((True, False))
+    if pattern == "other operation":
+        # The operation is drawn once: addition tables fail more often, wanting a divisor at
+        # the matching pair, so drawing it again with the numbers would favour multiplying.
+        # One of the three wrong numbers, a twin's, may be read off the table, so the rule's
+        # number is in it with chance read_offs in three, as in the "numbers" pattern.
+        operation = random.choice(plan_operations)
+        first = random.random() < MATCHING_FIRST_ROW_SHARE
+        read_offs = random.randrange(2)
+        return _Plan(
+            question_type,
+            True,
+            (operation,),
+            rank=rank,
+            form=form,
+            pattern=pattern,
+            larger_subject=larger_subject,
+            even_gap=even_gap,
+            read_offs=read_offs,
+            rule_in_table=random.randrange(WRONG_TABLES) < read_offs,
+            matching_row=0 if first else random.choice(range(1, PAIRS)),
+            matching_rank=random.randrange(2),
+            matching_read_off=random.choice((False, True)),
+        )
     read_offs = random.randrange(count + 1)
     return _Plan(
         question_type,
@@ -441,7 +476,7 @@ def _plan(
         rank=rank,
         form=form,
         pattern=pattern,
-        larger_subject=random.choice((True, False)),
+        larger_subject=larger_subject,
         even_gap=even_gap,
         read_offs=read_offs,
         rule_in_table=random.randrange(count) < read_offs,
@@ -505,7 +540,7 @@ def _question(
     without_one = asks_for_rule and relation is Operation.MULTIPLY
     population = _smaller_population(relation, number, limits)[without_one:]
     if asks_for_rule:
-        quantities = _rule_quantities(population, number, plan)
+        quantities = _rule_quantities(population, relation, number, plan)
         if quantities is None:
             return None
     else:
@@ -621,35 +656,93 @@ def _uneven(quantities: Sequence[int]) -> bool:
     return all(first != second for first, second in pairwise(gaps))
 
 
-def _rule_quantities(population: range, number: int, plan: _Plan) -> list[int] | None:
+def _rule_quantities(
+    population: range, relation: Operation, number: int, plan: _Plan
+) -> list[int] | None:
     """
     Return ``PAIRS`` smaller quantities from ``population``, in increasing order, for a table
-    whose rule's number, ``number``, is asked for: with ``plan.even_gap``, evenly spaced, the gap
-    from ``EVEN_GAPS`` with even chance among those that fit, else as ``_smaller_quantities``
-    gives them. As multiple choice, one of them is ``number`` with ``plan.rule_in_table``, at a
-    place drawn with the gap, and none is without it: only a smaller quantity can be the rule's
-    number, as the larger one is the smaller plus or times it, and 1 is left out of
-    multiplication tables.
+    whose ``relation`` takes the rule's number, ``number``, asked for: with ``plan.even_gap``,
+    evenly spaced, the gap from ``EVEN_GAPS`` with even chance among those that fit, else as
+    ``_smaller_quantities`` gives them. As multiple choice, one of them is ``number`` with
+    ``plan.rule_in_table``, at a place drawn with the gap, and none is without it: only a
+    smaller quantity can be the rule's number, as the larger one is the smaller plus or times
+    it, and 1 is left out of multiplication tables. In the ``"other operation"`` pattern, an
+    addition table's quantity at ``plan.matching_row`` divides ``number``, so that multiplying
+    fits its pair, as ``_matching_rules`` describes: the divisor is drawn, with the gap, from
+    those with room for the quantities on either side. A table that must hold both has
+    ``number`` at a later place than the divisor, as the divisor is the smaller.
 
     Returns ``None`` if the quantities drawn hold ``number`` when they mustn't, or if
     ``population`` has no room for those that must: none at all, or after
     ``WRONG_TABLE_TRIES`` draws, none with uneven gaps, as for 4 among 2 to 6.
     """
     holding = plan.multiple_choice and plan.rule_in_table
+    dividing = (
+        plan.multiple_choice and plan.pattern == "other operation" and relation is Operation.ADD
+    )
+    # the (place, quantity) pairs a table must hold, as one of these sets, in increasing order
+    fixings: list[tuple[tuple[int, int], ...]] = []
+    # the rule's number itself is no divisor, staying out of the table unless held
+    divisors = [
+        quantity
+        for quantity in (population if dividing else ())
+        if quantity != number and not number % quantity
+    ]
     if holding and number not in population:
+        pass  # no room for the rule's number
+    elif holding and dividing:
+        fixings = [
+            ((plan.matching_row, divisor), (place, number))
+            for place in range(plan.matching_row + 1, PAIRS)
+            for divisor in divisors
+        ]
+    elif holding:
+        fixings = [((place, number),) for place in range(PAIRS)]
+    elif dividing:
+        fixings = [((plan.matching_row, divisor),) for divisor in divisors]
+    if (holding or dividing) and not fixings:
         return None
     span = PAIRS - 1  # gaps between the quantities
     smaller: list[int] | None = None
-    if plan.even_gap and holding:
+    if plan.even_gap and fixings:
         placements = [
-            (gap, place)
+            (gap, fixing)
             for gap in EVEN_GAPS
-            for place in range(PAIRS)
-            if number - place * gap in population and number + (span - place) * gap in population
+            for fixing in fixings
+            if all(
+                quantity + (index - place) * gap in population
+                for place, quantity in fixing
+                for index in (0, span)
+            )
+            and len({quantity - place * gap for place, quantity in fixing}) == 1
         ]
         if placements:
-            gap, place = random.choice(placements)
-            smaller = [number + (index - place) * gap for index in range(PAIRS)]
+            gap, ((place, quantity), *_) = random.choice(placements)
+            smaller = [quantity + (index - place) * gap for index in range(PAIRS)]
+    elif dividing:
+
+        def bounded(fixing: tuple[tuple[int, int], ...]) -> list[tuple[int, int]]:
+            """The fixed (place, quantity) pairs, between a bound past each end."""
+            return [(-1, population[0] - 1), *fixing, (PAIRS, population[-1] + 1)]
+
+        # those with room between each two fixed quantities for the places between
+        roomy = [
+            fixing
+            for fixing in fixings
+            if all(
+                later - earlier >= later_place - place
+                for (place, earlier), (later_place, later) in pairwise(bounded(fixing))
+            )
+        ]
+        for _ in range(WRONG_TABLE_TRIES if roomy else 0):
+            fixing = random.choice(roomy)
+            drawn = [quantity for _, quantity in fixing]
+            for (place, earlier), (later_place, later) in pairwise(bounded(fixing)):
+                drawn += random.sample(range(earlier + 1, later), later_place - place - 1)
+            drawn.sort()
+            if _uneven(drawn):
+                smaller = drawn
+                break
     elif plan.even_gap:
         gaps = [gap for gap in EVEN_GAPS if span * gap < len(population)]
         if gaps:
@@ -946,12 +1039,13 @@ def _wrong_rules(
     other, so the rule isn't the one the others have most in common with:
     - ``"numbers"``: the rule's operation with three other numbers, so only the
       number tells them apart, the likeliest mistake;
-    - ``"other operation"``: an operation of the other kind, adding or subtracting against
-      multiplying or dividing, with the rule's number, and both operations with another number;
-    - ``"reverse"``: the same with the inverse operation.
+    - ``"reverse"``: the inverse operation with the rule's number, and both operations with
+      another number;
+    - ``"other operation"``: a wrong rule that fits one pair, so one pair can't settle the
+      rule, as ``_matching_rules`` describes.
 
-    The wrong numbers, three for ``"numbers"`` and one for the others, are at least
-    ``WRONG_RULE_LOWEST``, or 2 for a "times as many" comparison, and:
+    In the first two, the wrong numbers, three for ``"numbers"`` and one for ``"reverse"``, are
+    at least ``WRONG_RULE_LOWEST``, or 2 for a "times as many" comparison, and:
     - ``plan.read_offs`` of them are numbers of the table, read off it, as in "costs 48 cents"
       for a table whose changes are 3, 8, 23 and 48;
     - the rest are the steps between the rows of an evenly spaced table, as many as fit, as
@@ -966,11 +1060,10 @@ def _wrong_rules(
     place among the numbers, chosen by the caller with even chance among those some rule can
     take, doesn't give it away.
     """
+    if plan.pattern == "other operation":
+        return _matching_rules(pairs, operation, number, plan, limits)
     count = WRONG_TABLES if plan.pattern == "numbers" else 1
-    other = operation
-    if plan.pattern != "numbers":
-        reverse = plan.pattern == "reverse"
-        other = _INVERSES[operation] if reverse else random.choice(_OTHER_KIND[operation])
+    other = _INVERSES[operation] if plan.pattern == "reverse" else operation
     cap = min(
         (
             max(limits.rule_numbers[used], default=0)
@@ -979,28 +1072,10 @@ def _wrong_rules(
         ),
         default=None,
     )
-    table = {value for pair in pairs for value in pair}
     lowest = WRONG_RULE_LOWEST[operation]
     if plan.form is RuleForm.COMPARISON and RELATIONS[operation] is Operation.MULTIPLY:
         lowest = 2  # "1 times as many" doesn't read
-
-    def fits(candidate: int, capped: bool) -> bool:
-        return (
-            candidate != number
-            and candidate >= lowest
-            and not (capped and cap is not None and candidate > cap)
-        )
-
-    read_off = sorted(value for value in table if fits(value, True))
-    steps: list[int] = []
-    if plan.even_gap:
-        gaps = {pairs[1][side] - pairs[0][side] for side in (0, 1)} - table
-        steps = sorted(gap for gap in gaps if fits(gap, True))
-    near = [
-        nearby
-        for nearby in range(number - WRONG_NUMBER_REACH, number + WRONG_NUMBER_REACH + 1)
-        if fits(nearby, False) and nearby not in table and nearby not in steps
-    ]
+    read_off, steps, near = _wrong_numbers(pairs, number, lowest, cap, plan.even_gap)
     choices = [
         (read, rest)
         for read in combinations(read_off, plan.read_offs)
@@ -1019,6 +1094,129 @@ def _wrong_rules(
         return (operation, first), (operation, second), (operation, third)
     (nearby,) = numbers
     return (other, number), (operation, nearby), (other, nearby)
+
+
+def _wrong_numbers(
+    pairs: NumberPairs, number: int, lowest: int, cap: int | None, even_gap: bool
+) -> tuple[list[int], list[int], list[int]]:
+    """
+    Return the wrong numbers for a rule's number, ``number``, of the table ``pairs``, by kind,
+    each in increasing order, as ``_wrong_rules`` describes them: the numbers of the table; the
+    steps between its rows, with ``even_gap``, that aren't numbers of it; and the numbers up to
+    ``WRONG_NUMBER_REACH`` from ``number`` that are neither. Each is at least ``lowest`` and
+    isn't ``number``; the table's numbers and the steps are at most ``cap``, unless it is
+    ``None``.
+    """
+    table = {value for pair in pairs for value in pair}
+
+    def fits(candidate: int, capped: bool) -> bool:
+        return (
+            candidate != number
+            and candidate >= lowest
+            and not (capped and cap is not None and candidate > cap)
+        )
+
+    read_off = sorted(value for value in table if fits(value, True))
+    steps: list[int] = []
+    if even_gap:
+        gaps = {pairs[1][side] - pairs[0][side] for side in (0, 1)} - table
+        steps = sorted(gap for gap in gaps if fits(gap, True))
+    near = [
+        nearby
+        for nearby in range(number - WRONG_NUMBER_REACH, number + WRONG_NUMBER_REACH + 1)
+        if fits(nearby, False) and nearby not in table and nearby not in steps
+    ]
+    return read_off, steps, near
+
+
+def _matching_rules(
+    pairs: NumberPairs, operation: Operation, number: int, plan: _Plan, limits: _Limits
+) -> tuple[Rule, Rule, Rule] | None:
+    """
+    Return three wrong rules to choose from beside the rule, ``operation`` ``number``, of the
+    table ``pairs``: the matching rule, which fits the pair at ``plan.matching_row``, and a twin
+    of each rule. So a student who checks one pair finds two rules that fit it, and must check
+    another.
+
+    The matching rule's operation is ``_MATCHING``'s, of the other kind going the same way, as
+    adding and multiplying both make more. In a pair whose smaller quantity is s and larger L,
+    a multiplying or dividing rule's matching number is L - s, as 4 and 12 fit both times 3 and
+    plus 8; an adding or subtracting rule's is L / s, as 4 and 12 fit both plus 8 and times 3,
+    so the caller puts a divisor of ``number`` at that pair, as ``_rule_quantities`` does. Two
+    different rules fit at most one pair the same, so every other pair settles it. The matching
+    number is never the rule's: they are equal only for 2 and 2, which the table leaves out.
+
+    Each twin has its rule's operation and a wrong number for its rule's, at least
+    ``WRONG_RULE_LOWEST``, of the kinds ``_wrong_rules`` gives. If ``plan.read_offs`` is 1, one
+    twin, the matching rule's with ``plan.matching_read_off``, else the rule's, is read off the
+    table, so a number of the table doesn't point to the rule's operation; the caller puts the
+    rule's number in the table with chance ``plan.read_offs`` in three, the count of wrong
+    numbers, as in the ``"numbers"`` pattern. Every other twin is a step between the table's
+    rows, as many as fit, else a number up to ``WRONG_NUMBER_REACH`` from its rule's: a step on
+    both twins offsets the rule's number being the step between outputs, as for times 4 when
+    the inputs go up by 1. A number read off or a step beside multiplying or dividing is at
+    most the largest number a rule of that operation can have within ``limits``; other wrong
+    numbers are held to none of the sheet's limits. The rule's twin is below it with
+    ``plan.rank`` 1, the matching rule's with ``plan.matching_rank`` 1, each above with 0, so
+    the caller sets both with even chance. Whenever times and plus fit the same pair, the times
+    number is the smaller, so a twin on either side keeps "times the smaller number" from
+    picking out the answer. The four numbers differ, the matching number isn't a number of the
+    table, and no twin fits a pair.
+
+    Returns ``None`` if the matching number is a number of the table, or if no twins meet all
+    of that.
+    """
+    other = _MATCHING[operation]
+    smaller, larger = sorted(pairs[plan.matching_row])
+    matching = larger - smaller if RELATIONS[operation] is Operation.MULTIPLY else larger // smaller
+    if matching in {value for pair in pairs for value in pair}:
+        return None
+
+    def twins(
+        twin_operation: Operation, value: int, below: bool, read: bool
+    ) -> tuple[list[int], set[int]]:
+        """The twins of the rule ``twin_operation`` ``value`` on its side, and the steps."""
+        relation = RELATIONS[twin_operation]
+        multiplying = relation is Operation.MULTIPLY
+        cap = max(limits.rule_numbers[twin_operation], default=0) if multiplying else None
+        read_off, steps, near = _wrong_numbers(
+            pairs, value, WRONG_RULE_LOWEST[twin_operation], cap, plan.even_gap
+        )
+        found = [
+            twin
+            for twin in (read_off if read else steps + near)
+            if (twin < value) == below
+            and not any(
+                _apply(twin_operation, twin, input_, limits.largest_number) == output
+                for input_, output in pairs
+            )
+        ]
+        return found, set(steps)
+
+    reading = plan.read_offs == 1
+    rule_twins, rule_steps = twins(
+        operation, number, plan.rank == 1, reading and not plan.matching_read_off
+    )
+    matching_twins, matching_steps = twins(
+        other, matching, plan.matching_rank == 1, reading and plan.matching_read_off
+    )
+    choices = [
+        (rule_twin, matching_twin)
+        for rule_twin in rule_twins
+        for matching_twin in matching_twins
+        if len({number, rule_twin, matching, matching_twin}) == 4
+    ]
+    if not choices:
+        return None
+
+    def step_count(choice: tuple[int, int]) -> int:
+        return (choice[0] in rule_steps) + (choice[1] in matching_steps)
+
+    most_steps = max(map(step_count, choices))
+    rule_twin, matching_twin = random.choice(
+        [choice for choice in choices if step_count(choice) == most_steps]
+    )
+    return (operation, rule_twin), (other, matching), (other, matching_twin)
 
 
 def _right_in_pairs(
