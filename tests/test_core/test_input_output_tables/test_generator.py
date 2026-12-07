@@ -11,30 +11,37 @@ functions:
   draws them, with how many pairs it slips in; not sharing, the size of its wrong tables,
   whether the second has slips, and if so their column and how many; for a question asking for
   the rule with more than one form, its form; for any question asking for the rule, whether
-  its table is evenly spaced; on a multiple-choice sheet, its wrong rules' pattern, and whether
-  a comparison has the larger quantity as subject); then its operation, its name if its context
-  has one, and its rule's number; then for a table asked for with its rule evenly spaced, its
-  gap and starting quantity, or, holding the rule's number, its gap and the place of that
-  number in it as one pair; for the other operation's kind of wrong rule, its operation; for a
-  multiple-choice rule question, the pair (numbers read off the table, other wrong numbers)
-  its wrong rules take; then with distinct answers, the cell left out, for a swapped table to
-  choose, each try's kind of wrong rule and rule, for each slip its sign and amount, and for a
-  statement, the nearby number's rule. A pick that is not among its call's items raises
-  ``ValueError``.
+  its table is evenly spaced; on a multiple-choice sheet, its wrong rules' pattern, whether a
+  comparison has the larger quantity as subject, and for a wrong rule of the other operation
+  its operation, then the pair it fits, unless the first, then whether the twin read off is the
+  matching rule's); then its operation, its name if its context has one, and its rule's number;
+  then for a table asked for with its rule evenly spaced, its gap and starting quantity, or,
+  holding the rule's number, a divisor of an addition rule's number for a wrong rule of the
+  other operation, or both, (gap, the (place, quantity) pairs it must hold); not evenly spaced,
+  with a divisor, those (place, quantity) pairs; for a multiple-choice rule question, the pair
+  (numbers read off the table, other wrong numbers) its wrong rules take, or for a wrong rule of
+  the other operation, the pair of twins' numbers (the rule's, the matching rule's); then with
+  distinct
+  answers, the cell left out, for a swapped table to choose, each try's kind of wrong rule and
+  rule, for each slip its sign and amount, and for a statement, the nearby number's rule. A
+  pick that is not among its call's items raises ``ValueError``.
 - ``random.sample`` returns the samples listed: the pairs all four shared-inputs tables agree
-  in and the pairs each slips in, then each table's smaller quantities, then any wrong table's,
+  in and the pairs each slips in, then each table's smaller quantities (around a divisor, those
+  below it, then those above), then any wrong table's,
   and the pairs whose inputs are left out. A sample that is not drawn from its call's
   population raises ``ValueError``.
 - ``random.randrange`` returns the pair left whole, or how many shared-inputs wrong tables are
-  smaller than the correct one; for a multiple-choice rule question, the wrong rules' rank, how
-  many wrong numbers are read off the table, and whether its smaller quantities hold the rule's
-  number (they do when the draw is below the read-off count); ``random.randint`` returns how
-  many inputs are left out.
+  smaller than the correct one; for a multiple-choice rule question, the wrong rules' rank,
+  then how many wrong numbers are read off the table, and whether its smaller quantities hold
+  the rule's number (they do when the draw is below the read-off count), then for a wrong rule
+  of the other operation, whether its twin is below it; ``random.randint`` returns how many
+  inputs are left out.
 - ``random.shuffle`` reverses the list, so contexts are dealt from the start of their tuple, a
   multiple-choice question's correct option is last, and so on, as each test says.
 - ``random.choices`` takes the first of the groups a multiplication rule's number is drawn
   from, the numbers up to the largest smaller factor, unless a test says otherwise.
-- ``random.random`` returns 0.99, so no choices end in "None of these".
+- ``random.random`` returns 0.99, so no choices end in "None of these", and a wrong rule of
+  the other operation fits a pair other than the first, unless a test says otherwise.
 """
 
 import random
@@ -76,6 +83,7 @@ from tests.helpers import (
     marked_last,
     randint_returns,
     random_always_returns,
+    random_returns,
     randrange_returns,
     reverse_shuffle,
     sample_returns,
@@ -895,18 +903,19 @@ def test_new_numbers_for_a_table_to_choose_keep_its_look_and_size(
             ],
         ),
         (
-            # a plain statement, with an operation of the other kind, its wrong number below
+            # a plain statement with a wrong rule of the other operation: plus 49 fits the
+            # second pair, 7 and 56; the rule's twin below it, 6, and the matching rule's above
             [MULTIPLY],
             [STATEMENT],
             1,
-            [PLAIN, False, "other operation", True, MULTIPLY, 8, ADD, ((), (6,))],
-            [1, 0, 0],
+            [PLAIN, False, "other operation", True, MULTIPLY, 1, False, MULTIPLY, 8, (6, 51)],
+            [1, 0, 0, 0],
             [[4, 7, 9, 10]],
             [
                 Question(
                     InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), PLAIN),
                     MultipleChoice(
-                        ((ADD, 6), (MULTIPLY, 6), (ADD, 8), (MULTIPLY, 8)), frozenset({3})
+                        ((ADD, 51), (ADD, 49), (MULTIPLY, 6), (MULTIPLY, 8)), frozenset({3})
                     ),
                 )
             ],
@@ -1940,7 +1949,7 @@ def test_last_choices(
         (
             [MULTIPLY],
             10,
-            [True, "numbers", True, MULTIPLY, 5, (2, 1), ((7,), (2, 10))],
+            [True, "numbers", True, MULTIPLY, 5, (2, ((1, 5),)), ((7,), (2, 10))],
             [1, 1, 0],
             [],
             [((7,), (2, 10)), ((9,), (2, 10)), ((15,), (2, 10))],
@@ -1968,24 +1977,6 @@ def test_last_choices(
                 ),
                 MultipleChoice(
                     ((MULTIPLY, 5), (MULTIPLY, 4), (MULTIPLY, 2), (MULTIPLY, 3)), frozenset({3})
-                ),
-            ),
-        ),
-        # adding on a sheet with no multiplying: a wrong rule that multiplies is held to the
-        # numbers multiplying could have, up to 16, so only 12 can be read off the table
-        (
-            [ADD],
-            10,
-            [False, "other operation", True, ADD, 6, MULTIPLY, ((12,), ())],
-            [0, 1, 0],
-            [[12, 19, 27]],
-            [((12,), ())],
-            Question(
-                InputOutputRuleQuestionData(
-                    SALE, None, ((6, 12), (12, 18), (19, 25), (27, 33)), (ADD, 6), SENTENCE_FORM
-                ),
-                MultipleChoice(
-                    ((MULTIPLY, 12), (ADD, 12), (MULTIPLY, 6), (ADD, 6)), frozenset({3})
                 ),
             ),
         ),
@@ -2024,6 +2015,297 @@ def test_wrong_rules_read_numbers_off_the_table_or_step_between_its_rows(
     )
 
     assert (items[-1], questions) == (offered, [expected])
+
+
+@pytest.mark.parametrize(
+    ("operations", "chosen", "drawn", "ranged", "sampled", "offered", "expected"),
+    [
+        # plus 8 with 4 in the first pair, drawn as a divisor of 8 among 1, 2 and 4: times 3
+        # fits 4 and 12; the rule's twin above it, 10 or 11 as 9 is in the table, and the
+        # matching rule's below, 2 or 1
+        (
+            [ADD],
+            [False, "other operation", True, ADD, False, ADD, 8, ((0, 4),), (11, 2)],
+            [0.74, 0.99],
+            [0, 0, 0, 1],
+            [[], [7, 9, 12]],
+            [(10, 1), (10, 2), (11, 1), (11, 2)],
+            Question(
+                InputOutputRuleQuestionData(
+                    SALE, None, ((4, 12), (7, 15), (9, 17), (12, 20)), (ADD, 8), SENTENCE_FORM
+                ),
+                MultipleChoice(((MULTIPLY, 2), (MULTIPLY, 3), (ADD, 11), (ADD, 8)), frozenset({3})),
+            ),
+        ),
+        # divided by 8 in the first pair, 32 and 4: minus 28 fits it; the rule's twin above
+        # it, only 11, as 9 and 10 are in the table
+        (
+            [DIVIDE],
+            [False, "other operation", True, DIVIDE, False, DIVIDE, 8, (11, 31)],
+            [0.0, 0.99],
+            [0, 0, 0, 0],
+            [[4, 7, 9, 10]],
+            [(11, 29), (11, 30), (11, 31)],
+            Question(
+                InputOutputRuleQuestionData(
+                    SOCKS, None, TIMES_8_SWAPPED, (DIVIDE, 8), SENTENCE_FORM
+                ),
+                MultipleChoice(
+                    ((SUBTRACT, 31), (SUBTRACT, 28), (DIVIDE, 11), (DIVIDE, 8)), frozenset({3})
+                ),
+            ),
+        ),
+        # minus 20, evenly spaced with a divisor of 20 in the last pair: 4 or 5 with the gap
+        # 1, or 10 with gaps 1 to 3; 30 and 10 fit divided by 3, and dividing by 1 is no twin;
+        # the step, 3, is the matching rule's number, so no twin is a step
+        (
+            [SUBTRACT],
+            [
+                *(True, "other operation", True, SUBTRACT, 3, False, SUBTRACT, 20),
+                *((3, ((3, 10),)), (17, 2)),
+            ],
+            [0.9, 0.99],
+            [1, 0, 0, 1],
+            [],
+            [(17, 2), (18, 2), (19, 2)],
+            Question(
+                InputOutputRuleQuestionData(
+                    SALE,
+                    None,
+                    ((21, 1), (24, 4), (27, 7), (30, 10)),
+                    (SUBTRACT, 20),
+                    SENTENCE_FORM,
+                ),
+                MultipleChoice(
+                    ((DIVIDE, 2), (DIVIDE, 3), (SUBTRACT, 17), (SUBTRACT, 20)), frozenset({3})
+                ),
+            ),
+        ),
+        # plus 3 leaves no divisor with three quantities below it for the last pair, so new
+        # numbers, plus 20; around 10, 2, 4, 6 are evenly spaced, so others are drawn; times 4
+        # is in the table and times 6 fits 4 and 24, so the matching rule's twin is times 5
+        (
+            [ADD],
+            [
+                *(False, "other operation", True, ADD, 3, False, ADD, 3, ADD, "Ana", 20),
+                *(((3, 10),), ((3, 10),), (23, 5)),
+            ],
+            [0.75, 0.99],
+            [0, 0, 0, 0],
+            [[2, 4, 6], [], [1, 4, 8], []],
+            [(22, 5), (23, 5)],
+            Question(
+                InputOutputRuleQuestionData(
+                    GIFTS, "Ana", ((1, 21), (4, 24), (8, 28), (10, 30)), (ADD, 20), SENTENCE_FORM
+                ),
+                MultipleChoice(
+                    ((MULTIPLY, 5), (MULTIPLY, 3), (ADD, 23), (ADD, 20)), frozenset({3})
+                ),
+            ),
+        ),
+        # times 5: plus 8, fitting 2 and 10, is in the first table, so new numbers; the rule's
+        # twin times 8 would match plus 8's number, so only times 6 is left
+        (
+            [MULTIPLY],
+            [False, "other operation", True, MULTIPLY, False, MULTIPLY, 5, MULTIPLY, 5, (6, 11)],
+            [0.0, 0.99],
+            [0, 0, 0, 0],
+            [[2, 3, 8, 12], [2, 4, 7, 9]],
+            [(6, 11)],
+            Question(
+                InputOutputRuleQuestionData(
+                    ORANGES,
+                    None,
+                    ((2, 10), (4, 20), (7, 35), (9, 45)),
+                    (MULTIPLY, 5),
+                    SENTENCE_FORM,
+                ),
+                MultipleChoice(((ADD, 11), (ADD, 8), (MULTIPLY, 6), (MULTIPLY, 5)), frozenset({3})),
+            ),
+        ),
+        # times 3 with plus 4 fitting 2 and 6: in the first table plus 5, 6 and 7 are all in
+        # it, leaving the matching rule no twin above, so new numbers
+        (
+            [MULTIPLY],
+            [False, "other operation", True, MULTIPLY, False, MULTIPLY, 3, MULTIPLY, 3, (1, 7)],
+            [0.0, 0.99],
+            [1, 0, 0, 0],
+            [[2, 5, 7, 11], [2, 5, 9, 10]],
+            [(1, 7)],
+            Question(
+                InputOutputRuleQuestionData(
+                    ORANGES,
+                    None,
+                    ((2, 6), (5, 15), (9, 27), (10, 30)),
+                    (MULTIPLY, 3),
+                    SENTENCE_FORM,
+                ),
+                MultipleChoice(((ADD, 7), (ADD, 4), (MULTIPLY, 1), (MULTIPLY, 3)), frozenset({3})),
+            ),
+        ),
+        # times 8 with plus 28 fitting 4 and 32: the rule's twin is read off the table above 8,
+        # 9 or 10, and the rule's number isn't in it; the matching rule's twin below 28
+        (
+            [MULTIPLY],
+            [False, "other operation", True, MULTIPLY, False, MULTIPLY, 8, (10, 26)],
+            [0.0, 0.99],
+            [0, 1, 1, 1],
+            [[4, 7, 9, 10]],
+            [(9, 25), (9, 26), (9, 27), (10, 25), (10, 26), (10, 27)],
+            Question(
+                InputOutputRuleQuestionData(SOCKS, None, TIMES_8, (MULTIPLY, 8), SENTENCE_FORM),
+                MultipleChoice(
+                    ((ADD, 26), (ADD, 28), (MULTIPLY, 10), (MULTIPLY, 8)), frozenset({3})
+                ),
+            ),
+        ),
+        # plus 6 holding both 6 and a divisor of it, 2, in the first pair, so 6 comes later:
+        # times 4 fits 2 and 8. The matching rule's twin is read off above 4, up to 16, the
+        # largest number to multiply by, so not 20 or 26, and not 6, the rule's number
+        (
+            [ADD],
+            [False, "other operation", True, ADD, True, ADD, 6, ((0, 2), (2, 6)), (9, 12)],
+            [0.0, 0.99],
+            [0, 1, 0, 0],
+            [[], [5], [20]],
+            [(7, 5), (7, 8), (7, 11), (7, 12), (9, 5), (9, 8), (9, 11), (9, 12)],
+            Question(
+                InputOutputRuleQuestionData(
+                    SALE, None, ((2, 8), (5, 11), (6, 12), (20, 26)), (ADD, 6), SENTENCE_FORM
+                ),
+                MultipleChoice(((MULTIPLY, 12), (MULTIPLY, 4), (ADD, 9), (ADD, 6)), frozenset({3})),
+            ),
+        ),
+        # times 4, evenly spaced with the gap 3 and holding 4 first: plus 12 fits 4 and 16; the
+        # rule's twin is read off above 4, and the matching rule's twin below 12 is the step
+        # between the inputs, 3, kept over the near numbers 9 and 11
+        (
+            [MULTIPLY],
+            [True, "other operation", True, MULTIPLY, False, MULTIPLY, 4, (3, ((0, 4),)), (13, 3)],
+            [0.0, 0.99],
+            [0, 1, 0, 1],
+            [],
+            [(7, 3), (10, 3), (13, 3), (16, 3)],
+            Question(
+                InputOutputRuleQuestionData(
+                    SOCKS,
+                    None,
+                    ((4, 16), (7, 28), (10, 40), (13, 52)),
+                    (MULTIPLY, 4),
+                    SENTENCE_FORM,
+                ),
+                MultipleChoice(
+                    ((ADD, 3), (ADD, 12), (MULTIPLY, 13), (MULTIPLY, 4)), frozenset({3})
+                ),
+            ),
+        ),
+        # plus 12, evenly spaced holding a divisor of 12, 3, first and 12 last: times 5 fits 3
+        # and 15; its twin is read off above 5, not 12, the rule's number, and the rule's twin
+        # is below 12, 10 or 11 as 9 is in the table
+        (
+            [ADD],
+            [
+                *(True, "other operation", True, ADD, True, ADD, 12),
+                *((3, ((0, 3), (3, 12))), (10, 15)),
+            ],
+            [0.0, 0.99],
+            [1, 1, 0, 0],
+            [],
+            [(10, 6), (10, 9), (10, 15), (11, 6), (11, 9), (11, 15)],
+            Question(
+                InputOutputRuleQuestionData(
+                    SALE, None, ((3, 15), (6, 18), (9, 21), (12, 24)), (ADD, 12), SENTENCE_FORM
+                ),
+                MultipleChoice(
+                    ((MULTIPLY, 15), (MULTIPLY, 5), (ADD, 10), (ADD, 12)), frozenset({3})
+                ),
+            ),
+        ),
+    ],
+)
+def test_a_wrong_rule_of_the_other_operation_fits_one_pair_beside_a_twin_of_each_rule(
+    operations: list[Operation],
+    chosen: list[Any],
+    drawn: list[float],
+    ranged: list[int],
+    sampled: list[list[int]],
+    offered: list[tuple[int, int]],
+    expected: Question[Any, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    In the other operation's pattern, the matching rule, of the other kind going the same way,
+    fits the pair drawn, the first when ``random.random`` is below 0.75; an addition table holds
+    a divisor of the rule's number there, and the rule's number later when it holds that too.
+    Each rule has a twin on the side drawn: with one number read off, the drawn twin's is a
+    number of the table, up to the largest rule number beside multiplying; every other twin is
+    a step between the rows if one fits, else up to 3 away. The pair of twins is drawn from
+    those whose four numbers differ, with no twin fitting a pair. The question and the pairs of
+    twins offered are asserted.
+    """
+    use_test_banks(monkeypatch)
+    items = choice_returns(monkeypatch, chosen)
+    random_returns(monkeypatch, drawn)
+    randrange_returns(monkeypatch, ranged)
+    sample_returns(monkeypatch, sampled)
+    reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
+
+    questions = generate_input_output_table_questions(
+        1, operations, question_types=[SENTENCE], multiple_choice=True
+    )
+
+    assert (items[-1], questions) == (offered, [expected])
+
+
+@pytest.mark.parametrize(
+    ("operations", "chosen", "offered", "expected"),
+    [
+        # adding and multiplying: the plan draws adding, and plus 3, leaving no room, is
+        # followed by plus 20, never a multiplying rule
+        (
+            [ADD, MULTIPLY],
+            [
+                *(False, "other operation", True, ADD, 3, False, ADD, 3, ADD, "Ana", 20),
+                *(((3, 10),), ((3, 10),), (23, 5)),
+            ],
+            ((ADD, MULTIPLY), (ADD,), (ADD,)),
+            Question(
+                InputOutputRuleQuestionData(
+                    GIFTS, "Ana", ((1, 21), (4, 24), (8, 28), (10, 30)), (ADD, 20), SENTENCE_FORM
+                ),
+                MultipleChoice(
+                    ((MULTIPLY, 5), (MULTIPLY, 3), (ADD, 23), (ADD, 20)), frozenset({3})
+                ),
+            ),
+        ),
+    ],
+)
+def test_a_wrong_rule_of_the_other_operation_keeps_its_operation_when_new_numbers_are_drawn(
+    operations: list[Operation],
+    chosen: list[Any],
+    offered: tuple[tuple[Operation, ...], ...],
+    expected: Question[Any, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    In the other operation's pattern, the plan draws the operation from the sheet's, and each
+    draw of new numbers is offered only that one. The operations offered to the plan and to
+    each draw, and the question, are asserted.
+    """
+    use_test_banks(monkeypatch)
+    items = choice_returns(monkeypatch, chosen)
+    random_returns(monkeypatch, [0.75, 0.99])
+    randrange_returns(monkeypatch, [0, 0, 0, 0])
+    sample_returns(monkeypatch, [[2, 4, 6], [], [1, 4, 8], []])
+    reverse_shuffle(monkeypatch)
+    choices_first_group(monkeypatch)
+
+    questions = generate_input_output_table_questions(
+        1, operations, question_types=[SENTENCE], multiple_choice=True
+    )
+
+    assert ((items[3], items[6], items[8]), questions) == (offered, [expected])
 
 
 @pytest.mark.parametrize(
@@ -2072,7 +2354,7 @@ def test_a_table_written_in_for_a_rule_is_evenly_spaced_with_the_gap_and_start_d
         # evenly spaced and holding the rule's number, 8: it can be any place in the table, at
         # gaps 1 to 3 where the others fit among 2 to 12; here the third, with gap 3
         (
-            [True, "reverse", True, MULTIPLY, 8, (3, 2), ((5,), ())],
+            [True, "reverse", True, MULTIPLY, 8, (3, ((2, 8),)), ((5,), ())],
             [1, 1, 0],
             Question(
                 InputOutputRuleQuestionData(
@@ -2082,7 +2364,16 @@ def test_a_table_written_in_for_a_rule_is_evenly_spaced_with_the_gap_and_start_d
                     ((DIVIDE, 5), (MULTIPLY, 5), (DIVIDE, 8), (MULTIPLY, 8)), frozenset({3})
                 ),
             ),
-            [(1, 0), (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3), (3, 2)],
+            [
+                (1, ((0, 8),)),
+                (1, ((1, 8),)),
+                (1, ((2, 8),)),
+                (1, ((3, 8),)),
+                (2, ((1, 8),)),
+                (2, ((2, 8),)),
+                (2, ((3, 8),)),
+                (3, ((2, 8),)),
+            ],
             # read-offs are held to 10, the largest divisor, as the wrong rules divide
             [((2,), ()), ((5,), ())],
         ),
@@ -2092,7 +2383,7 @@ def test_a_table_for_the_rule_to_choose_is_evenly_spaced_around_the_rules_number
     chosen: list[Any],
     ranged: list[int],
     expected: Question[Any, Any],
-    placements: list[tuple[int, int]],
+    placements: list[tuple[int, tuple[tuple[int, int], ...]]],
     offered: list[tuple[tuple[int, ...], tuple[int, ...]]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
