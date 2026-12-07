@@ -749,3 +749,236 @@ BT /F1 14 Tf 16.8 TL ET
 BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
 BT 1 0 0 1 82 688 Tm (6 \327 7 = 42    \(B\)) Tj T* ET
 
+
+=== negatives ===
+title: Basic Operations
+media boxes: 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Basic Operations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 678 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (3 + 5 = ?) Tj T* ET
+BT 1 0 0 1 82 652 Tm (A\) 3) Tj T* ET
+BT 1 0 0 1 201 652 Tm (B\) 1) Tj T* ET
+BT 1 0 0 1 320 652 Tm (C\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (2) Tj T* ET
+BT 1 0 0 1 439 652 Tm (D\) 2) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 602 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 602 Tm (3 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (5\) = ?) Tj T* ET
+BT 1 0 0 1 82 576 Tm (A\) 7) Tj T* ET
+BT 1 0 0 1 201 576 Tm (B\) 2) Tj T* ET
+BT 1 0 0 1 320 576 Tm (C\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (8) Tj T* ET
+BT 1 0 0 1 439 576 Tm (D\) 8) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 526 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 526 Tm (4 \327 \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (2\) = ?) Tj T* ET
+BT 1 0 0 1 82 500 Tm (A\) 8) Tj T* ET
+BT 1 0 0 1 201 500 Tm (B\) 7) Tj T* ET
+BT 1 0 0 1 320 500 Tm (C\) 6) Tj T* ET
+BT 1 0 0 1 439 500 Tm (D\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (8) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 450 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 450 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (12 \367 \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (4\) = ?) Tj T* ET
+BT 1 0 0 1 82 424 Tm (A\) 60) Tj T* ET
+BT 1 0 0 1 201 424 Tm (B\) 59) Tj T* ET
+BT 1 0 0 1 320 424 Tm (C\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (3) Tj T* ET
+BT 1 0 0 1 439 424 Tm (D\) 3) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 374 Tm (5.) Tj T* ET
+BT 1 0 0 1 82 374 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (999 \327 999 = ?) Tj T* ET
+BT 1 0 0 1 82 348 Tm (A\) 998,001) Tj T* ET
+BT 1 0 0 1 201 348 Tm (B\) 998,000) Tj T* ET
+BT 1 0 0 1 320 348 Tm (C\) 997,999) Tj T* ET
+BT 1 0 0 1 439 348 Tm (D\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (998,001) Tj T* ET
+
+=== negatives_answer_key ===
+title: Basic Operations
+media boxes: 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Basic Operations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 678 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (3 + 5 = ?) Tj T* ET
+BT 1 0 0 1 82 652 Tm (A\) 3) Tj T* ET
+BT 1 0 0 1 201 652 Tm (B\) 1) Tj T* ET
+BT 1 0 0 1 320 652 Tm (C\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (2) Tj T* ET
+BT 1 0 0 1 439 652 Tm (D\) 2) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 602 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 602 Tm (3 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (5\) = ?) Tj T* ET
+BT 1 0 0 1 82 576 Tm (A\) 7) Tj T* ET
+BT 1 0 0 1 201 576 Tm (B\) 2) Tj T* ET
+BT 1 0 0 1 320 576 Tm (C\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (8) Tj T* ET
+BT 1 0 0 1 439 576 Tm (D\) 8) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 526 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 526 Tm (4 \327 \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (2\) = ?) Tj T* ET
+BT 1 0 0 1 82 500 Tm (A\) 8) Tj T* ET
+BT 1 0 0 1 201 500 Tm (B\) 7) Tj T* ET
+BT 1 0 0 1 320 500 Tm (C\) 6) Tj T* ET
+BT 1 0 0 1 439 500 Tm (D\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (8) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 450 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 450 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (12 \367 \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (4\) = ?) Tj T* ET
+BT 1 0 0 1 82 424 Tm (A\) 60) Tj T* ET
+BT 1 0 0 1 201 424 Tm (B\) 59) Tj T* ET
+BT 1 0 0 1 320 424 Tm (C\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (3) Tj T* ET
+BT 1 0 0 1 439 424 Tm (D\) 3) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 374 Tm (5.) Tj T* ET
+BT 1 0 0 1 82 374 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (999 \327 999 = ?) Tj T* ET
+BT 1 0 0 1 82 348 Tm (A\) 998,001) Tj T* ET
+BT 1 0 0 1 201 348 Tm (B\) 998,000) Tj T* ET
+BT 1 0 0 1 320 348 Tm (C\) 997,999) Tj T* ET
+BT 1 0 0 1 439 348 Tm (D\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (998,001) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Basic Operations: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (3 + 5 = 2    \(D\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (3 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (5\) = 8    \(D\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 668 Tm (4 \327 \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (2\) = ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (8    \(D\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 648 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 648 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (12 \367 \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (4\) = 3    \(D\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 628 Tm (5.) Tj T* ET
+BT 1 0 0 1 82 628 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (999 \327 999 = ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (998,001    \(D\)) Tj T* ET
+
+=== negative_missing_numbers ===
+title: Division
+media boxes: 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Division) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 666 Tm (1.) Tj T* ET
+BT /F1 20 Tf 24 TL ET
+BT 1 0 0 1 82 666 Tm  T* ET
+n 82 655 36 36 re S
+BT 1 0 0 1 118 666 Tm ( \367 \() Tj /F3 20 Tf 24 TL (-) Tj /F1 20 Tf 24 TL (4\) = ) Tj /F3 20 Tf 24 TL (-) Tj /F1 20 Tf 24 TL (3) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 306 666 Tm (2.) Tj T* ET
+BT /F1 20 Tf 24 TL ET
+BT 1 0 0 1 334 666 Tm /F3 20 Tf 24 TL (-) Tj /F1 20 Tf 24 TL (12 \367 ) Tj T* ET
+n 390.02 655 36 36 re S
+BT 1 0 0 1 426.02 666 Tm ( = 3) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 610 Tm (3.) Tj T* ET
+BT /F1 20 Tf 24 TL ET
+BT 1 0 0 1 82 610 Tm  T* ET
+n 82 599 36 36 re S
+BT 1 0 0 1 118 610 Tm ( \367 \() Tj /F3 20 Tf 24 TL (-) Tj /F1 20 Tf 24 TL (9\) = 111) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 306 610 Tm (4.) Tj T* ET
+BT /F1 20 Tf 24 TL ET
+BT 1 0 0 1 334 610 Tm  T* ET
+n 334 599 36 36 re S
+BT 1 0 0 1 370 610 Tm ( \367 25 = 40) Tj T* ET
+
+=== negative_missing_numbers_answer_key ===
+title: Division
+media boxes: 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Division) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 666 Tm (1.) Tj T* ET
+BT /F1 20 Tf 24 TL ET
+BT 1 0 0 1 82 666 Tm  T* ET
+n 82 655 36 36 re S
+BT 1 0 0 1 118 666 Tm ( \367 \() Tj /F3 20 Tf 24 TL (-) Tj /F1 20 Tf 24 TL (4\) = ) Tj /F3 20 Tf 24 TL (-) Tj /F1 20 Tf 24 TL (3) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 306 666 Tm (2.) Tj T* ET
+BT /F1 20 Tf 24 TL ET
+BT 1 0 0 1 334 666 Tm /F3 20 Tf 24 TL (-) Tj /F1 20 Tf 24 TL (12 \367 ) Tj T* ET
+n 390.02 655 36 36 re S
+BT 1 0 0 1 426.02 666 Tm ( = 3) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 610 Tm (3.) Tj T* ET
+BT /F1 20 Tf 24 TL ET
+BT 1 0 0 1 82 610 Tm  T* ET
+n 82 599 36 36 re S
+BT 1 0 0 1 118 610 Tm ( \367 \() Tj /F3 20 Tf 24 TL (-) Tj /F1 20 Tf 24 TL (9\) = 111) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 306 610 Tm (4.) Tj T* ET
+BT /F1 20 Tf 24 TL ET
+BT 1 0 0 1 334 610 Tm  T* ET
+n 334 599 36 36 re S
+BT 1 0 0 1 370 610 Tm ( \367 25 = 40) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Division: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (12    \(12 \367 \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (4\) = ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (3\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (4    \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (12 \367 \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (4\) = 3\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 668 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (999    \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (999 \367 \() Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (9\) = 111\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 648 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 648 Tm (1,000    \(1,000 \367 25 = 40\)) Tj T* ET

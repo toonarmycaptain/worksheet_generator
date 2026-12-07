@@ -106,6 +106,26 @@ TWENTY_THREE_MISSING_NUMBERS = [
 ]
 
 
+# Negative numbers: a minus sign, the second operand in brackets, and commas in 1,000 and up
+NEGATIVES = [
+    (BasicOperationQuestionData(Operation.ADD, (-3, 5), 2), (-2, 1, 3)),
+    (BasicOperationQuestionData(Operation.SUBTRACT, (3, -5), 8), (-8, 2, 7)),
+    (BasicOperationQuestionData(Operation.MULTIPLY, (4, -2), -8), (6, 7, 8)),
+    (BasicOperationQuestionData(Operation.DIVIDE, (-12, -4), 3), (-3, 59, 60)),
+    (
+        BasicOperationQuestionData(Operation.MULTIPLY, (-999, 999), -998001),
+        (997999, 998000, 998001),
+    ),
+]
+
+# Negative numbers missing or known, and an answer key with a comma
+NEGATIVE_MISSING_NUMBERS = [
+    (MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, -4, -3, 12), ()),
+    (MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, -12, 3, -4), ()),
+    (MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, -9, 111, -999), ()),
+    (MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, 25, 40, 1000), ()),
+]
+
 EXPECTED = GOLDENS / "basic_operations_worksheet_pdf_expecteds.txt"
 
 
@@ -181,6 +201,38 @@ EXPECTED = GOLDENS / "basic_operations_worksheet_pdf_expecteds.txt"
             "twenty_three_missing_numbers_answer_key",
             render_missing_numbers,
             TWENTY_THREE_MISSING_NUMBERS,
+            True,
+            "Division",
+            "Sheet A",
+        ),
+        (
+            "negatives",
+            render_basic_operations,
+            NEGATIVES,
+            False,
+            "Basic Operations",
+            "Sheet A",
+        ),
+        (
+            "negatives_answer_key",
+            render_basic_operations,
+            NEGATIVES,
+            True,
+            "Basic Operations",
+            "Sheet A",
+        ),
+        (
+            "negative_missing_numbers",
+            render_missing_numbers,
+            NEGATIVE_MISSING_NUMBERS,
+            False,
+            "Division",
+            "Sheet A",
+        ),
+        (
+            "negative_missing_numbers_answer_key",
+            render_missing_numbers,
+            NEGATIVE_MISSING_NUMBERS,
             True,
             "Division",
             "Sheet A",

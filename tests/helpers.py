@@ -318,21 +318,24 @@ def marks_right(
     )
 
 
-def randrange_returns(monkeypatch: pytest.MonkeyPatch, drawn: list[int]) -> None:
+def randrange_returns(monkeypatch: pytest.MonkeyPatch, drawn: list[int]) -> list[int]:
     """
-    Make ``random.randrange(stop)`` return ``drawn`` in order.
+    Make ``random.randrange(stop)`` return ``drawn`` in order, and return the stop of each call.
 
     A value outside the range raises ``ValueError``, as the real ``randrange`` never returns one.
     """
     values = iter(drawn)
+    stops: list[int] = []
 
     def randrange(stop: int) -> int:
+        stops.append(stop)
         value = next(values)
         if not 0 <= value < stop:
             raise ValueError(f"{value} is not in range({stop})")
         return value
 
     monkeypatch.setattr(random, "randrange", randrange)
+    return stops
 
 
 def conventional_slot_of_returns(monkeypatch: pytest.MonkeyPatch, slots: tuple[int, ...]) -> None:

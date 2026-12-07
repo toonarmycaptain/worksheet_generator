@@ -8,6 +8,7 @@ two-step problems' equations and strip diagrams included, with what each problem
 """
 
 import random
+import re
 from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 from enum import Enum, StrEnum
@@ -55,10 +56,65 @@ def operations_name(operations: Sequence[Operation]) -> str:
     return " and ".join(OPERATION_NAMES[operation] for operation in operations)
 
 
+# A number or a range of numbers as typed: "9", "1-9", "-12 to -5". A dash right after a digit
+# separates the two ends; any other dash is a minus. A hyphen, an en dash and a minus sign are
+# all dashes.
+_DASH = "[-\N{EN DASH}\N{MINUS SIGN}]"
+_RANGE_TEXT = re.compile(
+    rf"\s*({_DASH}?\d+)\s*(?:(?:{_DASH}|to)\s*({_DASH}?\d+)\s*)?", re.IGNORECASE
+)
+
+
+def number_range(text: str) -> range:
+    """
+    Return the numbers ``text`` describes: a range such as "1-9", "-12--5" or "-12 to -5", or
+    one number, which means from 0 to it: "9" is 0 to 9 and "-7" is -7 to 0.
+
+    Raises ``ValueError`` if ``text`` is neither, or its lower end isn't written first.
+    """
+    found = _RANGE_TEXT.fullmatch(text)
+    if found is None:
+        raise ValueError("write a number, such as 9, or a range, such as 10-99")
+    first, second = (
+        None if end is None else int(re.sub(_DASH, "-", end)) for end in found.groups()
+    )
+    assert first is not None  # the pattern's first group isn't optional
+    if second is None:
+        return range(min(first, 0), max(first, 0) + 1)
+    if second < first:
+        raise ValueError(f"write the lower number first: {range_text(range(second, first + 1))}")
+    return range(first, second + 1)
+
+
+def range_text(numbers: range) -> str:
+    """
+    Return ``numbers`` (step 1) as ``number_range`` reads them: "0-99", or with "to" when an
+    end is negative, "\N{MINUS SIGN}12 to \N{MINUS SIGN}5", as "-12--5" is hard to read.
+    """
+    low, high = numbers[0], numbers[-1]
+    if low >= 0:
+        return f"{low}-{high}"
+    return f"{number_text(low, commas=False)} to {number_text(high, commas=False)}"
+
+
+def number_text(number: int, *, bracketed: bool = False, commas: bool = True) -> str:
+    """
+    Return ``number`` as printed: a comma in 1,000 and up, and a minus sign, not a hyphen, for a
+    negative, which ``bracketed`` puts in brackets, as a second operand's is: 3 - (-5).
+    """
+    text = f"{abs(number):,}" if commas else f"{abs(number)}"
+    if number >= 0:
+        return text
+    return f"(\N{MINUS SIGN}{text})" if bracketed else f"\N{MINUS SIGN}{text}"
+
+
 def equation(data: BasicOperationQuestionData) -> str:
-    """Return the question's equation, as in 47 + 25, with a comma in 1,000 and up."""
+    """
+    Return the question's equation, as in 47 + 25, with a comma in 1,000 and up and a negative
+    second operand in brackets: 3 - (-5).
+    """
     first, second = data.operands
-    return f"{first:,} {SYMBOLS[data.operation]} {second:,}"
+    return f"{number_text(first)} {SYMBOLS[data.operation]} {number_text(second, bracketed=True)}"
 
 
 def stem(data: BasicOperationQuestionData | TwoStepQuestionData) -> str:
@@ -80,7 +136,7 @@ def _equation_stem(data: BasicOperationQuestionData | TwoStepQuestionData) -> st
 
 def solved_equation(data: BasicOperationQuestionData) -> str:
     """Return the question's equation with its answer, as in 47 + 25 = 72."""
-    return f"{equation(data)} = {data.answer:,}"
+    return f"{equation(data)} = {number_text(data.answer)}"
 
 
 def solved_steps(data: TwoStepQuestionData) -> str:
@@ -91,7 +147,7 @@ def solved_steps(data: TwoStepQuestionData) -> str:
 def basic_operation_tile_question(data: BasicOperationQuestionData) -> TileQuestion:
     """Convert the question to a ``TileQuestion`` for the self-check tiles sheet."""
     return TileQuestion(
-        prompt=stem(data), answer=f"{data.answer:,}", solution=solved_equation(data)
+        prompt=stem(data), answer=number_text(data.answer), solution=solved_equation(data)
     )
 
 
@@ -100,19 +156,23 @@ def missing_number_equation(data: MissingNumberQuestionData, missing: int | str 
     Return the equation with ``missing`` in place of its missing operand.
 
     By default the gap is a ``BLANK`` (□ ÷ 4 = 7); passing the answer gives the completed
-    equation (28 ÷ 4 = 7). Numbers of 1,000 and up have a comma.
+    equation (28 ÷ 4 = 7). Numbers are as ``number_text`` writes them, the second operand
+    bracketed.
     """
-    shown = f"{missing:,}" if isinstance(missing, int) else missing
-    known = f"{data.known:,}"
-    operands = (shown, known) if data.unknown is Unknown.FIRST else (known, shown)
-    return f"{operands[0]} {SYMBOLS[data.operation]} {operands[1]} = {data.result:,}"
+    first_known = data.unknown is Unknown.SECOND
+    shown = missing
+    if isinstance(missing, int):
+        shown = number_text(missing, bracketed=first_known)
+    known = number_text(data.known, bracketed=not first_known)
+    first, second = (known, shown) if first_known else (shown, known)
+    return f"{first} {SYMBOLS[data.operation]} {second} = {number_text(data.result)}"
 
 
 def missing_number_tile_question(data: MissingNumberQuestionData) -> TileQuestion:
     """Convert the equation to a ``TileQuestion``, with a square for the missing number."""
     return TileQuestion(
         prompt=missing_number_equation(data),
-        answer=f"{data.answer:,}",
+        answer=number_text(data.answer),
         solution=missing_number_equation(data, data.answer),
     )
 

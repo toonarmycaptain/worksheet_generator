@@ -14,7 +14,12 @@ from core.basic_operations.data import (
     BasicOperationMultipleChoiceQuestion,
     MissingNumberFreeResponseQuestion,
 )
-from core.basic_operations.representation import missing_number_equation, solved_equation, stem
+from core.basic_operations.representation import (
+    missing_number_equation,
+    number_text,
+    solved_equation,
+    stem,
+)
 from render.pdf.page import (
     FONT,
     LINE_HEIGHT,
@@ -99,7 +104,7 @@ def render_missing_number_worksheet(
 
     if answer_key:
         solutions = [
-            f"{data.answer}    ({missing_number_equation(data, data.answer)})"
+            f"{number_text(data.answer)}    ({missing_number_equation(data, data.answer)})"
             for data in (question.data for question in questions)
         ]
         draw_answer_key(pdf, header, solutions)
@@ -124,6 +129,6 @@ def _draw_question(
     column_width = TEXT_WIDTH / len(question.response.options)
     for column, value in enumerate(question.response.options):
         x = MARGIN + TEXT_INDENT + column * column_width
-        shown = value if isinstance(value, str) else f"{value:,}"
+        shown = value if isinstance(value, str) else number_text(value)
         pdf.drawString(x, y - 6, f"{choice_label(column)} {shown}")
     return y - OPTIONS_HEIGHT

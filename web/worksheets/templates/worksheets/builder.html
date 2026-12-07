@@ -346,24 +346,19 @@
       }
     }
 
-    // Division has its own fields, and the other operations use the largest number. Only the
-    // fields of the ticked operations show, and the others are disabled, so they aren't sent.
-    // Missing number is for division by itself.
+    // Each operation has a row of fields: its x and y, and for some a choice. Only the rows of
+    // the ticked operations show, and the others are disabled, so they aren't sent. Missing
+    // number is for division by itself.
+    const rows = [...form.querySelectorAll("fieldset.operation-row")];
+    const missingNumber = form.elements.missing_number;
     function showOperationFields() {
       const chosen = ticked();
-      const divide = chosen.includes("divide");
-      const others = chosen.some((value) => value !== "divide");
-      const shown = {
-        max_number: others || !divide,
-        largest_dividend: divide,
-        largest_divisor: divide,
-        missing_number: divide && !others,
-      };
-      for (const [name, show] of Object.entries(shown)) {
-        form.elements[name].disabled = !show;
-        // the page's CSS shows labels as blocks, which would win over the hidden attribute
-        form.elements[name].closest("label").style.display = show ? "" : "none";
+      for (const row of rows) {
+        const show = chosen.includes(row.dataset.operations);
+        row.disabled = !show;
+        row.style.display = show ? "" : "none";
       }
+      show(missingNumber, chosen.length === 1 && chosen[0] === "divide");
     }
     for (const box of boxes) {
       box.addEventListener("change", followTitle);
@@ -372,6 +367,113 @@
     // also when the browser restores the choices, going back to the page
     window.addEventListener("pageshow", showOperationFields);
     showOperationFields();
+
+    // A field shown, or hidden and disabled, so it isn't sent and the server's default applies.
+    // The page's CSS shows labels as blocks, which would win over the hidden attribute.
+    function show(field, shown) {
+      field.disabled = !shown;
+      field.closest("label").style.display = shown ? "" : "none";
+    }
+
+    // An x or y box takes a number, which means from 0 to it, or a range, read as the server
+    // reads it (core.basic_operations.representation.number_range): a dash right after a digit
+    // separates the ends, and any other dash is a minus. Returns [lowest, highest], swapped if
+    // written backwards, or null if the box holds neither.
+    const DASH = "[-\u2013\u2212]";
+    const RANGE = new RegExp(`^\\s*(${DASH}?\\d+)\\s*(?:(?:${DASH}|to)\\s*(${DASH}?\\d+)\\s*)?$`, "i");
+    function readRange(text) {
+      const found = RANGE.exec(text);
+      if (!found) return null;
+      const [first, second] = found.slice(1).map(
+        (end) => end === undefined ? undefined : Number(end.replace(new RegExp(DASH), "-")),
+      );
+      const other = second ?? 0;
+      return [Math.min(first, other), Math.max(first, other)];
+    }
+    // as the server writes a range (range_text): "0-99", or "−12 to 5" with a negative end
+    const signed = (number) => number < 0 ? `\u2212${-number}` : `${number}`;
+    const rangeText = ([low, high]) =>
+      low >= 0 ? `${low}-${high}` : `${signed(low)} to ${signed(high)}`;
+
+    // A box's number or backwards range is rewritten as the range it means: "9" as "0-9",
+    // "9-1" as "1-9"; that includes a sum or product range box, which may be left blank. Its
+    // greyed placeholder follows x and y: the answers they allow, as the server finds them
+    // (core.basic_operations.generator.answer_bounds), so blank reads as no limit. Allow
+    // negative answers shows only while y can be larger than x.
+    for (const row of rows) {
+      const x = row.querySelector("input[name$=_x]");
+      const y = row.querySelector("input[name$=_y]");
+      const answers = row.querySelector("input[name$=_range]");
+      const negative = row.querySelector("input[name=subtraction_allow_negative_answers]");
+      // Division's row warns when over a quarter of its answers would be 0 (see zeroShare).
+      // The sheet is still made. Never for a missing-number sheet, which skips quotient 0, nor
+      // with tiles, which allow one 0 at most.
+      let zeros = null;
+      if (row.dataset.operations === "divide") {
+        zeros = document.createElement("small");
+        zeros.className = "hint";
+        row.append(zeros);
+        for (const field of [missingNumber, form.elements.self_check_tiles]) {
+          field.addEventListener("change", () => showChoices());
+        }
+      }
+      function showChoices() {
+        const xs = readRange(x.value);
+        const ys = readRange(y.value);
+        if (negative) show(negative, !xs || !ys || ys[1] > xs[0]);
+        if (zeros) {
+          const answers = missingNumber.disabled || missingNumber.value === "answer";
+          const warned = answers && !form.elements.self_check_tiles.checked && xs && ys
+            && zeroShare(xs, ys) > 0.25;
+          zeros.style.display = warned ? "" : "none";
+          zeros.textContent = xs && ys && Math.min(xs[0], ys[0]) >= 0
+            ? "Note: many answers will be 0. For fewer, raise x or lower y."
+            : "Note: many answers will be 0. For fewer, widen x or bring y nearer 0.";
+        }
+        if (answers && xs && ys) {
+          // a sum's ends come from x's and y's; a product's from the products of their ends
+          const ends = row.dataset.operations === "add"
+            ? [xs[0] + ys[0], xs[1] + ys[1]]
+            : xs.flatMap((x) => ys.map((y) => x * y));
+          answers.placeholder = rangeText([Math.min(...ends), Math.max(...ends)]);
+        }
+      }
+      for (const box of [x, y, answers].filter(Boolean)) {
+        box.addEventListener("change", () => {
+          const numbers = readRange(box.value);
+          if (numbers) box.value = rangeText(numbers);
+          showChoices();
+        });
+        box.addEventListener("input", showChoices);
+      }
+      // also when the browser restores the choices, going back to the page
+      window.addEventListener("pageshow", showChoices);
+      showChoices();
+    }
+
+    // The share of division answers that would be 0, drawn as the server draws
+    // (core.basic_operations.generator._division_fact): each divisor in ys equally likely,
+    // then each quotient that keeps the dividend in xs. A divisor past every dividend allows
+    // only 0 ÷ n, so those are counted without visiting each one.
+    function zeroShare([low, high], [first, last]) {
+      const reach = Math.max(-low, high);
+      const beyond = low <= 0 && high >= 0
+        ? Math.max(0, last - Math.max(first, reach + 1) + 1)
+          + Math.max(0, Math.min(last, -reach - 1) - first + 1)
+        : 0;
+      let divisors = beyond;
+      let zeros = beyond;
+      for (let divisor = Math.max(first, -reach); divisor <= Math.min(last, reach); divisor++) {
+        if (divisor === 0) continue;
+        const [from, to] = divisor < 0 ? [high, low] : [low, high];
+        const lowest = Math.ceil(from / divisor);
+        const highest = Math.floor(to / divisor);
+        if (lowest > highest) continue;
+        divisors += 1;
+        if (lowest <= 0 && highest >= 0) zeros += 1 / (highest - lowest + 1);
+      }
+      return divisors ? zeros / divisors : 0;
+    }
   </script>
   {% endif %}
 
@@ -718,7 +820,17 @@
         checking = true;
         status.replaceChildren();
         status.className = "";
-        const url = `${form.action}?${new URLSearchParams(new FormData(form))}`;
+        for (const note of form.querySelectorAll("[data-row-refusal]")) note.remove();
+        const query = new URLSearchParams(new FormData(form));
+        // An unticked checkbox isn't sent, so one ticked by default would stay ticked: it's
+        // sent as false. A box in a group, such as the operations, is left out, as its group
+        // sends the ticked ones' values; so is a disabled one, whose default applies.
+        for (const box of form.querySelectorAll("input[type=checkbox][name]")) {
+          if (!box.checked && !box.matches(":disabled") && !box.closest("[data-checkboxes]")) {
+            query.set(box.name, "false");
+          }
+        }
+        const url = `${form.action}?${query}`;
         try {
           const response = await fetch(url, { redirect: "manual" });
           if (response.type === "opaqueredirect") {
@@ -735,7 +847,28 @@
             }
           } else if (response.status === 422) {
             const { detail } = await response.json();
-            warn(status, detail.map((error) => describe(form, error)).join(" "));
+            // A refusal about one operation's settings shows under its row; the rest here.
+            const others = [];
+            for (const [name, text] of detail.flatMap(describe)) {
+              const row = form.querySelector(`fieldset.operation-row[data-operations="${name}"]`)
+                ?? form.elements[name]?.closest?.("fieldset.operation-row");
+              const labelled = name === null
+                ? text
+                : `${form.elements[name]?.dataset?.label ?? name}: ${text}`;
+              if (row) {
+                const note = document.createElement("div");
+                note.className = "warning";
+                note.dataset.rowRefusal = "";
+                // led by the row's operation: "Subtraction: Every y is larger …"
+                note.textContent = row.dataset.operations === name
+                  ? `${row.dataset.name}: ${text}`
+                  : labelled;
+                row.append(note);
+              } else {
+                others.push(labelled);
+              }
+            }
+            if (others.length) warn(status, others.join(" "));
           } else {
             warn(status, RETRY);
           }
@@ -753,18 +886,17 @@
       status.textContent = text;
     }
 
-    // One of Ninja's 422 errors, led by its field's label. A check on the options as a whole
-    // names its field first ("problems: at most 10 …"); a single field's error has the field
-    // as the last name in its loc, which for a list is followed by the entry's index.
-    function describe(form, error) {
-      let field = error.loc.findLast((part) => typeof part === "string");
-      let text = error.msg;
-      if (field === "options") {
-        const named = /^(\w+): (.*)$/s.exec(error.ctx?.error ?? "");
-        if (!named) return error.ctx?.error ?? error.msg;
-        [, field, text] = named;
-      }
-      return `${form.elements[field]?.dataset?.label ?? field}: ${text}`;
+    // One of Ninja's 422 errors as [name, text] pairs, name null if it names nothing. A single
+    // field's error has the field as the last name in its loc, which for a list is followed by
+    // the entry's index. A check on the options as a whole leads each line with a field
+    // ("problems: at most 10 …") or an operation ("divide: Insufficient …").
+    function describe(error) {
+      const field = error.loc.findLast((part) => typeof part === "string");
+      if (field !== "options") return [[field, error.msg]];
+      return (error.ctx?.error ?? error.msg).split("\n").map((line) => {
+        const named = /^(\w+): (.*)$/s.exec(line);
+        return named ? [named[1], named[2]] : [null, line];
+      });
     }
   </script>
 {% endblock %}

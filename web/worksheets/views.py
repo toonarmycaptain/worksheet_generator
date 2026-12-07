@@ -181,6 +181,13 @@ def _field(name: str, schema: dict[str, Any]) -> dict[str, Any]:
         "under": schema.get("under"),
         # the operations it's for, if not all: the page shows it only while one is ticked
         "operations": schema.get("operations", []),
+        # its operation's row, as (name, what its heading shows after the name), if in one: the
+        # row's fields go together under its heading (see _rows)
+        "row": schema.get("row"),
+        # names it in the messages the check-first script shows: in a row, after the row's name
+        "data_label": f"{schema['row'][0]} {schema['title']}"
+        if "row" in schema
+        else schema["title"],
     }
     if schema.get("type") == "array":
         # A list of choices renders as a checkbox for each, and the page sends those ticked. Labels
@@ -202,6 +209,8 @@ def _field(name: str, schema: dict[str, Any]) -> dict[str, Any]:
     if schema["type"] == "boolean":
         return field | {"input": "checkbox"}
     attrs = {html: schema[limit] for limit, html in LIMITS.items() if limit in schema}
+    if "placeholder" in schema:
+        attrs["placeholder"] = schema["placeholder"]  # what a blank box means, greyed in it
     if schema["type"] == "integer" or "minLength" in schema:
         attrs["required"] = "required"  # the API rejects an empty value
     return field | {"input": "number" if schema["type"] == "integer" else "text", "attrs": attrs}
@@ -228,6 +237,34 @@ def _sections(fields: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     }
 
 
+def _rows(fields: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """
+    Return ``fields`` with each run of fields in the same row, such as an operation's x and y,
+    replaced by one entry for the row: its heading, the operations it's for, and its fields.
+    The page shows a row only while one of its operations is ticked (see builder.html), so its
+    fields leave theirs to the row.
+    """
+    grouped: list[dict[str, Any]] = []
+    for field in fields:
+        if field["row"] is None:
+            grouped.append(field)
+            continue
+        if not grouped or grouped[-1].get("row") != field["row"] or "members" not in grouped[-1]:
+            name, shown = field["row"]
+            grouped.append(
+                {
+                    "name": f"{name.lower()}_row",
+                    "row": field["row"],
+                    "heading": f"{name}: {shown}",
+                    "operations": field["operations"],
+                    "members": [],
+                    "nested": [],
+                }
+            )
+        grouped[-1]["members"].append(field | {"operations": []})
+    return grouped
+
+
 def _forms(kinds: Mapping[str, Kind[Any] | CoreKind[Any]]) -> list[dict[str, Any]]:
     """Return one form for each kind, in the given order."""
     forms = []
@@ -245,7 +282,7 @@ def _forms(kinds: Mapping[str, Kind[Any] | CoreKind[Any]]) -> list[dict[str, Any
             # Core kinds refuse bad options before drawing anything, so the page checks them
             # before opening a tab (see builder.html). Legacy kinds draw at once.
             "check_first": isinstance(spec, CoreKind),
-            "fields": [field for field in fields if not field["under"]],
+            "fields": _rows([field for field in fields if not field["under"]]),
         }
         # the legacy page's forms list their fields as they come
         if isinstance(spec, CoreKind):

@@ -1,4 +1,5 @@
-"""The wording of basic-operation questions: a missing-number equation, how the self-check tiles
+"""The wording of basic-operation questions: how a range of numbers is read and written, how a
+number is printed, a missing-number equation, how the self-check tiles
 sheet shows a question, two-step ones included, and a word problem's strip diagram, two-step
 strip diagram, number line jumps, hint, instruction and sheet title. Also the equations, the
 number lines and the strip diagrams a problem's own is chosen from, two-step strip diagrams
@@ -40,8 +41,11 @@ from core.basic_operations.representation import (
     number_choices,
     number_line_choices,
     number_line_jumps,
+    number_range,
+    number_text,
     operations_name,
     prompt_texts,
+    range_text,
     strip_choices,
     strip_diagram,
     two_step_equation_choices,
@@ -63,6 +67,79 @@ from tests.helpers import (
 
 
 @pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("9", range(0, 10)),  # one number: from 0 to it
+        ("0", range(0, 1)),
+        ("1-9", range(1, 10)),
+        ("7-7", range(7, 8)),
+        ("-7", range(-7, 1)),  # one negative number: from it to 0
+        ("-12--5", range(-12, -4)),
+        ("-12 to -5", range(-12, -4)),
+        ("-3-3", range(-3, 4)),
+        (" 1 - 9 ", range(1, 10)),
+        ("1 TO 9", range(1, 10)),
+        ("1\N{EN DASH}9", range(1, 10)),
+        ("\N{MINUS SIGN}12 to \N{MINUS SIGN}5", range(-12, -4)),
+        ("\N{MINUS SIGN}7", range(-7, 1)),
+    ],
+)
+def test_number_range(text: str, expected: range) -> None:
+    assert number_range(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("", "write a number, such as 9, or a range, such as 10-99"),
+        ("abc", "write a number, such as 9, or a range, such as 10-99"),
+        ("1-", "write a number, such as 9, or a range, such as 10-99"),
+        ("1.5", "write a number, such as 9, or a range, such as 10-99"),
+        ("9-1", "write the lower number first: 1-9"),
+        ("-5--12", "write the lower number first: \N{MINUS SIGN}12 to \N{MINUS SIGN}5"),
+        ("5 to -3", "write the lower number first: \N{MINUS SIGN}3 to 5"),
+    ],
+)
+def test_number_range_errors(text: str, message: str) -> None:
+    """Text that is neither a number nor a range, lowest first, raises ``ValueError``."""
+    with pytest.raises(ValueError) as error:
+        number_range(text)
+    assert str(error.value) == message
+
+
+@pytest.mark.parametrize(
+    ("numbers", "expected"),
+    [
+        (range(0, 100), "0-99"),
+        (range(5, 6), "5-5"),
+        (range(1000, 2000), "1000-1999"),  # no comma, as a teacher types it
+        # with a negative end, "to" rather than a dash
+        (range(-12, -4), "\N{MINUS SIGN}12 to \N{MINUS SIGN}5"),
+        (range(-3, 6), "\N{MINUS SIGN}3 to 5"),
+        (range(-1000, 0), "\N{MINUS SIGN}1000 to \N{MINUS SIGN}1"),
+    ],
+)
+def test_range_text(numbers: range, expected: str) -> None:
+    assert range_text(numbers) == expected
+
+
+@pytest.mark.parametrize(
+    ("number", "bracketed", "commas", "expected"),
+    [
+        (5, False, True, "5"),
+        (1234, False, True, "1,234"),
+        (-5, False, True, "\N{MINUS SIGN}5"),
+        (-5, True, True, "(\N{MINUS SIGN}5)"),
+        (-1234, True, True, "(\N{MINUS SIGN}1,234)"),
+        (-1234, False, False, "\N{MINUS SIGN}1234"),
+        (0, True, True, "0"),  # only a negative is bracketed
+    ],
+)
+def test_number_text(number: int, bracketed: bool, commas: bool, expected: str) -> None:
+    assert number_text(number, bracketed=bracketed, commas=commas) == expected
+
+
+@pytest.mark.parametrize(
     ("data", "missing", "expected"),
     [
         (
@@ -78,6 +155,27 @@ from tests.helpers import (
         # with the answer in its place: the whole equation
         (MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, 4, 7, 28), 28, "28 ÷ 4 = 7"),
         (MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 28, 7, 4), 4, "28 ÷ 4 = 7"),
+        # negatives: the second operand in brackets, the first bare
+        (
+            MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, -4, -3, 12),
+            BLANK,
+            f"{BLANK} ÷ (\N{MINUS SIGN}4) = \N{MINUS SIGN}3",
+        ),
+        (
+            MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, 3, -4, -12),
+            -12,
+            "\N{MINUS SIGN}12 ÷ 3 = \N{MINUS SIGN}4",
+        ),
+        (
+            MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, -12, -3, 4),
+            BLANK,
+            f"\N{MINUS SIGN}12 ÷ {BLANK} = \N{MINUS SIGN}3",
+        ),
+        (
+            MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 12, -3, -4),
+            -4,
+            "12 ÷ (\N{MINUS SIGN}4) = \N{MINUS SIGN}3",
+        ),
     ],
 )
 def test_missing_number_equation(
@@ -96,6 +194,23 @@ def test_missing_number_equation(
         (
             MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 28, 7, 4),
             TileQuestion(f"28 ÷ {BLANK} = 7", "4", "28 ÷ 4 = 7"),
+        ),
+        (
+            MissingNumberQuestionData(Operation.DIVIDE, Unknown.FIRST, -4, -3, 12),
+            TileQuestion(
+                f"{BLANK} ÷ (\N{MINUS SIGN}4) = \N{MINUS SIGN}3",
+                "12",
+                "12 ÷ (\N{MINUS SIGN}4) = \N{MINUS SIGN}3",
+            ),
+        ),
+        # the bank shows a negative answer bare, and the key brackets it as the second operand
+        (
+            MissingNumberQuestionData(Operation.DIVIDE, Unknown.SECOND, 12, -3, -4),
+            TileQuestion(
+                f"12 ÷ {BLANK} = \N{MINUS SIGN}3",
+                "\N{MINUS SIGN}4",
+                "12 ÷ (\N{MINUS SIGN}4) = \N{MINUS SIGN}3",
+            ),
         ),
     ],
 )
@@ -174,6 +289,36 @@ MULTIPLY_SUBTRACT = TwoStepQuestionData(  # 45 - (3 groups of 5)
                 "Maria had 72 cards and used 25. How many are left?",
                 "47",
                 "72 \N{MINUS SIGN} 25 = 47",
+            ),
+        ),
+        # a negative second operand in brackets, a negative first one bare
+        (
+            BasicOperationQuestionData(Operation.SUBTRACT, (3, -5), 8),
+            TileQuestion(
+                "3 \N{MINUS SIGN} (\N{MINUS SIGN}5) = ?",
+                "8",
+                "3 \N{MINUS SIGN} (\N{MINUS SIGN}5) = 8",
+            ),
+        ),
+        (
+            BasicOperationQuestionData(Operation.ADD, (-3, 5), 2),
+            TileQuestion("\N{MINUS SIGN}3 + 5 = ?", "2", "\N{MINUS SIGN}3 + 5 = 2"),
+        ),
+        (
+            BasicOperationQuestionData(Operation.MULTIPLY, (4, -2), -8),
+            TileQuestion(
+                "4 \N{MULTIPLICATION SIGN} (\N{MINUS SIGN}2) = ?",
+                "\N{MINUS SIGN}8",
+                "4 \N{MULTIPLICATION SIGN} (\N{MINUS SIGN}2) = \N{MINUS SIGN}8",
+            ),
+        ),
+        # a comma in 1,000 and up
+        (
+            BasicOperationQuestionData(Operation.MULTIPLY, (125, 8), 1000),
+            TileQuestion(
+                "125 \N{MULTIPLICATION SIGN} 8 = ?",
+                "1,000",
+                "125 \N{MULTIPLICATION SIGN} 8 = 1,000",
             ),
         ),
     ],
