@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import random
-from typing import BinaryIO, Literal, Self, get_args
+from typing import Annotated, BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.discrete_data.data import DataDisplay, DiscreteDataPart
 from core.discrete_data.generator import (
@@ -19,45 +19,59 @@ from core.self_check_tiles import SLOTS
 from render.pdf.data_graphs_worksheet import render_data_graphs_worksheet
 from render.pdf.graphics.data_displays import NumberListStyle
 
-from .common import AnswerKey, HeaderOptions, Problems, TilePattern, Title, listed, tile_slots
-
-NumberListStyleChoice = Literal["grid", "commas"]  # a NumberListStyle value
-
-
-# A list style, or mix, where each list's style is drawn at random
-MixedListStyleChoice = Literal[NumberListStyleChoice, "mix"]
-
-
-NUMBER_LIST_STYLE_LABELS: dict[str, JsonValue] = {"grid": "Grid", "commas": "Commas", "mix": "Mix"}
-
-
-# a SHEET_DISPLAYS value
-DataDisplayChoice = Literal["table", "tally_table", "pictograph", "bar_graph", "dot_plot", "list"]
-
-
-DATA_DISPLAY_LABELS: dict[str, JsonValue] = {
-    "table": "Frequency table",
-    "tally_table": "Tally table",
-    "pictograph": "Pictograph",
-    "bar_graph": "Bar graph",
-    "dot_plot": "Dot plot",
-    "list": "List of numbers",
-}
+from .common import (
+    AnswerKey,
+    Choice,
+    HeaderOptions,
+    JoinMenus,
+    Mixed,
+    Problems,
+    TilePattern,
+    TilePatternChoice,
+    Title,
+    listed,
+    tile_slots,
+)
 
 
-DataPartChoice = Literal[  # a DiscreteDataPart value
-    "another_display", "read_counts", "find_error", "doesnt_match", "one_step", "two_step"
-]
+class NumberListStyleChoice(Choice):
+    """The ways to show a list of numbers."""
+
+    core: NumberListStyle
+    GRID = "grid", NumberListStyle.GRID, "Grid"
+    COMMAS = "commas", NumberListStyle.COMMAS, "Commas"
 
 
-DATA_PART_LABELS: dict[str, JsonValue] = {
-    "another_display": "Show the data another way",
-    "read_counts": "Read the counts",
-    "find_error": "Find the error",
-    "doesnt_match": "Which one doesn't match",
-    "one_step": "One-step word problem",
-    "two_step": "Two-step word problem",
-}
+# A list style, or mixed, where each list's style is drawn at random
+MixedListStyleChoice = Annotated[NumberListStyleChoice | Mixed, JoinMenus("Mix")]
+
+
+class DataDisplayChoice(Choice):
+    """The Graphs and tables checkboxes."""
+
+    core: DataDisplay
+    TABLE = "table", DataDisplay.TABLE, "Frequency table"
+    TALLY_TABLE = "tally_table", DataDisplay.TALLY_TABLE, "Tally table"
+    PICTOGRAPH = "pictograph", DataDisplay.PICTOGRAPH, "Pictograph"
+    BAR_GRAPH = "bar_graph", DataDisplay.BAR_GRAPH, "Bar graph"
+    DOT_PLOT = "dot_plot", DataDisplay.DOT_PLOT, "Dot plot"
+    LIST = "list", DataDisplay.LIST, "List of numbers"
+
+
+class DataPartChoice(Choice):
+    """The Questions checkboxes."""
+
+    core: DiscreteDataPart
+    ANOTHER_DISPLAY = (
+        "another_display",
+        DiscreteDataPart.ANOTHER_DISPLAY,
+        "Show the data another way",
+    )
+    READ_COUNTS = "read_counts", DiscreteDataPart.READ_COUNTS, "Read the counts"
+    FIND_ERROR = "find_error", DiscreteDataPart.FIND_ERROR, "Find the error"
+    DOESNT_MATCH = "doesnt_match", DiscreteDataPart.DOESNT_MATCH, "Which one doesn't match"
+    ONE_STEP = "one_step", DiscreteDataPart.ONE_STEP, "One-step word problem"
+    TWO_STEP = "two_step", DiscreteDataPart.TWO_STEP, "Two-step word problem"
 
 
 class DataGraphsOptions(HeaderOptions):
@@ -70,23 +84,21 @@ class DataGraphsOptions(HeaderOptions):
     # The data sets are shown in the ticked displays. The page greys out the questions they
     # can't make.
     displays: list[DataDisplayChoice] = Field(
-        list(get_args(DataDisplayChoice)),
+        list(DataDisplayChoice),
         min_length=1,
         title="Graphs and tables",
         description="A list of numbers is plotted as a dot plot on a number line.",
-        json_schema_extra={"labels": DATA_DISPLAY_LABELS},
     )
     # Each problem asks one of the first four ticked first, dealt in turn, then the word problems.
     questions: list[DataPartChoice] = Field(
-        list(get_args(DataPartChoice)),
+        list(DataPartChoice),
         min_length=1,
         title="Questions",
-        json_schema_extra={"labels": DATA_PART_LABELS},
     )
     list_style: MixedListStyleChoice = Field(
-        "grid",
+        NumberListStyleChoice.GRID,
         title="Show lists of numbers as",
-        json_schema_extra={"input": "radio", "labels": NUMBER_LIST_STYLE_LABELS},
+        json_schema_extra={"input": "radio"},
     )
     multiple_choice: bool = Field(
         False,
@@ -106,15 +118,15 @@ class DataGraphsOptions(HeaderOptions):
         f"sets the problems to {SLOTS // len(TILE_PARTS)} with both word problems, or "
         f"{SLOTS} with one.",
     )
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _displays_make_the_questions(self) -> Self:
         # Some questions need displays of more than one kind, or ones whose counts take reading.
-        available = available_parts([DataDisplay(display) for display in self.displays])
-        missing = [part for part in self.questions if part not in available]
+        available = available_parts(_displays(self.displays))
+        missing = [choice for choice in self.questions if choice.core not in available]
         if missing:
-            names = [str(DATA_PART_LABELS[part]) for part in missing]
+            names = [choice.label for choice in missing]
             raise ValueError(f"questions: those graphs and tables can't make {listed(names)}")
         return self
 
@@ -122,7 +134,7 @@ class DataGraphsOptions(HeaderOptions):
     def _tiles_fit(self) -> Self:
         # Each word problem takes a tile, and question n's tiles follow question n - 1's.
         if self.self_check_tiles:
-            per_problem = sum(part in self.questions for part in TILE_PARTS)
+            per_problem = sum(part in _parts(self.questions) for part in TILE_PARTS)
             if not per_problem:
                 raise ValueError("self_check_tiles: needs a one-step or two-step word problem")
             if self.problems * per_problem > SLOTS:
@@ -130,11 +142,9 @@ class DataGraphsOptions(HeaderOptions):
                     f"problems: self-check tiles has {SLOTS} tiles, one for each word problem, "
                     f"so at most {SLOTS // per_problem}"
                 )
-            displays = [DataDisplay(display) for display in self.displays]
-            parts = [DiscreteDataPart(part) for part in self.questions]
-            most = most_tile_problems(displays, parts)
+            most = most_tile_problems(_displays(self.displays), _parts(self.questions))
             if most is not None and self.problems > most:
-                doesnt_match = DATA_PART_LABELS[DiscreteDataPart.DOESNT_MATCH]
+                doesnt_match = DataPartChoice.DOESNT_MATCH.label
                 raise ValueError(
                     f"problems: at most {most} with a different answer on every tile, as "
                     f"{doesnt_match} has few different answers with those graphs and tables. "
@@ -146,8 +156,8 @@ class DataGraphsOptions(HeaderOptions):
 def draw(options: DataGraphsOptions, out: BinaryIO) -> None:
     problems = generate_discrete_data_problems(
         options.problems,
-        [DataDisplay(display) for display in options.displays],
-        [DiscreteDataPart(part) for part in options.questions],
+        _displays(options.displays),
+        _parts(options.questions),
         multiple_choice=options.multiple_choice,
         distinct_answers=options.self_check_tiles,
     )
@@ -163,7 +173,17 @@ def draw(options: DataGraphsOptions, out: BinaryIO) -> None:
 
 
 def _list_styles(choice: MixedListStyleChoice, count: int) -> list[NumberListStyle]:
-    """Return each problem's list style: the one chosen, or for mix, one drawn at random."""
-    if choice == "mix":
+    """Return each problem's list style: the one chosen, or for mixed, one drawn at random."""
+    if choice is Mixed.MIXED:
         return [random.choice(list(NumberListStyle)) for _ in range(count)]
-    return [NumberListStyle(choice)] * count
+    return [choice.core] * count
+
+
+def _displays(ticked: list[DataDisplayChoice]) -> list[DataDisplay]:
+    """Return the ticked graphs and tables, in the order sent."""
+    return [choice.core for choice in ticked]
+
+
+def _parts(ticked: list[DataPartChoice]) -> list[DiscreteDataPart]:
+    """Return the ticked questions, in the order sent."""
+    return [choice.core for choice in ticked]

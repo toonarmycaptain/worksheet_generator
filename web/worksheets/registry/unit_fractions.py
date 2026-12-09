@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.fraction_models.denominators import (
     DENOMINATORS_HINT,
@@ -27,17 +27,17 @@ from core.unit_fractions.representation import (
     REPRESENTATION_NAMES as UNIT_FRACTIONS_REPRESENTATION_NAMES,
 )
 from core.unit_fractions.representation import UNIT_FRACTIONS_NAME
-from core.written_numbers import FractionStyle
 from render.pdf.unit_fractions_worksheet import render_unit_fractions_worksheet
 
 from .common import (
-    FRACTION_STYLE_LABELS,
     AnswerKey,
+    Choice,
     FractionStyleChoice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     listed,
@@ -45,25 +45,28 @@ from .common import (
     too_many_problems,
 )
 
-# a unit fractions QuestionType value
-UnitFractionsTypeChoice = Literal["one_part", "claim", "statement", "sum", "equal_shares"]
+
+class UnitFractionsTypeChoice(Choice, names=UNIT_FRACTIONS_TYPE_NAMES):
+    """The Question types checkboxes."""
+
+    core: UnitFractionsType
+    ONE_PART = "one_part", UnitFractionsType.ONE_PART
+    CLAIM = "claim", UnitFractionsType.CLAIM
+    STATEMENT = "statement", UnitFractionsType.STATEMENT
+    SUM = "sum", UnitFractionsType.SUM
+    EQUAL_SHARES = "equal_shares", UnitFractionsType.EQUAL_SHARES
 
 
-UNIT_FRACTIONS_TYPE_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in UNIT_FRACTIONS_TYPE_NAMES.items()
-}
+class UnitFractionsRepresentationChoice(Choice, names=UNIT_FRACTIONS_REPRESENTATION_NAMES):
+    """The Representations checkboxes."""
 
-
-# a unit fractions Representation value
-UnitFractionsRepresentationChoice = Literal[
-    "strip", "grid", "circle", "other_shape", "group", "none"
-]
-
-
-UNIT_FRACTIONS_REPRESENTATION_LABELS: dict[str, JsonValue] = {
-    representation.value: name
-    for representation, name in UNIT_FRACTIONS_REPRESENTATION_NAMES.items()
-}
+    core: UnitFractionsRepresentation
+    STRIP = "strip", UnitFractionsRepresentation.STRIP
+    GRID = "grid", UnitFractionsRepresentation.GRID
+    CIRCLE = "circle", UnitFractionsRepresentation.CIRCLE
+    OTHER_SHAPE = "other_shape", UnitFractionsRepresentation.OTHER_SHAPE
+    GROUP = "group", UnitFractionsRepresentation.GROUP
+    NONE = "none", UnitFractionsRepresentation.NONE
 
 
 class UnitFractionsOptions(HeaderOptions):
@@ -76,19 +79,17 @@ class UnitFractionsOptions(HeaderOptions):
     # The problems are shared evenly among the ticked types. A tiles sheet leaves out the types
     # with no single answer; the page greys them out while tiles are ticked.
     question_types: list[UnitFractionsTypeChoice] = Field(
-        [question_type.value for question_type in UnitFractionsType],
+        list(UnitFractionsTypeChoice),
         min_length=1,
         title="Question types",
-        json_schema_extra={"labels": UNIT_FRACTIONS_TYPE_LABELS},
     )
     # The pictures each question shows, as its type allows. Equal shares draws squares and
     # rectangles for Grids or Strips, triangles and hexagons for Other shapes, and circles for
     # Circles; No picture writes a sum alone or tells it as a story.
     representations: list[UnitFractionsRepresentationChoice] = Field(
-        [representation.value for representation in UnitFractionsRepresentation],
+        list(UnitFractionsRepresentationChoice),
         min_length=1,
         title="Representations",
-        json_schema_extra={"labels": UNIT_FRACTIONS_REPRESENTATION_LABELS},
     )
     denominators: str = Field(
         UNIT_FRACTIONS_DENOMINATORS,
@@ -97,10 +98,10 @@ class UnitFractionsOptions(HeaderOptions):
         description=DENOMINATORS_HINT,
     )
     fraction_styles: list[FractionStyleChoice] = Field(
-        [style.value for style in FractionStyle],
+        list(FractionStyleChoice),
         min_length=1,
         title="Fraction style",
-        json_schema_extra={"labels": FRACTION_STYLE_LABELS, "markup": True},
+        json_schema_extra={"markup": True},
     )
     black_and_white: bool = Field(False, title="Black and white pictures")  # for photocopying
     multiple_choice: bool = Field(
@@ -112,7 +113,7 @@ class UnitFractionsOptions(HeaderOptions):
     )
     answer_key: AnswerKey = False
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -162,11 +163,15 @@ class UnitFractionsOptions(HeaderOptions):
 
     def ticked_types(self) -> list[UnitFractionsType]:
         """The ticked question types, each once, in the order of ``QuestionType``."""
-        return [each for each in UnitFractionsType if each.value in self.question_types]
+        return [choice.core for choice in UnitFractionsTypeChoice if choice in self.question_types]
 
     def ticked_representations(self) -> list[UnitFractionsRepresentation]:
         """The ticked representations, each once, in the order of ``Representation``."""
-        return [each for each in UnitFractionsRepresentation if each.value in self.representations]
+        return [
+            choice.core
+            for choice in UnitFractionsRepresentationChoice
+            if choice in self.representations
+        ]
 
 
 def _unit_fractions_stuck(question_type: UnitFractionsType, tiles: bool) -> str:
@@ -210,7 +215,9 @@ def draw(options: UnitFractionsOptions, out: BinaryIO) -> None:
             options.ticked_types(),
             options.ticked_representations(),
             parse_denominators(options.denominators),
-            styles=[style for style in FractionStyle if style.value in options.fraction_styles],
+            styles=[
+                choice.core for choice in FractionStyleChoice if choice in options.fraction_styles
+            ],
             multiple_choice=options.multiple_choice,
             distinct_answers=options.self_check_tiles,
         ),

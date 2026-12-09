@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.equivalent_fractions.data import QuestionType as EquivalentFractionsType
 from core.equivalent_fractions.generator import BANK_LINE_PARTS as EQUIVALENT_BANK_LINE_PARTS
@@ -22,27 +22,24 @@ from core.equivalent_fractions.representation import EQUIVALENT_FRACTIONS_NAME
 from core.equivalent_fractions.representation import (
     QUESTION_TYPE_NAMES as EQUIVALENT_FRACTIONS_TYPE_NAMES,
 )
-from core.equivalent_fractions.representation import (
-    REPRESENTATION_NAMES as EQUIVALENT_FRACTIONS_REPRESENTATION_NAMES,
-)
 from core.fraction_models.denominators import (
     DEFAULT_DENOMINATORS,
     DENOMINATORS_HINT,
     parse_denominators,
 )
 from core.fraction_models.pictures import Representation as ComparingFractionsRepresentation
-from core.written_numbers import FractionStyle
 from render.pdf.equivalent_fractions_worksheet import render_equivalent_fractions_worksheet
 
 from .common import (
-    FRACTION_STYLE_LABELS,
     AnswerKey,
+    Choice,
     ComparingFractionsRepresentationChoice,
     FractionStyleChoice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     listed,
@@ -50,19 +47,16 @@ from .common import (
     too_many_problems,
 )
 
-# an equivalent fractions QuestionType value
-EquivalentFractionsTypeChoice = Literal["show", "models", "find", "two", "explain"]
 
+class EquivalentFractionsTypeChoice(Choice, names=EQUIVALENT_FRACTIONS_TYPE_NAMES):
+    """The Question types checkboxes."""
 
-EQUIVALENT_FRACTIONS_TYPE_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in EQUIVALENT_FRACTIONS_TYPE_NAMES.items()
-}
-
-
-EQUIVALENT_FRACTIONS_REPRESENTATION_LABELS: dict[str, JsonValue] = {
-    representation.value: name
-    for representation, name in EQUIVALENT_FRACTIONS_REPRESENTATION_NAMES.items()
-}
+    core: EquivalentFractionsType
+    SHOW = "show", EquivalentFractionsType.SHOW
+    MODELS = "models", EquivalentFractionsType.MODELS
+    FIND = "find", EquivalentFractionsType.FIND
+    TWO = "two", EquivalentFractionsType.TWO
+    EXPLAIN = "explain", EquivalentFractionsType.EXPLAIN
 
 
 class EquivalentFractionsOptions(HeaderOptions):
@@ -76,27 +70,25 @@ class EquivalentFractionsOptions(HeaderOptions):
     # The problems are shared evenly among the ticked types. A tiles sheet leaves out the types
     # with no single answer; the page greys them out while tiles are ticked.
     question_types: list[EquivalentFractionsTypeChoice] = Field(
-        [question_type.value for question_type in EquivalentFractionsType],
+        list(EquivalentFractionsTypeChoice),
         min_length=1,
         title="Question types",
-        json_schema_extra={"labels": EQUIVALENT_FRACTIONS_TYPE_LABELS},
     )
     # The pictures each question's fractions are shown with, as its type allows; No picture
     # writes them alone.
     representations: list[ComparingFractionsRepresentationChoice] = Field(
-        [representation.value for representation in ComparingFractionsRepresentation],
+        list(ComparingFractionsRepresentationChoice),
         min_length=1,
         title="Representations",
-        json_schema_extra={"labels": EQUIVALENT_FRACTIONS_REPRESENTATION_LABELS},
     )
     denominators: str = Field(
         DEFAULT_DENOMINATORS, max_length=200, title="Denominators", description=DENOMINATORS_HINT
     )
     fraction_styles: list[FractionStyleChoice] = Field(
-        [style.value for style in FractionStyle],
+        list(FractionStyleChoice),
         min_length=1,
         title="Fraction style",
-        json_schema_extra={"labels": FRACTION_STYLE_LABELS, "markup": True},
+        json_schema_extra={"markup": True},
     )
     black_and_white: bool = Field(False, title="Black and white pictures")  # for photocopying
     multiple_choice: bool = Field(
@@ -109,7 +101,7 @@ class EquivalentFractionsOptions(HeaderOptions):
     answer_key: AnswerKey = False
     # Tiles add an answer bank page, where a show question's answer is a picture.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -168,12 +160,16 @@ class EquivalentFractionsOptions(HeaderOptions):
 
     def ticked_types(self) -> list[EquivalentFractionsType]:
         """The ticked question types, each once, in the order of ``QuestionType``."""
-        return [each for each in EquivalentFractionsType if each.value in self.question_types]
+        return [
+            choice.core for choice in EquivalentFractionsTypeChoice if choice in self.question_types
+        ]
 
     def ticked_representations(self) -> list[ComparingFractionsRepresentation]:
         """The ticked representations, each once, in the order of ``Representation``."""
         return [
-            each for each in ComparingFractionsRepresentation if each.value in self.representations
+            choice.core
+            for choice in ComparingFractionsRepresentationChoice
+            if choice in self.representations
         ]
 
 
@@ -220,7 +216,9 @@ def draw(options: EquivalentFractionsOptions, out: BinaryIO) -> None:
             options.ticked_types(),
             options.ticked_representations(),
             parse_denominators(options.denominators),
-            styles=[style for style in FractionStyle if style.value in options.fraction_styles],
+            styles=[
+                choice.core for choice in FractionStyleChoice if choice in options.fraction_styles
+            ],
             multiple_choice=options.multiple_choice,
             distinct_answers=options.self_check_tiles,
         ),

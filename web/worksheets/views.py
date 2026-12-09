@@ -192,7 +192,8 @@ def _field(name: str, schema: dict[str, Any]) -> dict[str, Any]:
     if schema.get("type") == "array":
         # A list of choices renders as a checkbox for each, and the page sends those ticked. Labels
         # marked as markup, written in the registry, show as drawn, such as a stacked fraction.
-        labels = schema.get("labels", {})
+        # A menu (registry Choice) carries its labels in its items.
+        labels = schema["items"].get("labels", {})
         if schema.get("markup"):
             labels = {choice: mark_safe(label) for choice, label in labels.items()}
         choices = [(choice, labels.get(choice, choice)) for choice in schema["items"]["enum"]]

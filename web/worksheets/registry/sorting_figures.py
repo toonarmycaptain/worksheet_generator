@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.sorting_figures.data import Drawn as SortingFiguresDrawn
 from core.sorting_figures.data import QuestionType as SortingFiguresType
@@ -25,47 +25,51 @@ from render.pdf.sorting_figures_worksheet import render_sorting_figures_workshee
 
 from .common import (
     AnswerKey,
+    Choice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     listed,
     tile_slots,
 )
 
-# a sorting figures QuestionType value
-SortingFiguresTypeChoice = Literal[
-    "name",
-    "lists",
-    "how_many",
-    "statements",
-    "which_fits",
-    "objects",
-    "count_parts",
-    "flat_or_solid",
-    "table",
-    "checks",
-    "sorting_rule",
-    "sort",
-    "cut",
-    "groups",
-]
+
+class SortingFiguresTypeChoice(Choice, names=SORTING_FIGURES_TYPE_NAMES):
+    """The Question types checkboxes."""
+
+    core: SortingFiguresType
+    NAME = "name", SortingFiguresType.NAME
+    LISTS = "lists", SortingFiguresType.LISTS
+    HOW_MANY = "how_many", SortingFiguresType.HOW_MANY
+    STATEMENTS = "statements", SortingFiguresType.STATEMENTS
+    WHICH_FITS = "which_fits", SortingFiguresType.WHICH_FITS
+    OBJECTS = "objects", SortingFiguresType.OBJECTS
+    COUNT_PARTS = "count_parts", SortingFiguresType.COUNT_PARTS
+    FLAT_OR_SOLID = "flat_or_solid", SortingFiguresType.FLAT_OR_SOLID
+    TABLE = "table", SortingFiguresType.TABLE
+    CHECKS = "checks", SortingFiguresType.CHECKS
+    SORTING_RULE = "sorting_rule", SortingFiguresType.SORTING_RULE
+    SORT = "sort", SortingFiguresType.SORT
+    CUT = "cut", SortingFiguresType.CUT
+    GROUPS = "groups", SortingFiguresType.GROUPS
 
 
-SORTING_FIGURES_TYPE_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in SORTING_FIGURES_TYPE_NAMES.items()
-}
+class SortingFiguresDrawnChoice(Choice, names=SORTING_FIGURES_DRAWN_NAMES):
+    """The Figures shown checkboxes."""
+
+    core: SortingFiguresDrawn
+    FLAT = "flat", SortingFiguresDrawn.FLAT
+    SOLIDS = "solids", SortingFiguresDrawn.SOLIDS
+    OBJECTS = "objects", SortingFiguresDrawn.OBJECTS
 
 
-# a sorting figures Drawn value
-SortingFiguresDrawnChoice = Literal["flat", "solids", "objects"]
-
-
-SORTING_FIGURES_DRAWN_LABELS: dict[str, JsonValue] = {
-    drawn.value: name for drawn, name in SORTING_FIGURES_DRAWN_NAMES.items()
-}
+# each core member's choice, to name it in a message
+_TYPE_CHOICES = {choice.core: choice for choice in SortingFiguresTypeChoice}
+_DRAWN_CHOICES = {choice.core: choice for choice in SortingFiguresDrawnChoice}
 
 
 class SortingFiguresOptions(HeaderOptions):
@@ -78,17 +82,15 @@ class SortingFiguresOptions(HeaderOptions):
     # The problems are shared evenly among the ticked types. A tiles sheet leaves out the types
     # with no single answer; the page greys them out while tiles are ticked.
     question_types: list[SortingFiguresTypeChoice] = Field(
-        [question_type.value for question_type in SortingFiguresType],
+        list(SortingFiguresTypeChoice),
         min_length=1,
         title="Question types",
-        json_schema_extra={"labels": SORTING_FIGURES_TYPE_LABELS},
     )
     drawn: list[SortingFiguresDrawnChoice] = Field(
-        [drawn.value for drawn in SortingFiguresDrawn],
+        list(SortingFiguresDrawnChoice),
         min_length=1,
         title="Figures shown",
         description="Real objects, such as a can or a tent, stand in for solids.",
-        json_schema_extra={"labels": SORTING_FIGURES_DRAWN_LABELS},
     )
     turn_figures: bool = Field(
         True,
@@ -110,7 +112,7 @@ class SortingFiguresOptions(HeaderOptions):
     )
     answer_key: AnswerKey = False
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -126,10 +128,8 @@ class SortingFiguresOptions(HeaderOptions):
         for each in self.ticked_types():
             if can_make_sorting_figures(each, drawn):
                 continue
-            name = SORTING_FIGURES_TYPE_NAMES[each]
-            needed = [
-                SORTING_FIGURES_DRAWN_NAMES[kind] for kind in SORTING_FIGURES_TYPE_DRAWN[each]
-            ]
+            name = _TYPE_CHOICES[each].label
+            needed = [_DRAWN_CHOICES[kind].label for kind in SORTING_FIGURES_TYPE_DRAWN[each]]
             if each is SortingFiguresType.FLAT_OR_SOLID:
                 needs = f"both {listed(needed)}"
             else:
@@ -147,7 +147,7 @@ class SortingFiguresOptions(HeaderOptions):
             return self
         types = self.ticked_types()
         if not any(each in SORTING_FIGURES_TILE_TYPES for each in types):
-            left_out = [SORTING_FIGURES_TYPE_NAMES[each] for each in types]
+            left_out = [_TYPE_CHOICES[each].label for each in types]
             raise ValueError(
                 f"question_types: {listed(left_out)} {'has' if len(left_out) == 1 else 'have'}"
                 " no single answer for a tile. Tick another question type, or untick "
@@ -163,12 +163,12 @@ class SortingFiguresOptions(HeaderOptions):
         return self
 
     def ticked_types(self) -> list[SortingFiguresType]:
-        """The ticked question types, each once, in the order of ``QuestionType``."""
-        return [each for each in SortingFiguresType if each.value in self.question_types]
+        """The ticked question types, each once, in the menu's order."""
+        return [choice.core for choice in SortingFiguresTypeChoice if choice in self.question_types]
 
     def ticked_drawn(self) -> list[SortingFiguresDrawn]:
-        """The ticked kinds of figure to show, each once, in the order of ``Drawn``."""
-        return [each for each in SortingFiguresDrawn if each.value in self.drawn]
+        """The ticked kinds of figure to show, each once, in the menu's order."""
+        return [choice.core for choice in SortingFiguresDrawnChoice if choice in self.drawn]
 
 
 def draw(options: SortingFiguresOptions, out: BinaryIO) -> None:

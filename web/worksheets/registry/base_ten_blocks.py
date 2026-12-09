@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.base_ten_blocks import (
     BLOCKS_QUESTION_NAMES,
@@ -22,10 +22,12 @@ from render.pdf.base_ten_blocks_worksheet import render_base_ten_blocks_workshee
 
 from .common import (
     AnswerKey,
+    Choice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     smallest_raise,
@@ -33,22 +35,23 @@ from .common import (
     too_many_problems,
 )
 
-BlocksQuestionChoice = Literal["write_number", "add", "subtract"]  # a BlocksQuestionType value
+
+class BlocksQuestionChoice(Choice, names=BLOCKS_QUESTION_NAMES):
+    """The Questions checkboxes."""
+
+    core: BlocksQuestionType
+    WRITE_NUMBER = "write_number", BlocksQuestionType.WRITE_NUMBER
+    ADD = "add", BlocksQuestionType.ADD
+    SUBTRACT = "subtract", BlocksQuestionType.SUBTRACT
 
 
-# Base-ten blocks questions checkbox labels: each type's name
-BLOCKS_QUESTION_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in BLOCKS_QUESTION_NAMES.items()
-}
+class RegroupingChoice(Choice, names=REGROUPING_NAMES):
+    """The Regrouping radio buttons."""
 
-
-RegroupingChoice = Literal["never", "mixed", "always"]  # a Regrouping value
-
-
-# Regrouping radio button labels: each choice's name
-REGROUPING_LABELS: dict[str, JsonValue] = {
-    regrouping.value: name for regrouping, name in REGROUPING_NAMES.items()
-}
+    core: Regrouping
+    NEVER = "never", Regrouping.NEVER
+    MIXED = "mixed", Regrouping.MIXED
+    ALWAYS = "always", Regrouping.ALWAYS
 
 
 class BaseTenBlocksOptions(HeaderOptions):
@@ -60,10 +63,9 @@ class BaseTenBlocksOptions(HeaderOptions):
     problems: Problems = 6
     # The problems are shared evenly among the ticked questions, then shuffled.
     questions: list[BlocksQuestionChoice] = Field(
-        ["write_number", "add", "subtract"],
+        list(BlocksQuestionChoice),
         min_length=1,
         title="Questions",
-        json_schema_extra={"labels": BLOCKS_QUESTION_LABELS},
     )
     # Every number on the sheet, answers included. Blocks are drawn for numbers up to
     # LARGEST_BLOCKS_OPERAND, so the smallest can be no more.
@@ -75,15 +77,15 @@ class BaseTenBlocksOptions(HeaderOptions):
     )
     # Addition and subtraction only
     regrouping: RegroupingChoice = Field(
-        "mixed",
+        RegroupingChoice.MIXED,
         title="Regrouping",
-        json_schema_extra={"input": "radio", "labels": REGROUPING_LABELS},
+        json_schema_extra={"input": "radio"},
     )
     black_and_white: bool = Field(False, title="Black and white blocks")  # for photocopying
     answer_key: AnswerKey = False
     # Tiles replace the answer boxes with an answer bank page.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _enough_different_questions(self) -> Self:
@@ -94,7 +96,7 @@ class BaseTenBlocksOptions(HeaderOptions):
         # The problems are shared evenly among the types, and with tiles each tile needs a
         # distinct answer.
         types = _blocks_question_types(self.questions)
-        regrouping = Regrouping(self.regrouping)
+        regrouping = self.regrouping.core
 
         def possible_with(largest: int, types: Sequence[BlocksQuestionType] = types) -> int:
             return count_possible_blocks_questions(
@@ -114,8 +116,11 @@ class BaseTenBlocksOptions(HeaderOptions):
         )
         if possible == 0:
             # Fewer problems can't help: a ticked question can't be made at all.
-            stuck = [kind for kind in types if possible_with(self.max_number, [kind]) == 0]
-            stuck_names = [BLOCKS_QUESTION_NAMES[kind].lower() for kind in stuck]
+            stuck_names = [
+                choice.label.lower()
+                for choice in BlocksQuestionChoice
+                if choice.core in types and possible_with(self.max_number, [choice.core]) == 0
+            ]
             names = " or ".join(stuck_names)
             which = {
                 Regrouping.MIXED: "",
@@ -141,9 +146,9 @@ class BaseTenBlocksOptions(HeaderOptions):
         raise too_many_problems(possible, repeats, limits, {"largest number": raise_to})
 
 
-def _blocks_question_types(ticked: Sequence[str]) -> list[BlocksQuestionType]:
-    """Return the ticked question types, each once, in the order of ``BlocksQuestionType``."""
-    return [question_type for question_type in BlocksQuestionType if question_type.value in ticked]
+def _blocks_question_types(ticked: Sequence[BlocksQuestionChoice]) -> list[BlocksQuestionType]:
+    """Return the ticked question types, each once, in the menu's order."""
+    return [choice.core for choice in BlocksQuestionChoice if choice in ticked]
 
 
 def draw(options: BaseTenBlocksOptions, out: BinaryIO) -> None:
@@ -153,7 +158,7 @@ def draw(options: BaseTenBlocksOptions, out: BinaryIO) -> None:
             _blocks_question_types(options.questions),
             smallest=options.min_number,
             largest=options.max_number,
-            regrouping=Regrouping(options.regrouping),
+            regrouping=options.regrouping.core,
             distinct_answers=options.self_check_tiles,
         ),
         path=out,

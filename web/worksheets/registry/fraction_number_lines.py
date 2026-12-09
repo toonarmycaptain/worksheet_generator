@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.fraction_models.denominators import (
     DEFAULT_DENOMINATORS,
@@ -30,30 +30,33 @@ from core.fraction_number_lines.representation import FRACTION_NUMBER_LINES_NAME
 from core.fraction_number_lines.representation import (
     QUESTION_TYPE_NAMES as FRACTION_NUMBER_LINES_TYPE_NAMES,
 )
-from core.written_numbers import FractionStyle
 from render.pdf.fraction_number_lines_worksheet import render_fraction_number_lines_worksheet
 
 from .common import (
-    FRACTION_STYLE_LABELS,
     AnswerKey,
+    Choice,
     FractionStyleChoice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     tile_slots,
     too_many_problems,
 )
 
-# a fractions on a number line QuestionType value
-FractionNumberLinesTypeChoice = Literal["name", "mark", "distance", "divide", "compare"]
 
+class FractionNumberLinesTypeChoice(Choice, names=FRACTION_NUMBER_LINES_TYPE_NAMES):
+    """The Question types checkboxes."""
 
-FRACTION_NUMBER_LINES_TYPE_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in FRACTION_NUMBER_LINES_TYPE_NAMES.items()
-}
+    core: FractionNumberLinesType
+    NAME = "name", FractionNumberLinesType.NAME
+    MARK = "mark", FractionNumberLinesType.MARK
+    DISTANCE = "distance", FractionNumberLinesType.DISTANCE
+    DIVIDE = "divide", FractionNumberLinesType.DIVIDE
+    COMPARE = "compare", FractionNumberLinesType.COMPARE
 
 
 class FractionNumberLinesOptions(HeaderOptions):
@@ -67,19 +70,18 @@ class FractionNumberLinesOptions(HeaderOptions):
     # The problems are shared evenly among the ticked types. A tiles sheet leaves out Divide the
     # line, which has no single answer; the page greys it out while tiles are ticked.
     question_types: list[FractionNumberLinesTypeChoice] = Field(
-        [question_type.value for question_type in FractionNumberLinesType],
+        list(FractionNumberLinesTypeChoice),
         min_length=1,
         title="Question types",
-        json_schema_extra={"labels": FRACTION_NUMBER_LINES_TYPE_LABELS},
     )
     denominators: str = Field(
         DEFAULT_DENOMINATORS, max_length=200, title="Denominators", description=DENOMINATORS_HINT
     )
     fraction_styles: list[FractionStyleChoice] = Field(
-        [style.value for style in FractionStyle],
+        list(FractionStyleChoice),
         min_length=1,
         title="Fraction style",
-        json_schema_extra={"labels": FRACTION_STYLE_LABELS, "markup": True},
+        json_schema_extra={"markup": True},
     )
     black_and_white: bool = Field(False, title="Black and white pictures")  # for photocopying
     multiple_choice: bool = Field(
@@ -92,7 +94,7 @@ class FractionNumberLinesOptions(HeaderOptions):
     answer_key: AnswerKey = False
     # Tiles add an answer bank page, where a marking question's answer is a small number line.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -138,7 +140,9 @@ class FractionNumberLinesOptions(HeaderOptions):
 
     def ticked_types(self) -> list[FractionNumberLinesType]:
         """The ticked question types, each once, in the order of ``QuestionType``."""
-        return [each for each in FractionNumberLinesType if each.value in self.question_types]
+        return [
+            choice.core for choice in FractionNumberLinesTypeChoice if choice in self.question_types
+        ]
 
 
 def _fraction_number_lines_stuck(question_type: FractionNumberLinesType, tiles: bool) -> str:
@@ -179,7 +183,9 @@ def draw(options: FractionNumberLinesOptions, out: BinaryIO) -> None:
             options.problems,
             options.ticked_types(),
             parse_denominators(options.denominators),
-            styles=[style for style in FractionStyle if style.value in options.fraction_styles],
+            styles=[
+                choice.core for choice in FractionStyleChoice if choice in options.fraction_styles
+            ],
             multiple_choice=options.multiple_choice,
             distinct_answers=options.self_check_tiles,
         ),

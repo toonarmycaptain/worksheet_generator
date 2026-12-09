@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.basic_operations.data import Operation
 from core.basic_operations.generator import (
@@ -31,10 +31,11 @@ from core.basic_operations.representation import (
 from render.pdf.strip_choice_worksheet import render_strip_choice_worksheet
 
 from .common import (
-    STEPS_LABELS,
     AnswerKey,
+    Choice,
     HeaderOptions,
     LargestGroupSize,
+    OperationChoice,
     Operations,
     Problems,
     StepsChoice,
@@ -47,15 +48,14 @@ from .common import (
     two_steps_can_be_made,
 )
 
-PromptChoice = Literal["word_problem", "equation", "both"]  # a Prompt value
 
+class PromptChoice(Choice):
+    """The Show radio buttons."""
 
-# Show radio labels
-PROMPT_LABELS: dict[str, JsonValue] = {
-    Prompt.WORD_PROBLEM.value: "Word problem",
-    Prompt.EQUATION.value: "Equation",
-    Prompt.BOTH.value: "Both",
-}
+    core: Prompt
+    WORD_PROBLEM = "word_problem", Prompt.WORD_PROBLEM, "Word problem"
+    EQUATION = "equation", Prompt.EQUATION, "Equation"
+    BOTH = "both", Prompt.BOTH, "Both"
 
 
 class StripChoiceOptions(HeaderOptions):
@@ -67,13 +67,11 @@ class StripChoiceOptions(HeaderOptions):
     title: Title = STRIP_CHOICE_NAME
     problems: Problems = 4
     # Each problem's operation is drawn at random from those ticked.
-    operations: Operations = Field(["add", "subtract", "multiply", "divide"])
+    operations: Operations = Field(list(OperationChoice))
     # Every number in a problem, its answer included: a multiplication's product and a
     # division's dividend too, unlike on word problems
     max_number: WordProblemLargestNumber = STRIP_CHOICE_LARGEST_NUMBER
-    steps: StepsChoice = Field(
-        "one", title="Steps", json_schema_extra={"input": "radio", "labels": STEPS_LABELS}
-    )
+    steps: StepsChoice = Field(StepsChoice.ONE, title="Steps", json_schema_extra={"input": "radio"})
     # Every strip's equal groups: a multiplication's, a division's, and the smaller number of an
     # addition or subtraction, which its wrong choices multiply and divide by
     max_groups: int = Field(
@@ -85,9 +83,9 @@ class StripChoiceOptions(HeaderOptions):
     # A multiplication's or division's equal groups: the size of each
     max_group_size: LargestGroupSize = WORD_PROBLEM_GROUP_SIZES[1]
     prompt: PromptChoice = Field(
-        Prompt.WORD_PROBLEM.value,
+        PromptChoice.WORD_PROBLEM,
         title="Show",
-        json_schema_extra={"input": "radio", "labels": PROMPT_LABELS},
+        json_schema_extra={"input": "radio"},
     )
     answer_key: AnswerKey = False
 
@@ -95,7 +93,7 @@ class StripChoiceOptions(HeaderOptions):
     def _enough_different_problems(self) -> Self:
         # Any one operation, or with two steps any one shape, may be drawn for every problem.
         operations = ticked_operations(self.operations)
-        two_steps = self.steps == "two"
+        two_steps = self.steps.core
         if two_steps:
             two_steps_can_be_made(operations, STRIP_TWO_STEP_SHAPES)
 
@@ -153,7 +151,7 @@ class StripChoiceOptions(HeaderOptions):
 
 def draw(options: StripChoiceOptions, out: BinaryIO) -> None:
     questions: Sequence[StripChoiceQuestion | TwoStepStripChoiceQuestion]
-    if options.steps == "two":
+    if options.steps.core:
         questions = generate_two_step_strip_choice_problems(
             options.problems,
             ticked_operations(options.operations),
@@ -174,5 +172,5 @@ def draw(options: StripChoiceOptions, out: BinaryIO) -> None:
         path=out,
         header=options.header(),
         answer_key=options.answer_key,
-        prompt=Prompt(options.prompt),
+        prompt=options.prompt.core,
     )

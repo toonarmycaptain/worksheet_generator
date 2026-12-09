@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.prime_composite.data import TILE_TYPES, QuestionType
 from core.prime_composite.generator import (
@@ -21,10 +21,12 @@ from render.pdf.prime_composite_worksheet import render_prime_composite_workshee
 
 from .common import (
     AnswerKey,
+    Choice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     listed,
@@ -33,23 +35,19 @@ from .common import (
     too_many_problems,
 )
 
-# a prime and composite QuestionType value
-PrimeCompositeTypeChoice = Literal[
-    "factor_pairs",
-    "count",
-    "choose_two",
-    "between",
-    "whose_number",
-    "who_is_correct",
-    "each_number",
-    "list_factors",
-]
 
+class PrimeCompositeTypeChoice(Choice, names=QUESTION_TYPE_NAMES):
+    """The Question types checkboxes."""
 
-# The prime and composite question types checkbox labels: each type's name
-PRIME_COMPOSITE_TYPE_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in QUESTION_TYPE_NAMES.items()
-}
+    core: QuestionType
+    FACTOR_PAIRS = "factor_pairs", QuestionType.FACTOR_PAIRS
+    COUNT = "count", QuestionType.COUNT
+    CHOOSE_TWO = "choose_two", QuestionType.CHOOSE_TWO
+    BETWEEN = "between", QuestionType.BETWEEN
+    WHOSE_NUMBER = "whose_number", QuestionType.WHOSE_NUMBER
+    WHO_IS_CORRECT = "who_is_correct", QuestionType.WHO_IS_CORRECT
+    EACH_NUMBER = "each_number", QuestionType.EACH_NUMBER
+    LIST_FACTORS = "list_factors", QuestionType.LIST_FACTORS
 
 
 SMALLEST_PRIME_COMPOSITE_LARGEST = 20  # keeps a range of primes with odd composites to choose
@@ -69,10 +67,9 @@ class PrimeCompositeOptions(HeaderOptions):
     # The problems are shared evenly among the ticked types. With tiles, the page greys out the
     # types that have no counting form.
     question_types: list[PrimeCompositeTypeChoice] = Field(
-        [question_type.value for question_type in QuestionType],
+        list(PrimeCompositeTypeChoice),
         min_length=1,
         title="Question types",
-        json_schema_extra={"labels": PRIME_COMPOSITE_TYPE_LABELS},
     )
     largest_number: int = Field(
         PRIME_COMPOSITE_LARGEST_NUMBER,
@@ -91,7 +88,7 @@ class PrimeCompositeOptions(HeaderOptions):
     answer_key: AnswerKey = False
     # Tiles ask counting forms of the questions, and add an answer bank page.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -108,7 +105,11 @@ class PrimeCompositeOptions(HeaderOptions):
         # and no two answers are the same, which a small largest number can run short of.
         if self.self_check_tiles:
             types = _prime_composite_types(self.question_types)
-            without = [QUESTION_TYPE_NAMES[each] for each in types if each not in TILE_TYPES]
+            without = [
+                choice.label
+                for choice in PrimeCompositeTypeChoice
+                if choice in self.question_types and choice.core not in TILE_TYPES
+            ]
             if without:
                 raise ValueError(
                     f"question_types: {listed(without)} can't be asked with self-check tiles"
@@ -132,9 +133,9 @@ class PrimeCompositeOptions(HeaderOptions):
         return self
 
 
-def _prime_composite_types(ticked: Sequence[str]) -> list[QuestionType]:
-    """Return the ticked question types, each once, in the order of ``QuestionType``."""
-    return [question_type for question_type in QuestionType if question_type.value in ticked]
+def _prime_composite_types(ticked: Sequence[PrimeCompositeTypeChoice]) -> list[QuestionType]:
+    """Return the ticked question types, each once, in the menu's order."""
+    return [choice.core for choice in PrimeCompositeTypeChoice if choice in ticked]
 
 
 def draw(options: PrimeCompositeOptions, out: BinaryIO) -> None:
