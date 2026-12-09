@@ -342,10 +342,10 @@ def conventional_slot_of_returns(monkeypatch: pytest.MonkeyPatch, slots: tuple[i
     """
     Make ``conventional_slot_of``, the simple tile pattern's slots, return the first of ``slots``.
 
-    It is replaced in ``worksheets.registry.common``, where the web code calls it.
+    It is replaced on the tile pattern menu's simple choice, which holds it for the web code.
     """
     monkeypatch.setattr(
-        "worksheets.registry.common.conventional_slot_of", lambda count: slots[:count]
+        "worksheets.registry.common.TilePatternChoice.SIMPLE.core", lambda count: slots[:count]
     )
 
 

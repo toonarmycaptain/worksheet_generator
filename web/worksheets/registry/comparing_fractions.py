@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.comparing_fractions.data import QuestionType as ComparingFractionsType
 from core.comparing_fractions.data import Shared as ComparingFractionsShared
@@ -26,9 +26,6 @@ from core.comparing_fractions.representation import COMPARING_FRACTIONS_NAME
 from core.comparing_fractions.representation import (
     QUESTION_TYPE_NAMES as COMPARING_FRACTIONS_TYPE_NAMES,
 )
-from core.comparing_fractions.representation import (
-    REPRESENTATION_NAMES as COMPARING_FRACTIONS_REPRESENTATION_NAMES,
-)
 from core.comparing_fractions.representation import SHARED_NAMES as COMPARING_FRACTIONS_SHARED_NAMES
 from core.fraction_models.denominators import (
     DEFAULT_DENOMINATORS,
@@ -36,18 +33,18 @@ from core.fraction_models.denominators import (
     parse_denominators,
 )
 from core.fraction_models.pictures import Representation as ComparingFractionsRepresentation
-from core.written_numbers import FractionStyle
 from render.pdf.comparing_fractions_worksheet import render_comparing_fractions_worksheet
 
 from .common import (
-    FRACTION_STYLE_LABELS,
     AnswerKey,
+    Choice,
     ComparingFractionsRepresentationChoice,
     FractionStyleChoice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     listed,
@@ -55,30 +52,25 @@ from .common import (
     too_many_problems,
 )
 
-# a comparing fractions QuestionType value
-ComparingFractionsTypeChoice = Literal[
-    "compare", "explain", "word", "less_greater", "draw", "greatest"
-]
+
+class ComparingFractionsTypeChoice(Choice, names=COMPARING_FRACTIONS_TYPE_NAMES):
+    """The Question types checkboxes."""
+
+    core: ComparingFractionsType
+    COMPARE = "compare", ComparingFractionsType.COMPARE
+    EXPLAIN = "explain", ComparingFractionsType.EXPLAIN
+    WORD = "word", ComparingFractionsType.WORD
+    LESS_GREATER = "less_greater", ComparingFractionsType.LESS_GREATER
+    DRAW = "draw", ComparingFractionsType.DRAW
+    GREATEST = "greatest", ComparingFractionsType.GREATEST
 
 
-COMPARING_FRACTIONS_TYPE_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in COMPARING_FRACTIONS_TYPE_NAMES.items()
-}
+class ComparingFractionsSharedChoice(Choice, names=COMPARING_FRACTIONS_SHARED_NAMES):
+    """The Fractions compared checkboxes: what two compared fractions have the same."""
 
-
-COMPARING_FRACTIONS_REPRESENTATION_LABELS: dict[str, JsonValue] = {
-    representation.value: name
-    for representation, name in COMPARING_FRACTIONS_REPRESENTATION_NAMES.items()
-}
-
-
-# a comparing fractions Shared value: what two compared fractions have the same
-ComparingFractionsSharedChoice = Literal["numerator", "denominator"]
-
-
-COMPARING_FRACTIONS_SHARED_LABELS: dict[str, JsonValue] = {
-    shared.value: name for shared, name in COMPARING_FRACTIONS_SHARED_NAMES.items()
-}
+    core: ComparingFractionsShared
+    NUMERATOR = "numerator", ComparingFractionsShared.NUMERATOR
+    DENOMINATOR = "denominator", ComparingFractionsShared.DENOMINATOR
 
 
 class ComparingFractionsOptions(HeaderOptions):
@@ -92,33 +84,30 @@ class ComparingFractionsOptions(HeaderOptions):
     # The problems are shared evenly among the ticked types. A tiles sheet leaves out the types
     # with no single answer; the page greys them out while tiles are ticked.
     question_types: list[ComparingFractionsTypeChoice] = Field(
-        [question_type.value for question_type in ComparingFractionsType],
+        list(ComparingFractionsTypeChoice),
         min_length=1,
         title="Question types",
-        json_schema_extra={"labels": COMPARING_FRACTIONS_TYPE_LABELS},
     )
     # The pictures each question's fractions are shown with; No picture writes them alone.
     representations: list[ComparingFractionsRepresentationChoice] = Field(
-        [representation.value for representation in ComparingFractionsRepresentation],
+        list(ComparingFractionsRepresentationChoice),
         min_length=1,
         title="Representations",
-        json_schema_extra={"labels": COMPARING_FRACTIONS_REPRESENTATION_LABELS},
     )
     # Half the questions compare fractions with the same numerator, half the same denominator.
     shared: list[ComparingFractionsSharedChoice] = Field(
-        [shared.value for shared in ComparingFractionsShared],
+        list(ComparingFractionsSharedChoice),
         min_length=1,
         title="Fractions compared",
-        json_schema_extra={"labels": COMPARING_FRACTIONS_SHARED_LABELS},
     )
     denominators: str = Field(
         DEFAULT_DENOMINATORS, max_length=200, title="Denominators", description=DENOMINATORS_HINT
     )
     fraction_styles: list[FractionStyleChoice] = Field(
-        [style.value for style in FractionStyle],
+        list(FractionStyleChoice),
         min_length=1,
         title="Fraction style",
-        json_schema_extra={"labels": FRACTION_STYLE_LABELS, "markup": True},
+        json_schema_extra={"markup": True},
     )
     black_and_white: bool = Field(False, title="Black and white pictures")  # for photocopying
     multiple_choice: bool = Field(
@@ -130,7 +119,7 @@ class ComparingFractionsOptions(HeaderOptions):
     )
     answer_key: AnswerKey = False
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -191,17 +180,21 @@ class ComparingFractionsOptions(HeaderOptions):
 
     def ticked_types(self) -> list[ComparingFractionsType]:
         """The ticked question types, each once, in the order of ``QuestionType``."""
-        return [each for each in ComparingFractionsType if each.value in self.question_types]
+        return [
+            choice.core for choice in ComparingFractionsTypeChoice if choice in self.question_types
+        ]
 
     def ticked_representations(self) -> list[ComparingFractionsRepresentation]:
         """The ticked representations, each once, in the order of ``Representation``."""
         return [
-            each for each in ComparingFractionsRepresentation if each.value in self.representations
+            choice.core
+            for choice in ComparingFractionsRepresentationChoice
+            if choice in self.representations
         ]
 
     def ticked_shared(self) -> list[ComparingFractionsShared]:
         """The ticked kinds of fractions compared, each once, in the order of ``Shared``."""
-        return [each for each in ComparingFractionsShared if each.value in self.shared]
+        return [choice.core for choice in ComparingFractionsSharedChoice if choice in self.shared]
 
 
 def _comparing_fractions_stuck(
@@ -282,7 +275,9 @@ def draw(options: ComparingFractionsOptions, out: BinaryIO) -> None:
             options.ticked_representations(),
             options.ticked_shared(),
             parse_denominators(options.denominators),
-            styles=[style for style in FractionStyle if style.value in options.fraction_styles],
+            styles=[
+                choice.core for choice in FractionStyleChoice if choice in options.fraction_styles
+            ],
             multiple_choice=options.multiple_choice,
             distinct_answers=options.self_check_tiles,
         ),

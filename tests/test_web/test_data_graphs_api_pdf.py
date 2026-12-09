@@ -10,7 +10,7 @@ is tested in ``test_data_graphs_worksheet``, and the generator in
 
 Each problem asks one of several first parts, each drawing its own random numbers, so instead of
 scripting them, the endpoint's generator is replaced: it records what it's called with, and
-returns the case's problems. ``random.choice``, which draws each problem's list style for mix,
+returns the case's problems. ``random.choice``, which draws each problem's list style for mixed,
 returns the last item, and ``conventional_slot_of``, which gives the slots of the simple tile
 pattern, returns the slots of a real case.
 """
@@ -172,8 +172,8 @@ ONE_STEP_ONLY = DiscreteDataProblem(
             "data_graphs-sheet-a.pdf",
         ),
         (
-            # mix draws each problem's list style
-            "/api/worksheets/data_graphs.pdf?problems=2&list_style=mix&sheet=1ab2c3",
+            # mixed draws each problem's list style
+            "/api/worksheets/data_graphs.pdf?problems=2&list_style=mixed&sheet=1ab2c3",
             [COINS_LIST, COINS_LIST],
             (2, EVERY_DISPLAY, EVERY_PART, False, False),
             200,
@@ -259,8 +259,8 @@ ONE_STEP_ONLY = DiscreteDataProblem(
                     {
                         "type": "literal_error",
                         "loc": ["query", "list_style"],
-                        "msg": "Input should be 'grid', 'commas' or 'mix'",
-                        "ctx": {"expected": "'grid', 'commas' or 'mix'"},
+                        "msg": "Input should be 'grid', 'commas' or 'mixed'",
+                        "ctx": {"expected": "'grid', 'commas' or 'mixed'"},
                     },
                 ],
             },

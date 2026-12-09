@@ -3,16 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Annotated, BinaryIO, Literal, Self
+from typing import Annotated, BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
-from core.line_equations.data import (
-    GRAPHING_ASKED,
-    GRAPHING_GIVENS,
-    LineForm,
-)
+from core.line_equations.data import LineForm
 from core.line_equations.generator import (
     DEFAULT_LARGEST_DENOMINATOR,
     can_graph,
@@ -26,16 +22,17 @@ from core.line_equations.representation import (
     GRAPHING_ASKED_NAMES,
     GRAPHING_LINEAR_EQUATIONS_NAME,
 )
-from core.written_numbers import NumberStyle
 from core.wrong_answers import WRONG_ANSWER_COUNT
 from render.pdf.line_equations_worksheet import render_line_equations_worksheet
 
 from .common import (
     AnswerKey,
+    Choice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     tile_slots,
@@ -44,39 +41,37 @@ from .lines import (
     SHEET_LARGEST_COORDINATE,
     LargestCoordinate,
     LargestDenominator,
+    LineNumberStyleChoice,
     LineNumberStyles,
     WholeIntercepts,
     boxes_to_untick,
     enough_lines,
+    ticked_number_styles,
 )
 
-# a LineForm value a line is graphed or tabled from
-GraphingGivenChoice = Literal[
-    "slope_intercept",
-    "standard",
-    "point_slope",
-    "slope_and_intercept",
-    "intercepts",
-    "point_and_slope",
-    "two_points",
-    "vertical",
-    "horizontal",
-    "graph",
-]
+
+class GraphingGivenChoice(Choice, names=LINE_FORM_NAMES):
+    """The Lines given as checkboxes: what a line is graphed or tabled from."""
+
+    core: LineForm
+    SLOPE_INTERCEPT = "slope_intercept", LineForm.SLOPE_INTERCEPT
+    STANDARD = "standard", LineForm.STANDARD
+    POINT_SLOPE = "point_slope", LineForm.POINT_SLOPE
+    SLOPE_AND_INTERCEPT = "slope_and_intercept", LineForm.SLOPE_AND_INTERCEPT
+    INTERCEPTS = "intercepts", LineForm.INTERCEPTS
+    POINT_AND_SLOPE = "point_and_slope", LineForm.POINT_AND_SLOPE
+    TWO_POINTS = "two_points", LineForm.TWO_POINTS
+    VERTICAL = "vertical", LineForm.VERTICAL
+    HORIZONTAL = "horizontal", LineForm.HORIZONTAL
+    GRAPH = "graph", LineForm.GRAPH
 
 
-# Lines given as checkbox labels, on the graphing sheet: each form's name
-GRAPHING_GIVEN_LABELS: dict[str, JsonValue] = {
-    form.value: LINE_FORM_NAMES[form] for form in GRAPHING_GIVENS
-}
+class GraphingAskedChoice(Choice, names=GRAPHING_ASKED_NAMES):
+    """The Questions ask to checkboxes."""
 
-
-GraphingAskedChoice = Literal["graph", "table"]  # a LineForm value graphing lines asks for
-
-
-GRAPHING_ASKED_LABELS: dict[str, JsonValue] = {
-    form.value: name for form, name in GRAPHING_ASKED_NAMES.items()
-}
+    core: LineForm
+    GRAPH = "graph", LineForm.GRAPH
+    TABLE = "table", LineForm.TABLE
 
 
 GraphingMultipleChoice = Annotated[
@@ -100,38 +95,21 @@ class GraphingLinearEquationsOptions(HeaderOptions):
     # Each problem takes the next pair of a given and what is asked from a shuffled deck of those
     # that can be asked. Every given starts ticked; a graph is only tabled.
     given: list[GraphingGivenChoice] = Field(
-        [
-            "slope_intercept",
-            "standard",
-            "point_slope",
-            "slope_and_intercept",
-            "intercepts",
-            "point_and_slope",
-            "two_points",
-            "vertical",
-            "horizontal",
-            "graph",
-        ],
-        min_length=1,
-        title="Lines given as",
-        json_schema_extra={"labels": GRAPHING_GIVEN_LABELS},
+        list(GraphingGivenChoice), min_length=1, title="Lines given as"
     )
     asked: list[GraphingAskedChoice] = Field(
-        ["graph", "table"],
-        min_length=1,
-        title="Questions ask to",
-        json_schema_extra={"labels": GRAPHING_ASKED_LABELS},
+        list(GraphingAskedChoice), min_length=1, title="Questions ask to"
     )
     largest_coordinate: LargestCoordinate = SHEET_LARGEST_COORDINATE
     largest_denominator: LargestDenominator = DEFAULT_LARGEST_DENOMINATOR
     whole_intercepts: WholeIntercepts = False
-    number_styles: LineNumberStyles = Field(["fraction", "decimal"])
+    number_styles: LineNumberStyles = Field(list(LineNumberStyleChoice))
     answer_key: AnswerKey = False
     multiple_choice: GraphingMultipleChoice = False
     # Tiles replace the blank grids and tables with an answer bank of the graphs and tables. No
     # line repeats, so no answer does.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -178,7 +156,7 @@ class GraphingLinearEquationsOptions(HeaderOptions):
             largest_coordinate=largest_coordinate,
             largest_denominator=largest_denominator,
             whole_intercepts=self.whole_intercepts,
-            number_styles=[NumberStyle(style) for style in self.number_styles],
+            number_styles=ticked_number_styles(self.number_styles),
             limit=self.problems,
         )
 
@@ -197,7 +175,7 @@ class GraphingLinearEquationsOptions(HeaderOptions):
             ),
             self.problems,
         )
-        return [LINE_FORM_NAMES[given] for given in givens]
+        return [choice.label for choice in GraphingGivenChoice if choice.core in givens]
 
 
 def draw(options: GraphingLinearEquationsOptions, out: BinaryIO) -> None:
@@ -209,7 +187,7 @@ def draw(options: GraphingLinearEquationsOptions, out: BinaryIO) -> None:
             largest_coordinate=options.largest_coordinate,
             largest_denominator=options.largest_denominator,
             whole_intercepts=options.whole_intercepts,
-            number_styles=[NumberStyle(style) for style in options.number_styles],
+            number_styles=ticked_number_styles(options.number_styles),
             wrong_answer_count=WRONG_ANSWER_COUNT if options.multiple_choice else 0,
             distinct_answers=options.self_check_tiles,
         ),
@@ -223,10 +201,10 @@ def draw(options: GraphingLinearEquationsOptions, out: BinaryIO) -> None:
 
 
 def _graphing_givens(options: GraphingLinearEquationsOptions) -> list[LineForm]:
-    """Return the ticked givens, each once, in the order of ``GRAPHING_GIVENS``."""
-    return [given for given in GRAPHING_GIVENS if given.value in options.given]
+    """Return the ticked givens, each once, in the menu's order."""
+    return [choice.core for choice in GraphingGivenChoice if choice in options.given]
 
 
 def _graphing_asked(options: GraphingLinearEquationsOptions) -> list[LineForm]:
-    """Return the ticked asks, each once, in the order of ``GRAPHING_ASKED``."""
-    return [form for form in GRAPHING_ASKED if form.value in options.asked]
+    """Return the ticked asks, each once, in the menu's order."""
+    return [choice.core for choice in GraphingAskedChoice if choice in options.asked]

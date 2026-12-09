@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.basic_operations.data import Operation
 from core.input_output_tables.data import TILE_TYPES, Blanks, QuestionType
@@ -25,11 +25,14 @@ from render.pdf.input_output_tables_worksheet import render_input_output_tables_
 
 from .common import (
     AnswerKey,
+    Choice,
     HeaderOptions,
+    OperationChoice,
     Operations,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     listed,
@@ -39,8 +42,6 @@ from .common import (
     too_many_problems,
 )
 
-BlanksChoice = Literal["inputs", "outputs", "inputs_and_outputs"]  # a Blanks value
-
 # The number limits' maximums. Their minimums are the smallest at which every operation has a
 # rule, so the limits alone never leave a ticked operation without one: at a largest number of
 # 12, a multiplication or division table of 2 still has 6 numbers to choose from.
@@ -49,17 +50,22 @@ LARGEST_ADDEND = 999
 LARGEST_SMALLER_FACTOR = 99
 
 
-# Missing table values radio button labels: each choice's name
-BLANKS_LABELS: dict[str, JsonValue] = {blanks.value: name for blanks, name in BLANKS_NAMES.items()}
+class BlanksChoice(Choice, names=BLANKS_NAMES):
+    """The Missing table values radio buttons."""
+
+    core: Blanks
+    INPUTS = "inputs", Blanks.INPUTS
+    OUTPUTS = "outputs", Blanks.OUTPUTS
+    INPUTS_AND_OUTPUTS = "inputs_and_outputs", Blanks.INPUTS_AND_OUTPUTS
 
 
-QuestionTypeChoice = Literal["table", "sentence", "statement"]  # a QuestionType value
+class QuestionTypeChoice(Choice, names=QUESTION_TYPE_NAMES):
+    """The Question types checkboxes, in the order the generator takes turns with them."""
 
-
-# Question types checkbox labels: each type's name
-QUESTION_TYPE_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in QUESTION_TYPE_NAMES.items()
-}
+    core: QuestionType
+    TABLE = "table", QuestionType.TABLE
+    SENTENCE = "sentence", QuestionType.SENTENCE
+    STATEMENT = "statement", QuestionType.STATEMENT
 
 
 class InputOutputTableOptions(HeaderOptions):
@@ -71,7 +77,7 @@ class InputOutputTableOptions(HeaderOptions):
     title: Title = INPUT_OUTPUT_TABLES_NAME
     problems: Problems = 6
     # Each problem's operation is drawn at random from those ticked.
-    operations: Operations = Field(["add", "subtract", "multiply", "divide"])
+    operations: Operations = Field(list(OperationChoice))
     # The operations' own limits show under their pair of boxes (see fields.html), each only
     # while one of its operations is ticked; the largest number, for all of them, after them.
     largest_addend: int = Field(
@@ -106,9 +112,9 @@ class InputOutputTableOptions(HeaderOptions):
     # Tables to fill in only: multiple choice shows complete tables, so the page hides this
     # while it's ticked or the table type isn't.
     blanks: BlanksChoice = Field(
-        "inputs_and_outputs",
+        BlanksChoice.INPUTS_AND_OUTPUTS,
         title="Missing table values",
-        json_schema_extra={"input": "radio", "labels": BLANKS_LABELS},
+        json_schema_extra={"input": "radio"},
     )
     multiple_choice: bool = Field(
         False,
@@ -119,15 +125,12 @@ class InputOutputTableOptions(HeaderOptions):
     # The problems are shared evenly among the ticked types, each asked in a mix of forms. Tiles
     # ask tables only, so the page greys out the others while they're ticked.
     question_types: list[QuestionTypeChoice] = Field(
-        ["table", "sentence", "statement"],
-        min_length=1,
-        title="Question types",
-        json_schema_extra={"labels": QUESTION_TYPE_LABELS},
+        list(QuestionTypeChoice), min_length=1, title="Question types"
     )
     answer_key: AnswerKey = False
     # Tiles leave one number out of each table, and add an answer bank page.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -146,14 +149,18 @@ class InputOutputTableOptions(HeaderOptions):
         if not self.self_check_tiles:
             return self
         types = _input_output_types(self.question_types)
-        without = [QUESTION_TYPE_NAMES[each] for each in types if each not in TILE_TYPES]
+        without = [
+            choice.label
+            for choice in QuestionTypeChoice
+            if choice in self.question_types and choice.core not in TILE_TYPES
+        ]
         if without:
             raise ValueError(
                 f"question_types: {listed(without)} can't be asked with self-check tiles"
             )
         at_most_one_question_per_tile(self.problems)
         operations = ticked_operations(self.operations)
-        blanks = Blanks(self.blanks)
+        blanks = self.blanks.core
 
         def possible_with(largest_number: int, largest_addend: int, largest_factor: int) -> int:
             return count_possible_answers(
@@ -206,7 +213,7 @@ def draw(options: InputOutputTableOptions, out: BinaryIO) -> None:
         questions=generate_input_output_table_questions(
             options.problems,
             ticked_operations(options.operations),
-            blanks=Blanks(options.blanks),
+            blanks=options.blanks.core,
             question_types=_input_output_types(options.question_types),
             multiple_choice=options.multiple_choice,
             distinct_answers=options.self_check_tiles,
@@ -224,5 +231,5 @@ def draw(options: InputOutputTableOptions, out: BinaryIO) -> None:
 
 
 def _input_output_types(values: list[QuestionTypeChoice]) -> list[QuestionType]:
-    # the ticked types, in the order the generator takes turns with them
-    return [question_type for question_type in QuestionType if question_type.value in values]
+    # the ticked types, in the menu's order
+    return [choice.core for choice in QuestionTypeChoice if choice in values]

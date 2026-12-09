@@ -19,23 +19,13 @@ The PDF tests replace these functions:
   of a real case.
 """
 
-from enum import StrEnum
-from typing import Any, get_args
+from typing import Any
 
 import pytest
 from django.test import Client
-from worksheets.registry.base_ten_blocks import BlocksQuestionChoice, RegroupingChoice
-from worksheets.registry.data_graphs import NumberListStyleChoice
-from worksheets.registry.input_output_tables import BlanksChoice, QuestionTypeChoice
-from worksheets.registry.strip_choice import PromptChoice
 
-from core.base_ten_blocks import BlocksQuestionType
 from core.basic_operations.data import BasicOperationQuestionData, Operation
-from core.basic_operations.regrouping import Regrouping
-from core.basic_operations.representation import Prompt
-from core.input_output_tables.data import Blanks, QuestionType
 from core.placevalue.data import PlaceValueQuestionData
-from render.pdf.graphics.data_displays import NumberListStyle
 from tests.data import BLOCKS, REAL_CASE_SLOTS, STANDARD
 from tests.helpers import (
     conventional_slot_of_returns,
@@ -332,23 +322,3 @@ def test_base_ten_blocks_pdf(
                 name_line=pdf_data["name_line"],
             )
         )
-
-
-@pytest.mark.parametrize(
-    ("choice", "enum"),
-    [
-        (BlocksQuestionChoice, BlocksQuestionType),
-        (RegroupingChoice, Regrouping),
-        (NumberListStyleChoice, NumberListStyle),
-        (PromptChoice, Prompt),
-        (BlanksChoice, Blanks),
-        (QuestionTypeChoice, QuestionType),
-    ],
-)
-def test_the_choices_are_every_value_in_order(choice: Any, enum: type[StrEnum]) -> None:
-    """
-    Each choice lists its enum's values in order, which is the order the page shows them in.
-
-    They are written out by hand, so a value added to the enum must be added to them too.
-    """
-    assert get_args(choice) == tuple(member.value for member in enum)

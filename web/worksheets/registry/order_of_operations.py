@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.arithmetic_expressions.random_expressions import NumberKind
 from core.order_of_operations.data import TILE_TYPES as ORDER_OF_OPERATIONS_TILE_TYPES
@@ -29,10 +29,12 @@ from render.pdf.order_of_operations_worksheet import render_order_of_operations_
 
 from .common import (
     AnswerKey,
+    Choice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     listed,
@@ -40,46 +42,44 @@ from .common import (
     too_many_problems,
 )
 
-# an order of operations QuestionType value
-OrderOfOperationsTypeChoice = Literal[
-    "value", "next_step", "has_value", "first_operation", "parentheses", "find_error"
-]
+
+class OrderOfOperationsTypeChoice(Choice, names=ORDER_OF_OPERATIONS_TYPE_NAMES):
+    """The Question types checkboxes."""
+
+    core: OrderOfOperationsType
+    VALUE = "value", OrderOfOperationsType.VALUE
+    NEXT_STEP = "next_step", OrderOfOperationsType.NEXT_STEP
+    HAS_VALUE = "has_value", OrderOfOperationsType.HAS_VALUE
+    FIRST_OPERATION = "first_operation", OrderOfOperationsType.FIRST_OPERATION
+    PARENTHESES = "parentheses", OrderOfOperationsType.PARENTHESES
+    FIND_ERROR = "find_error", OrderOfOperationsType.FIND_ERROR
 
 
-# The order of operations question types checkbox labels: each type's name
-ORDER_OF_OPERATIONS_TYPE_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in ORDER_OF_OPERATIONS_TYPE_NAMES.items()
-}
+class GroupingChoice(Choice, names=LEVEL_NAMES):
+    """The Grouping checkboxes: how deeply an expression's groups nest, as a number of levels."""
+
+    core: int
+    NONE = "none", 0
+    ONE = "one", 1
+    TWO = "two", 2
 
 
-GroupingChoice = Literal["none", "one", "two"]  # how deeply an expression's groups nest
+class GroupSymbolsChoice(Choice, names=GROUP_SYMBOLS_NAMES):
+    """The Groups inside groups radio buttons: each way of writing them, as it looks."""
+
+    core: GroupSymbols
+    BRACKETS = "brackets", GroupSymbols.BRACKETS
+    PARENTHESES = "parentheses", GroupSymbols.PARENTHESES
+    MIXED = "mixed", GroupSymbols.MIXED
 
 
-GROUPING_LEVELS = {"none": 0, "one": 1, "two": 2}
+class NumberKindChoice(Choice, names=NUMBER_KIND_NAMES):
+    """The Numbers checkboxes."""
 
-
-# Grouping checkbox labels: each level's name, with what it looks like
-GROUPING_LABELS: dict[str, JsonValue] = {
-    choice: LEVEL_NAMES[level] for choice, level in GROUPING_LEVELS.items()
-}
-
-
-GroupSymbolsChoice = Literal["brackets", "parentheses", "mixed"]  # a GroupSymbols value
-
-
-# Groups inside groups radio button labels: each way of writing them, as it looks
-GROUP_SYMBOLS_LABELS: dict[str, JsonValue] = {
-    symbols.value: name for symbols, name in GROUP_SYMBOLS_NAMES.items()
-}
-
-
-NumberKindChoice = Literal["whole", "decimal", "fraction"]  # a NumberKind value
-
-
-# Numbers checkbox labels: each kind's name
-NUMBER_KIND_LABELS: dict[str, JsonValue] = {
-    kind.value: name for kind, name in NUMBER_KIND_NAMES.items()
-}
+    core: NumberKind
+    WHOLE = "whole", NumberKind.WHOLE
+    DECIMAL = "decimal", NumberKind.DECIMAL
+    FRACTION = "fraction", NumberKind.FRACTION
 
 
 class OrderOfOperationsOptions(HeaderOptions):
@@ -93,32 +93,29 @@ class OrderOfOperationsOptions(HeaderOptions):
     # The problems are shared evenly among the ticked types. With tiles, the page greys out the
     # types that have no tiles form.
     question_types: list[OrderOfOperationsTypeChoice] = Field(
-        [question_type.value for question_type in OrderOfOperationsType],
+        list(OrderOfOperationsTypeChoice),
         min_length=1,
         title="Question types",
-        json_schema_extra={"labels": ORDER_OF_OPERATIONS_TYPE_LABELS},
     )
     # Each problem's drawn from those ticked. The parentheses and which-has-the-value questions
     # need a group, so with only No grouping ticked they have one level.
     grouping: list[GroupingChoice] = Field(
-        ["one", "two"],
+        [GroupingChoice.ONE, GroupingChoice.TWO],
         min_length=1,
         title="Grouping",
-        json_schema_extra={"labels": GROUPING_LABELS},
     )
     group_symbols: GroupSymbolsChoice = Field(
-        "brackets",
+        GroupSymbolsChoice.BRACKETS,
         title="Groups inside groups",
-        json_schema_extra={"input": "radio", "labels": GROUP_SYMBOLS_LABELS},
+        json_schema_extra={"input": "radio"},
     )
     implied: bool = Field(True, title="Multiplication without a sign: 3(25 + 19)")
     # Fractions are in about 1 problem in 10, decimals in about 1 in 3 of the rest, when whole
     # numbers are ticked too.
     numbers: list[NumberKindChoice] = Field(
-        [kind.value for kind in NumberKind],
+        list(NumberKindChoice),
         min_length=1,
         title="Numbers",
-        json_schema_extra={"labels": NUMBER_KIND_LABELS},
     )
     # The label says enough, so the page shows the description only on mouseover.
     largest_number: int = Field(
@@ -148,7 +145,7 @@ class OrderOfOperationsOptions(HeaderOptions):
     answer_key: AnswerKey = False
     # Tiles ask forms of the questions whose answer is a number, and add an answer bank page.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -183,18 +180,20 @@ class OrderOfOperationsOptions(HeaderOptions):
     def settings(self) -> SheetSettings:
         """The sheet settings these options describe, as the generator takes them."""
         return SheetSettings(
-            levels=tuple(GROUPING_LEVELS[choice] for choice in self.grouping),
-            numbers=tuple(kind for kind in NumberKind if kind.value in self.numbers),
-            symbols=GroupSymbols(self.group_symbols),
+            levels=tuple(choice.core for choice in self.grouping),
+            numbers=tuple(choice.core for choice in NumberKindChoice if choice in self.numbers),
+            symbols=self.group_symbols.core,
             implied=self.implied,
             largest_number=self.largest_number,
             largest_multiplier=self.largest_multiplier,
         )
 
 
-def _order_of_operations_types(ticked: Sequence[str]) -> list[OrderOfOperationsType]:
-    """Return the ticked question types, each once, in the order of ``QuestionType``."""
-    return [each for each in OrderOfOperationsType if each.value in ticked]
+def _order_of_operations_types(
+    ticked: Sequence[OrderOfOperationsTypeChoice],
+) -> list[OrderOfOperationsType]:
+    """Return the ticked question types, each once, in the menu's order."""
+    return [choice.core for choice in OrderOfOperationsTypeChoice if choice in ticked]
 
 
 def draw(options: OrderOfOperationsOptions, out: BinaryIO) -> None:

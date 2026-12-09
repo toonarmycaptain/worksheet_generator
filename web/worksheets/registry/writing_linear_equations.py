@@ -3,17 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Annotated, BinaryIO, Literal, Self
+from typing import Annotated, BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
-from core.line_equations.data import (
-    EQUATION_FORMS,
-    EQUATION_GIVENS,
-    LineForm,
-    Relation,
-)
+from core.line_equations.data import LineForm, Relation
 from core.line_equations.generator import (
     DEFAULT_LARGEST_DENOMINATOR,
     can_write,
@@ -27,16 +22,17 @@ from core.line_equations.representation import (
 from core.line_equations.representation import (
     FORM_NAMES as LINE_FORM_NAMES,
 )
-from core.written_numbers import NumberStyle
 from core.wrong_answers import WRONG_ANSWER_COUNT
 from render.pdf.line_equations_worksheet import render_line_equations_worksheet
 
 from .common import (
     AnswerKey,
+    Choice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     tile_slots,
@@ -47,41 +43,39 @@ from .lines import (
     LargestCoordinate,
     LargestDenominator,
     LineMultipleChoice,
+    LineNumberStyleChoice,
     LineNumberStyles,
     WholeIntercepts,
     boxes_to_untick,
     enough_lines,
+    ticked_number_styles,
 )
 
-# a LineForm or Relation value a line's equation is written from
-EquationGivenChoice = Literal[
-    "slope_intercept",
-    "standard",
-    "point_slope",
-    "point_and_slope",
-    "two_points",
-    "table",
-    "graph",
-    "parallel",
-    "perpendicular",
-]
+
+class EquationGivenChoice(Choice, names=EQUATION_GIVEN_NAMES):
+    """The Lines given as checkboxes: what a line's equation is written from."""
+
+    core: LineForm | Relation
+    SLOPE_INTERCEPT = "slope_intercept", LineForm.SLOPE_INTERCEPT
+    STANDARD = "standard", LineForm.STANDARD
+    POINT_SLOPE = "point_slope", LineForm.POINT_SLOPE
+    POINT_AND_SLOPE = "point_and_slope", LineForm.POINT_AND_SLOPE
+    TWO_POINTS = "two_points", LineForm.TWO_POINTS
+    TABLE = "table", LineForm.TABLE
+    GRAPH = "graph", LineForm.GRAPH
+    PARALLEL = "parallel", Relation.PARALLEL
+    PERPENDICULAR = "perpendicular", Relation.PERPENDICULAR
 
 
-# Lines given as checkbox labels, on the writing equations sheet: each form's name, with what it
-# looks like, or each relation's
-EQUATION_GIVEN_LABELS: dict[str, JsonValue] = {
-    given.value: name for given, name in EQUATION_GIVEN_NAMES.items()
-}
+class EquationFormChoice(Choice, names=LINE_FORM_NAMES):
+    """The Write equations in checkboxes."""
 
-
-# a LineForm value an equation is written in
-EquationFormChoice = Literal["slope_intercept", "standard", "point_slope", "vertical", "horizontal"]
-
-
-# Write equations in checkbox labels: each form's name, with what it looks like
-EQUATION_FORM_LABELS: dict[str, JsonValue] = {
-    form.value: LINE_FORM_NAMES[form] for form in EQUATION_FORMS
-}
+    core: LineForm
+    SLOPE_INTERCEPT = "slope_intercept", LineForm.SLOPE_INTERCEPT
+    STANDARD = "standard", LineForm.STANDARD
+    POINT_SLOPE = "point_slope", LineForm.POINT_SLOPE
+    VERTICAL = "vertical", LineForm.VERTICAL
+    HORIZONTAL = "horizontal", LineForm.HORIZONTAL
 
 
 # The page shows this only while x = a or y = b is ticked (see builder.html).
@@ -106,42 +100,26 @@ class WritingLinearEquationsOptions(HeaderOptions):
     # Each problem takes the next pair of a given and a form from a shuffled deck of those that
     # can be asked.
     given: list[EquationGivenChoice] = Field(
-        [
-            "slope_intercept",
-            "standard",
-            "point_slope",
-            "point_and_slope",
-            "two_points",
-            "table",
-            "graph",
-            "parallel",
-            "perpendicular",
-        ],
-        min_length=1,
-        title="Lines given as",
-        json_schema_extra={"labels": EQUATION_GIVEN_LABELS},
+        list(EquationGivenChoice), min_length=1, title="Lines given as"
     )
     blank_grids: BlankGrids = True
     # Every form starts ticked, x = a and y = b too, which makes them about 1 question in 3: x = a
     # is asked of two points, a point and slope, a graph and both relations, and y = b of those
     # and a table.
     asked: list[EquationFormChoice] = Field(
-        ["slope_intercept", "standard", "point_slope", "vertical", "horizontal"],
-        min_length=1,
-        title="Write equations in",
-        json_schema_extra={"labels": EQUATION_FORM_LABELS},
+        list(EquationFormChoice), min_length=1, title="Write equations in"
     )
     statements: Statements = True
     largest_coordinate: LargestCoordinate = SHEET_LARGEST_COORDINATE
     largest_denominator: LargestDenominator = DEFAULT_LARGEST_DENOMINATOR
     whole_intercepts: WholeIntercepts = False
-    number_styles: LineNumberStyles = Field(["fraction", "decimal"])
+    number_styles: LineNumberStyles = Field(list(LineNumberStyleChoice))
     answer_key: AnswerKey = False
     multiple_choice: LineMultipleChoice = False
     # Tiles replace the answer lines with an answer bank page. No line repeats, so no answer
     # does.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -190,7 +168,7 @@ class WritingLinearEquationsOptions(HeaderOptions):
             largest_coordinate=largest_coordinate,
             largest_denominator=largest_denominator,
             whole_intercepts=self.whole_intercepts,
-            number_styles=[NumberStyle(style) for style in self.number_styles],
+            number_styles=ticked_number_styles(self.number_styles),
             limit=self.problems,
         )
 
@@ -209,14 +187,14 @@ class WritingLinearEquationsOptions(HeaderOptions):
             self.problems,
         )
         if written:
-            return [LINE_FORM_NAMES[form] for form in written]
+            return [choice.label for choice in EquationFormChoice if choice.core in written]
         shown = boxes_to_untick(
             givens,
             lambda given: any(can_write(each, form) for each in given for form in forms),
             lambda given: self._count_lines(*numbers, givens=given),
             self.problems,
         )
-        return [EQUATION_GIVEN_NAMES[given] for given in shown]
+        return [choice.label for choice in EquationGivenChoice if choice.core in shown]
 
 
 def draw(options: WritingLinearEquationsOptions, out: BinaryIO) -> None:
@@ -228,7 +206,7 @@ def draw(options: WritingLinearEquationsOptions, out: BinaryIO) -> None:
             largest_coordinate=options.largest_coordinate,
             largest_denominator=options.largest_denominator,
             whole_intercepts=options.whole_intercepts,
-            number_styles=[NumberStyle(style) for style in options.number_styles],
+            number_styles=ticked_number_styles(options.number_styles),
             wrong_answer_count=WRONG_ANSWER_COUNT if options.multiple_choice else 0,
             blank_grids=options.blank_grids,
             statements=options.statements,
@@ -243,10 +221,10 @@ def draw(options: WritingLinearEquationsOptions, out: BinaryIO) -> None:
 
 
 def _equation_givens(options: WritingLinearEquationsOptions) -> list[LineForm | Relation]:
-    """Return the ticked givens, each once, in the order of ``EQUATION_GIVENS``."""
-    return [given for given in EQUATION_GIVENS if given.value in options.given]
+    """Return the ticked givens, each once, in the menu's order."""
+    return [choice.core for choice in EquationGivenChoice if choice in options.given]
 
 
 def _equation_forms(options: WritingLinearEquationsOptions) -> list[LineForm]:
-    """Return the ticked forms, each once, in the order of ``EQUATION_FORMS``."""
-    return [form for form in EQUATION_FORMS if form.value in options.asked]
+    """Return the ticked forms, each once, in the menu's order."""
+    return [choice.core for choice in EquationFormChoice if choice in options.asked]

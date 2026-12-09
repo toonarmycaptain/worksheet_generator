@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import BinaryIO, Literal, Self, get_args
+from typing import Annotated, BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.base_ten_blocks import (
     LARGEST_BLOCKS_OPERAND,
@@ -51,15 +51,19 @@ from core.basic_operations.representation import (
 from render.pdf.word_problems_worksheet import render_word_problems_worksheet
 
 from .common import (
-    STEPS_LABELS,
     AnswerKey,
+    Choice,
     HeaderOptions,
+    JoinMenus,
     LargestGroupSize,
+    Mixed,
+    OperationChoice,
     Operations,
     Problems,
     SelfCheckTiles,
     StepsChoice,
     TilePattern,
+    TilePatternChoice,
     Title,
     WordProblemLargestNumber,
     at_most_one_question_per_tile,
@@ -71,37 +75,44 @@ from .common import (
     two_steps_can_be_made,
 )
 
-RepresentationChoice = Literal["strip", "none", "number_line", "blocks", "equation"]
+
+class RepresentationChoice(Choice, names=REPRESENTATION_NAMES):
+    """The representations: the Representation dropdown's, and the ones mixed can pick."""
+
+    core: Representation
+    STRIP = "strip", Representation.STRIP
+    NONE = "none", Representation.NONE
+    NUMBER_LINE = "number_line", Representation.NUMBER_LINE
+    BLOCKS = "blocks", Representation.BLOCKS
+    EQUATION = "equation", Representation.EQUATION
 
 
-# Representation dropdown labels: each representation's name, plus mixed, which the
-# representations' checkboxes also use
-REPRESENTATION_LABELS: dict[str, JsonValue] = {
-    **{representation.value: name for representation, name in REPRESENTATION_NAMES.items()},
-    "mixed": "Mixed",
-}
+# The Representation dropdown: a representation, or mixed
+RepresentationOrMixed = Annotated[RepresentationChoice | Mixed, JoinMenus("Mixed")]
 
 
-ResponseChoice = Literal["free_response", "multiple_choice", "mixed"]  # a Response value, or both
+class ResponseChoice(Choice):
+    """The Response radio buttons but mixed, which answers about half the problems each way."""
+
+    core: Response
+    FREE_RESPONSE = "free_response", Response.FREE_RESPONSE, "Free response"
+    MULTIPLE_CHOICE = "multiple_choice", Response.MULTIPLE_CHOICE, "Multiple choice"
 
 
-RESPONSE_LABELS: dict[str, JsonValue] = {
-    "free_response": "Free response",
-    "multiple_choice": "Multiple choice",
-    "mixed": "Mixed",
-}
+# The Response radio buttons: a way of answering, or mixed
+ResponseOrMixed = Annotated[ResponseChoice | Mixed, JoinMenus("Mixed")]
 
 
-# What multiple choice chooses: a representation in CHOICE_NAMES, by its Representation value, or
-# the answer from numbers
-AnswerTypeChoice = Literal["number_line", "equation", "number"]
+class AnswerTypeChoice(Choice):
+    """
+    What multiple choice chooses: a representation in CHOICE_NAMES, or the answer from numbers,
+    which no representation stands for.
+    """
 
-
-ANSWER_TYPE_LABELS: dict[str, JsonValue] = {
-    Representation.NUMBER_LINE.value: "Number line",
-    Representation.EQUATION.value: "Equation",
-    "number": "Number",
-}
+    core: Representation | None
+    NUMBER_LINE = "number_line", Representation.NUMBER_LINE, "Number line"
+    EQUATION = "equation", Representation.EQUATION, "Equation"
+    NUMBER = "number", None, "Number"
 
 
 class WordProblemOptions(HeaderOptions):
@@ -113,7 +124,7 @@ class WordProblemOptions(HeaderOptions):
     title: Title = word_problems_title(Representation.NONE)
     problems: Problems = 4
     # Each problem's operation is drawn at random from those ticked.
-    operations: Operations = Field(["add", "subtract"])
+    operations: Operations = Field([OperationChoice.ADD, OperationChoice.SUBTRACT])
     # The numbers an addition or subtraction gives, not its answer. With two steps, also the
     # whole a division shares, and the page's label drops "in addition and subtraction"; the first
     # step's answer isn't given, so nothing caps it. It's at least the smallest sum, which leaves
@@ -133,26 +144,22 @@ class WordProblemOptions(HeaderOptions):
         json_schema_extra={"operations": ["multiply", "divide"]},
     )
     max_group_size: LargestGroupSize = WORD_PROBLEM_GROUP_SIZES[1]
-    representation: Literal[RepresentationChoice, "mixed"] = Field(
-        "none", title="Representation", json_schema_extra={"labels": REPRESENTATION_LABELS}
-    )
+    representation: RepresentationOrMixed = Field(RepresentationChoice.NONE, title="Representation")
     # The representations mixed draws from, every one ticked to start with. Used only while the
     # representation is mixed, and the page shows it under the dropdown only then, greying out
     # those that can't show any ticked operation, two steps, or multiple choice when that's the
     # only response (see builder.html).
     representation_mix: list[RepresentationChoice] = Field(
-        list(get_args(RepresentationChoice)),
+        list(RepresentationChoice),
         min_length=1,
         title="Representations",
-        json_schema_extra={"labels": REPRESENTATION_LABELS, "under": "representation"},
+        json_schema_extra={"under": "representation"},
     )
     # Multiple choice chooses each problem's answer from lettered numbers, or for the
     # representations in CHOICE_NAMES its representation from lettered ones, as the answer types
     # say. Mixed answers about half the problems each way.
-    response: ResponseChoice = Field(
-        "free_response",
-        title="Response",
-        json_schema_extra={"input": "radio", "labels": RESPONSE_LABELS},
+    response: ResponseOrMixed = Field(
+        ResponseChoice.FREE_RESPONSE, title="Response", json_schema_extra={"input": "radio"}
     )
     # What multiple choice chooses, every one ticked to start with, the problems shared evenly
     # among them: a number line or an equation, while the representations include it, or the
@@ -160,23 +167,21 @@ class WordProblemOptions(HeaderOptions):
     # while multiple choice, alone or mixed, is picked, only those the representations offer, and
     # only when that's more than the answer alone (see builder.html).
     answer_types: list[AnswerTypeChoice] = Field(
-        list(get_args(AnswerTypeChoice)),
+        list(AnswerTypeChoice),
         min_length=1,
         title="Answer types",
-        json_schema_extra={"labels": ANSWER_TYPE_LABELS, "under": "response"},
+        json_schema_extra={"under": "response"},
     )
     # Strip diagrams, text only and equations: with strip diagrams, two steps draw one bar, the
     # whole over its parts.
-    steps: StepsChoice = Field(
-        "one", title="Steps", json_schema_extra={"input": "radio", "labels": STEPS_LABELS}
-    )
+    steps: StepsChoice = Field(StepsChoice.ONE, title="Steps", json_schema_extra={"input": "radio"})
     no_hints: bool = Field(False, title="Leave out the hints")  # text only has none
     work_box: bool = Field(False, title="Include working out space")  # text only
     black_and_white: bool = Field(False, title="Black and white blocks")  # for photocopying
     answer_key: AnswerKey = False
     # Tiles replace the answer lines with an answer bank page.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @property
     def mixed(self) -> bool:
@@ -186,7 +191,7 @@ class WordProblemOptions(HeaderOptions):
         """
         responses = self.responses
         return (
-            self.representation == "mixed"
+            self.representation is Mixed.MIXED
             or len(responses) > 1
             or Response.NUMBER_CHOICE in responses
         )
@@ -194,9 +199,9 @@ class WordProblemOptions(HeaderOptions):
     @property
     def representations(self) -> list[Representation]:
         """The representations the problems are drawn with: those ticked for mixed, or the one."""
-        if self.representation == "mixed":
-            return [Representation(each) for each in self.representation_mix]
-        return [Representation(self.representation)]
+        if self.representation is Mixed.MIXED:
+            return [each.core for each in self.representation_mix]
+        return [self.representation.core]
 
     @property
     def responses(self) -> list[Response]:
@@ -205,8 +210,10 @@ class WordProblemOptions(HeaderOptions):
         Multiple choice chooses a representation if a representation it offers is picked and its
         answer type ticked, and an answer from numbers if that's ticked.
         """
-        written = [] if self.response == "multiple_choice" else [Response.FREE_RESPONSE]
-        if self.response == "free_response":
+        written = (
+            [] if self.response is ResponseChoice.MULTIPLE_CHOICE else [Response.FREE_RESPONSE]
+        )
+        if self.response is ResponseChoice.FREE_RESPONSE:
             return written
         chosen = []
         if any(
@@ -224,7 +231,7 @@ class WordProblemOptions(HeaderOptions):
         The kinds of problem a mixed sheet draws, as ``word_problem_kinds`` returns them, without
         a representation chosen whose answer type isn't ticked.
         """
-        kinds = word_problem_kinds(self.representations, self.responses, self.steps == "two")
+        kinds = word_problem_kinds(self.representations, self.responses, self.steps.core)
         return [
             (representation, response)
             for representation, response in kinds
@@ -237,7 +244,7 @@ class WordProblemOptions(HeaderOptions):
         The largest operand the representation can show: base-ten blocks show at most 599. A mixed
         sheet's kinds keep their own limits (see ``generate_mixed_word_problems``).
         """
-        if self.representation == Representation.BLOCKS.value:
+        if self.representation is RepresentationChoice.BLOCKS:
             return LARGEST_BLOCKS_OPERAND
         return LARGEST_WORD_PROBLEM_NUMBER
 
@@ -270,7 +277,7 @@ class WordProblemOptions(HeaderOptions):
         # Multiple choice needs an answer type ticked that each representation picked offers: the
         # answer, or its own if it's in CHOICE_NAMES. The page shows only the answer types offered,
         # and with multiple choice alone greys out the representations to mix that have none.
-        if self.response == "free_response":
+        if self.response is ResponseChoice.FREE_RESPONSE:
             return self
         without = [
             each
@@ -282,7 +289,7 @@ class WordProblemOptions(HeaderOptions):
         names = listed([REPRESENTATION_NAMES[each] for each in without])
         if len(without) == len(self.representations):
             raise ValueError(f"answer_types: none ticked that {names} can have")
-        if self.response == "multiple_choice":
+        if self.response is ResponseChoice.MULTIPLE_CHOICE:
             raise ValueError(f"representation_mix: multiple choice needs Number ticked for {names}")
         return self
 
@@ -291,12 +298,12 @@ class WordProblemOptions(HeaderOptions):
         # The default is the default representation's title. A request that picks another, or
         # multiple choice of its representation, and gives no title gets its title.
         if "title" not in self.model_fields_set:
-            if self.representation == "mixed":
+            if self.representation is Mixed.MIXED:
                 self.title = WORD_PROBLEMS_NAME
             else:
-                representation = Representation(self.representation)
+                representation = self.representation.core
                 chosen = (
-                    self.response == "multiple_choice"
+                    self.response is ResponseChoice.MULTIPLE_CHOICE
                     and representation in CHOICE_NAMES
                     and representation.value in self.answer_types
                 )
@@ -312,9 +319,9 @@ class WordProblemOptions(HeaderOptions):
             shown = REPRESENTATION_OPERATIONS[representation]
             names = operations_name([operation for operation in Operation if operation in shown])
             name = REPRESENTATION_NAMES[representation]
-            if self.representation != "mixed" and not shown.issuperset(operations):
+            if self.representation is not Mixed.MIXED and not shown.issuperset(operations):
                 raise ValueError(f"operations: {name} show only {names.lower()}")
-            if self.representation == "mixed" and shown.isdisjoint(operations):
+            if self.representation is Mixed.MIXED and shown.isdisjoint(operations):
                 raise ValueError(f"representation_mix: {name} show only {names.lower()}")
         shown_by_any = {
             operation
@@ -342,8 +349,8 @@ class WordProblemOptions(HeaderOptions):
         # for the others.
         # With mixed, the page greys out the representations that can't.
         without = [each for each in self.representations if each not in TWO_STEP_REPRESENTATIONS]
-        if self.steps == "two" and without:
-            field = "representation_mix" if self.representation == "mixed" else "steps"
+        if self.steps.core and without:
+            field = "representation_mix" if self.representation is Mixed.MIXED else "steps"
             names = listed([REPRESENTATION_NAMES[each] for each in without])
             raise ValueError(f"{field}: two steps not available with {names}")
         if self.mixed and any(
@@ -357,7 +364,7 @@ class WordProblemOptions(HeaderOptions):
     def _tiles_are_available(self) -> Self:
         # Not built for multiple choice: each choice's letter would need coding as a number. The
         # page greys each out while the other is picked.
-        if self.self_check_tiles and self.response != "free_response":
+        if self.self_check_tiles and self.response is not ResponseChoice.FREE_RESPONSE:
             raise ValueError("self_check_tiles: not available with multiple choice")
         return self
 
@@ -369,7 +376,7 @@ class WordProblemOptions(HeaderOptions):
         # distinct answer. Equations to choose from split the operations, or with two steps the
         # shapes, evenly.
         operations = ticked_operations(self.operations)
-        if self.steps == "two":
+        if self.steps.core:
             two_steps_can_be_made(operations, self.shapes)
 
         def possible_with(largest: int, groups: int, size: int) -> int:
@@ -378,13 +385,13 @@ class WordProblemOptions(HeaderOptions):
                     operations,
                     self.kinds,
                     up_to=self.problems,
-                    two_steps=self.steps == "two",
+                    two_steps=self.steps.core,
                     distinct_answers=self.self_check_tiles,
                     largest_number=largest,
                     largest_groups=groups,
                     largest_size=size,
                 )
-            if self.steps == "two" and self.choices:
+            if self.steps.core and self.choices:
                 return count_possible_two_step_equation_choice_problems(
                     operations,
                     up_to=self.problems,
@@ -392,7 +399,7 @@ class WordProblemOptions(HeaderOptions):
                     largest_groups=groups,
                     largest_size=size,
                 )
-            if self.steps == "two":
+            if self.steps.core:
                 return count_possible_two_step_problems(
                     operations,
                     distinct_answers=self.self_check_tiles,
@@ -403,7 +410,7 @@ class WordProblemOptions(HeaderOptions):
                     largest_size=size,
                     shapes=self.shapes,
                 )
-            if self.choices and Representation(self.representation) is Representation.NUMBER_LINE:
+            if self.choices and self.representations == [Representation.NUMBER_LINE]:
                 return count_possible_number_line_choice_problems(
                     operations, up_to=self.problems, largest_number=largest
                 )
@@ -434,7 +441,7 @@ class WordProblemOptions(HeaderOptions):
         # with two steps for division's whole too; the groups' number and size for multiplication
         # and division.
         raises: dict[str, int | None] = {}
-        two_step_division = self.steps == "two" and Operation.DIVIDE in operations
+        two_step_division = self.steps.core and Operation.DIVIDE in operations
         if two_step_division or not {Operation.ADD, Operation.SUBTRACT}.isdisjoint(operations):
             raises["largest number"] = smallest_raise(
                 lambda each: possible_with(each, groups, size),
@@ -464,7 +471,7 @@ def draw(options: WordProblemOptions, out: BinaryIO) -> None:
             options.problems,
             ticked_operations(options.operations),
             options.kinds,
-            two_steps=options.steps == "two",
+            two_steps=options.steps.core,
             distinct_answers=options.self_check_tiles,
             largest_number=options.max_number,
             largest_groups=options.max_groups,
@@ -474,7 +481,7 @@ def draw(options: WordProblemOptions, out: BinaryIO) -> None:
             options, [question for _, question in mixed], [each for each, _ in mixed], out
         )
         return
-    representation = Representation(options.representation)
+    (representation,) = options.representations
     questions: Sequence[WordProblemQuestion]
     if options.choices and representation is Representation.NUMBER_LINE:
         questions = generate_number_line_choice_problems(
@@ -482,7 +489,7 @@ def draw(options: WordProblemOptions, out: BinaryIO) -> None:
             ticked_operations(options.operations),
             largest_number=options.max_number,
         )
-    elif options.choices and options.steps == "two":
+    elif options.choices and options.steps.core:
         questions = generate_two_step_equation_choice_problems(
             options.problems,
             ticked_operations(options.operations),
@@ -498,7 +505,7 @@ def draw(options: WordProblemOptions, out: BinaryIO) -> None:
             largest_groups=options.max_groups,
             largest_size=options.max_group_size,
         )
-    elif options.steps == "two":
+    elif options.steps.core:
         questions = generate_two_step_problems(
             options.problems,
             ticked_operations(options.operations),

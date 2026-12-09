@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from typing import Annotated, Literal
+from typing import Annotated
 
 from ninja import Field
-from pydantic import JsonValue
 
 from core.line_equations.representation import (
     NUMBER_STYLE_NAMES,
@@ -14,14 +13,15 @@ from core.line_equations.representation import (
 from core.written_numbers import NumberStyle
 from core.wrong_answers import WRONG_ANSWER_COUNT
 
-from .common import smallest_raise, too_many_problems
-
-LineNumberStyleChoice = Literal["fraction", "decimal"]  # a NumberStyle value lines are written in
+from .common import Choice, smallest_raise, too_many_problems
 
 
-LINE_NUMBER_STYLE_LABELS: dict[str, JsonValue] = {
-    style.value: NUMBER_STYLE_NAMES[style] for style in (NumberStyle.FRACTION, NumberStyle.DECIMAL)
-}
+class LineNumberStyleChoice(Choice, names=NUMBER_STYLE_NAMES):
+    """The Numbers that aren't whole checkboxes: how lines' slopes and intercepts are written."""
+
+    core: NumberStyle
+    FRACTION = "fraction", NumberStyle.FRACTION
+    DECIMAL = "decimal", NumberStyle.DECIMAL
 
 
 SMALLEST_LARGEST_COORDINATE = 5  # exams' smallest grids run to 4, for graphing a line
@@ -76,12 +76,13 @@ BlankGrids = Annotated[
 
 LineNumberStyles = Annotated[
     list[LineNumberStyleChoice],
-    Field(
-        min_length=1,
-        title="Numbers that aren't whole",
-        json_schema_extra={"labels": LINE_NUMBER_STYLE_LABELS},
-    ),
+    Field(min_length=1, title="Numbers that aren't whole"),
 ]
+
+
+def ticked_number_styles(ticked: Sequence[LineNumberStyleChoice]) -> list[NumberStyle]:
+    """Return the ticked number styles, each once, in the menu's order."""
+    return [choice.core for choice in LineNumberStyleChoice if choice in ticked]
 
 
 LineMultipleChoice = Annotated[

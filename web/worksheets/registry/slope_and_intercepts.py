@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.line_equations.data import (
     LineFeature,
@@ -25,16 +25,17 @@ from core.line_equations.representation import (
 from core.line_equations.representation import (
     FORM_NAMES as LINE_FORM_NAMES,
 )
-from core.written_numbers import NumberStyle
 from core.wrong_answers import WRONG_ANSWER_COUNT
 from render.pdf.line_equations_worksheet import render_line_equations_worksheet
 
 from .common import (
     AnswerKey,
+    Choice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     tile_slots,
@@ -45,51 +46,48 @@ from .lines import (
     LargestCoordinate,
     LargestDenominator,
     LineMultipleChoice,
+    LineNumberStyleChoice,
     LineNumberStyles,
     WholeIntercepts,
     boxes_to_untick,
     enough_lines,
+    ticked_number_styles,
 )
 
-# a LineForm value
-LineFormChoice = Literal[
-    "slope_intercept",
-    "standard",
-    "point_slope",
-    "point_and_slope",
-    "two_points",
-    "vertical",
-    "horizontal",
-    "table",
-    "graph",
-]
+
+class LineFormChoice(Choice, names=LINE_FORM_NAMES):
+    """The Lines given as checkboxes."""
+
+    core: LineForm
+    SLOPE_INTERCEPT = "slope_intercept", LineForm.SLOPE_INTERCEPT
+    STANDARD = "standard", LineForm.STANDARD
+    POINT_SLOPE = "point_slope", LineForm.POINT_SLOPE
+    POINT_AND_SLOPE = "point_and_slope", LineForm.POINT_AND_SLOPE
+    TWO_POINTS = "two_points", LineForm.TWO_POINTS
+    VERTICAL = "vertical", LineForm.VERTICAL
+    HORIZONTAL = "horizontal", LineForm.HORIZONTAL
+    TABLE = "table", LineForm.TABLE
+    GRAPH = "graph", LineForm.GRAPH
 
 
-# Lines given as checkbox labels: each form's name, with what it looks like
-LINE_FORM_LABELS: dict[str, JsonValue] = {
-    form.value: name for form, name in LINE_FORM_NAMES.items()
-}
+class LineFeatureChoice(Choice, names=FEATURE_NAMES):
+    """The Questions ask for checkboxes."""
+
+    core: LineFeature
+    SLOPE = "slope", LineFeature.SLOPE
+    RATE_OF_CHANGE = "rate_of_change", LineFeature.RATE_OF_CHANGE
+    Y_INTERCEPT = "y_intercept", LineFeature.Y_INTERCEPT
+    X_INTERCEPT = "x_intercept", LineFeature.X_INTERCEPT
+    ZERO = "zero", LineFeature.ZERO
+    SLOPE_AND_Y_INTERCEPT = "slope_and_y_intercept", LineFeature.SLOPE_AND_Y_INTERCEPT
 
 
-LineFeatureChoice = Literal[
-    "slope", "rate_of_change", "y_intercept", "x_intercept", "zero", "slope_and_y_intercept"
-]
+class InterceptAnswerChoice(Choice):
+    """The Intercepts as checkboxes: whether an intercept is answered as a point."""
 
-
-# Questions ask for checkbox labels: each feature's name
-LINE_FEATURE_LABELS: dict[str, JsonValue] = {
-    feature.value: name for feature, name in FEATURE_NAMES.items()
-}
-
-
-InterceptAnswerChoice = Literal["number", "point"]
-
-
-# Intercepts as checkbox labels: each shows what the answer looks like
-INTERCEPT_ANSWER_LABELS: dict[str, JsonValue] = {
-    "number": "Numbers (2)",
-    "point": "Ordered pairs ((0, 2))",
-}
+    core: bool
+    NUMBER = "number", False, "Numbers (2)"
+    POINT = "point", True, "Ordered pairs ((0, 2))"
 
 
 class SlopeAndInterceptsOptions(HeaderOptions):
@@ -103,46 +101,25 @@ class SlopeAndInterceptsOptions(HeaderOptions):
     # Each problem takes the next pair of a form and a question from a shuffled deck of those
     # that can be asked.
     # Every form starts ticked, x = a and y = b too, which makes them about 1 question in 7.
-    given: list[LineFormChoice] = Field(
-        [
-            "slope_intercept",
-            "standard",
-            "point_slope",
-            "point_and_slope",
-            "two_points",
-            "vertical",
-            "horizontal",
-            "table",
-            "graph",
-        ],
-        min_length=1,
-        title="Lines given as",
-        json_schema_extra={"labels": LINE_FORM_LABELS},
-    )
+    given: list[LineFormChoice] = Field(list(LineFormChoice), min_length=1, title="Lines given as")
     blank_grids: BlankGrids = True
     asked: list[LineFeatureChoice] = Field(
-        ["slope", "rate_of_change", "y_intercept", "x_intercept", "zero", "slope_and_y_intercept"],
-        min_length=1,
-        title="Questions ask for",
-        json_schema_extra={"labels": LINE_FEATURE_LABELS},
+        list(LineFeatureChoice), min_length=1, title="Questions ask for"
     )
     # How an x- or y-intercept is answered, each question's drawn from those ticked. The page
     # shows these only while an intercept is ticked (see builder.html).
     intercept_answers: list[InterceptAnswerChoice] = Field(
-        ["number", "point"],
-        min_length=1,
-        title="Intercepts as",
-        json_schema_extra={"labels": INTERCEPT_ANSWER_LABELS},
+        list(InterceptAnswerChoice), min_length=1, title="Intercepts as"
     )
     largest_coordinate: LargestCoordinate = SHEET_LARGEST_COORDINATE
     largest_denominator: LargestDenominator = DEFAULT_LARGEST_DENOMINATOR
     whole_intercepts: WholeIntercepts = False
-    number_styles: LineNumberStyles = Field(["fraction", "decimal"])
+    number_styles: LineNumberStyles = Field(list(LineNumberStyleChoice))
     answer_key: AnswerKey = False
     multiple_choice: LineMultipleChoice = False
     # Tiles replace the answer lines with an answer bank page, every answer different.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -193,7 +170,7 @@ class SlopeAndInterceptsOptions(HeaderOptions):
             largest_coordinate=largest_coordinate,
             largest_denominator=largest_denominator,
             whole_intercepts=self.whole_intercepts,
-            number_styles=[NumberStyle(style) for style in self.number_styles],
+            number_styles=ticked_number_styles(self.number_styles),
             distinct_answers=self.self_check_tiles,
             limit=self.problems,
         )
@@ -212,7 +189,7 @@ class SlopeAndInterceptsOptions(HeaderOptions):
             ),
             self.problems,
         )
-        return [LINE_FORM_NAMES[form] for form in forms]
+        return [choice.label for choice in LineFormChoice if choice.core in forms]
 
 
 def draw(options: SlopeAndInterceptsOptions, out: BinaryIO) -> None:
@@ -224,8 +201,12 @@ def draw(options: SlopeAndInterceptsOptions, out: BinaryIO) -> None:
             largest_coordinate=options.largest_coordinate,
             largest_denominator=options.largest_denominator,
             whole_intercepts=options.whole_intercepts,
-            number_styles=[NumberStyle(style) for style in options.number_styles],
-            as_point_choices=[answer == "point" for answer in options.intercept_answers],
+            number_styles=ticked_number_styles(options.number_styles),
+            as_point_choices=[
+                choice.core
+                for choice in InterceptAnswerChoice
+                if choice in options.intercept_answers
+            ],
             wrong_answer_count=WRONG_ANSWER_COUNT if options.multiple_choice else 0,
             distinct_answers=options.self_check_tiles,
             blank_grids=options.blank_grids,
@@ -240,10 +221,10 @@ def draw(options: SlopeAndInterceptsOptions, out: BinaryIO) -> None:
 
 
 def _line_forms(options: SlopeAndInterceptsOptions) -> list[LineForm]:
-    """Return the ticked forms, each once, in the order of ``LineForm``."""
-    return [form for form in LineForm if form.value in options.given]
+    """Return the ticked forms, each once, in the menu's order."""
+    return [choice.core for choice in LineFormChoice if choice in options.given]
 
 
 def _line_features(options: SlopeAndInterceptsOptions) -> list[LineFeature]:
-    """Return the ticked features, each once, in the order of ``LineFeature``."""
-    return [feature for feature in LineFeature if feature.value in options.asked]
+    """Return the ticked features, each once, in the menu's order."""
+    return [choice.core for choice in LineFeatureChoice if choice in options.asked]

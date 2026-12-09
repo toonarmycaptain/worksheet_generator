@@ -795,7 +795,7 @@ def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], clien
         (
             "/worksheets/data-and-graphs/",
             "list_style",
-            [(b"grid", b" checked", b"Grid"), (b"commas", b"", b"Commas"), (b"mix", b"", b"Mix")],
+            [(b"grid", b" checked", b"Grid"), (b"commas", b"", b"Commas"), (b"mixed", b"", b"Mix")],
         ),
     ],
 )

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, BinaryIO, Literal, Self
+from typing import Annotated, Any, BinaryIO, Self
 
 from ninja import Field
 from pydantic import model_validator
@@ -37,19 +37,37 @@ from render.pdf.self_check_tiles_worksheet import render_self_check_tiles_worksh
 
 from .common import (
     AnswerKey,
+    Choice,
     HeaderOptions,
+    JoinMenus,
+    Mixed,
+    OperationChoice,
     Operations,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     ticked_operations,
     tile_slots,
 )
 
-# A basic operations sheet's missing number -> the operand left out, or None for mixed
-MISSING_NUMBERS = {"dividend": Unknown.FIRST, "divisor": Unknown.SECOND, "mixed": None}
+
+class MissingNumberChoice(Choice):
+    """
+    The Missing number dropdown's choices but mixed. Each means the operand left out, or none
+    for the answer.
+    """
+
+    core: Unknown | None
+    ANSWER = "answer", None, "answer"
+    DIVIDEND = "dividend", Unknown.FIRST, "dividend"
+    DIVISOR = "divisor", Unknown.SECOND, "divisor"
+
+
+# the answer, an operand, or mixed, where each question leaves out one of the operands
+MissingNumber = Annotated[MissingNumberChoice | Mixed, JoinMenus()]
 
 
 # Each operation's row of fields on the page: its name, which leads its row's heading and names
@@ -111,7 +129,7 @@ class BasicOperationOptions(HeaderOptions):
     problems: Problems = 8
     # Each question's operation is drawn at random from those ticked, or with tiles, dealt out
     # evenly among them.
-    operations: Operations = Field(["add"])
+    operations: Operations = Field([OperationChoice.ADD])
     # Each operation's x and y, as number_range reads them, in a row of its own on the page
     addition_x: str = _range_field(Operation.ADD, "x")
     addition_y: str = _range_field(Operation.ADD, "y")
@@ -139,15 +157,15 @@ class BasicOperationOptions(HeaderOptions):
     division_x: str = _range_field(Operation.DIVIDE, "x")
     division_y: str = _range_field(Operation.DIVIDE, "y")
     # Division alone: any value but answer produces fill-in equations, such as □ ÷ 4 = 7
-    missing_number: Literal["answer", "dividend", "divisor", "mixed"] = Field(
-        "answer",
+    missing_number: MissingNumber = Field(
+        MissingNumberChoice.ANSWER,
         title="Missing number",
         description="Can leave out the dividend or the divisor instead of the answer, as a "
         "square to write it in.",
     )
     answer_key: AnswerKey = False
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @property
     def chosen_operations(self) -> list[Operation]:
@@ -245,7 +263,9 @@ class BasicOperationOptions(HeaderOptions):
     @model_validator(mode="after")
     def _enough_different_questions(self) -> Self:
         operations = self.chosen_operations
-        if self.missing_number != "answer" and operations != [Operation.DIVIDE]:
+        if self.missing_number is not MissingNumberChoice.ANSWER and operations != [
+            Operation.DIVIDE
+        ]:
             if Operation.DIVIDE in operations:
                 raise ValueError(
                     "missing_number: only division by itself has a missing dividend or divisor"
@@ -259,12 +279,12 @@ class BasicOperationOptions(HeaderOptions):
             limits: dict[Operation, range],
             negatives: bool = self.subtraction_allow_negative_answers,
         ) -> int:
-            if self.missing_number != "answer":
+            if self.missing_number is not MissingNumberChoice.ANSWER:
                 # No fact family twice (28 ÷ 4 = 7 and 28 ÷ 7 = 4), and with tiles no answer
                 # twice.
                 return count_possible_missing_number_questions(
                     Operation.DIVIDE,
-                    MISSING_NUMBERS[self.missing_number],
+                    self.missing_number.core,
                     ranges[Operation.DIVIDE],
                     distinct_answers=self.self_check_tiles,
                     up_to=self.problems,
@@ -351,7 +371,7 @@ def _nothing_within(operation: Operation, ranges: OperandRanges, limit: range) -
 
 
 def draw(options: BasicOperationOptions, out: BinaryIO) -> None:
-    if options.missing_number != "answer":
+    if options.missing_number is not MissingNumberChoice.ANSWER:
         _missing_number(options, Operation.DIVIDE, out)
     elif options.self_check_tiles:
         # The answer bank replaces the options, so there are no wrong answers.
@@ -394,7 +414,7 @@ def _missing_number(options: BasicOperationOptions, operation: Operation, out: B
     questions = generate_missing_number_questions(
         options.problems,
         operation,
-        MISSING_NUMBERS[options.missing_number],
+        options.missing_number.core,
         options.ranges[operation],
         distinct_answers=options.self_check_tiles,
     )

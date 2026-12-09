@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.fraction_models.denominators import (
     DEFAULT_DENOMINATORS,
@@ -28,40 +28,43 @@ from core.naming_fractions.representation import (
 from core.naming_fractions.representation import (
     REPRESENTATION_NAMES as NAMING_FRACTIONS_REPRESENTATION_NAMES,
 )
-from core.written_numbers import FractionStyle
 from render.pdf.naming_fractions_worksheet import render_naming_fractions_worksheet
 
 from .common import (
-    FRACTION_STYLE_LABELS,
     AnswerKey,
+    Choice,
     FractionStyleChoice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     tile_slots,
     too_many_problems,
 )
 
-# a naming fractions QuestionType value
-NamingFractionsTypeChoice = Literal["name", "shade", "share", "draw_shares"]
+
+class NamingFractionsTypeChoice(Choice, names=NAMING_FRACTIONS_TYPE_NAMES):
+    """The Question types checkboxes."""
+
+    core: NamingFractionsType
+    NAME = "name", NamingFractionsType.NAME
+    SHADE = "shade", NamingFractionsType.SHADE
+    SHARE = "share", NamingFractionsType.SHARE
+    DRAW_SHARES = "draw_shares", NamingFractionsType.DRAW_SHARES
 
 
-NAMING_FRACTIONS_TYPE_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in NAMING_FRACTIONS_TYPE_NAMES.items()
-}
+class NamingFractionsRepresentationChoice(Choice, names=NAMING_FRACTIONS_REPRESENTATION_NAMES):
+    """The Representations checkboxes: the pictures named, shaded and shared."""
 
-
-# a naming fractions Representation value
-NamingFractionsRepresentationChoice = Literal["strip", "grid", "circle", "other_shape", "group"]
-
-
-NAMING_FRACTIONS_REPRESENTATION_LABELS: dict[str, JsonValue] = {
-    representation.value: name
-    for representation, name in NAMING_FRACTIONS_REPRESENTATION_NAMES.items()
-}
+    core: NamingFractionsRepresentation
+    STRIP = "strip", NamingFractionsRepresentation.STRIP
+    GRID = "grid", NamingFractionsRepresentation.GRID
+    CIRCLE = "circle", NamingFractionsRepresentation.CIRCLE
+    OTHER_SHAPE = "other_shape", NamingFractionsRepresentation.OTHER_SHAPE
+    GROUP = "group", NamingFractionsRepresentation.GROUP
 
 
 class NamingFractionsOptions(HeaderOptions):
@@ -74,26 +77,24 @@ class NamingFractionsOptions(HeaderOptions):
     problems: Problems = 10
     # The problems are shared evenly among the ticked types.
     question_types: list[NamingFractionsTypeChoice] = Field(
-        [question_type.value for question_type in NamingFractionsType],
+        list(NamingFractionsTypeChoice),
         min_length=1,
         title="Question types",
-        json_schema_extra={"labels": NAMING_FRACTIONS_TYPE_LABELS},
     )
     # The pictures named, shaded and shared; drawing the shares cuts a whole, never a group.
     representations: list[NamingFractionsRepresentationChoice] = Field(
-        [representation.value for representation in NamingFractionsRepresentation],
+        list(NamingFractionsRepresentationChoice),
         min_length=1,
         title="Representations",
-        json_schema_extra={"labels": NAMING_FRACTIONS_REPRESENTATION_LABELS},
     )
     denominators: str = Field(
         DEFAULT_DENOMINATORS, max_length=200, title="Denominators", description=DENOMINATORS_HINT
     )
     fraction_styles: list[FractionStyleChoice] = Field(
-        [style.value for style in FractionStyle],
+        list(FractionStyleChoice),
         min_length=1,
         title="Fraction style",
-        json_schema_extra={"labels": FRACTION_STYLE_LABELS, "markup": True},
+        json_schema_extra={"markup": True},
     )
     black_and_white: bool = Field(False, title="Black and white pictures")  # for photocopying
     multiple_choice: bool = Field(
@@ -106,7 +107,7 @@ class NamingFractionsOptions(HeaderOptions):
     answer_key: AnswerKey = False
     # Tiles add an answer bank page, where a shading question's answer is a picture.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -142,12 +143,16 @@ class NamingFractionsOptions(HeaderOptions):
 
     def ticked_types(self) -> list[NamingFractionsType]:
         """The ticked question types, each once, in the order of ``QuestionType``."""
-        return [each for each in NamingFractionsType if each.value in self.question_types]
+        return [
+            choice.core for choice in NamingFractionsTypeChoice if choice in self.question_types
+        ]
 
     def ticked_representations(self) -> list[NamingFractionsRepresentation]:
         """The ticked representations, each once, in the order of ``Representation``."""
         return [
-            each for each in NamingFractionsRepresentation if each.value in self.representations
+            choice.core
+            for choice in NamingFractionsRepresentationChoice
+            if choice in self.representations
         ]
 
 
@@ -180,7 +185,9 @@ def draw(options: NamingFractionsOptions, out: BinaryIO) -> None:
             options.ticked_types(),
             options.ticked_representations(),
             parse_denominators(options.denominators),
-            styles=[style for style in FractionStyle if style.value in options.fraction_styles],
+            styles=[
+                choice.core for choice in FractionStyleChoice if choice in options.fraction_styles
+            ],
             multiple_choice=options.multiple_choice,
             distinct_answers=options.self_check_tiles,
         ),

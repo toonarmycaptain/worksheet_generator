@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import BinaryIO, Literal, Self, get_args
+from typing import Annotated, BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.placevalue.data import PlaceValueForm
 from core.placevalue.generator import (
@@ -16,7 +16,6 @@ from core.placevalue.generator import (
 from core.placevalue.representation import (
     FORM_NAMES,
     LARGEST_NUMBER,
-    WRITTEN_FORMS,
     place_value_tile_question,
 )
 from core.wrong_answers import WRONG_ANSWER_COUNT
@@ -25,29 +24,34 @@ from render.pdf.self_check_tiles_worksheet import render_self_check_tiles_worksh
 
 from .common import (
     AnswerKey,
+    Choice,
     HeaderOptions,
+    JoinMenus,
+    Mixed,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     tile_slots,
     too_many_problems,
 )
 
-# A written PlaceValueForm value: one of the forms mixed can pick
-WrittenFormChoice = Literal["standard", "expanded", "unit", "expanded_notation", "word"]
+
+class WrittenFormChoice(Choice, names=FORM_NAMES):
+    """The written forms: the From and To dropdowns' forms, and the ones mixed can pick."""
+
+    core: PlaceValueForm
+    STANDARD = "standard", PlaceValueForm.STANDARD
+    EXPANDED = "expanded", PlaceValueForm.EXPANDED
+    UNIT = "unit", PlaceValueForm.UNIT
+    EXPANDED_NOTATION = "expanded_notation", PlaceValueForm.EXPANDED_NOTATION
+    WORD = "word", PlaceValueForm.WORD
 
 
-# A written form, or mixed, where each question's form is one of those ticked for it
-FormChoice = Literal[WrittenFormChoice, "mixed"]
-
-
-# From and To dropdown labels: each form's name, plus mixed
-FORM_CHOICE_LABELS: dict[str, JsonValue] = {
-    **{form.value: name for form, name in FORM_NAMES.items()},
-    "mixed": "mixed",
-}
+# The From and To dropdowns: a written form, or mixed
+FormChoice = Annotated[WrittenFormChoice | Mixed, JoinMenus()]
 
 
 class PlaceValueOptions(HeaderOptions):
@@ -55,28 +59,22 @@ class PlaceValueOptions(HeaderOptions):
 
     title: Title = "Place Value"
     problems: Problems = 8
-    given: FormChoice = Field(
-        "standard",
-        title="From",
-        json_schema_extra={"labels": FORM_CHOICE_LABELS},
-    )
-    asked: FormChoice = Field(
-        "expanded", title="To", json_schema_extra={"labels": FORM_CHOICE_LABELS}
-    )
+    given: FormChoice = Field(WrittenFormChoice.STANDARD, title="From")
+    asked: FormChoice = Field(WrittenFormChoice.EXPANDED, title="To")
     # The forms mixed picks from, every one ticked to start with. Each list is used only while
     # its dropdown is on mixed, and the page shows it under the dropdown only then (see
     # builder.html).
     given_mix: list[WrittenFormChoice] = Field(
-        list(get_args(WrittenFormChoice)),
+        list(WrittenFormChoice),
         min_length=1,
         title="Question forms",
-        json_schema_extra={"labels": FORM_CHOICE_LABELS, "under": "given"},
+        json_schema_extra={"under": "given"},
     )
     asked_mix: list[WrittenFormChoice] = Field(
-        list(get_args(WrittenFormChoice)),
+        list(WrittenFormChoice),
         min_length=1,
         title="Answer forms",
-        json_schema_extra={"labels": FORM_CHOICE_LABELS, "under": "asked"},
+        json_schema_extra={"under": "asked"},
     )
     min_number: int = Field(
         DEFAULT_SMALLEST_NUMBER, ge=1, le=LARGEST_NUMBER, title="Smallest number"
@@ -91,7 +89,7 @@ class PlaceValueOptions(HeaderOptions):
     )
     # Tiles replace the answer lines with an answer bank page.
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -157,8 +155,8 @@ def draw(options: PlaceValueOptions, out: BinaryIO) -> None:
 def _place_value_forms(choice: FormChoice, mix: list[WrittenFormChoice]) -> list[PlaceValueForm]:
     """
     Return the forms a question may take: the chosen one, or for mixed the ticked ones, each
-    once, in the order of ``PlaceValueForm``.
+    once, in the menu's order.
     """
-    if choice == "mixed":
-        return [form for form in WRITTEN_FORMS if form.value in mix]
-    return [PlaceValueForm(choice)]
+    if choice is Mixed.MIXED:
+        return [form.core for form in WrittenFormChoice if form in mix]
+    return [choice.core]

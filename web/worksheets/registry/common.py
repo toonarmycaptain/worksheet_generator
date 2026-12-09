@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Mapping, Sequence
-from typing import Annotated, Literal
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from enum import StrEnum
+from typing import Annotated, Any, ClassVar, Self, get_args
 
 from ninja import Field, Schema
-from pydantic import JsonValue
+from pydantic import GetCoreSchemaHandler
+from pydantic_core import CoreSchema, core_schema
 
 from core.basic_operations.data import Operation, TwoStepShape
 from core.basic_operations.generator import (
@@ -19,6 +21,10 @@ from core.basic_operations.generator import (
 from core.basic_operations.representation import (
     OPERATION_NAMES,
 )
+from core.comparing_fractions.representation import (
+    REPRESENTATION_NAMES as COMPARING_FRACTIONS_REPRESENTATION_NAMES,
+)
+from core.fraction_models.pictures import Representation as FractionsRepresentation
 from core.self_check_tiles import SLOTS, conventional_slot_of, random_slot_of
 from core.written_numbers import FractionStyle
 from render.pdf.page import Header
@@ -35,20 +41,106 @@ Label = Annotated[str, Field(max_length=40)]
 Problems = Annotated[int, Field(ge=1, le=MAX_PROBLEMS)]
 
 
-OperationChoice = Literal["add", "subtract", "multiply", "divide"]  # an Operation value
+class Choice(StrEnum):
+    """
+    A menu's choices, in the order the page shows them. Each member is written as
+    ``NAME = "value", core, "Label"``: the value the page and API send, what it means in core,
+    and the page's label. The label may be left out when the subclass names core's table of
+    names, ``class QuestionTypeChoice(Choice, names=QUESTION_TYPE_NAMES)``, which then supplies
+    it; a member with no core meaning, such as "mixed", writes ``None`` and its label. Each
+    subclass annotates ``core`` with its core type, which mypy can't check against the members:
+    a test does. A menu with an extra choice is a union of two, joined by ``JoinMenus``.
+    """
+
+    core: object
+    _label: str | None
+    # assigned in __init_subclass__: a value in the class body would make it a member
+    _names: ClassVar[Mapping[Any, str]]
+
+    def __init_subclass__(cls, names: Mapping[Any, str] | None = None, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        cls._names = names or {}
+
+    def __new__(cls, value: str, core: object = None, label: str | None = None) -> Self:
+        member = str.__new__(cls, value)
+        member._value_ = value
+        member.core = core
+        member._label = label
+        return member
+
+    @property
+    def label(self) -> str:
+        """The page's label: the member's own, or else core's name for its core meaning."""
+        return self._label if self._label is not None else self._names[self.core]
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source: Any, handler: GetCoreSchemaHandler) -> CoreSchema:
+        return _menu_schema(cls)
 
 
-# Operations checkbox labels: each operation's sheet title
-OPERATION_LABELS: dict[str, JsonValue] = {
-    operation.value: name for operation, name in OPERATION_NAMES.items()
-}
+class Mixed(Choice):
+    """
+    A dropdown's last choice on sheets that offer it: each question takes one of the options
+    ticked under the dropdown. Joined to the dropdown's menu by ``JoinMenus``.
+    """
+
+    core: None
+    MIXED = "mixed", None, "mixed"
+
+
+class JoinMenus:
+    """
+    Makes a union of menus one menu, its choices in order:
+    ``Annotated[WrittenFormChoice | Mixed, JoinMenus()]``. Without it, a value in neither
+    would be refused once for each menu. ``mixed`` gives the joined ``Mixed`` this page's own
+    label, ``JoinMenus("Mix")``.
+    """
+
+    def __init__(self, mixed: str | None = None) -> None:
+        self.mixed = mixed
+
+    def __get_pydantic_core_schema__(
+        self, source: Any, handler: GetCoreSchemaHandler
+    ) -> CoreSchema:
+        menus: tuple[type[Choice], ...] = get_args(source)
+        return _menu_schema(
+            (choice for menu in menus for choice in menu),
+            {Mixed.MIXED: self.mixed} if self.mixed else {},
+        )
+
+
+def _menu_schema(
+    choices: Iterable[Choice], relabelled: Mapping[Choice, str] | None = None
+) -> CoreSchema:
+    """
+    Return the Pydantic schema of a field offering ``choices``: checked as a Literal of their
+    values is, so a refused value's 422 lists them, then given as the member. Its JSON schema
+    carries an ``enum`` of the values and their ``labels``, which the page reads (views.py);
+    ``relabelled`` replaces the labels of the choices it names.
+    """
+    by_value = {choice.value: choice for choice in choices}
+    labels = {
+        value: (relabelled or {}).get(choice, choice.label) for value, choice in by_value.items()
+    }
+    return core_schema.no_info_after_validator_function(
+        by_value.__getitem__,
+        core_schema.literal_schema(list(by_value)),
+        metadata={"pydantic_js_updates": {"labels": labels}},
+    )
+
+
+class OperationChoice(Choice, names=OPERATION_NAMES):
+    """The Operations checkboxes, labelled by each operation's sheet title."""
+
+    core: Operation
+    ADD = "add", Operation.ADD
+    SUBTRACT = "subtract", Operation.SUBTRACT
+    MULTIPLY = "multiply", Operation.MULTIPLY
+    DIVIDE = "divide", Operation.DIVIDE
 
 
 # A checkbox for each operation; each kind sets which are ticked
-Operations = Annotated[
-    list[OperationChoice],
-    Field(min_length=1, title="Operations", json_schema_extra={"labels": OPERATION_LABELS}),
-]
+Operations = Annotated[list[OperationChoice], Field(min_length=1, title="Operations")]
 
 
 # A word-problem sheet's largest number, at least the smallest sum; each kind sets its default
@@ -73,31 +165,49 @@ LargestGroupSize = Annotated[
 ]
 
 
-StepsChoice = Literal["one", "two"]
+class StepsChoice(Choice):
+    """The Steps radio buttons, meaning whether a problem takes two steps."""
+
+    core: bool
+    ONE = "one", False, "One step"
+    TWO = "two", True, "Two steps"
 
 
-STEPS_LABELS: dict[str, JsonValue] = {"one": "One step", "two": "Two steps"}
+class ComparingFractionsRepresentationChoice(
+    Choice, names=COMPARING_FRACTIONS_REPRESENTATION_NAMES
+):
+    """The fraction sheets' Representations checkboxes."""
+
+    core: FractionsRepresentation
+    STRIP = "strip", FractionsRepresentation.STRIP
+    GRID = "grid", FractionsRepresentation.GRID
+    CIRCLE = "circle", FractionsRepresentation.CIRCLE
+    OTHER_SHAPE = "other_shape", FractionsRepresentation.OTHER_SHAPE
+    GROUP = "group", FractionsRepresentation.GROUP
+    LINE = "line", FractionsRepresentation.LINE
+    WALL = "wall", FractionsRepresentation.WALL
+    NONE = "none", FractionsRepresentation.NONE
 
 
-# a comparing fractions Representation value
-ComparingFractionsRepresentationChoice = Literal[
-    "strip", "grid", "circle", "other_shape", "group", "line", "wall", "none"
-]
+class FractionStyleChoice(Choice):
+    """
+    The Fraction style checkboxes. Each label is the fraction drawn as it looks; the page shows
+    them as markup (see views._field).
+    """
 
-
-# a FractionStyle value
-FractionStyleChoice = Literal["stacked", "slash", "slanted"]
-
-
-# Fraction style checkbox labels: each style's fraction, drawn as it looks; the page shows them as
-# markup (see views._field)
-FRACTION_STYLE_LABELS: dict[str, JsonValue] = {
-    FractionStyle.STACKED.value: '<span class="stacked-fraction" aria-label="3 over 4">'
-    "<span>3</span><span>4</span></span>",
-    FractionStyle.SLASH.value: "3/4",
-    FractionStyle.SLANTED.value: '<span class="slanted-fraction" aria-label="3 slash 4">'
-    "<sup>3</sup>&frasl;<sub>4</sub></span>",
-}
+    core: FractionStyle
+    STACKED = (
+        "stacked",
+        FractionStyle.STACKED,
+        '<span class="stacked-fraction" aria-label="3 over 4"><span>3</span><span>4</span></span>',
+    )
+    SLASH = "slash", FractionStyle.SLASH, "3/4"
+    SLANTED = (
+        "slanted",
+        FractionStyle.SLANTED,
+        '<span class="slanted-fraction" aria-label="3 slash 4">'
+        "<sup>3</sup>&frasl;<sub>4</sub></span>",
+    )
 
 
 AnswerKey = Annotated[bool, Field(title="Add an answer key page")]
@@ -117,10 +227,20 @@ SelfCheckTiles = Annotated[
 ]
 
 
-# simple: a conventional picture; complex: tiles in arbitrary slots. The page shows it under the
-# tiles box.
+class TilePatternChoice(Choice):
+    """
+    The tile Pattern radio buttons, meaning the function that gives each tile's slot: simple, a
+    conventional picture; complex, tiles in arbitrary slots.
+    """
+
+    core: Callable[[int], Sequence[int]]
+    SIMPLE = "simple", conventional_slot_of, "simple"
+    COMPLEX = "complex", random_slot_of, "complex"
+
+
+# The page shows it under the tiles box.
 TilePattern = Annotated[
-    Literal["simple", "complex"],
+    TilePatternChoice,
     Field(title="Pattern", json_schema_extra={"input": "radio", "under": "self_check_tiles"}),
 ]
 
@@ -151,9 +271,9 @@ def smallest_raise(count: Callable[[int], int], needed: int, current: int, top: 
     return low
 
 
-def ticked_operations(ticked: Sequence[str]) -> list[Operation]:
-    """Return the ticked operations, each once, in the order of ``Operation``."""
-    return [operation for operation in Operation if operation.value in ticked]
+def ticked_operations(ticked: Sequence[OperationChoice]) -> list[Operation]:
+    """Return the ticked operations, each once, in the menu's order."""
+    return [choice.core for choice in OperationChoice if choice in ticked]
 
 
 def two_steps_can_be_made(
@@ -222,7 +342,6 @@ class HeaderOptions(Schema):
         return Header(title=self.title, label=self.label, name_line=self.name_line)
 
 
-def tile_slots(pattern: TilePattern, tiles: int) -> Sequence[int]:
+def tile_slots(pattern: TilePatternChoice, tiles: int) -> Sequence[int]:
     """Return the slot of each of ``tiles`` tiles' answers, for the tile ``pattern``."""
-    make_slots = conventional_slot_of if pattern == "simple" else random_slot_of
-    return make_slots(tiles)
+    return pattern.core(tiles)

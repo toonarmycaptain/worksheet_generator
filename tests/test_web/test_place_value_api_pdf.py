@@ -23,14 +23,13 @@ The PDF tests replace these functions:
 
 import random
 from collections.abc import Sequence
-from typing import Any, get_args
+from typing import Any
 
 import pytest
 from django.test import Client
-from worksheets.registry.place_value import FormChoice, WrittenFormChoice
 
 from core.placevalue.data import PlaceValueQuestionData
-from core.placevalue.representation import WRITTEN_FORMS, place_value_tile_question
+from core.placevalue.representation import place_value_tile_question
 from tests.data import EXPANDED, EXPANDED_NOTATION, REAL_CASE_SLOTS, STANDARD, UNIT, WORD
 from tests.helpers import (
     choose_last,
@@ -545,16 +544,3 @@ def test_the_numbers_come_from_the_range_asked_for(
 
     assert client.get(url).status_code == 200
     assert drawn_from[0] == expected
-
-
-def test_the_form_choices_are_every_written_form_and_mixed() -> None:
-    """
-    ``WrittenFormChoice`` lists every written ``PlaceValueForm`` in order, and ``FormChoice``
-    adds mixed. Base-ten blocks are drawn, on base-ten blocks sheets, so the page doesn't offer
-    them.
-
-    It is written out by hand, so a written form added to ``PlaceValueForm`` must be added to it
-    too.
-    """
-    assert get_args(WrittenFormChoice) == tuple(form.value for form in WRITTEN_FORMS)
-    assert get_args(FormChoice) == (*get_args(WrittenFormChoice), "mixed")

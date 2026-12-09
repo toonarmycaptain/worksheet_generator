@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.quadrilaterals.data import QuestionType as QuadrilateralsType
 from core.quadrilaterals.generator import TILE_TYPES as QUADRILATERALS_TILE_TYPES
@@ -21,25 +21,32 @@ from render.pdf.quadrilaterals_worksheet import render_quadrilaterals_worksheet
 
 from .common import (
     AnswerKey,
+    Choice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
     TilePattern,
+    TilePatternChoice,
     Title,
     at_most_one_question_per_tile,
     listed,
     tile_slots,
 )
 
-# a quadrilaterals QuestionType value
-QuadrilateralsTypeChoice = Literal[
-    "find", "best_name", "group_name", "not_named", "all_named", "cut", "groups", "draw", "clues"
-]
 
+class QuadrilateralsTypeChoice(Choice, names=QUADRILATERALS_TYPE_NAMES):
+    """The Question types checkboxes."""
 
-QUADRILATERALS_TYPE_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in QUADRILATERALS_TYPE_NAMES.items()
-}
+    core: QuadrilateralsType
+    FIND = "find", QuadrilateralsType.FIND
+    BEST_NAME = "best_name", QuadrilateralsType.BEST_NAME
+    GROUP_NAME = "group_name", QuadrilateralsType.GROUP_NAME
+    NOT_NAMED = "not_named", QuadrilateralsType.NOT_NAMED
+    ALL_NAMED = "all_named", QuadrilateralsType.ALL_NAMED
+    CUT = "cut", QuadrilateralsType.CUT
+    GROUPS = "groups", QuadrilateralsType.GROUPS
+    DRAW = "draw", QuadrilateralsType.DRAW
+    CLUES = "clues", QuadrilateralsType.CLUES
 
 
 class QuadrilateralsOptions(HeaderOptions):
@@ -52,10 +59,9 @@ class QuadrilateralsOptions(HeaderOptions):
     # The problems are shared evenly among the ticked types. A tiles sheet leaves out the types
     # with no single answer; the page greys them out while tiles are ticked.
     question_types: list[QuadrilateralsTypeChoice] = Field(
-        [question_type.value for question_type in QuadrilateralsType],
+        list(QuadrilateralsTypeChoice),
         min_length=1,
         title="Question types",
-        json_schema_extra={"labels": QUADRILATERALS_TYPE_LABELS},
     )
     turn_figures: bool = Field(
         True,
@@ -77,7 +83,7 @@ class QuadrilateralsOptions(HeaderOptions):
     )
     answer_key: AnswerKey = False
     self_check_tiles: SelfCheckTiles = False
-    tile_pattern: TilePattern = "simple"
+    tile_pattern: TilePattern = TilePatternChoice.SIMPLE
 
     @model_validator(mode="after")
     def _tiles_are_available(self) -> Self:
@@ -93,7 +99,9 @@ class QuadrilateralsOptions(HeaderOptions):
             return self
         types = self.ticked_types()
         if not any(each in QUADRILATERALS_TILE_TYPES for each in types):
-            left_out = [QUADRILATERALS_TYPE_NAMES[each] for each in types]
+            left_out = [
+                choice.label for choice in QuadrilateralsTypeChoice if choice in self.question_types
+            ]
             raise ValueError(
                 f"question_types: {listed(left_out)} {'has' if len(left_out) == 1 else 'have'}"
                 " no single answer for a tile. Tick another question type, or untick "
@@ -102,8 +110,8 @@ class QuadrilateralsOptions(HeaderOptions):
         at_most_one_question_per_tile(self.problems)
         possible = count_possible_quadrilaterals_answers(types)
         if self.problems > possible:
-            find = QUADRILATERALS_TYPE_NAMES[QuadrilateralsType.FIND]
-            tick = f" Or tick {find}." if QuadrilateralsType.FIND not in types else ""
+            find = QuadrilateralsTypeChoice.FIND
+            tick = f" Or tick {find.label}." if find not in self.question_types else ""
             raise ValueError(
                 f"problems: at most {possible} without repeated answers for that choice of "
                 f"question types. Lower problems to {possible}.{tick}"
@@ -111,8 +119,8 @@ class QuadrilateralsOptions(HeaderOptions):
         return self
 
     def ticked_types(self) -> list[QuadrilateralsType]:
-        """The ticked question types, each once, in the order of ``QuestionType``."""
-        return [each for each in QuadrilateralsType if each.value in self.question_types]
+        """The ticked question types, each once, in the menu's order."""
+        return [choice.core for choice in QuadrilateralsTypeChoice if choice in self.question_types]
 
 
 def draw(options: QuadrilateralsOptions, out: BinaryIO) -> None:

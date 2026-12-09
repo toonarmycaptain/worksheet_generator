@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import BinaryIO, Literal, Self
+from typing import BinaryIO, Self
 
 from ninja import Field
-from pydantic import JsonValue, model_validator
+from pydantic import model_validator
 
 from core.odd_even.data import QuestionType
 from core.odd_even.generator import LARGEST_NUMBER as ODD_EVEN_LARGEST_NUMBER
@@ -18,28 +18,24 @@ from core.odd_even.generator import (
 from core.odd_even.representation import ODD_EVEN_NAME, QUESTION_TYPE_NAMES
 from render.pdf.odd_even_worksheet import render_odd_even_worksheet
 
-from .common import AnswerKey, HeaderOptions, Problems, Title
-
-# an odd and even QuestionType value
-OddEvenTypeChoice = Literal[
-    "pair_up",
-    "in_pairs",
-    "draw",
-    "blocks",
-    "which_picture",
-    "row",
-    "statement",
-    "which_number",
-    "which_list",
-    "missing_digit",
-    "story",
-]
+from .common import AnswerKey, Choice, HeaderOptions, Problems, Title
 
 
-# The odd and even question types checkbox labels: each type's name
-ODD_EVEN_TYPE_LABELS: dict[str, JsonValue] = {
-    question_type.value: name for question_type, name in QUESTION_TYPE_NAMES.items()
-}
+class OddEvenTypeChoice(Choice, names=QUESTION_TYPE_NAMES):
+    """The Question types checkboxes."""
+
+    core: QuestionType
+    PAIR_UP = "pair_up", QuestionType.PAIR_UP
+    IN_PAIRS = "in_pairs", QuestionType.IN_PAIRS
+    DRAW = "draw", QuestionType.DRAW
+    BLOCKS = "blocks", QuestionType.BLOCKS
+    WHICH_PICTURE = "which_picture", QuestionType.WHICH_PICTURE
+    ROW = "row", QuestionType.ROW
+    STATEMENT = "statement", QuestionType.STATEMENT
+    WHICH_NUMBER = "which_number", QuestionType.WHICH_NUMBER
+    WHICH_LIST = "which_list", QuestionType.WHICH_LIST
+    MISSING_DIGIT = "missing_digit", QuestionType.MISSING_DIGIT
+    STORY = "story", QuestionType.STORY
 
 
 LARGEST_ODD_EVEN_LARGEST = 1_000_000
@@ -55,10 +51,9 @@ class OddEvenOptions(HeaderOptions):
     # The problems are shared evenly among the ticked types. Below MISSING_DIGIT_LARGEST, the
     # page greys out missing digits.
     question_types: list[OddEvenTypeChoice] = Field(
-        [question_type.value for question_type in QuestionType],
+        list(OddEvenTypeChoice),
         min_length=1,
         title="Question types",
-        json_schema_extra={"labels": ODD_EVEN_TYPE_LABELS},
     )
     largest_number: int = Field(
         ODD_EVEN_LARGEST_NUMBER,
@@ -86,19 +81,19 @@ class OddEvenOptions(HeaderOptions):
     def _missing_digit_fits(self) -> Self:
         # Every digit must be able to go in the box, so the number needs room for a tens digit
         # and any ones digit. The page greys out missing digits below this; this is the backstop.
-        if "missing_digit" in self.question_types and self.largest_number < MISSING_DIGIT_LARGEST:
+        missing_digit = OddEvenTypeChoice.MISSING_DIGIT
+        if missing_digit in self.question_types and self.largest_number < MISSING_DIGIT_LARGEST:
             raise ValueError(
-                f"largest_number: {QUESTION_TYPE_NAMES[QuestionType.MISSING_DIGIT]} needs a "
+                f"largest_number: {missing_digit.label} needs a "
                 f"largest number of {MISSING_DIGIT_LARGEST} or more. Raise it to "
-                f"{MISSING_DIGIT_LARGEST}, or untick "
-                f"{QUESTION_TYPE_NAMES[QuestionType.MISSING_DIGIT]}."
+                f"{MISSING_DIGIT_LARGEST}, or untick {missing_digit.label}."
             )
         return self
 
 
-def _odd_even_types(ticked: Sequence[str]) -> list[QuestionType]:
-    """Return the ticked question types, each once, in the order of ``QuestionType``."""
-    return [question_type for question_type in QuestionType if question_type.value in ticked]
+def _odd_even_types(ticked: Sequence[OddEvenTypeChoice]) -> list[QuestionType]:
+    """Return the ticked question types, each once, in the menu's order."""
+    return [choice.core for choice in OddEvenTypeChoice if choice in ticked]
 
 
 def draw(options: OddEvenOptions, out: BinaryIO) -> None:
