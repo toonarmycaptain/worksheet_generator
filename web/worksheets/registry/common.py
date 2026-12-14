@@ -18,6 +18,7 @@ from core.basic_operations.generator import (
     WORD_PROBLEM_GROUP_SIZES,
     two_step_shapes,
 )
+from core.basic_operations.regrouping import REGROUPING_NAMES, Regrouping
 from core.basic_operations.representation import (
     OPERATION_NAMES,
 )
@@ -163,6 +164,15 @@ LargestGroupSize = Annotated[
         json_schema_extra={"operations": ["multiply", "divide"]},
     ),
 ]
+
+
+class RegroupingChoice(Choice, names=REGROUPING_NAMES):
+    """The Regrouping radio buttons."""
+
+    core: Regrouping
+    NEVER = "never", Regrouping.NEVER
+    MIXED = "mixed", Regrouping.MIXED
+    ALWAYS = "always", Regrouping.ALWAYS
 
 
 class StepsChoice(Choice):

@@ -20,6 +20,7 @@ from core.basic_operations.generator import (
     generate_basic_operation_questions,
     generate_missing_number_questions,
 )
+from core.basic_operations.regrouping import Regrouping
 from core.basic_operations.representation import (
     OPERATION_NAMES,
     basic_operation_tile_question,
@@ -44,6 +45,7 @@ from .common import (
     OperationChoice,
     Operations,
     Problems,
+    RegroupingChoice,
     SelfCheckTiles,
     TilePattern,
     TilePatternChoice,
@@ -120,6 +122,15 @@ def _limit_field(operation: Operation) -> Any:
     )
 
 
+def _regrouping_field(operation: Operation) -> Any:
+    """Return the Regrouping radios for ``operation``'s row, Mixed unless chosen."""
+    return Field(
+        RegroupingChoice.MIXED,
+        title="Regrouping",
+        json_schema_extra=_in_row(operation) | {"input": "radio"},
+    )
+
+
 class BasicOperationOptions(HeaderOptions):
     """
     Options for the basic operations kind, built on the core. There is no seed: every sheet is new.
@@ -138,6 +149,7 @@ class BasicOperationOptions(HeaderOptions):
     addition_mix_xy_yx: bool = Field(
         True, title="Mix x+y, y+x", json_schema_extra=_in_row(Operation.ADD)
     )
+    addition_regrouping: RegroupingChoice = _regrouping_field(Operation.ADD)
     subtraction_x: str = _range_field(Operation.SUBTRACT, "x")
     subtraction_y: str = _range_field(Operation.SUBTRACT, "y")
     subtraction_allow_negative_answers: bool = Field(
@@ -145,6 +157,7 @@ class BasicOperationOptions(HeaderOptions):
         title="Allow negative answers",
         json_schema_extra=_in_row(Operation.SUBTRACT),
     )
+    subtraction_regrouping: RegroupingChoice = _regrouping_field(Operation.SUBTRACT)
     multiplication_x: str = _range_field(Operation.MULTIPLY, "x")
     multiplication_y: str = _range_field(Operation.MULTIPLY, "y")
     multiplication_product_range: str = _limit_field(Operation.MULTIPLY)
@@ -187,6 +200,14 @@ class BasicOperationOptions(HeaderOptions):
             operation: number_range(getattr(self, name))
             for operation, name in LIMIT_FIELDS.items()
             if getattr(self, name).strip()
+        }
+
+    @property
+    def regrouping(self) -> dict[Operation, Regrouping]:
+        """Addition's and subtraction's Regrouping, read from their fields."""
+        return {
+            Operation.ADD: self.addition_regrouping.core,
+            Operation.SUBTRACT: self.subtraction_regrouping.core,
         }
 
     @property
@@ -297,6 +318,7 @@ class BasicOperationOptions(HeaderOptions):
                 ranges,
                 negative_differences=negatives,
                 answer_limits=limits,
+                regrouping=self.regrouping,
                 distinct_answers=self.self_check_tiles,
                 up_to=self.problems,
             )
@@ -345,6 +367,8 @@ class BasicOperationOptions(HeaderOptions):
             boxes = ["x", "y"] + (
                 [f"the {ANSWER_NOUNS[operation]} range"] if operation in limits else []
             )
+            if self.regrouping.get(operation, Regrouping.MIXED) is not Regrouping.MIXED:
+                boxes.append("regrouping")
             change = f"try changing {', '.join(boxes[:-1])} or {boxes[-1]}"
             if operation is Operation.SUBTRACT and not self.subtraction_allow_negative_answers:
                 change += ", or tick Allow negative answers"
@@ -382,6 +406,7 @@ def draw(options: BasicOperationOptions, out: BinaryIO) -> None:
             mixed_order=options.mixed_order,
             negative_differences=options.subtraction_allow_negative_answers,
             answer_limits=options.answer_limits,
+            regrouping=options.regrouping,
             wrong_answer_count=0,
             distinct_answers=True,
         )
@@ -400,6 +425,7 @@ def draw(options: BasicOperationOptions, out: BinaryIO) -> None:
             mixed_order=options.mixed_order,
             negative_differences=options.subtraction_allow_negative_answers,
             answer_limits=options.answer_limits,
+            regrouping=options.regrouping,
         )
         render_basic_operations_worksheet(
             questions=questions,

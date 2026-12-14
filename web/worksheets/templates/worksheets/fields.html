@@ -1,11 +1,18 @@
 {# a list of fields, from views._forms; builder.html includes this per section #}
 {% for field in fields %}
-{% if field.members %}
+{% if field.rows %}
+{# the operations' rows, together so their fields can share columns #}
+<div class="operation-rows">
+{% for row in field.rows %}
 {# an operation's row, such as its x and y, under its heading: shown while it's ticked #}
-<fieldset class="operation-row" data-operations="{{ field.operations|join:' ' }}" data-name="{{ field.members.0.row.0 }}">
-  <legend>{{ field.heading }}</legend>
-  {% for member in field.members %}{% include "worksheets/field.html" with field=member %}{% endfor %}
+<fieldset class="operation-row" data-operations="{{ row.operations|join:' ' }}" data-name="{{ row.members.0.row.0 }}">
+  <legend>{{ row.heading }}</legend>
+  {# its boxes and tickboxes together, then its radios, so the radios can line up row to row #}
+  <div class="row-fields">{% for member in row.members %}{% if member.input != "radio" %}{% include "worksheets/field.html" with field=member %}{% endif %}{% endfor %}</div>
+  {% for member in row.members %}{% if member.input == "radio" %}{% include "worksheets/field.html" with field=member %}{% endif %}{% endfor %}
 </fieldset>
+{% endfor %}
+</div>
 {% elif field.nested %}
 {# a field with others under it, such as the tiles box and its pattern: one grid cell #}
 <div class="nest">

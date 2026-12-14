@@ -6,7 +6,13 @@ questions a sheet keeps by it.
 import pytest
 
 from core.basic_operations.data import Operation
-from core.basic_operations.regrouping import Regrouping, fits_regrouping, needs_regrouping
+from core.basic_operations.regrouping import (
+    Regrouping,
+    count_fitting,
+    fits_regrouping,
+    needs_regrouping,
+    nth_fitting,
+)
 
 
 @pytest.mark.parametrize(
@@ -57,6 +63,25 @@ from core.basic_operations.regrouping import Regrouping, fits_regrouping, needs_
         (Operation.SUBTRACT, 98765, 12345, False),  # every column's top digit is the larger
         (Operation.SUBTRACT, 54321, 12345, True),
         (Operation.SUBTRACT, 35043, 21589, True),
+        # negatives: the signs decide whether the sizes are added, or the smaller taken from
+        # the larger
+        (Operation.ADD, -5, 8, False),  # 8 - 5
+        (Operation.ADD, 8, -5, False),  # 8 - 5
+        (Operation.ADD, -15, 23, True),  # 23 - 15 borrows in the ones
+        (Operation.ADD, -23, 15, True),  # 23 - 15
+        (Operation.ADD, -35, 12, False),  # 35 - 12
+        (Operation.ADD, 12, -35, False),  # 35 - 12, the larger size second
+        (Operation.ADD, 15, -15, False),  # 15 - 15
+        (Operation.ADD, -5, -8, True),  # -(5 + 8)
+        (Operation.ADD, -4, -5, False),  # -(4 + 5)
+        (Operation.ADD, 0, -7, False),  # 0 + 7
+        (Operation.SUBTRACT, 5, -8, True),  # 5 + 8
+        (Operation.SUBTRACT, -4, 5, False),  # -(4 + 5)
+        (Operation.SUBTRACT, -23, -15, True),  # -(23 - 15)
+        (Operation.SUBTRACT, -5, -8, False),  # 8 - 5
+        (Operation.SUBTRACT, 3, 8, False),  # -(8 - 3)
+        (Operation.SUBTRACT, 15, 23, True),  # -(23 - 15)
+        (Operation.SUBTRACT, 0, 7, False),  # -(0 + 7)
     ],
 )
 def test_regrouping_is_a_carry_or_a_borrow_in_any_column(
@@ -66,7 +91,9 @@ def test_regrouping_is_a_carry_or_a_borrow_in_any_column(
     Addition regroups when a column sums to 10 or more; subtraction when a top digit is smaller.
 
     The rows include near misses (a column of 9, equal digits), a single regrouping column in
-    the ones, tens or hundreds, and numbers of different lengths.
+    the ones, tens or hundreds, and numbers of different lengths. With a negative, the
+    question is judged as worked with the numbers' sizes: added when the first and the number
+    added to it share a sign or either is 0, otherwise the smaller taken from the larger.
     """
     assert needs_regrouping(operation, first, second) == expected
 
@@ -128,4 +155,157 @@ def test_fits_regrouping_errors(regrouping: Regrouping, operation: Operation, me
     """Always and never judge the question, so multiplication and division raise ``ValueError``."""
     with pytest.raises(ValueError) as error:
         fits_regrouping(regrouping, operation, 6, 7)
+    assert str(error.value) == message
+
+
+@pytest.mark.parametrize(
+    ("regrouping", "operation", "first", "seconds", "expected"),
+    [
+        # 45 + y: the ones digit at most 4
+        (Regrouping.NEVER, Operation.ADD, 45, range(0, 10), [0, 1, 2, 3, 4]),
+        (Regrouping.ALWAYS, Operation.ADD, 45, range(0, 10), [5, 6, 7, 8, 9]),
+        # the tens 5 + 4 is 9
+        (Regrouping.NEVER, Operation.ADD, 45, range(50, 60), [50, 51, 52, 53, 54]),
+        # the tens 6 + 4 is 10
+        (Regrouping.NEVER, Operation.ADD, 45, range(60, 70), []),
+        # 345 + y: the hundreds 6 + 3, the tens 4 or 5 + 4, the ones at most 4
+        (
+            Regrouping.NEVER,
+            Operation.ADD,
+            345,
+            range(640, 660),
+            [640, 641, 642, 643, 644, 650, 651, 652, 653, 654],
+        ),
+        # 52 - y: each digit at most 52's
+        (Regrouping.NEVER, Operation.SUBTRACT, 52, range(0, 20), [0, 1, 2, 10, 11, 12]),
+        # 52 - 53 to 52 - 59 are worked as 53 - 52 to 59 - 52: each digit at least 52's
+        (
+            Regrouping.NEVER,
+            Operation.SUBTRACT,
+            52,
+            range(50, 60),
+            [50, 51, 52, 53, 54, 55, 56, 57, 58, 59],
+        ),
+        (Regrouping.ALWAYS, Operation.SUBTRACT, 52, range(50, 60), []),
+        # -5 + y: -(5 + 6) to -(5 + 9) carry, and 10 - 5 borrows
+        (
+            Regrouping.NEVER,
+            Operation.ADD,
+            -5,
+            range(-10, 11),
+            [-10, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        ),
+        (Regrouping.ALWAYS, Operation.ADD, -5, range(-10, 11), [-9, -8, -7, -6, -5, 10]),
+        # 5 - y with y negative is 5 + |y|
+        (Regrouping.NEVER, Operation.SUBTRACT, 5, range(-6, 1), [-4, -3, -2, -1, 0]),
+        (Regrouping.ALWAYS, Operation.SUBTRACT, 5, range(-6, 1), [-6, -5]),
+        # 0 never regroups
+        (Regrouping.NEVER, Operation.SUBTRACT, 0, range(-3, 4), [-3, -2, -1, 0, 1, 2, 3]),
+        (Regrouping.NEVER, Operation.ADD, 3, range(5, 5), []),
+        # mixed keeps every number without judging it, even for multiplication
+        (
+            Regrouping.MIXED,
+            Operation.MULTIPLY,
+            6,
+            range(0, 13),
+            [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        ),
+    ],
+)
+def test_count_and_nth_fitting_give_the_kept_numbers_in_order(
+    regrouping: Regrouping, operation: Operation, first: int, seconds: range, expected: list[int]
+) -> None:
+    """
+    ``count_fitting`` counts the ``seconds`` that ``first`` plus or minus keeps under
+    ``regrouping``, and ``nth_fitting`` at 0 up to that count returns them in increasing order.
+    """
+    count = count_fitting(regrouping, operation, first, seconds)
+    kept = [nth_fitting(regrouping, operation, first, seconds, index) for index in range(count)]
+    assert (count, kept) == (len(expected), expected)
+
+
+@pytest.mark.parametrize("operation", [Operation.ADD, Operation.SUBTRACT])
+@pytest.mark.parametrize(
+    "seconds",
+    [
+        range(-120, 121),
+        range(0, 10),
+        range(5, 47),
+        range(-99, 0),
+        range(90, 211),
+        range(995, 1006),  # a carry or borrow into the thousands
+    ],
+)
+def test_count_fitting_agrees_with_judging_each_number(
+    operation: Operation, seconds: range
+) -> None:
+    """
+    For every first from -130 to 130, ``count_fitting`` under Never and Always equals the
+    number of ``seconds`` that ``fits_regrouping`` keeps one by one; for a spread of firsts,
+    ``nth_fitting`` lists exactly those numbers. The assert lists every disagreement.
+    """
+    disagreements = []
+    for regrouping in (Regrouping.NEVER, Regrouping.ALWAYS):
+        for first in range(-130, 131):
+            kept = [y for y in seconds if fits_regrouping(regrouping, operation, first, y)]
+            count = count_fitting(regrouping, operation, first, seconds)
+            if count != len(kept):
+                disagreements.append((regrouping, first, count, len(kept)))
+            elif first in (-105, -38, -7, 0, 9, 46, 105):
+                listed = [
+                    nth_fitting(regrouping, operation, first, seconds, index)
+                    for index in range(count)
+                ]
+                if listed != kept:
+                    disagreements.append((regrouping, first, listed, kept))
+    assert disagreements == []
+
+
+@pytest.mark.parametrize(
+    ("regrouping", "operation", "message"),
+    [
+        (
+            Regrouping.ALWAYS,
+            Operation.MULTIPLY,
+            "Only addition and subtraction can need regrouping.",
+        ),
+        (Regrouping.NEVER, Operation.DIVIDE, "Only addition and subtraction can need regrouping."),
+    ],
+)
+def test_count_fitting_errors(regrouping: Regrouping, operation: Operation, message: str) -> None:
+    """Always and never judge each number, so multiplication and division raise ``ValueError``."""
+    with pytest.raises(ValueError) as error:
+        count_fitting(regrouping, operation, 6, range(0, 10))
+    assert str(error.value) == message
+
+
+@pytest.mark.parametrize(
+    ("regrouping", "operation", "index", "exception", "message"),
+    [
+        # 45 + 0 to 45 + 4 are the 5 kept
+        (Regrouping.NEVER, Operation.ADD, 5, IndexError, "No number at 5 fits."),
+        (Regrouping.NEVER, Operation.ADD, -1, IndexError, "No number at -1 fits."),
+        (Regrouping.MIXED, Operation.ADD, 10, IndexError, "No number at 10 fits."),
+        (
+            Regrouping.NEVER,
+            Operation.DIVIDE,
+            0,
+            ValueError,
+            "Only addition and subtraction can need regrouping.",
+        ),
+    ],
+)
+def test_nth_fitting_errors(
+    regrouping: Regrouping,
+    operation: Operation,
+    index: int,
+    exception: type[Exception],
+    message: str,
+) -> None:
+    """
+    An index outside the kept numbers raises ``IndexError``, and judging multiplication or
+    division ``ValueError``, for 45 plus or divided by 0 to 9.
+    """
+    with pytest.raises(exception) as error:
+        nth_fitting(regrouping, operation, 45, range(0, 10), index)
     assert str(error.value) == message

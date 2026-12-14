@@ -59,6 +59,7 @@ from core.basic_operations.generator import (
     generate_word_problems,
 )
 from core.basic_operations.multiplication_models import multiplication_model_choices
+from core.basic_operations.regrouping import Regrouping
 from core.basic_operations.representation import (
     REPRESENTATION_OPERATIONS,
     STRIP_TWO_STEP_SHAPES,
@@ -719,7 +720,7 @@ def test_questions_from_scripted_draws(
 
 
 @pytest.mark.parametrize(
-    ("operation", "ranges", "negative_differences", "answer_limit", "expected"),
+    ("operation", "ranges", "negative_differences", "answer_limit", "regrouping", "expected"),
     [
         # sums within 2 to 3
         (
@@ -727,6 +728,7 @@ def test_questions_from_scripted_draws(
             (range(0, 4), range(0, 4)),
             False,
             range(2, 4),
+            Regrouping.MIXED,
             [(0, 2), (0, 3), (1, 1), (1, 2), (2, 0), (2, 1), (3, 0)],
         ),
         # products within 0 to 6
@@ -735,6 +737,7 @@ def test_questions_from_scripted_draws(
             (range(1, 5), range(1, 5)),
             False,
             range(0, 7),
+            Regrouping.MIXED,
             [(1, 1), (1, 2), (1, 3), (1, 4), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (4, 1)],
         ),
         # an x of 0 or 1 has no product within 4 to 6
@@ -743,6 +746,7 @@ def test_questions_from_scripted_draws(
             (range(0, 3), range(1, 4)),
             False,
             range(4, 7),
+            Regrouping.MIXED,
             [(2, 2), (2, 3)],
         ),
         # negative x: the ys are found the other way round
@@ -751,6 +755,7 @@ def test_questions_from_scripted_draws(
             (range(-2, 0), range(-2, 3)),
             False,
             range(1, 3),
+            Regrouping.MIXED,
             [(-2, -1), (-1, -2), (-1, -1)],
         ),
         # an x of 3 has no y at most 3
@@ -759,6 +764,7 @@ def test_questions_from_scripted_draws(
             (range(3, 6), range(4, 7)),
             False,
             None,
+            Regrouping.MIXED,
             [(4, 4), (5, 4), (5, 5)],
         ),
         (
@@ -766,6 +772,7 @@ def test_questions_from_scripted_draws(
             (range(0, 2), range(0, 2)),
             True,
             None,
+            Regrouping.MIXED,
             [(0, 0), (0, 1), (1, 0), (1, 1)],
         ),
         # negative sums
@@ -774,7 +781,52 @@ def test_questions_from_scripted_draws(
             (range(-2, 1), range(0, 2)),
             False,
             range(-1, 1),
+            Regrouping.MIXED,
             [(-2, 1), (-1, 0), (-1, 1), (0, 0)],
+        ),
+        # sums of 9 at most
+        (
+            Operation.ADD,
+            (range(4, 7), range(4, 7)),
+            False,
+            None,
+            Regrouping.NEVER,
+            [(4, 4), (4, 5), (5, 4)],
+        ),
+        (
+            Operation.ADD,
+            (range(4, 7), range(4, 7)),
+            False,
+            None,
+            Regrouping.ALWAYS,
+            [(4, 6), (5, 5), (5, 6), (6, 4), (6, 5), (6, 6)],
+        ),
+        # the limit leaves 5 + 4, 5 + 5, 6 + 3 and 6 + 4, and 7 + 3; of those, 10 carries
+        (
+            Operation.ADD,
+            (range(5, 8), range(3, 6)),
+            False,
+            range(9, 11),
+            Regrouping.NEVER,
+            [(5, 4), (6, 3)],
+        ),
+        # 10 - 1 to 10 - 3, 11 - 2, 11 - 3 and 12 - 3 borrow
+        (
+            Operation.SUBTRACT,
+            (range(10, 13), range(0, 4)),
+            False,
+            None,
+            Regrouping.NEVER,
+            [(10, 0), (11, 0), (11, 1), (12, 0), (12, 1), (12, 2)],
+        ),
+        # -12 - (-3) is -(12 - 3), and -11 - (-3) and -11 - (-2) are -(11 - 3) and -(11 - 2)
+        (
+            Operation.SUBTRACT,
+            (range(-12, -10), range(-3, 4)),
+            True,
+            None,
+            Regrouping.ALWAYS,
+            [(-12, -3), (-11, -3), (-11, -2)],
         ),
     ],
 )
@@ -783,11 +835,13 @@ def test_every_position_draws_each_allowed_pair_once(
     ranges: tuple[range, range],
     negative_differences: bool,
     answer_limit: range | None,
+    regrouping: Regrouping,
     expected: list[tuple[int, int]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
-    Drawing each position in turn gives every allowed pair once, x by x, and nothing else.
+    Drawing each position in turn gives every allowed pair once, x by x, and nothing else, so
+    every allowed pair is equally likely.
 
     ``randrange`` returns 0, 1, 2 and so on, one per question, and records its stop, which must
     be the number of pairs each time. No wrong answers are requested.
@@ -800,6 +854,7 @@ def test_every_position_draws_each_allowed_pair_once(
             ranges,
             negative_differences=negative_differences,
             answer_limit=answer_limit,
+            regrouping=regrouping,
             wrong_answer_count=0,
         ).data.operands
         for _ in expected
@@ -809,13 +864,14 @@ def test_every_position_draws_each_allowed_pair_once(
 
 
 @pytest.mark.parametrize(
-    ("operation", "ranges", "negative_differences", "answer_limit", "message"),
+    ("operation", "ranges", "negative_differences", "answer_limit", "regrouping", "message"),
     [
         (
             Operation.ADD,
             (range(0, 11), range(0, 11)),
             False,
             range(50, 61),
+            Regrouping.MIXED,
             "No x and y meet the limits.",
         ),
         (
@@ -823,6 +879,7 @@ def test_every_position_draws_each_allowed_pair_once(
             (range(0, 3), range(5, 7)),
             False,
             None,
+            Regrouping.MIXED,
             "No x and y meet the limits.",
         ),
         # products skip 101 to 109
@@ -831,6 +888,7 @@ def test_every_position_draws_each_allowed_pair_once(
             (range(10, 12), range(10, 12)),
             False,
             range(101, 110),
+            Regrouping.MIXED,
             "No x and y meet the limits.",
         ),
         (
@@ -838,7 +896,33 @@ def test_every_position_draws_each_allowed_pair_once(
             (range(0, 11), range(0, 1)),
             False,
             None,
+            Regrouping.MIXED,
             "No x and y meet the limits.",
+        ),
+        # single digits never borrow
+        (
+            Operation.SUBTRACT,
+            (range(0, 10), range(0, 10)),
+            False,
+            None,
+            Regrouping.ALWAYS,
+            "No x and y meet the limits.",
+        ),
+        (
+            Operation.MULTIPLY,
+            (range(0, 11), range(1, 11)),
+            False,
+            None,
+            Regrouping.ALWAYS,
+            "Only addition and subtraction can need regrouping.",
+        ),
+        (
+            Operation.DIVIDE,
+            (range(0, 11), range(1, 11)),
+            False,
+            None,
+            Regrouping.NEVER,
+            "Only addition and subtraction can need regrouping.",
         ),
     ],
 )
@@ -847,15 +931,20 @@ def test_basic_operation_question_errors(
     ranges: tuple[range, range],
     negative_differences: bool,
     answer_limit: range | None,
+    regrouping: Regrouping,
     message: str,
 ) -> None:
-    """A question with no x and y its settings allow raises ``ValueError`` saying so."""
+    """
+    A question with no x and y its settings allow, or that judges regrouping in
+    multiplication or division, raises ``ValueError`` saying so.
+    """
     with pytest.raises(ValueError) as error:
         generate_basic_operation_question(
             operation,
             ranges,
             negative_differences=negative_differences,
             answer_limit=answer_limit,
+            regrouping=regrouping,
         )
     assert str(error.value) == message
 
@@ -2035,6 +2124,221 @@ def test_count_possible_questions(
         up_to=up_to,
     )
     assert possible == count
+
+
+@pytest.mark.parametrize(
+    (
+        "operation",
+        "ranges",
+        "negative_differences",
+        "answer_limit",
+        "regrouping",
+        "up_to",
+        "questions",
+        "answers",
+    ),
+    [
+        # 4 + 4 and 4 + 5 (5 + 4 a repeat), sums 8 and 9
+        (Operation.ADD, (range(4, 7), range(4, 7)), False, None, Regrouping.NEVER, 100, 2, 2),
+        # 4 + 6, 5 + 5, 5 + 6 and 6 + 6, sums 10 to 12
+        (Operation.ADD, (range(4, 7), range(4, 7)), False, None, Regrouping.ALWAYS, 100, 4, 3),
+        (Operation.ADD, (range(4, 7), range(4, 7)), False, None, Regrouping.ALWAYS, 2, 2, 2),
+        # 5 + 4 and 6 + 3, both 9
+        (
+            Operation.ADD,
+            (range(5, 8), range(3, 6)),
+            False,
+            range(9, 11),
+            Regrouping.NEVER,
+            100,
+            2,
+            1,
+        ),
+        # differences 10 to 12; 9 to 7
+        (
+            Operation.SUBTRACT,
+            (range(10, 13), range(0, 4)),
+            False,
+            None,
+            Regrouping.NEVER,
+            100,
+            6,
+            3,
+        ),
+        (
+            Operation.SUBTRACT,
+            (range(10, 13), range(0, 4)),
+            False,
+            None,
+            Regrouping.ALWAYS,
+            100,
+            6,
+            3,
+        ),
+        # only 10 - 1; 9 has no y kept
+        (
+            Operation.SUBTRACT,
+            (range(9, 12), range(0, 2)),
+            False,
+            None,
+            Regrouping.ALWAYS,
+            100,
+            1,
+            1,
+        ),
+        # -12 - (-3), -11 - (-3) and -11 - (-2): -9 and -8
+        (
+            Operation.SUBTRACT,
+            (range(-12, -10), range(-3, 4)),
+            True,
+            None,
+            Regrouping.ALWAYS,
+            100,
+            3,
+            2,
+        ),
+    ],
+)
+def test_count_possible_questions_and_answers_keep_only_what_regrouping_allows(
+    operation: Operation,
+    ranges: tuple[range, range],
+    negative_differences: bool,
+    answer_limit: range | None,
+    regrouping: Regrouping,
+    up_to: int,
+    questions: int,
+    answers: int,
+) -> None:
+    """
+    ``count_possible_questions`` and ``count_possible_answers`` count only the pairs, and their
+    answers, that ``regrouping`` keeps, each capped at ``up_to``.
+    """
+    counts = (
+        count_possible_questions(
+            operation,
+            ranges,
+            negative_differences=negative_differences,
+            answer_limit=answer_limit,
+            regrouping=regrouping,
+            up_to=up_to,
+        ),
+        count_possible_answers(
+            operation,
+            ranges,
+            negative_differences=negative_differences,
+            answer_limit=answer_limit,
+            regrouping=regrouping,
+            up_to=up_to,
+        ),
+    )
+    assert counts == (questions, answers)
+
+
+@pytest.mark.parametrize(
+    ("operations", "ranges", "regrouping", "distinct_answers", "expected"),
+    [
+        # addition's 2 questions that don't carry, fewer than subtraction's 12
+        (
+            [Operation.ADD, Operation.SUBTRACT],
+            {
+                Operation.ADD: (range(4, 7), range(4, 7)),
+                Operation.SUBTRACT: (range(10, 13), range(0, 4)),
+            },
+            {Operation.ADD: Regrouping.NEVER},
+            False,
+            2,
+        ),
+        # an entry for an operation not on the sheet changes nothing: all 6 sums
+        (
+            [Operation.ADD],
+            {Operation.ADD: (range(4, 7), range(4, 7))},
+            {Operation.SUBTRACT: Regrouping.NEVER},
+            False,
+            6,
+        ),
+        # sums 10 to 12
+        (
+            [Operation.ADD],
+            {Operation.ADD: (range(4, 7), range(4, 7))},
+            {Operation.ADD: Regrouping.ALWAYS},
+            True,
+            3,
+        ),
+    ],
+)
+def test_count_possible_sheet_questions_keeps_each_operations_regrouping(
+    operations: list[Operation],
+    ranges: dict[Operation, tuple[range, range]],
+    regrouping: dict[Operation, Regrouping],
+    distinct_answers: bool,
+    expected: int,
+) -> None:
+    """Each operation keeps the questions its entry in ``regrouping`` does, Mixed if none."""
+    possible = count_possible_sheet_questions(
+        operations, ranges, regrouping=regrouping, distinct_answers=distinct_answers, up_to=100
+    )
+    assert possible == expected
+
+
+@pytest.mark.parametrize(
+    ("operation", "ranges", "regrouping", "positions", "pairs", "expected"),
+    [
+        # positions 0 and 5 of 4 + 6, 5 + 5, 5 + 6, 6 + 4, 6 + 5 and 6 + 6
+        (
+            Operation.ADD,
+            (range(4, 7), range(4, 7)),
+            {Operation.ADD: Regrouping.ALWAYS},
+            [0, 5],
+            6,
+            [(4, 6), (6, 6)],
+        ),
+        # positions 1 and 5 of 10 - 0, 11 - 0, 11 - 1, 12 - 0, 12 - 1 and 12 - 2
+        (
+            Operation.SUBTRACT,
+            (range(10, 13), range(0, 4)),
+            {Operation.SUBTRACT: Regrouping.NEVER},
+            [1, 5],
+            6,
+            [(11, 0), (12, 2)],
+        ),
+        # subtraction's entry leaves addition's 9 pairs
+        (
+            Operation.ADD,
+            (range(4, 7), range(4, 7)),
+            {Operation.SUBTRACT: Regrouping.NEVER},
+            [0, 8],
+            9,
+            [(4, 4), (6, 6)],
+        ),
+    ],
+)
+def test_sheets_draw_only_the_pairs_each_operations_regrouping_keeps(
+    operation: Operation,
+    ranges: tuple[range, range],
+    regrouping: dict[Operation, Regrouping],
+    positions: list[int],
+    pairs: int,
+    expected: list[tuple[int, int]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    ``generate_basic_operation_questions`` passes each operation its own entry in
+    ``regrouping``.
+
+    - ``randrange`` returns the scripted ``positions`` and records its stops, which must be the
+      ``pairs``, the number of pairs kept.
+    - ``shuffle`` reverses its list, which leaves the questions in the order drawn.
+
+    No wrong answers are requested.
+    """
+    stops = randrange_returns(monkeypatch, positions)
+    reverse_shuffle(monkeypatch)
+
+    questions = generate_basic_operation_questions(
+        len(expected), [operation], {operation: ranges}, regrouping=regrouping, wrong_answer_count=0
+    )
+
+    assert ([q.data.operands for q in questions], stops) == (expected, [pairs] * len(expected))
 
 
 @pytest.mark.parametrize(

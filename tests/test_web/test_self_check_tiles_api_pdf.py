@@ -453,6 +453,54 @@ from tests.helpers import (
             None,
             None,
         ),
+        # Always: x + 9 for x 11 to 19 and 21 to 23, each carrying in the ones; mix unticked,
+        # as random isn't scripted here
+        (
+            "/api/worksheets/basic_operations.pdf?self_check_tiles=true&problems=12&operations=add"
+            "&tile_pattern=complex&addition_x=10-39&addition_y=0-9&addition_regrouping=always"
+            "&addition_mix_xy_yx=false&sheet=1ab2c3",
+            [0, 2, 5, 9, 14, 20, 27, 35, 44, 45, 47, 50],
+            [],
+            [],
+            200,
+            None,
+            {
+                "questions": [
+                    BasicOperationQuestionData(Operation.ADD, (11, 9), 20),
+                    BasicOperationQuestionData(Operation.ADD, (12, 9), 21),
+                    BasicOperationQuestionData(Operation.ADD, (13, 9), 22),
+                    BasicOperationQuestionData(Operation.ADD, (14, 9), 23),
+                    BasicOperationQuestionData(Operation.ADD, (15, 9), 24),
+                    BasicOperationQuestionData(Operation.ADD, (16, 9), 25),
+                    BasicOperationQuestionData(Operation.ADD, (17, 9), 26),
+                    BasicOperationQuestionData(Operation.ADD, (18, 9), 27),
+                    BasicOperationQuestionData(Operation.ADD, (19, 9), 28),
+                    BasicOperationQuestionData(Operation.ADD, (21, 9), 30),
+                    BasicOperationQuestionData(Operation.ADD, (22, 9), 31),
+                    BasicOperationQuestionData(Operation.ADD, (23, 9), 32),
+                ],
+                "to_tile": basic_operation_tile_question,
+                "slot_of": REVERSED_SLOTS,
+                "title": "Addition",
+                "label": "Sheet A",
+                "name_line": False,
+                "answer_key": False,
+            },
+            "basic_operations-sheet-a.pdf",
+        ),
+        # x 10 to 19 that carry give only the 9 answers 20 to 28
+        (
+            "/api/worksheets/basic_operations.pdf?self_check_tiles=true&problems=12&operations=add"
+            "&tile_pattern=complex&addition_x=10-19&addition_y=0-9&addition_regrouping=always"
+            "&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            422,
+            refused("add: Insufficient possible questions, try changing x, y or regrouping."),
+            None,
+            None,
+        ),
     ],
 )
 def test_basic_operations_pdf_for_self_check_tiles(

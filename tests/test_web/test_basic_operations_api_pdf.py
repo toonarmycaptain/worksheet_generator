@@ -1121,6 +1121,203 @@ from tests.helpers import (
             None,
             None,
         ),
+        # Never: only sums whose columns stay under 10; x 40 has 0 to 9, x 49 only 0
+        (
+            "/api/worksheets/basic_operations.pdf?operations=add&problems=2&addition_x=40-49"
+            "&addition_y=0-9&addition_regrouping=never&sheet=1ab2c3",
+            [0, 54],
+            [],
+            [],
+            0.99,
+            200,
+            None,
+            {
+                "render": render_basic_operations,
+                "cases": [
+                    (BasicOperationQuestionData(Operation.ADD, (40, 0), 40), (56, 57, 58)),
+                    (BasicOperationQuestionData(Operation.ADD, (49, 0), 49), (56, 57, 58)),
+                ],
+                "title": "Addition",
+                "label": "Sheet A",
+                "name_line": False,
+                "answer_key": False,
+            },
+            "basic_operations-sheet-a.pdf",
+        ),
+        # Always: the 6 differences that borrow, 10 - 1 to 12 - 3
+        (
+            "/api/worksheets/basic_operations.pdf?operations=subtract&problems=2"
+            "&subtraction_x=10-12&subtraction_y=0-3&subtraction_regrouping=always"
+            "&answer_key=true&sheet=1ab2c3",
+            [0, 5],
+            [],
+            [],
+            0.99,
+            200,
+            None,
+            {
+                "render": render_basic_operations,
+                "cases": [
+                    (BasicOperationQuestionData(Operation.SUBTRACT, (10, 1), 9), (10, 11, 12)),
+                    (BasicOperationQuestionData(Operation.SUBTRACT, (12, 3), 9), (10, 11, 12)),
+                ],
+                "title": "Subtraction",
+                "label": "Sheet A",
+                "name_line": False,
+                "answer_key": True,
+            },
+            "basic_operations-sheet-a.pdf",
+        ),
+        # negatives judged by their sizes: -12 - (-3) is -(12 - 3), which borrows
+        (
+            "/api/worksheets/basic_operations.pdf?operations=subtract&problems=2"
+            "&subtraction_x=-12--11&subtraction_y=-3-3&subtraction_allow_negative_answers=true"
+            "&subtraction_regrouping=always&sheet=1ab2c3",
+            [0, 2],
+            [],
+            [],
+            0.99,
+            200,
+            None,
+            {
+                "render": render_basic_operations,
+                "cases": [
+                    (BasicOperationQuestionData(Operation.SUBTRACT, (-12, -3), -9), (9, 14, 15)),
+                    (BasicOperationQuestionData(Operation.SUBTRACT, (-11, -2), -9), (9, 14, 15)),
+                ],
+                "title": "Subtraction",
+                "label": "Sheet A",
+                "name_line": False,
+                "answer_key": False,
+            },
+            "basic_operations-sheet-a.pdf",
+        ),
+        # -5 + 9 is 9 - 5, no borrow; -5 + (-10) is -(5 + 10), no carry
+        (
+            "/api/worksheets/basic_operations.pdf?operations=add&problems=2&addition_x=-5--5"
+            "&addition_y=-10-10&addition_regrouping=never&sheet=1ab2c3",
+            [0, 14],
+            [],
+            [],
+            0.99,
+            200,
+            None,
+            {
+                "render": render_basic_operations,
+                "cases": [
+                    (BasicOperationQuestionData(Operation.ADD, (-5, -10), -15), (13, 14, 15)),
+                    (BasicOperationQuestionData(Operation.ADD, (-5, 9), 4), (-4, 14, 15)),
+                ],
+                "title": "Addition",
+                "label": "Sheet A",
+                "name_line": False,
+                "answer_key": False,
+            },
+            "basic_operations-sheet-a.pdf",
+        ),
+        # regrouping leaves multiplication alone
+        (
+            "/api/worksheets/basic_operations.pdf?operations=multiply&problems=2"
+            "&addition_regrouping=always&subtraction_regrouping=never&sheet=1ab2c3",
+            [73, 30],
+            [],
+            [],
+            0.99,
+            200,
+            None,
+            {
+                "render": render_basic_operations,
+                "cases": [
+                    (BasicOperationQuestionData(Operation.MULTIPLY, (6, 7), 42), (98, 99, 100)),
+                    (BasicOperationQuestionData(Operation.MULTIPLY, (2, 8), 16), (98, 99, 100)),
+                ],
+                "title": "Multiplication",
+                "label": "Sheet A",
+                "name_line": False,
+                "answer_key": False,
+            },
+            "basic_operations-sheet-a.pdf",
+        ),
+        # a choice that isn't one
+        (
+            "/api/worksheets/basic_operations.pdf?addition_regrouping=sometimes&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            0.99,
+            422,
+            {
+                "detail": [
+                    {
+                        "type": "literal_error",
+                        "loc": ["query", "addition_regrouping"],
+                        "msg": "Input should be 'never', 'mixed' or 'always'",
+                        "ctx": {"expected": "'never', 'mixed' or 'always'"},
+                    }
+                ]
+            },
+            None,
+            None,
+        ),
+        # 5 to 9 plus 5 to 9 always carries, 15 questions
+        (
+            "/api/worksheets/basic_operations.pdf?operations=add&problems=16&addition_x=5-9"
+            "&addition_y=5-9&addition_regrouping=always&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            0.99,
+            422,
+            refused("add: Insufficient possible questions, try changing x, y or regrouping."),
+            None,
+            None,
+        ),
+        # every sum of 10 to 12 from 0 to 9 carries
+        (
+            "/api/worksheets/basic_operations.pdf?operations=add&problems=2&addition_x=0-9"
+            "&addition_y=0-9&addition_sum_range=10-12&addition_regrouping=never&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            0.99,
+            422,
+            refused(
+                "add: Insufficient possible questions, try changing x, y, the sum range or "
+                "regrouping."
+            ),
+            None,
+            None,
+        ),
+        # 6 differences don't borrow
+        (
+            "/api/worksheets/basic_operations.pdf?operations=subtract&problems=7"
+            "&subtraction_x=10-12&subtraction_y=0-3&subtraction_regrouping=never&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            0.99,
+            422,
+            refused(
+                "subtract: Insufficient possible questions, try changing x, y or regrouping, "
+                "or tick Allow negative answers."
+            ),
+            None,
+            None,
+        ),
+        # with negative answers allowed, the tick isn't offered
+        (
+            "/api/worksheets/basic_operations.pdf?operations=subtract&problems=7"
+            "&subtraction_x=10-12&subtraction_y=0-3&subtraction_regrouping=never"
+            "&subtraction_allow_negative_answers=true&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            0.99,
+            422,
+            refused("subtract: Insufficient possible questions, try changing x, y or regrouping."),
+            None,
+            None,
+        ),
     ],
 )
 def test_basic_operations_pdf(

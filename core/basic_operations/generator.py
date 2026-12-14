@@ -8,7 +8,7 @@ from bisect import bisect_right
 from collections import deque
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import replace
-from functools import partial
+from functools import lru_cache, partial
 from itertools import accumulate, islice
 from types import MappingProxyType
 from typing import Literal, assert_never
@@ -27,6 +27,12 @@ from core.basic_operations.data import (
 from core.basic_operations.multiplication_models import (
     MultiplicationModelsQuestion,
     multiplication_model_choices,
+)
+from core.basic_operations.regrouping import (
+    Regrouping,
+    count_fitting,
+    fits_regrouping,
+    nth_fitting,
 )
 from core.basic_operations.representation import (
     COMPARISON_REPRESENTATIONS,
@@ -87,6 +93,8 @@ ANSWER_LIMIT_BOUNDS: Mapping[Operation, int] = MappingProxyType(
     {Operation.ADD: 2 * MAXIMUM_OPERAND, Operation.MULTIPLY: MAXIMUM_OPERAND**2}
 )
 NO_ANSWER_LIMITS: Mapping[Operation, range] = MappingProxyType({})
+# No operation's questions kept or left out by regrouping: Mixed for each
+NO_REGROUPING: Mapping[Operation, Regrouping] = MappingProxyType({})
 
 # The smallest operand of an addition or subtraction word problem. The bank's templates make
 # their words agree with 1: "1 sticker", "There was 1".
@@ -128,6 +136,7 @@ def generate_basic_operation_question(
     mixed_order: bool = False,
     negative_differences: bool = False,
     answer_limit: range | None = None,
+    regrouping: Regrouping = Regrouping.MIXED,
     wrong_answer_count: int = WRONG_ANSWER_COUNT,
 ) -> BasicOperationMultipleChoiceQuestion:
     """
@@ -138,29 +147,38 @@ def generate_basic_operation_question(
     pair whose sum or product it holds; other operations ignore it. With ``mixed_order`` and
     ranges that differ, the two are then swapped half the time, so 3 x 42 and 42 x 3 both
     appear. Subtraction draws every pair with x ≥ y equally often, so the answer is never
-    negative, unless ``negative_differences``, when it draws every pair. Division draws its
-    divisor from y's range, never 0, each divisor that has a quotient equally likely, then a
-    quotient that keeps the dividend in x's range.
+    negative, unless ``negative_differences``, when it draws every pair. Addition and
+    subtraction draw only the pairs ``regrouping`` keeps, as ``fits_regrouping`` judges them;
+    swapping a sum's numbers doesn't change that. Division draws its divisor from y's range,
+    never 0, each divisor that has a quotient equally likely, then a quotient that keeps the
+    dividend in x's range.
 
     Wrong answers are drawn at random up to the largest answer the ranges and ``answer_limit``
     allow, or ``wrong_answer_count`` if that is larger, with negatives when an answer can be
     negative. When the question has a negative number, one wrong answer is its answer with the
     sign changed.
 
-    Raises ``ValueError`` if the settings allow no such question.
+    Raises ``ValueError`` if the settings allow no such question, or if ``regrouping`` isn't
+    Mixed for multiplication or division.
     """
     xs, ys = ranges
     match operation:
         case Operation.ADD | Operation.MULTIPLY:
-            x, y = _drawn_pair(xs, _runs(operation, ranges, answer_limit=answer_limit))
+            x, y = _drawn_pair(operation, ranges, answer_limit=answer_limit, regrouping=regrouping)
             if mixed_order and xs != ys and random.random() < 0.5:
                 x, y = y, x
             answer = x + y if operation is Operation.ADD else x * y
         case Operation.SUBTRACT:
-            runs = _runs(operation, ranges, negative_differences=negative_differences)
-            x, y = _drawn_pair(xs, runs)
+            x, y = _drawn_pair(
+                operation,
+                ranges,
+                negative_differences=negative_differences,
+                regrouping=regrouping,
+            )
             answer = x - y
         case Operation.DIVIDE:
+            if regrouping is not Regrouping.MIXED:
+                raise ValueError("Only addition and subtraction can need regrouping.")
             y, answer = _division_fact(ranges, nonzero_quotient=False)
             x = y * answer
         case _:
@@ -188,15 +206,40 @@ def count_possible_answers(
     *,
     negative_differences: bool = False,
     answer_limit: range | None = None,
+    regrouping: Regrouping = Regrouping.MIXED,
     up_to: int,
 ) -> int:
     """
     Count the distinct answers ``generate_basic_operation_question`` can give with ``ranges``
-    and, for addition and multiplication, ``answer_limit``.
+    and, for addition and multiplication, ``answer_limit``, and for addition and subtraction,
+    ``regrouping``.
 
     The count is capped at ``up_to``; a result of ``up_to`` means at least that many.
     """
     match operation:
+        case Operation.ADD | Operation.SUBTRACT if regrouping is not Regrouping.MIXED:
+            # Regrouping leaves gaps among the answers, so collect them until there are enough,
+            # skipping each x with no y kept. One x's answers all differ.
+            answers: set[int] = set()
+            sign = 1 if operation is Operation.ADD else -1
+            for x, run in zip(
+                ranges[0],
+                _runs(
+                    operation,
+                    ranges,
+                    answer_limit=answer_limit,
+                    negative_differences=negative_differences,
+                ),
+                strict=True,
+            ):
+                if not count_fitting(regrouping, operation, x, run):
+                    continue
+                for y in run:
+                    if fits_regrouping(regrouping, operation, x, y):
+                        answers.add(x + sign * y)
+                        if len(answers) >= up_to:
+                            return up_to
+            return len(answers)
         case Operation.ADD | Operation.SUBTRACT:
             # the sums, or differences, of two runs of whole numbers fill a run between the
             # extremes, and a limit cuts that to another run
@@ -236,6 +279,7 @@ def count_possible_questions(
     *,
     negative_differences: bool = False,
     answer_limit: range | None = None,
+    regrouping: Regrouping = Regrouping.MIXED,
     up_to: int,
 ) -> int:
     """
@@ -246,25 +290,29 @@ def count_possible_questions(
     ``answer_limit`` holds, if given, a reversed pair counting as a repeat: each such pair of
     different numbers that both ranges hold is drawn both ways round. For subtraction it is the
     pairs with x ≥ y, or every pair with ``negative_differences``, as 7 - 3 and 3 - 7 differ.
-    For division it is the number of division facts ``generate_basic_operation_question`` can
-    draw. The count is capped at ``up_to``; a result of ``up_to`` means at least that many.
+    Addition and subtraction count only the pairs ``regrouping`` keeps. For division it is the
+    number of division facts ``generate_basic_operation_question`` can draw. The count is
+    capped at ``up_to``; a result of ``up_to`` means at least that many.
     """
     xs, ys = ranges
+    fitting = partial(count_fitting, regrouping, operation)
     match operation:
         case Operation.ADD | Operation.MULTIPLY:
             runs = _runs(operation, ranges, answer_limit=answer_limit)
             shared = range(max(xs.start, ys.start), min(xs.stop, ys.stop))
             # The pairs (a, b) and (b, a) of different numbers in shared, each counted once in
-            # the runs; the sum or product, and so the limit's verdict, is the same both ways.
+            # the runs; the sum or product, and so the verdicts of the limit and of regrouping,
+            # are the same both ways.
             both_ways = sum(
-                len(_clipped(run, shared.start, shared.stop - 1)) - (x in run)
+                fitting(x, _clipped(run, shared.start, shared.stop - 1))
+                - fitting(x, _clipped(run, x, x))
                 for x, run in zip(xs, runs, strict=True)
                 if x in shared
             )
-            possible = sum(map(len, runs)) - both_ways // 2
+            possible = sum(map(fitting, xs, runs)) - both_ways // 2
         case Operation.SUBTRACT:
             runs = _runs(operation, ranges, negative_differences=negative_differences)
-            possible = sum(map(len, runs))
+            possible = sum(map(fitting, xs, runs))
         case Operation.DIVIDE:
             possible = sum(
                 len(_quotients(xs, divisor))
@@ -281,6 +329,7 @@ def count_possible_sheet_questions(
     *,
     negative_differences: bool = False,
     answer_limits: Mapping[Operation, range] = NO_ANSWER_LIMITS,
+    regrouping: Mapping[Operation, Regrouping] = NO_REGROUPING,
     distinct_answers: bool = False,
     up_to: int,
 ) -> int:
@@ -299,12 +348,13 @@ def count_possible_sheet_questions(
     operations before it, since those questions take at most one fewer. The count is the most
     questions for which that holds for every operation.
 
-    Each operation's operands come from its ``ranges``, and its answers are limited by its
-    entry in ``answer_limits``, if any. The count is capped at ``up_to``.
+    Each operation's operands come from its ``ranges``, its answers are limited by its entry
+    in ``answer_limits``, if any, and it keeps the questions its entry in ``regrouping`` does,
+    Mixed if it has none. The count is capped at ``up_to``.
     """
     if distinct_answers:
         ranked = _rank_by_answers(
-            operations, ranges, negative_differences, answer_limits, up_to=up_to
+            operations, ranges, negative_differences, answer_limits, regrouping, up_to=up_to
         )
         possible = 0
         while possible < up_to and _can_deal(possible + 1, ranked):
@@ -316,6 +366,7 @@ def count_possible_sheet_questions(
             ranges[operation],
             negative_differences=negative_differences,
             answer_limit=answer_limits.get(operation),
+            regrouping=regrouping.get(operation, Regrouping.MIXED),
             up_to=up_to,
         )
         for operation in operations
@@ -330,6 +381,7 @@ def generate_basic_operation_questions(
     mixed_order: Collection[Operation] = (),
     negative_differences: bool = False,
     answer_limits: Mapping[Operation, range] = NO_ANSWER_LIMITS,
+    regrouping: Mapping[Operation, Regrouping] = NO_REGROUPING,
     wrong_answer_count: int = WRONG_ANSWER_COUNT,
     distinct_answers: bool = False,
 ) -> list[BasicOperationMultipleChoiceQuestion]:
@@ -343,7 +395,8 @@ def generate_basic_operation_questions(
     instead of drawn, with any extra questions going to the operations with the most possible
     answers, and the questions are returned in random order. Each operation's operands come
     from its ``ranges``, mixed in order if it is in ``mixed_order``, with its answers limited by
-    its entry in ``answer_limits``, if any, as in ``generate_basic_operation_question``, which
+    its entry in ``answer_limits``, if any, and its questions kept by its entry in
+    ``regrouping``, Mixed if none, as in ``generate_basic_operation_question``, which
     ``negative_differences`` is passed to.
 
     Raises ``ValueError`` if the settings allow fewer than ``count`` such questions, as counted
@@ -354,6 +407,7 @@ def generate_basic_operation_questions(
         ranges,
         negative_differences=negative_differences,
         answer_limits=answer_limits,
+        regrouping=regrouping,
         distinct_answers=distinct_answers,
         up_to=count,
     )
@@ -370,6 +424,7 @@ def generate_basic_operation_questions(
             ranges,
             negative_differences,
             answer_limits,
+            regrouping,
             up_to=count,
         )
         shares = _shares(count, len(ranked))
@@ -392,6 +447,7 @@ def generate_basic_operation_questions(
                 mixed_order=operation in mixed_order,
                 negative_differences=negative_differences,
                 answer_limit=answer_limits.get(operation),
+                regrouping=regrouping.get(operation, Regrouping.MIXED),
                 wrong_answer_count=wrong_answer_count,
             )
             operands = question.data.operands
@@ -464,15 +520,25 @@ def _runs(
     most x, unless ``negative_differences``. Each x's ys are a run, possibly empty, as the
     answer moves one way as y grows.
     """
-    xs, ys = ranges
+    return [_run(operation, ranges[1], x, answer_limit, negative_differences) for x in ranges[0]]
+
+
+def _run(
+    operation: Literal[Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY],
+    ys: range,
+    x: int,
+    answer_limit: range | None,
+    negative_differences: bool,
+) -> range:
+    """Return the ys in ``ys`` that ``x`` may be paired with, as ``_runs`` gives them."""
     if operation is Operation.SUBTRACT:
-        return [ys if negative_differences else _clipped(ys, ys.start, x) for x in xs]
+        return ys if negative_differences else _clipped(ys, ys.start, x)
     if answer_limit is None:
-        return [ys] * len(xs)
+        return ys
     lowest, highest = answer_limit.start, answer_limit.stop - 1
     if operation is Operation.ADD:
-        return [_clipped(ys, lowest - x, highest - x) for x in xs]
-    return [_factor_run(x, ys, lowest, highest) for x in xs]
+        return _clipped(ys, lowest - x, highest - x)
+    return _factor_run(x, ys, lowest, highest)
 
 
 def _factor_run(x: int, ys: range, lowest: int, highest: int) -> range:
@@ -491,21 +557,51 @@ def _clipped(numbers: range, lowest: int, highest: int) -> range:
     return range(max(numbers.start, lowest), min(numbers.stop, highest + 1))
 
 
-def _drawn_pair(xs: range, runs: Sequence[range]) -> tuple[int, int]:
+def _drawn_pair(
+    operation: Literal[Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY],
+    ranges: OperandRanges,
+    *,
+    answer_limit: range | None = None,
+    negative_differences: bool = False,
+    regrouping: Regrouping = Regrouping.MIXED,
+) -> tuple[int, int]:
     """
-    Draw x from ``xs`` and y from its run in ``runs``, as ``_runs`` gives them, every such pair
-    equally likely.
+    Draw x from ``ranges[0]`` and y from its run, as ``_runs`` gives them, among the pairs
+    ``regrouping`` keeps, every such pair equally likely.
 
-    Raises ``ValueError`` if every run is empty.
+    Raises ``ValueError`` if there is no such pair.
     """
-    # the pairs, numbered x by x: each x has len(run) of them, y from the run's start up
-    totals = list(accumulate(map(len, runs)))
+    # the pairs, numbered x by x, y from its run's start up
+    totals = _pair_totals(operation, ranges, answer_limit, negative_differences, regrouping)
     if not totals or not totals[-1]:
         raise ValueError("No x and y meet the limits.")
     position = random.randrange(totals[-1])
     index = bisect_right(totals, position)
     before = totals[index - 1] if index else 0
-    return xs[index], runs[index][position - before]
+    x = ranges[0][index]
+    ys = _run(operation, ranges[1], x, answer_limit, negative_differences)
+    return x, nth_fitting(regrouping, operation, x, ys, position - before)
+
+
+# A sheet draws every question from the same settings, and counting what regrouping keeps for
+# each of up to 1,999 xs takes long enough to do once a sheet, not once a question.
+@lru_cache(maxsize=16)
+def _pair_totals(
+    operation: Literal[Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY],
+    ranges: OperandRanges,
+    answer_limit: range | None,
+    negative_differences: bool,
+    regrouping: Regrouping,
+) -> tuple[int, ...]:
+    """
+    Return the running totals, x by x in ``ranges[0]``, of the pairs ``_drawn_pair`` draws
+    from: each x's ys in its run that ``regrouping`` keeps.
+    """
+    runs = _runs(
+        operation, ranges, answer_limit=answer_limit, negative_differences=negative_differences
+    )
+    fitting = partial(count_fitting, regrouping, operation)
+    return tuple(accumulate(map(fitting, ranges[0], runs)))
 
 
 def _rank_by_answers(
@@ -513,6 +609,7 @@ def _rank_by_answers(
     ranges: Mapping[Operation, OperandRanges],
     negative_differences: bool,
     answer_limits: Mapping[Operation, range],
+    regrouping: Mapping[Operation, Regrouping],
     *,
     up_to: int,
 ) -> list[tuple[Operation, int]]:
@@ -530,6 +627,7 @@ def _rank_by_answers(
                 ranges[operation],
                 negative_differences=negative_differences,
                 answer_limit=answer_limits.get(operation),
+                regrouping=regrouping.get(operation, Regrouping.MIXED),
                 up_to=up_to,
             ),
         )

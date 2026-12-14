@@ -242,27 +242,30 @@ def _rows(fields: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """
     Return ``fields`` with each run of fields in the same row, such as an operation's x and y,
     replaced by one entry for the row: its heading, the operations it's for, and its fields.
-    The page shows a row only while one of its operations is ticked (see builder.html), so its
-    fields leave theirs to the row.
+    Rows that follow one another go together in one entry, ``rows``, so the page can line their
+    fields up in shared columns. The page shows a row only while one of its operations is ticked
+    (see builder.html), so its fields leave theirs to the row.
     """
     grouped: list[dict[str, Any]] = []
     for field in fields:
         if field["row"] is None:
             grouped.append(field)
             continue
-        if not grouped or grouped[-1].get("row") != field["row"] or "members" not in grouped[-1]:
+        if not grouped or "rows" not in grouped[-1]:
+            grouped.append({"name": "rows", "rows": [], "nested": []})
+        rows = grouped[-1]["rows"]
+        if not rows or rows[-1]["row"] != field["row"]:
             name, shown = field["row"]
-            grouped.append(
+            rows.append(
                 {
                     "name": f"{name.lower()}_row",
                     "row": field["row"],
                     "heading": f"{name}: {shown}",
                     "operations": field["operations"],
                     "members": [],
-                    "nested": [],
                 }
             )
-        grouped[-1]["members"].append(field | {"operations": []})
+        rows[-1]["members"].append(field | {"operations": []})
     return grouped
 
 

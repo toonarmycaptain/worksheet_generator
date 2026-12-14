@@ -17,7 +17,7 @@ from core.base_ten_blocks import (
     count_possible_blocks_questions,
     generate_blocks_questions,
 )
-from core.basic_operations.regrouping import REGROUPING_NAMES, Regrouping
+from core.basic_operations.regrouping import Regrouping
 from render.pdf.base_ten_blocks_worksheet import render_base_ten_blocks_worksheet
 
 from .common import (
@@ -25,6 +25,7 @@ from .common import (
     Choice,
     HeaderOptions,
     Problems,
+    RegroupingChoice,
     SelfCheckTiles,
     TilePattern,
     TilePatternChoice,
@@ -43,15 +44,6 @@ class BlocksQuestionChoice(Choice, names=BLOCKS_QUESTION_NAMES):
     WRITE_NUMBER = "write_number", BlocksQuestionType.WRITE_NUMBER
     ADD = "add", BlocksQuestionType.ADD
     SUBTRACT = "subtract", BlocksQuestionType.SUBTRACT
-
-
-class RegroupingChoice(Choice, names=REGROUPING_NAMES):
-    """The Regrouping radio buttons."""
-
-    core: Regrouping
-    NEVER = "never", Regrouping.NEVER
-    MIXED = "mixed", Regrouping.MIXED
-    ALWAYS = "always", Regrouping.ALWAYS
 
 
 class BaseTenBlocksOptions(HeaderOptions):
