@@ -1121,7 +1121,8 @@ from tests.helpers import (
             None,
             None,
         ),
-        # Never: only sums whose columns stay under 10; x 40 has 0 to 9, x 49 only 0
+        # Never: only sums whose ones stay under 10, the tens written whole;
+        # x 40 has 0 to 9, x 49 only 0
         (
             "/api/worksheets/basic_operations.pdf?operations=add&problems=2&addition_x=40-49"
             "&addition_y=0-9&addition_regrouping=never&sheet=1ab2c3",
@@ -1192,11 +1193,12 @@ from tests.helpers import (
             },
             "basic_operations-sheet-a.pdf",
         ),
-        # -5 + 9 is 9 - 5, no borrow; -5 + (-10) is -(5 + 10), no carry
+        # -5 + (-8) is -(5 + 8), 13 written whole; -5 + 9 is 9 - 5, no borrow;
+        # only -5 + 10, 10 - 5, borrows
         (
             "/api/worksheets/basic_operations.pdf?operations=add&problems=2&addition_x=-5--5"
             "&addition_y=-10-10&addition_regrouping=never&sheet=1ab2c3",
-            [0, 14],
+            [2, 19],
             [],
             [],
             0.99,
@@ -1205,7 +1207,7 @@ from tests.helpers import (
             {
                 "render": render_basic_operations,
                 "cases": [
-                    (BasicOperationQuestionData(Operation.ADD, (-5, -10), -15), (13, 14, 15)),
+                    (BasicOperationQuestionData(Operation.ADD, (-5, -8), -13), (13, 14, 15)),
                     (BasicOperationQuestionData(Operation.ADD, (-5, 9), 4), (-4, 14, 15)),
                 ],
                 "title": "Addition",
@@ -1215,7 +1217,7 @@ from tests.helpers import (
             },
             "basic_operations-sheet-a.pdf",
         ),
-        # regrouping leaves multiplication alone
+        # addition's and subtraction's regrouping leave multiplication alone
         (
             "/api/worksheets/basic_operations.pdf?operations=multiply&problems=2"
             "&addition_regrouping=always&subtraction_regrouping=never&sheet=1ab2c3",
@@ -1238,6 +1240,145 @@ from tests.helpers import (
             },
             "basic_operations-sheet-a.pdf",
         ),
+        # Never: 21 to 23 times 3 or 4 without a carry; 23 x 4 carries 3 x 4 into the tens
+        (
+            "/api/worksheets/basic_operations.pdf?operations=multiply&problems=2"
+            "&multiplication_x=21-23&multiplication_y=3-4&multiplication_regrouping=never"
+            "&sheet=1ab2c3",
+            [0, 4],
+            [],
+            [],
+            0.99,
+            200,
+            None,
+            {
+                "render": render_basic_operations,
+                "cases": [
+                    (BasicOperationQuestionData(Operation.MULTIPLY, (21, 3), 63), (90, 91, 92)),
+                    (BasicOperationQuestionData(Operation.MULTIPLY, (23, 3), 69), (90, 91, 92)),
+                ],
+                "title": "Multiplication",
+                "label": "Sheet A",
+                "name_line": False,
+                "answer_key": False,
+            },
+            "basic_operations-sheet-a.pdf",
+        ),
+        # Always, judged with the larger number on top: 24 x 3, 23 x 4 and 24 x 4 carry;
+        # 22 x 3, 23 x 3 and 22 x 4 don't
+        (
+            "/api/worksheets/basic_operations.pdf?operations=multiply&problems=2"
+            "&multiplication_x=3-4&multiplication_y=22-24&multiplication_regrouping=always"
+            "&answer_key=true&sheet=1ab2c3",
+            [0, 2],
+            [],
+            [],
+            0.99,
+            200,
+            None,
+            {
+                "render": render_basic_operations,
+                "cases": [
+                    (BasicOperationQuestionData(Operation.MULTIPLY, (3, 24), 72), (94, 95, 96)),
+                    (BasicOperationQuestionData(Operation.MULTIPLY, (4, 24), 96), (93, 94, 95)),
+                ],
+                "title": "Multiplication",
+                "label": "Sheet A",
+                "name_line": False,
+                "answer_key": True,
+            },
+            "basic_operations-sheet-a.pdf",
+        ),
+        # mix swaps a pair after it is kept: 23 x 3 and 21 x 3 shown as 3 x 23 and 3 x 21
+        (
+            "/api/worksheets/basic_operations.pdf?operations=multiply&problems=2"
+            "&multiplication_x=21-23&multiplication_y=3-4&multiplication_regrouping=never"
+            "&multiplication_mix_xy_yx=true&sheet=1ab2c3",
+            [4, 0],
+            [],
+            [],
+            0.4,
+            200,
+            None,
+            {
+                "render": render_basic_operations,
+                "cases": [
+                    (BasicOperationQuestionData(Operation.MULTIPLY, (3, 23), 69), (90, 91, 92)),
+                    (BasicOperationQuestionData(Operation.MULTIPLY, (3, 21), 63), (90, 91, 92)),
+                ],
+                "title": "Multiplication",
+                "label": "Sheet A",
+                "name_line": False,
+                "answer_key": False,
+            },
+            "basic_operations-sheet-a.pdf",
+        ),
+        # a choice that isn't one, in the Multiplication row
+        (
+            "/api/worksheets/basic_operations.pdf?multiplication_regrouping=sometimes&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            0.99,
+            422,
+            {
+                "detail": [
+                    {
+                        "type": "literal_error",
+                        "loc": ["query", "multiplication_regrouping"],
+                        "msg": "Input should be 'never', 'mixed' or 'always'",
+                        "ctx": {"expected": "'never', 'mixed' or 'always'"},
+                    }
+                ]
+            },
+            None,
+            None,
+        ),
+        # single digits never carry when multiplied: 3 x 4 is 12, written whole
+        (
+            "/api/worksheets/basic_operations.pdf?operations=multiply&problems=2"
+            "&multiplication_x=0-9&multiplication_y=0-9&multiplication_regrouping=always"
+            "&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            0.99,
+            422,
+            refused("multiply: Insufficient possible questions, try changing x, y or regrouping."),
+            None,
+            None,
+        ),
+        # only 23 x 4 carries, and 92 is outside the product range
+        (
+            "/api/worksheets/basic_operations.pdf?operations=multiply&problems=2"
+            "&multiplication_x=21-23&multiplication_y=3-4&multiplication_product_range=60-70"
+            "&multiplication_regrouping=always&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            0.99,
+            422,
+            refused(
+                "multiply: Insufficient possible questions, try changing x, y, the product "
+                "range or regrouping."
+            ),
+            None,
+            None,
+        ),
+        # 5 products without a carry, fewer than 6
+        (
+            "/api/worksheets/basic_operations.pdf?operations=multiply&problems=6"
+            "&multiplication_x=21-23&multiplication_y=3-4&multiplication_regrouping=never"
+            "&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            0.99,
+            422,
+            refused("multiply: Insufficient possible questions, try changing x, y or regrouping."),
+            None,
+            None,
+        ),
         # a choice that isn't one
         (
             "/api/worksheets/basic_operations.pdf?addition_regrouping=sometimes&sheet=1ab2c3",
@@ -1259,9 +1400,9 @@ from tests.helpers import (
             None,
             None,
         ),
-        # 5 to 9 plus 5 to 9 always carries, 15 questions
+        # 15 to 17 plus 5 to 9 always carries the ones, 15 questions
         (
-            "/api/worksheets/basic_operations.pdf?operations=add&problems=16&addition_x=5-9"
+            "/api/worksheets/basic_operations.pdf?operations=add&problems=16&addition_x=15-17"
             "&addition_y=5-9&addition_regrouping=always&sheet=1ab2c3",
             [],
             [],
@@ -1272,10 +1413,23 @@ from tests.helpers import (
             None,
             None,
         ),
-        # every sum of 10 to 12 from 0 to 9 carries
+        # single-digit sums never regroup: 5 + 7 is 12, written whole
         (
-            "/api/worksheets/basic_operations.pdf?operations=add&problems=2&addition_x=0-9"
-            "&addition_y=0-9&addition_sum_range=10-12&addition_regrouping=never&sheet=1ab2c3",
+            "/api/worksheets/basic_operations.pdf?operations=add&problems=2&addition_x=5-9"
+            "&addition_y=5-9&addition_regrouping=always&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            0.99,
+            422,
+            refused("add: Insufficient possible questions, try changing x, y or regrouping."),
+            None,
+            None,
+        ),
+        # every sum of 20 to 22 from 10 to 19 and 0 to 9 carries the ones
+        (
+            "/api/worksheets/basic_operations.pdf?operations=add&problems=2&addition_x=10-19"
+            "&addition_y=0-9&addition_sum_range=20-22&addition_regrouping=never&sheet=1ab2c3",
             [],
             [],
             [],

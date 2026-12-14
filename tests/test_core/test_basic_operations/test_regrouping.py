@@ -1,6 +1,7 @@
 """
-Tests for regrouping: a carry in addition or a borrow in subtraction, in any column, and which
-questions a sheet keeps by it.
+Tests for regrouping: a carry or a borrow in any column, as trading blocks does; a carry or
+borrow into a column holding a digit, in addition, subtraction and multiplication, as written
+working does; and which questions a sheet keeps by it.
 """
 
 import pytest
@@ -11,6 +12,7 @@ from core.basic_operations.regrouping import (
     count_fitting,
     fits_regrouping,
     needs_regrouping,
+    needs_written_regrouping,
     nth_fitting,
 )
 
@@ -113,6 +115,104 @@ def test_regrouping_errors(operation: Operation, message: str) -> None:
 
 
 @pytest.mark.parametrize(
+    ("operation", "first", "second", "expected"),
+    [
+        # addition: a column below the larger number's leading one sums to 10 or more
+        (Operation.ADD, 5, 7, False),  # 12 written whole
+        (Operation.ADD, 9, 1, False),  # 10 written whole
+        (Operation.ADD, 0, 0, False),
+        (Operation.ADD, 61, 55, False),  # the tens' 11 written whole
+        (Operation.ADD, 52, 71, False),
+        (Operation.ADD, 90, 10, False),
+        (Operation.ADD, 500, 500, False),
+        (Operation.ADD, 15, 17, True),  # the ones carry into the tens
+        (Operation.ADD, 45, 37, True),
+        (Operation.ADD, 45, 32, False),
+        (Operation.ADD, 345, 278, True),
+        (Operation.ADD, 950, 50, True),  # the tens carry into the hundreds
+        # numbers of different lengths: the longer one's leading column is the free one
+        (Operation.ADD, 5, 123, False),
+        (Operation.ADD, 95, 123, True),  # the tens 9 + 2 carry into the hundreds
+        (Operation.ADD, 5, 95, True),  # the ones carry into 95's tens
+        (Operation.ADD, 95, 5, True),
+        (Operation.ADD, 12345, 54321, False),
+        (Operation.ADD, 35043, 21589, True),
+        # negatives: sizes added, or the smaller taken from the larger, as by trading blocks
+        (Operation.ADD, -5, -8, False),  # -(5 + 8)
+        (Operation.ADD, -15, -17, True),  # -(15 + 17)
+        (Operation.ADD, -5, 8, False),  # 8 - 5
+        (Operation.ADD, -15, 23, True),  # 23 - 15 borrows
+        (Operation.ADD, 0, -7, False),
+        (Operation.SUBTRACT, 5, -8, False),  # 5 + 8, 13 written whole
+        (Operation.SUBTRACT, 15, -17, True),  # 15 + 17
+        (Operation.SUBTRACT, -4, 5, False),  # -(4 + 5)
+        (Operation.SUBTRACT, -40, 70, False),  # -(40 + 70), the tens' 11 written whole
+        # subtraction: a borrow always comes from a column holding a digit
+        (Operation.SUBTRACT, 10, 1, True),
+        (Operation.SUBTRACT, 23, 15, True),
+        (Operation.SUBTRACT, 52, 31, False),
+        (Operation.SUBTRACT, 1500, 800, True),
+        (Operation.SUBTRACT, -23, -15, True),  # -(23 - 15)
+        (Operation.SUBTRACT, 3, 8, False),  # -(8 - 3)
+        # multiplication, the larger number on top: a digit of it other than its leading one,
+        # times a digit of the bottom number, is 10 or more
+        (Operation.MULTIPLY, 3, 4, False),  # 12 written whole
+        (Operation.MULTIPLY, 9, 9, False),
+        (Operation.MULTIPLY, 0, 0, False),
+        (Operation.MULTIPLY, 31, 4, False),  # 3 x 4 written whole
+        (Operation.MULTIPLY, 4, 31, False),
+        (Operation.MULTIPLY, 23, 4, True),  # 3 x 4 carries into the 2's column
+        (Operation.MULTIPLY, 4, 23, True),
+        (Operation.MULTIPLY, 12, 5, True),  # 2 x 5 is exactly 10
+        (Operation.MULTIPLY, 12, 4, False),  # 2 x 4 is 8
+        (Operation.MULTIPLY, 10, 9, False),
+        (Operation.MULTIPLY, 99, 1, False),
+        (Operation.MULTIPLY, 99, 2, True),
+        (Operation.MULTIPLY, 0, 57, False),
+        (Operation.MULTIPLY, 57, 0, False),
+        # two-digit bottom numbers: every digit of the bottom against the top's
+        (Operation.MULTIPLY, 21, 15, False),  # 21 on top: 1 x 5, 1 x 1
+        (Operation.MULTIPLY, 15, 21, False),
+        (Operation.MULTIPLY, 43, 34, True),  # 43 on top: 3 x 4
+        (Operation.MULTIPLY, 34, 43, True),
+        (Operation.MULTIPLY, 12, 12, False),
+        (Operation.MULTIPLY, 42, 12, False),  # adding 84 and 420 carries, but isn't judged
+        # three-digit tops: every digit but the leading one
+        (Operation.MULTIPLY, 111, 9, False),
+        (Operation.MULTIPLY, 119, 1, False),
+        (Operation.MULTIPLY, 125, 3, True),  # 5 x 3
+        (Operation.MULTIPLY, 105, 3, True),  # 5 x 3
+        (Operation.MULTIPLY, 105, 1, False),
+        # negatives: the sizes
+        (Operation.MULTIPLY, -23, 4, True),
+        (Operation.MULTIPLY, -23, -4, True),
+        (Operation.MULTIPLY, 23, -4, True),
+        (Operation.MULTIPLY, -31, 4, False),
+    ],
+)
+def test_written_regrouping_is_a_carry_or_borrow_into_a_column_holding_a_digit(
+    operation: Operation, first: int, second: int, expected: bool
+) -> None:
+    """
+    Addition regroups when a column below the larger size's leading one sums to 10 or more;
+    subtraction as ``needs_regrouping`` judges it; multiplication, with the larger size on top,
+    when a digit of the top other than its leading one times a digit of the bottom is 10 or
+    more, the adding of partial products not judged.
+
+    The rows include sums and products written whole in the leading column, exactly 10, either
+    order of the numbers, numbers of different lengths, and negatives worked by their sizes.
+    """
+    assert needs_written_regrouping(operation, first, second) == expected
+
+
+def test_written_regrouping_errors() -> None:
+    """Division raises ``ValueError`` rather than returning False."""
+    with pytest.raises(ValueError) as error:
+        needs_written_regrouping(Operation.DIVIDE, 6, 3)
+    assert str(error.value) == "Only addition, subtraction and multiplication can need regrouping."
+
+
+@pytest.mark.parametrize(
     ("regrouping", "operation", "first", "second", "expected"),
     [
         # mixed keeps everything, whether it regroups or not, without judging it
@@ -166,9 +266,9 @@ def test_fits_regrouping_errors(regrouping: Regrouping, operation: Operation, me
         (Regrouping.ALWAYS, Operation.ADD, 45, range(0, 10), [5, 6, 7, 8, 9]),
         # the tens 5 + 4 is 9
         (Regrouping.NEVER, Operation.ADD, 45, range(50, 60), [50, 51, 52, 53, 54]),
-        # the tens 6 + 4 is 10
-        (Regrouping.NEVER, Operation.ADD, 45, range(60, 70), []),
-        # 345 + y: the hundreds 6 + 3, the tens 4 or 5 + 4, the ones at most 4
+        # the tens 6 + 4 is 10, written whole as the leading column
+        (Regrouping.NEVER, Operation.ADD, 45, range(60, 70), [60, 61, 62, 63, 64]),
+        # 345 + y: the hundreds lead, the tens 4 or 5 + 4, the ones at most 4
         (
             Regrouping.NEVER,
             Operation.ADD,
@@ -176,6 +276,8 @@ def test_fits_regrouping_errors(regrouping: Regrouping, operation: Operation, me
             range(640, 660),
             [640, 641, 642, 643, 644, 650, 651, 652, 653, 654],
         ),
+        # the tens 6 + 4 is 10, carried into the hundreds
+        (Regrouping.NEVER, Operation.ADD, 345, range(660, 670), []),
         # 52 - y: each digit at most 52's
         (Regrouping.NEVER, Operation.SUBTRACT, 52, range(0, 20), [0, 1, 2, 10, 11, 12]),
         # 52 - 53 to 52 - 59 are worked as 53 - 52 to 59 - 52: each digit at least 52's
@@ -187,18 +289,18 @@ def test_fits_regrouping_errors(regrouping: Regrouping, operation: Operation, me
             [50, 51, 52, 53, 54, 55, 56, 57, 58, 59],
         ),
         (Regrouping.ALWAYS, Operation.SUBTRACT, 52, range(50, 60), []),
-        # -5 + y: -(5 + 6) to -(5 + 9) carry, and 10 - 5 borrows
+        # -5 + y: -(5 + 6) to -(5 + 9) are written whole; only 10 - 5 borrows
         (
             Regrouping.NEVER,
             Operation.ADD,
             -5,
             range(-10, 11),
-            [-10, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+            [-10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
         ),
-        (Regrouping.ALWAYS, Operation.ADD, -5, range(-10, 11), [-9, -8, -7, -6, -5, 10]),
-        # 5 - y with y negative is 5 + |y|
-        (Regrouping.NEVER, Operation.SUBTRACT, 5, range(-6, 1), [-4, -3, -2, -1, 0]),
-        (Regrouping.ALWAYS, Operation.SUBTRACT, 5, range(-6, 1), [-6, -5]),
+        (Regrouping.ALWAYS, Operation.ADD, -5, range(-10, 11), [10]),
+        # 5 - y with y negative is 5 + |y|, written whole
+        (Regrouping.NEVER, Operation.SUBTRACT, 5, range(-6, 1), [-6, -5, -4, -3, -2, -1, 0]),
+        (Regrouping.ALWAYS, Operation.SUBTRACT, 5, range(-6, 1), []),
         # 0 never regroups
         (Regrouping.NEVER, Operation.SUBTRACT, 0, range(-3, 4), [-3, -2, -1, 0, 1, 2, 3]),
         (Regrouping.NEVER, Operation.ADD, 3, range(5, 5), []),
@@ -210,21 +312,47 @@ def test_fits_regrouping_errors(regrouping: Regrouping, operation: Operation, me
             range(0, 13),
             [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
         ),
+        # 23 x y, 23 on top: 3 x y under 10
+        (Regrouping.NEVER, Operation.MULTIPLY, 23, range(0, 10), [0, 1, 2, 3]),
+        (Regrouping.ALWAYS, Operation.MULTIPLY, 23, range(0, 10), [4, 5, 6, 7, 8, 9]),
+        # 4 x y, y on top: its ones times 4 under 10, its tens free
+        (Regrouping.NEVER, Operation.MULTIPLY, 4, range(20, 35), [20, 21, 22, 30, 31, 32]),
+        (
+            Regrouping.ALWAYS,
+            Operation.MULTIPLY,
+            4,
+            range(20, 35),
+            [23, 24, 25, 26, 27, 28, 29, 33, 34],
+        ),
+        # 31 x y, 31 on top: 1 x y never reaches 10
+        (Regrouping.NEVER, Operation.MULTIPLY, 31, range(0, 5), [0, 1, 2, 3, 4]),
+        # 15 x y: 5 x 1 and 5 x 0 for y up to 15; 16 on top carries 6 x 5
+        (Regrouping.NEVER, Operation.MULTIPLY, 15, range(10, 17), [10, 11]),
+        (Regrouping.ALWAYS, Operation.MULTIPLY, 15, range(10, 17), [12, 13, 14, 15, 16]),
+        # 10 x y: 10's ones digit is 0; 11 on top, 1 x 1 and 1 x 0
+        (Regrouping.NEVER, Operation.MULTIPLY, 10, range(5, 12), [5, 6, 7, 8, 9, 10, 11]),
+        # negatives by their sizes
+        (Regrouping.NEVER, Operation.MULTIPLY, -23, range(-5, 1), [-3, -2, -1, 0]),
+        (Regrouping.NEVER, Operation.MULTIPLY, 7, range(-3, 3), [-3, -2, -1, 0, 1, 2]),
+        # 0 x y is never worked in columns
+        (Regrouping.NEVER, Operation.MULTIPLY, 0, range(-3, 4), [-3, -2, -1, 0, 1, 2, 3]),
+        (Regrouping.NEVER, Operation.MULTIPLY, 3, range(5, 5), []),
     ],
 )
 def test_count_and_nth_fitting_give_the_kept_numbers_in_order(
     regrouping: Regrouping, operation: Operation, first: int, seconds: range, expected: list[int]
 ) -> None:
     """
-    ``count_fitting`` counts the ``seconds`` that ``first`` plus or minus keeps under
-    ``regrouping``, and ``nth_fitting`` at 0 up to that count returns them in increasing order.
+    ``count_fitting`` counts the ``seconds`` that ``first`` plus, minus or times keeps under
+    ``regrouping``, as ``needs_written_regrouping`` judges it, and ``nth_fitting`` at 0 up to
+    that count returns them in increasing order.
     """
     count = count_fitting(regrouping, operation, first, seconds)
     kept = [nth_fitting(regrouping, operation, first, seconds, index) for index in range(count)]
     assert (count, kept) == (len(expected), expected)
 
 
-@pytest.mark.parametrize("operation", [Operation.ADD, Operation.SUBTRACT])
+@pytest.mark.parametrize("operation", [Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY])
 @pytest.mark.parametrize(
     "seconds",
     [
@@ -241,13 +369,19 @@ def test_count_fitting_agrees_with_judging_each_number(
 ) -> None:
     """
     For every first from -130 to 130, ``count_fitting`` under Never and Always equals the
-    number of ``seconds`` that ``fits_regrouping`` keeps one by one; for a spread of firsts,
-    ``nth_fitting`` lists exactly those numbers. The assert lists every disagreement.
+    number of ``seconds`` that ``needs_written_regrouping`` judges as regrouping, or not, one
+    by one; for a spread of firsts, ``nth_fitting`` lists exactly those numbers. The assert
+    lists every disagreement.
     """
     disagreements = []
     for regrouping in (Regrouping.NEVER, Regrouping.ALWAYS):
         for first in range(-130, 131):
-            kept = [y for y in seconds if fits_regrouping(regrouping, operation, first, y)]
+            kept = [
+                y
+                for y in seconds
+                if needs_written_regrouping(operation, first, y)
+                is (regrouping is Regrouping.ALWAYS)
+            ]
             count = count_fitting(regrouping, operation, first, seconds)
             if count != len(kept):
                 disagreements.append((regrouping, first, count, len(kept)))
@@ -266,14 +400,18 @@ def test_count_fitting_agrees_with_judging_each_number(
     [
         (
             Regrouping.ALWAYS,
-            Operation.MULTIPLY,
-            "Only addition and subtraction can need regrouping.",
+            Operation.DIVIDE,
+            "Only addition, subtraction and multiplication can need regrouping.",
         ),
-        (Regrouping.NEVER, Operation.DIVIDE, "Only addition and subtraction can need regrouping."),
+        (
+            Regrouping.NEVER,
+            Operation.DIVIDE,
+            "Only addition, subtraction and multiplication can need regrouping.",
+        ),
     ],
 )
 def test_count_fitting_errors(regrouping: Regrouping, operation: Operation, message: str) -> None:
-    """Always and never judge each number, so multiplication and division raise ``ValueError``."""
+    """Always and never judge each number, so division raises ``ValueError``."""
     with pytest.raises(ValueError) as error:
         count_fitting(regrouping, operation, 6, range(0, 10))
     assert str(error.value) == message
@@ -291,7 +429,7 @@ def test_count_fitting_errors(regrouping: Regrouping, operation: Operation, mess
             Operation.DIVIDE,
             0,
             ValueError,
-            "Only addition and subtraction can need regrouping.",
+            "Only addition, subtraction and multiplication can need regrouping.",
         ),
     ],
 )
@@ -303,8 +441,8 @@ def test_nth_fitting_errors(
     message: str,
 ) -> None:
     """
-    An index outside the kept numbers raises ``IndexError``, and judging multiplication or
-    division ``ValueError``, for 45 plus or divided by 0 to 9.
+    An index outside the kept numbers raises ``IndexError``, and judging division
+    ``ValueError``, for 45 plus or divided by 0 to 9.
     """
     with pytest.raises(exception) as error:
         nth_fitting(regrouping, operation, 45, range(0, 10), index)

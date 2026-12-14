@@ -67,6 +67,9 @@ def test_pages(client: Client) -> None:
                 b"multiplication_y",
                 b"multiplication_product_range",
                 b"multiplication_mix_xy_yx",
+                b"multiplication_regrouping",  # a radio button for each choice
+                b"multiplication_regrouping",
+                b"multiplication_regrouping",
                 b"division_x",
                 b"division_y",
                 b"missing_number",

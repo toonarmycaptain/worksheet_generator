@@ -501,6 +501,19 @@ from tests.helpers import (
             None,
             None,
         ),
+        # 21 to 23 times 3 or 4 without a carry give only 5 answers
+        (
+            "/api/worksheets/basic_operations.pdf?self_check_tiles=true&problems=12"
+            "&operations=multiply&tile_pattern=complex&multiplication_x=21-23"
+            "&multiplication_y=3-4&multiplication_regrouping=never&sheet=1ab2c3",
+            [],
+            [],
+            [],
+            422,
+            refused("multiply: Insufficient possible questions, try changing x, y or regrouping."),
+            None,
+            None,
+        ),
     ],
 )
 def test_basic_operations_pdf_for_self_check_tiles(

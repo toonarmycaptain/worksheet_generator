@@ -1,6 +1,11 @@
 """
-Detection of regrouping (carrying or borrowing) in written addition and subtraction, the choice
-of which questions a sheet keeps by it, and counting and picking the numbers that choice keeps.
+Detection of regrouping (carrying or borrowing) in addition, subtraction and multiplication,
+the choice of which questions a sheet keeps by it, and counting and picking the numbers that
+choice keeps.
+
+Two rules: ``needs_regrouping`` counts every column that reaches 10, as trading ten blocks for
+one does; ``needs_written_regrouping`` counts only a carry or borrow into a column that holds a
+digit, as written working does.
 """
 
 from collections.abc import Iterator
@@ -74,19 +79,67 @@ def needs_regrouping(operation: Operation, first: int, second: int) -> bool:
     return any(top < bottom for top, bottom in _column_pairs(larger, smaller))
 
 
+def needs_written_regrouping(operation: Operation, first: int, second: int) -> bool:
+    """
+    Return whether working ``first`` and ``second`` in columns, as written by hand, carries or
+    borrows into a column that holds a digit.
+
+    Addition and subtraction work the sizes as ``needs_regrouping`` describes. Adding regroups
+    only when a column below the larger size's leading one sums to 10 or more: the leading
+    column's sum is written whole, so 5 + 7 and 61 + 55 don't regroup and 15 + 17 does. Taking
+    away regroups as ``needs_regrouping`` judges it, as a borrow always comes from a column
+    holding a digit.
+
+    Multiplication works the sizes with the larger on top and judges only the multiplying, not
+    the adding of partial products: it regroups when a digit of the top number other than its
+    leading one, times a digit of the bottom number, is 10 or more. So 23 times 4 regroups; 31
+    times 4 and 3 times 4 don't, as their leading products are written whole.
+
+    Division raises ``ValueError``.
+    """
+    match operation:
+        case Operation.MULTIPLY:
+            top, bottom = sorted((abs(first), abs(second)), reverse=True)
+            return any(
+                digit * other >= 10
+                for digit in _digits(top, 1)[:-1]
+                for other in _digits(bottom, 1)
+            )
+        case Operation.DIVIDE:
+            raise ValueError(_DIVISION_MESSAGE)
+        case Operation.ADD | Operation.SUBTRACT:
+            added = _added(operation, second)
+            if first * added < 0:
+                return needs_regrouping(operation, first, second)
+            columns = list(_column_pairs(abs(first), abs(added)))
+            return any(top + bottom >= 10 for top, bottom in columns[:-1])
+        case _:
+            assert_never(operation)
+
+
+_DIVISION_MESSAGE = "Only addition, subtraction and multiplication can need regrouping."
+
+
 def count_fitting(regrouping: Regrouping, operation: Operation, first: int, seconds: range) -> int:
     """
-    Count the numbers in ``seconds``, a range with step 1, that ``fits_regrouping`` keeps as
-    ``first`` plus or minus them.
+    Count the numbers in ``seconds``, a range with step 1, that a sheet with ``regrouping``
+    keeps as ``first`` plus, minus or times them, as ``needs_written_regrouping`` judges them.
+    Mixed keeps every number without judging it.
 
-    The count is worked out a digit place at a time rather than number by number. For each
-    sign of the number added, whether it regroups depends only on its size's digits, each
-    against ``first``'s digit in the same place: adding the sizes doesn't regroup when each
-    digit is at most 9 less ``first``'s; taking the smaller size from the larger doesn't when
-    each of the added size's digits is at most ``first``'s, or each at least, which also
-    makes it the smaller or the larger.
+    The count is worked out a digit place at a time rather than number by number, splitting
+    ``seconds`` into runs in which whether a number regroups depends only on its size's digits,
+    each against a bound set by ``first``'s digits:
 
-    Raises ``ValueError`` for multiplication and division unless ``regrouping`` is Mixed.
+    - adding the sizes: below the larger size's leading place, each digit at most 9 less
+      ``first``'s; split by the number of digits, which decides that place;
+    - taking the smaller size from the larger: each of the size's digits at most ``first``'s,
+      or each at least, which also makes it the smaller or the larger;
+    - multiplying, sizes up to ``first``'s (``first`` on top): each digit at most 9 divided by
+      ``first``'s largest digit below its leading one; larger sizes (on top): each digit below
+      their leading one at most 9 divided by ``first``'s largest digit; split by the number of
+      digits, which decides that place.
+
+    Raises ``ValueError`` for division unless ``regrouping`` is Mixed.
     """
     match regrouping:
         case Regrouping.MIXED:
@@ -138,7 +191,19 @@ def _added(operation: Operation, second: int) -> int:
 
 
 def _count_unregrouped(operation: Operation, first: int, seconds: range) -> int:
-    """Count the numbers in ``seconds`` (step 1) that ``first`` plus or minus doesn't regroup."""
+    """
+    Count the numbers in ``seconds`` (step 1) that ``first`` plus, minus or times doesn't
+    regroup, as ``needs_written_regrouping`` judges it.
+    """
+    match operation:
+        case Operation.MULTIPLY:
+            return _count_unregrouped_products(first, seconds)
+        case Operation.DIVIDE:
+            raise ValueError(_DIVISION_MESSAGE)
+        case Operation.ADD | Operation.SUBTRACT:
+            pass
+        case _:
+            assert_never(operation)
     # the numbers added, a run like seconds: for subtraction, the negatives
     sign = _added(operation, 1)
     added = seconds if sign == 1 else range(1 - seconds.stop, 1 - seconds.start)
@@ -153,13 +218,64 @@ def _count_unregrouped(operation: Operation, first: int, seconds: range) -> int:
     size = abs(first)
     places = len(str(max(size, abs(added.start), abs(added.stop - 1))))
     digits = _digits(size, places)
-    count = _count_by_digits(_sizes(same), [(0, 9 - digit) for digit in digits])
+    count = 0
+    for length, sizes in _by_length(_sizes(same)):
+        # the larger size's leading column is written whole, so any sum fits there
+        leading = max(length, len(str(size))) - 1
+        bounds = [
+            (0, 9) if place == leading else (0, 9 - digit) for place, digit in enumerate(digits)
+        ]
+        count += _count_by_digits(sizes, bounds)
     if other:
         sizes = _sizes(other)
         count += _count_by_digits(sizes, [(0, digit) for digit in digits])
         count += _count_by_digits(sizes, [(digit, 9) for digit in digits])
         count -= size in sizes  # the same size meets both
     return count
+
+
+def _count_unregrouped_products(first: int, seconds: range) -> int:
+    """
+    Count the numbers in ``seconds`` (step 1) that ``first`` times doesn't regroup, as
+    ``needs_written_regrouping`` judges it.
+    """
+    size = abs(first)
+    if size == 0:
+        return len(seconds)
+    digits = _digits(size, 1)
+    # the largest digit each factor's digits may be times the other's without reaching 10
+    under_size = _largest_times(digits[:-1])  # with first's size on top
+    over_size = _largest_times(digits)  # with first's size below
+    count = 0
+    # the negatives' sizes and the rest's, counted apart, as a size may be in both
+    for sizes in (
+        _sizes(_clipped(seconds, seconds.start, -1)),
+        _sizes(_clipped(seconds, 0, seconds.stop)),
+    ):
+        if not sizes:
+            continue
+        places = len(str(max(size, sizes.stop - 1)))
+        count += _count_by_digits(_clipped(sizes, 0, size), [(0, under_size)] * places)
+        for length, larger in _by_length(_clipped(sizes, size + 1, sizes.stop)):
+            # the top number's leading digit is free; places above it are 0 anyway
+            bounds = [(0, 9 if place >= length - 1 else over_size) for place in range(places)]
+            count += _count_by_digits(larger, bounds)
+    return count
+
+
+def _largest_times(digits: list[int]) -> int:
+    """Return the largest digit whose product with each of ``digits`` is under 10."""
+    largest = max(digits, default=0)
+    return 9 // largest if largest else 9
+
+
+def _by_length(numbers: range) -> Iterator[tuple[int, range]]:
+    """Split ``numbers`` (non-negative, step 1) into runs with one count of digits each."""
+    if not numbers:
+        return
+    for length in range(len(str(numbers.start)), len(str(numbers.stop - 1)) + 1):
+        lowest = 10 ** (length - 1) if length > 1 else 0
+        yield length, _clipped(numbers, lowest, 10**length - 1)
 
 
 def _clipped(numbers: range, lowest: int, highest: int) -> range:

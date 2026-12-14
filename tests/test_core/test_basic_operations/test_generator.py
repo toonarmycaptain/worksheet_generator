@@ -784,31 +784,84 @@ def test_questions_from_scripted_draws(
             Regrouping.MIXED,
             [(-2, 1), (-1, 0), (-1, 1), (0, 0)],
         ),
-        # sums of 9 at most
+        # ones sums of 9 at most
         (
             Operation.ADD,
-            (range(4, 7), range(4, 7)),
+            (range(14, 17), range(4, 7)),
             False,
             None,
             Regrouping.NEVER,
-            [(4, 4), (4, 5), (5, 4)],
+            [(14, 4), (14, 5), (15, 4)],
         ),
         (
             Operation.ADD,
-            (range(4, 7), range(4, 7)),
+            (range(14, 17), range(4, 7)),
             False,
             None,
             Regrouping.ALWAYS,
-            [(4, 6), (5, 5), (5, 6), (6, 4), (6, 5), (6, 6)],
+            [(14, 6), (15, 5), (15, 6), (16, 4), (16, 5), (16, 6)],
         ),
-        # the limit leaves 5 + 4, 5 + 5, 6 + 3 and 6 + 4, and 7 + 3; of those, 10 carries
+        # the limit leaves 15 + 4, 15 + 5, 16 + 3, 16 + 4 and 17 + 3; of those, 20 carries
         (
             Operation.ADD,
-            (range(5, 8), range(3, 6)),
+            (range(15, 18), range(3, 6)),
             False,
-            range(9, 11),
+            range(19, 21),
             Regrouping.NEVER,
-            [(5, 4), (6, 3)],
+            [(15, 4), (16, 3)],
+        ),
+        # the leading column's sum is written whole: only 52 + 58 carries, in the ones
+        (
+            Operation.ADD,
+            (range(51, 53), range(57, 59)),
+            False,
+            None,
+            Regrouping.NEVER,
+            [(51, 57), (51, 58), (52, 57)],
+        ),
+        # single digits: every sum written whole
+        (
+            Operation.ADD,
+            (range(5, 8), range(5, 8)),
+            False,
+            None,
+            Regrouping.NEVER,
+            [(5, 5), (5, 6), (5, 7), (6, 5), (6, 6), (6, 7), (7, 5), (7, 6), (7, 7)],
+        ),
+        # 23 x 4 carries 3 x 4 into the tens; 21 and 22 times 3 or 4, and 23 x 3, don't
+        (
+            Operation.MULTIPLY,
+            (range(21, 24), range(3, 5)),
+            False,
+            None,
+            Regrouping.NEVER,
+            [(21, 3), (21, 4), (22, 3), (22, 4), (23, 3)],
+        ),
+        (
+            Operation.MULTIPLY,
+            (range(21, 24), range(3, 5)),
+            False,
+            None,
+            Regrouping.ALWAYS,
+            [(23, 4)],
+        ),
+        # y on top as the larger: 24 x 3, 23 x 4 and 24 x 4 carry
+        (
+            Operation.MULTIPLY,
+            (range(3, 5), range(22, 25)),
+            False,
+            None,
+            Regrouping.ALWAYS,
+            [(3, 24), (4, 23), (4, 24)],
+        ),
+        # of those, only 72 is a product of 70 to 89
+        (
+            Operation.MULTIPLY,
+            (range(3, 5), range(22, 25)),
+            False,
+            range(70, 90),
+            Regrouping.ALWAYS,
+            [(3, 24)],
         ),
         # 10 - 1 to 10 - 3, 11 - 2, 11 - 3 and 12 - 3 borrow
         (
@@ -908,13 +961,31 @@ def test_every_position_draws_each_allowed_pair_once(
             Regrouping.ALWAYS,
             "No x and y meet the limits.",
         ),
+        # single-digit sums and products are written whole
         (
-            Operation.MULTIPLY,
-            (range(0, 11), range(1, 11)),
+            Operation.ADD,
+            (range(0, 10), range(0, 10)),
             False,
             None,
             Regrouping.ALWAYS,
-            "Only addition and subtraction can need regrouping.",
+            "No x and y meet the limits.",
+        ),
+        (
+            Operation.MULTIPLY,
+            (range(0, 4), range(0, 4)),
+            False,
+            None,
+            Regrouping.ALWAYS,
+            "No x and y meet the limits.",
+        ),
+        # every one of 14 to 16 times 14 to 16 carries 4, 5 or 6 times 4 or more
+        (
+            Operation.MULTIPLY,
+            (range(14, 17), range(14, 17)),
+            False,
+            None,
+            Regrouping.NEVER,
+            "No x and y meet the limits.",
         ),
         (
             Operation.DIVIDE,
@@ -922,7 +993,7 @@ def test_every_position_draws_each_allowed_pair_once(
             False,
             None,
             Regrouping.NEVER,
-            "Only addition and subtraction can need regrouping.",
+            "Only addition, subtraction and multiplication can need regrouping.",
         ),
     ],
 )
@@ -935,8 +1006,8 @@ def test_basic_operation_question_errors(
     message: str,
 ) -> None:
     """
-    A question with no x and y its settings allow, or that judges regrouping in
-    multiplication or division, raises ``ValueError`` saying so.
+    A question with no x and y its settings allow, or that judges regrouping in division,
+    raises ``ValueError`` saying so.
     """
     with pytest.raises(ValueError) as error:
         generate_basic_operation_question(
@@ -2138,21 +2209,97 @@ def test_count_possible_questions(
         "answers",
     ),
     [
-        # 4 + 4 and 4 + 5 (5 + 4 a repeat), sums 8 and 9
-        (Operation.ADD, (range(4, 7), range(4, 7)), False, None, Regrouping.NEVER, 100, 2, 2),
-        # 4 + 6, 5 + 5, 5 + 6 and 6 + 6, sums 10 to 12
-        (Operation.ADD, (range(4, 7), range(4, 7)), False, None, Regrouping.ALWAYS, 100, 4, 3),
-        (Operation.ADD, (range(4, 7), range(4, 7)), False, None, Regrouping.ALWAYS, 2, 2, 2),
-        # 5 + 4 and 6 + 3, both 9
+        # 14 + 4, 14 + 5 and 15 + 4, sums 18 and 19
+        (Operation.ADD, (range(14, 17), range(4, 7)), False, None, Regrouping.NEVER, 100, 3, 2),
+        # 14 + 6, 15 + 5, 15 + 6, 16 + 4, 16 + 5 and 16 + 6, sums 20 to 22
         (
             Operation.ADD,
-            (range(5, 8), range(3, 6)),
+            (range(14, 17), range(4, 7)),
             False,
-            range(9, 11),
+            None,
+            Regrouping.ALWAYS,
+            100,
+            6,
+            3,
+        ),
+        (Operation.ADD, (range(14, 17), range(4, 7)), False, None, Regrouping.ALWAYS, 2, 2, 2),
+        # 15 + 4 and 16 + 3, both 19
+        (
+            Operation.ADD,
+            (range(15, 18), range(3, 6)),
+            False,
+            range(19, 21),
             Regrouping.NEVER,
             100,
             2,
             1,
+        ),
+        # every single-digit sum is written whole: the 9 pairs of 5 to 7, 3 of them reversed
+        # repeats, sums 10 to 14
+        (Operation.ADD, (range(5, 8), range(5, 8)), False, None, Regrouping.NEVER, 100, 6, 5),
+        # 21 x 3, 21 x 4, 22 x 3, 22 x 4 and 23 x 3: products 63, 84, 66, 88 and 69
+        (
+            Operation.MULTIPLY,
+            (range(21, 24), range(3, 5)),
+            False,
+            None,
+            Regrouping.NEVER,
+            100,
+            5,
+            5,
+        ),
+        (
+            Operation.MULTIPLY,
+            (range(21, 24), range(3, 5)),
+            False,
+            None,
+            Regrouping.NEVER,
+            3,
+            3,
+            3,
+        ),
+        # only 23 x 4
+        (
+            Operation.MULTIPLY,
+            (range(21, 24), range(3, 5)),
+            False,
+            None,
+            Regrouping.ALWAYS,
+            100,
+            1,
+            1,
+        ),
+        # the 9 pairs of 0 to 2, 3 of them reversed repeats; products 0, 1, 2 and 4
+        (
+            Operation.MULTIPLY,
+            (range(0, 3), range(0, 3)),
+            False,
+            None,
+            Regrouping.NEVER,
+            100,
+            6,
+            4,
+        ),
+        # all 9 of 14 to 16 times 14 to 16 carry: 6 questions, 6 products
+        (
+            Operation.MULTIPLY,
+            (range(14, 17), range(14, 17)),
+            False,
+            None,
+            Regrouping.ALWAYS,
+            100,
+            6,
+            6,
+        ),
+        (
+            Operation.MULTIPLY,
+            (range(14, 17), range(14, 17)),
+            False,
+            None,
+            Regrouping.NEVER,
+            100,
+            0,
+            0,
         ),
         # differences 10 to 12; 9 to 7
         (
@@ -2237,16 +2384,24 @@ def test_count_possible_questions_and_answers_keep_only_what_regrouping_allows(
 @pytest.mark.parametrize(
     ("operations", "ranges", "regrouping", "distinct_answers", "expected"),
     [
-        # addition's 2 questions that don't carry, fewer than subtraction's 12
+        # addition's 3 questions that don't carry, fewer than subtraction's 12
         (
             [Operation.ADD, Operation.SUBTRACT],
             {
-                Operation.ADD: (range(4, 7), range(4, 7)),
+                Operation.ADD: (range(14, 17), range(4, 7)),
                 Operation.SUBTRACT: (range(10, 13), range(0, 4)),
             },
             {Operation.ADD: Regrouping.NEVER},
             False,
-            2,
+            3,
+        ),
+        # multiplication's 5 questions that don't carry
+        (
+            [Operation.MULTIPLY],
+            {Operation.MULTIPLY: (range(21, 24), range(3, 5))},
+            {Operation.MULTIPLY: Regrouping.NEVER},
+            False,
+            5,
         ),
         # an entry for an operation not on the sheet changes nothing: all 6 sums
         (
@@ -2256,10 +2411,10 @@ def test_count_possible_questions_and_answers_keep_only_what_regrouping_allows(
             False,
             6,
         ),
-        # sums 10 to 12
+        # sums 20 to 22
         (
             [Operation.ADD],
-            {Operation.ADD: (range(4, 7), range(4, 7))},
+            {Operation.ADD: (range(14, 17), range(4, 7))},
             {Operation.ADD: Regrouping.ALWAYS},
             True,
             3,
@@ -2283,14 +2438,23 @@ def test_count_possible_sheet_questions_keeps_each_operations_regrouping(
 @pytest.mark.parametrize(
     ("operation", "ranges", "regrouping", "positions", "pairs", "expected"),
     [
-        # positions 0 and 5 of 4 + 6, 5 + 5, 5 + 6, 6 + 4, 6 + 5 and 6 + 6
+        # positions 0 and 5 of 14 + 6, 15 + 5, 15 + 6, 16 + 4, 16 + 5 and 16 + 6
         (
             Operation.ADD,
-            (range(4, 7), range(4, 7)),
+            (range(14, 17), range(4, 7)),
             {Operation.ADD: Regrouping.ALWAYS},
             [0, 5],
             6,
-            [(4, 6), (6, 6)],
+            [(14, 6), (16, 6)],
+        ),
+        # positions 0 and 4 of 3 x 21, 3 x 22, 3 x 23, 4 x 21 and 4 x 22
+        (
+            Operation.MULTIPLY,
+            (range(3, 5), range(21, 24)),
+            {Operation.MULTIPLY: Regrouping.NEVER},
+            [0, 4],
+            5,
+            [(3, 21), (4, 22)],
         ),
         # positions 1 and 5 of 10 - 0, 11 - 0, 11 - 1, 12 - 0, 12 - 1 and 12 - 2
         (

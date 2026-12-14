@@ -31,7 +31,7 @@ from core.basic_operations.multiplication_models import (
 from core.basic_operations.regrouping import (
     Regrouping,
     count_fitting,
-    fits_regrouping,
+    needs_written_regrouping,
     nth_fitting,
 )
 from core.basic_operations.representation import (
@@ -147,9 +147,10 @@ def generate_basic_operation_question(
     pair whose sum or product it holds; other operations ignore it. With ``mixed_order`` and
     ranges that differ, the two are then swapped half the time, so 3 x 42 and 42 x 3 both
     appear. Subtraction draws every pair with x ≥ y equally often, so the answer is never
-    negative, unless ``negative_differences``, when it draws every pair. Addition and
-    subtraction draw only the pairs ``regrouping`` keeps, as ``fits_regrouping`` judges them;
-    swapping a sum's numbers doesn't change that. Division draws its divisor from y's range,
+    negative, unless ``negative_differences``, when it draws every pair. Addition, subtraction
+    and multiplication draw only the pairs ``regrouping`` keeps, as ``needs_written_regrouping``
+    judges them; swapping a sum's or product's numbers doesn't change that. Division draws its
+    divisor from y's range,
     never 0, each divisor that has a quotient equally likely, then a quotient that keeps the
     dividend in x's range.
 
@@ -159,7 +160,7 @@ def generate_basic_operation_question(
     sign changed.
 
     Raises ``ValueError`` if the settings allow no such question, or if ``regrouping`` isn't
-    Mixed for multiplication or division.
+    Mixed for division.
     """
     xs, ys = ranges
     match operation:
@@ -178,7 +179,9 @@ def generate_basic_operation_question(
             answer = x - y
         case Operation.DIVIDE:
             if regrouping is not Regrouping.MIXED:
-                raise ValueError("Only addition and subtraction can need regrouping.")
+                raise ValueError(
+                    "Only addition, subtraction and multiplication can need regrouping."
+                )
             y, answer = _division_fact(ranges, nonzero_quotient=False)
             x = y * answer
         case _:
@@ -211,13 +214,15 @@ def count_possible_answers(
 ) -> int:
     """
     Count the distinct answers ``generate_basic_operation_question`` can give with ``ranges``
-    and, for addition and multiplication, ``answer_limit``, and for addition and subtraction,
-    ``regrouping``.
+    and, for addition and multiplication, ``answer_limit``, and for addition, subtraction and
+    multiplication, ``regrouping``.
 
     The count is capped at ``up_to``; a result of ``up_to`` means at least that many.
     """
     match operation:
-        case Operation.ADD | Operation.SUBTRACT if regrouping is not Regrouping.MIXED:
+        case Operation.ADD | Operation.SUBTRACT | Operation.MULTIPLY if (
+            regrouping is not Regrouping.MIXED
+        ):
             # Regrouping leaves gaps among the answers, so collect them until there are enough,
             # skipping each x with no y kept. One x's answers all differ.
             answers: set[int] = set()
@@ -235,8 +240,10 @@ def count_possible_answers(
                 if not count_fitting(regrouping, operation, x, run):
                     continue
                 for y in run:
-                    if fits_regrouping(regrouping, operation, x, y):
-                        answers.add(x + sign * y)
+                    if needs_written_regrouping(operation, x, y) is (
+                        regrouping is Regrouping.ALWAYS
+                    ):
+                        answers.add(x * y if operation is Operation.MULTIPLY else x + sign * y)
                         if len(answers) >= up_to:
                             return up_to
             return len(answers)
@@ -290,7 +297,8 @@ def count_possible_questions(
     ``answer_limit`` holds, if given, a reversed pair counting as a repeat: each such pair of
     different numbers that both ranges hold is drawn both ways round. For subtraction it is the
     pairs with x ≥ y, or every pair with ``negative_differences``, as 7 - 3 and 3 - 7 differ.
-    Addition and subtraction count only the pairs ``regrouping`` keeps. For division it is the
+    Addition, subtraction and multiplication count only the pairs ``regrouping`` keeps. For
+    division it is the
     number of division facts ``generate_basic_operation_question`` can draw. The count is
     capped at ``up_to``; a result of ``up_to`` means at least that many.
     """

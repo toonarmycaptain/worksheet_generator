@@ -166,6 +166,7 @@ class BasicOperationOptions(HeaderOptions):
         title="Mix x\N{DOT OPERATOR}y, y\N{DOT OPERATOR}x",
         json_schema_extra=_in_row(Operation.MULTIPLY),
     )
+    multiplication_regrouping: RegroupingChoice = _regrouping_field(Operation.MULTIPLY)
     # division's x is the dividend and y the divisor; the quotient follows from them
     division_x: str = _range_field(Operation.DIVIDE, "x")
     division_y: str = _range_field(Operation.DIVIDE, "y")
@@ -204,10 +205,11 @@ class BasicOperationOptions(HeaderOptions):
 
     @property
     def regrouping(self) -> dict[Operation, Regrouping]:
-        """Addition's and subtraction's Regrouping, read from their fields."""
+        """Addition's, subtraction's and multiplication's Regrouping, read from their fields."""
         return {
             Operation.ADD: self.addition_regrouping.core,
             Operation.SUBTRACT: self.subtraction_regrouping.core,
+            Operation.MULTIPLY: self.multiplication_regrouping.core,
         }
 
     @property
