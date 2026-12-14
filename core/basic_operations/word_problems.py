@@ -18,9 +18,10 @@ operation is one more entry in ``TEMPLATES``.
 
 New templates and objects go at the top of their tuples, and new names at the end of ``NAMES``.
 The tests script ``random`` to take each tuple's templates from the end, the last object and the
-first two names, so their wording stays the same. Comparisons are the exception: with comparisons
-on, the tests take them first, so a new comparison changes the wording of any test with more
-problems of its operation than there were comparisons.
+first two names, so their wording stays the same. With comparisons on, the tests take them first,
+and use no more problems of their operation than there are comparisons, so a new comparison
+leaves them alone too. Other tests word every story, the new ones included, with a 1 wherever a
+problem can give one, and fail on a plural word or verb beside it, as in "1 marbles".
 
 Comparisons, which ask how many more one has than another, are kept apart in
 ``COMPARISON_TEMPLATES``: a part-part-whole representation, such as the strip diagram, can't show

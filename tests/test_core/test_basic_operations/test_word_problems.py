@@ -4,9 +4,13 @@ with one step or two.
 
 ``random`` is scripted: ``sample_first`` takes the first two names and leaves each operation's,
 or each two-step shape's, templates in order, so they are used from the last, with any
-comparisons after them, and ``choose_last`` takes the last object, card or cards.
+comparisons after them, and ``choose_last`` takes the last object, card or cards. Comparisons are
+used first, so a row with them on has no more questions of their operation than there are
+comparisons, and new templates, comparisons and objects, which go at the top of their tuples,
+leave every row's wording alone.
 """
 
+import re
 from collections.abc import Callable
 from string import Formatter
 from typing import Any
@@ -18,6 +22,10 @@ from core.basic_operations.data import (
     Operation,
     TwoStepQuestionData,
     Unknown,
+)
+from core.basic_operations.generator import (
+    count_possible_two_step_problems,
+    generate_two_step_problems,
 )
 from core.basic_operations.word_problems import (
     COMPARISON_TEMPLATES,
@@ -104,6 +112,15 @@ MULTIPLY_ADD_ONE = TwoStepQuestionData(
 
 ONE_STEP_SLOTS = {"n1", "n2", "obj", "a_obj", "b_obj", "a", "b"}
 TWO_STEP_SLOTS = {"n1", "n2", "obj", "a_obj", "b_obj", "c_obj", "a", "b", "c"}
+
+# A 1 with a plural word after it, as in "1 cards" or "1 more cards", or with a plural verb, as in
+# "1 card were" or "There were 1": the wording of a story that types a word where it needs an
+# agreeing slot. "is", "was" and "has" end in s but agree with 1.
+DISAGREES_WITH_1 = re.compile(
+    r"\b1 (?:more )?(?!(?:is|was|has)\b)[a-z]+s\b"
+    r"|\b1 (?:more )?(?:[a-z]+ )?(?:are|were|have)\b"
+    r"|\b(?:are|were) 1\b"
+)
 
 
 @pytest.mark.parametrize(
@@ -214,9 +231,10 @@ TWO_STEP_SLOTS = {"n1", "n2", "obj", "a_obj", "b_obj", "c_obj", "a", "b", "c"}
                 "How many cans of food did the school collect in all?",
             ],
         ),
-        # and in every subtraction story, the comparisons included, while 2 stays plural
+        # and in every subtraction comparison, while 2 stays plural: as many questions as there
+        # are comparisons, so a new comparison at the top of the tuple leaves the wording alone
         (
-            [SUBTRACT_ONE] * 16,
+            [SUBTRACT_ONE] * 4,
             True,
             [
                 "Maria has 2 cards and Jamal has 1 card. "
@@ -227,6 +245,13 @@ TWO_STEP_SLOTS = {"n1", "n2", "obj", "a_obj", "b_obj", "c_obj", "a", "b", "c"}
                 "How many fewer cards does Jamal have than Maria?",
                 "Maria scored 2 points and Jamal scored 1 point. "
                 "How many more points did Maria score than Jamal?",
+            ],
+        ),
+        # and in every other subtraction story
+        (
+            [SUBTRACT_ONE] * 12,
+            False,
+            [
                 "Maria needs 2 cards in all and has 1 so far. How many more cards are needed?",
                 "Maria had 2 points and lost 1 point. How many points does Maria have now?",
                 "A book has 2 pages. Maria has read 1 page. How many pages are left to read?",
@@ -1130,3 +1155,74 @@ def test_every_two_step_template_asks_how_many() -> None:
     for templates in TWO_STEP_TEMPLATES.values():
         for template in templates:
             assert unknown_letter(template.replace("{obj}", "cards")), template
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        pytest.param(ADD_ONES, id="1 + 1"),
+        # a difference is at least 1, so only the second number can be 1
+        pytest.param(SUBTRACT_ONE, id="2 - 1"),
+    ],
+)
+def test_every_addition_and_subtraction_story_agrees_with_1(
+    question: BasicOperationQuestionData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Worded with as many questions as its operation has templates and comparisons, so that each is
+    used once, as the distinct texts show, no story puts a plural word or verb with a 1. A story
+    added to the bank is checked too.
+
+    - ``random.sample`` takes the first items, in order (``sample_first``).
+    - ``random.choice`` takes the last object (``choose_last``).
+    """
+    sample_first(monkeypatch)
+    choose_last(monkeypatch)
+    count = len(TEMPLATES[question.operation]) + len(
+        COMPARISON_TEMPLATES.get(question.operation, ())
+    )
+
+    texts = word_problem_texts([question] * count, comparisons=True)
+
+    assert len(set(texts)) == count
+    assert [text for text in texts if DISAGREES_WITH_1.search(text)] == []
+
+
+def test_every_two_step_story_agrees_with_1_wherever_its_problems_can_give_1(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    For each two-step shape, and each of its given numbers that ``generate_two_step_problems``
+    can make 1, a problem with that 1, worded with every template of the shape, puts no plural
+    word or verb with the 1. A story or shape added to the bank is checked too. Small limits keep
+    the search short, and allow a 1 in the same 36 places as the defaults: the number of places
+    checked may grow with the bank, never shrink.
+
+    - ``random.sample`` takes the first items, in order (``sample_first``).
+    - ``random.choice`` takes the last item (``choose_last``).
+    """
+    sample_first(monkeypatch)
+    choose_last(monkeypatch)
+    limits: dict[str, Any] = {"largest_given": 20, "largest_groups": 5, "largest_size": 5}
+    places = 0
+    disagreeing: list[str] = []
+    for shape, templates in TWO_STEP_TEMPLATES.items():
+        for place in range(3):
+
+            def keep(data: TwoStepQuestionData, place: int = place) -> bool:
+                return data.given_numbers[place] == 1
+
+            operations = list(shape[:2])
+            if not count_possible_two_step_problems(
+                operations, up_to=1, shapes=[shape], keep=keep, **limits
+            ):
+                continue
+            places += 1
+            [question] = generate_two_step_problems(
+                1, operations, shapes=[shape], keep=keep, **limits
+            )
+            texts = two_step_texts([question.data] * len(templates))
+            disagreeing += [text for text in texts if DISAGREES_WITH_1.search(text)]
+
+    assert places >= 36
+    assert disagreeing == []
