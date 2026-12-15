@@ -32,7 +32,11 @@ from core.arithmetic_expressions.data import (
     Variable,
 )
 from core.arithmetic_expressions.evaluation import Path, calculate
-from core.arithmetic_expressions.representation import expression_text, is_grouped
+from core.arithmetic_expressions.representation import (
+    expression_text,
+    is_grouped,
+    with_symbols,
+)
 from core.basic_operations.data import Operation
 
 DECIMAL_SHARE = 1 / 3  # the chance each number in a decimal expression isn't whole
@@ -126,7 +130,7 @@ def random_shape(limits: ExpressionLimits) -> Expression:
     if not counts:
         raise ValueError(f"{limits.levels} levels of grouping need {least} operations.")
     terms, signs = _sequence(random.choice(counts), limits.levels, limits.implied)
-    return _with_symbols(combine(terms, signs))
+    return with_symbols(combine(terms, signs))
 
 
 def fill(
@@ -496,39 +500,6 @@ def _sequence(operations: int, levels: int, implied: bool) -> tuple[list[Express
         left_out = implied and operation is Operation.MULTIPLY and random.random() < share
         signs.append((operation, left_out))
     return terms, signs
-
-
-def _with_symbols(expression: Expression) -> Expression:
-    """
-    Return ``expression`` with brackets around each group that has parentheses written inside
-    it, and parentheses around the rest, as exams write them.
-    """
-    if not isinstance(expression, Calculation):
-        return expression
-    marked = replace(
-        expression, left=_with_symbols(expression.left), right=_with_symbols(expression.right)
-    )
-    if marked.grouping is Grouping.NONE:
-        return marked
-    inside = _has_parentheses(marked.left) or _has_parentheses(marked.right)
-    if marked.implied and isinstance(marked.right, Number) and not is_grouped(marked.left):
-        inside = True
-    return replace(marked, grouping=Grouping.BRACKETS if inside else Grouping.PARENTHESES)
-
-
-def _has_parentheses(expression: Expression) -> bool:
-    """Return whether ``expression`` is written with any grouping symbols: a group, or 4(3)."""
-    if not isinstance(expression, Calculation):
-        return False
-    if is_grouped(expression):
-        return True
-    if (
-        expression.implied
-        and isinstance(expression.right, Number)
-        and not is_grouped(expression.left)
-    ):
-        return True
-    return _has_parentheses(expression.left) or _has_parentheses(expression.right)
 
 
 def _numbers(expression: Expression, path: Path = ()) -> list[tuple[Path, Number]]:

@@ -40,6 +40,7 @@ from . import (
     sorting_figures,
     strip_choice,
     unit_fractions,
+    word_problem_equations,
     word_problems,
     writing_linear_equations,
 )
@@ -136,6 +137,9 @@ CORE_KINDS: dict[str, CoreKind[Any]] = {
     ),
     "order_of_operations": CoreKind(
         order_of_operations.OrderOfOperationsOptions, order_of_operations.draw
+    ),
+    "word_problem_equations": CoreKind(
+        word_problem_equations.WordProblemEquationsOptions, word_problem_equations.draw
     ),
     "slope_and_intercepts": CoreKind(
         slope_and_intercepts.SlopeAndInterceptsOptions, slope_and_intercepts.draw

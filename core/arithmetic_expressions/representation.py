@@ -23,6 +23,7 @@ from core.arithmetic_expressions.data import (
     Calculation,
     Expression,
     Grouping,
+    GroupSymbols,
     Number,
     NumberValue,
     Variable,
@@ -51,6 +52,13 @@ _IMPLIED_PRECEDENCE = 3
 _OPEN = {Grouping.PARENTHESES: "(", Grouping.BRACKETS: "["}
 _CLOSE = {Grouping.PARENTHESES: ")", Grouping.BRACKETS: "]"}
 _CENT = Decimal("0.01")
+
+# How a group with a group inside it is written, with what it looks like
+GROUP_SYMBOLS_NAMES = {
+    GroupSymbols.BRACKETS: "Brackets: [(9 \N{MINUS SIGN} 5) \N{MULTIPLICATION SIGN} (3 + 7)]",
+    GroupSymbols.PARENTHESES: "Parentheses: ((9 \N{MINUS SIGN} 5) \N{MULTIPLICATION SIGN} (3 + 7))",
+    GroupSymbols.MIXED: "Mixed",
+}
 
 # What ``parse`` reads: a mixed number, a fraction, a number with commas and a decimal point, a
 # letter, or a sign or grouping symbol (a hyphen for minus and * for times as well)
@@ -151,6 +159,39 @@ def is_grouped(expression: Expression) -> TypeIs[Calculation]:
 def is_ungrouped(expression: Expression) -> TypeIs[Calculation]:
     """Return whether ``expression`` is a calculation without symbols around it."""
     return isinstance(expression, Calculation) and expression.grouping is Grouping.NONE
+
+
+def with_symbols(expression: Expression) -> Expression:
+    """
+    Return ``expression`` with brackets around each group that has parentheses written inside
+    it, and parentheses around the rest, as exams write them.
+    """
+    if not isinstance(expression, Calculation):
+        return expression
+    marked = replace(
+        expression, left=with_symbols(expression.left), right=with_symbols(expression.right)
+    )
+    if marked.grouping is Grouping.NONE:
+        return marked
+    inside = _has_parentheses(marked.left) or _has_parentheses(marked.right)
+    if marked.implied and isinstance(marked.right, Number) and not is_grouped(marked.left):
+        inside = True
+    return replace(marked, grouping=Grouping.BRACKETS if inside else Grouping.PARENTHESES)
+
+
+def _has_parentheses(expression: Expression) -> bool:
+    """Return whether ``expression`` is written with any grouping symbols: a group, or 4(3)."""
+    if not isinstance(expression, Calculation):
+        return False
+    if is_grouped(expression):
+        return True
+    if (
+        expression.implied
+        and isinstance(expression.right, Number)
+        and not is_grouped(expression.left)
+    ):
+        return True
+    return _has_parentheses(expression.left) or _has_parentheses(expression.right)
 
 
 def _pieces(

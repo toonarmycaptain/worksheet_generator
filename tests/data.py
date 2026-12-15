@@ -1,10 +1,19 @@
 """Test data shared by more than one test module."""
 
+from core.arithmetic_expressions.representation import parse
 from core.basic_operations.data import Operation
 from core.discrete_data.topics import FriendsTopic, NumberListTopic, SurveyTopic
 from core.figures.flat import CutFigure, LatticePolygon
 from core.input_output_tables.contexts import TableContext
 from core.placevalue.data import PlaceValueForm
+from core.question import MultipleChoice, Question
+from core.word_problem_equations.data import (
+    Equation,
+    EquationQuestionData,
+    StoryValueQuestionData,
+    ValueQuestionData,
+    WordedStory,
+)
 
 STANDARD, EXPANDED, UNIT, EXPANDED_NOTATION, WORD, BLOCKS = PlaceValueForm  # in the enum's order
 
@@ -181,3 +190,44 @@ RECTANGLE_SQUARE_CUT = CutFigure(
         ((2, 4), (6, 6), (2, 6)),
     ),
 )
+
+
+def equation(left: str, right: str) -> Equation:
+    """Return the equation ``left`` = ``right``, each side read by ``parse``."""
+    return Equation(parse(left), parse(right))
+
+
+BASEBALLS = WordedStory(
+    "Ava ordered 6 boxes of baseballs with 12 baseballs in each box. Ava used 15 of the "
+    "baseballs during a game.",
+    None,
+    "b",
+    "the number of baseballs not used",
+    "57 baseballs were not used",
+    False,
+)
+TICKETS = WordedStory(
+    "Dev bought 3 tickets that each cost the same amount and paid $10 for parking. Dev spent "
+    "$47 in all.",
+    None,
+    "p",
+    "the price of each ticket, in dollars",
+    None,
+    True,
+)
+EQUATION_DATA = EquationQuestionData(BASEBALLS, True, equation("b", "6 * 12 - 15"))
+VALUE_DATA = ValueQuestionData(equation("n", "1368 ÷ 18 + 1"), True, 77)
+STORY_VALUE_DATA = StoryValueQuestionData(TICKETS, equation("3 * p + 10", "47"), True, 19)
+EQUATION_CHOICE = Question(
+    EQUATION_DATA,
+    MultipleChoice(
+        (
+            equation("b", "6 + 12 - 15"),
+            equation("b", "6 * 12 - 15"),
+            equation("b", "6 * (12 - 15)"),
+            equation("b", "6 * 12 + 15"),
+        ),
+        frozenset({1}),
+    ),
+)
+VALUE_CHOICE = Question(VALUE_DATA, MultipleChoice((75, 77, 86, 81), frozenset({1})))

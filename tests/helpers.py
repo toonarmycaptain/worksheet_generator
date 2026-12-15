@@ -79,6 +79,7 @@ from core.question import (
 from core.self_check_tiles import TileQuestion
 from core.sorting_figures.data import SortingFiguresQuestion
 from core.unit_fractions.data import UnitFractionsQuestion
+from core.word_problem_equations.data import WordProblemEquationsQuestion
 from render.pdf.base_ten_blocks_worksheet import render_base_ten_blocks_worksheet
 from render.pdf.basic_operations_worksheet import (
     render_basic_operations_worksheet,
@@ -103,6 +104,9 @@ from render.pdf.self_check_tiles_worksheet import render_self_check_tiles_worksh
 from render.pdf.sorting_figures_worksheet import render_sorting_figures_worksheet
 from render.pdf.strip_choice_worksheet import render_strip_choice_worksheet
 from render.pdf.unit_fractions_worksheet import render_unit_fractions_worksheet
+from render.pdf.word_problem_equations_worksheet import (
+    render_word_problem_equations_worksheet,
+)
 from render.pdf.word_problems_worksheet import render_word_problems_worksheet
 
 GOLDENS = Path(__file__).parent / "goldens"
@@ -950,6 +954,26 @@ def render_order_of_operations(
     """Render the order of operations sheet, its questions given with their responses."""
     out = BytesIO()
     render_order_of_operations_worksheet(
+        questions=questions,
+        path=out,
+        header=Header(title=title, label=label, name_line=name_line),
+        answer_key=answer_key,
+        slot_of=slot_of,
+    )
+    return out.getvalue()
+
+
+def render_word_problem_equations(
+    questions: Sequence[WordProblemEquationsQuestion],
+    slot_of: tuple[int, ...] | None,
+    answer_key: bool,
+    title: str,
+    label: str,
+    name_line: bool = True,
+) -> bytes:
+    """Render the multi-step equations sheet, its questions given with their responses."""
+    out = BytesIO()
+    render_word_problem_equations_worksheet(
         questions=questions,
         path=out,
         header=Header(title=title, label=label, name_line=name_line),

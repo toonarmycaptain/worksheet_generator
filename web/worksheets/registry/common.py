@@ -10,6 +10,8 @@ from ninja import Field, Schema
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import CoreSchema, core_schema
 
+from core.arithmetic_expressions.data import GroupSymbols
+from core.arithmetic_expressions.representation import GROUP_SYMBOLS_NAMES
 from core.basic_operations.data import Operation, TwoStepShape
 from core.basic_operations.generator import (
     LARGEST_GROUP_SIZE,
@@ -181,6 +183,15 @@ class StepsChoice(Choice):
     core: bool
     ONE = "one", False, "One step"
     TWO = "two", True, "Two steps"
+
+
+class GroupSymbolsChoice(Choice, names=GROUP_SYMBOLS_NAMES):
+    """The Groups inside groups radio buttons: each way of writing them, as it looks."""
+
+    core: GroupSymbols
+    BRACKETS = "brackets", GroupSymbols.BRACKETS
+    PARENTHESES = "parentheses", GroupSymbols.PARENTHESES
+    MIXED = "mixed", GroupSymbols.MIXED
 
 
 class ComparingFractionsRepresentationChoice(

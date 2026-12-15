@@ -404,6 +404,38 @@ def test_pages(client: Client) -> None:
             ],
         ),
         (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            [b"/api/worksheets/word_problem_equations.pdf"],
+            [
+                b"title",
+                b"label",
+                b"name_line",
+                b"problems",
+                b"question_types",  # a checkbox for each type
+                b"question_types",
+                b"question_types",
+                b"question_types",
+                b"question_types",
+                b"question_types",
+                b"operations",  # a checkbox for each number of operations
+                b"operations",
+                b"operations",
+                b"variable_places",  # a checkbox for each place
+                b"variable_places",
+                b"group_symbols",  # a radio button for each way of writing groups
+                b"group_symbols",
+                b"group_symbols",
+                b"numbers",  # a checkbox for each kind
+                b"numbers",
+                b"largest_number",
+                b"multiple_choice",
+                b"answer_key",
+                b"self_check_tiles",
+                b"tile_pattern",  # a radio button for each pattern
+                b"tile_pattern",
+            ],
+        ),
+        (
             "/worksheets/factors-and-primes/prime-and-composite-numbers/",
             [b"/api/worksheets/prime_composite.pdf"],
             [
@@ -634,6 +666,7 @@ def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], clien
         "/worksheets/algebra-and-functions/writing-linear-equations/",
         "/worksheets/algebra-and-functions/graphing-linear-equations/",
         "/worksheets/algebra-and-functions/order-of-operations/",
+        "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
         "/worksheets/factors-and-primes/prime-and-composite-numbers/",
         "/worksheets/factors-and-primes/odd-and-even-numbers/",
         "/worksheets/fractions/naming-fractions/",
@@ -702,6 +735,20 @@ def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], clien
         # the order of operations form's Groups inside groups: brackets by default, as in exams
         (
             "/worksheets/algebra-and-functions/order-of-operations/",
+            "group_symbols",
+            [
+                (b"brackets", b" checked", f"Brackets: [(9 {MINUS} 5) {TIMES} (3 + 7)]".encode()),
+                (b"parentheses", b"", f"Parentheses: ((9 {MINUS} 5) {TIMES} (3 + 7))".encode()),
+                (b"mixed", b"", b"Mixed"),
+            ],
+        ),
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            "tile_pattern",
+            [(b"simple", b" checked", b"simple"), (b"complex", b"", b"complex")],
+        ),
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
             "group_symbols",
             [
                 (b"brackets", b" checked", f"Brackets: [(9 {MINUS} 5) {TIMES} (3 + 7)]".encode()),
@@ -1018,7 +1065,7 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             ],
             True,
         ),
-        # numbers and ordered pairs by default
+        # numbers and ordered pairs by default: two, so no All box
         (
             "/worksheets/algebra-and-functions/slope-and-intercepts/",
             b"/api/worksheets/slope_and_intercepts.pdf",
@@ -1027,10 +1074,9 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
                 (b"number", b" checked", b"Numbers (2)"),
                 (b"point", b" checked", b"Ordered pairs ((0, 2))"),
             ],
-            True,
+            False,
         ),
-        # fractions and decimals by default: two, so no All box of their own, though the form's
-        # other groups have one
+        # fractions and decimals by default: two, so no All box
         (
             "/worksheets/algebra-and-functions/slope-and-intercepts/",
             b"/api/worksheets/slope_and_intercepts.pdf",
@@ -1039,7 +1085,7 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
                 (b"fraction", b" checked", b"Fractions (5/2)"),
                 (b"decimal", b" checked", b"Decimals (2.5)"),
             ],
-            True,
+            False,
         ),
         # every given by default, with an All box
         (
@@ -1083,6 +1129,7 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             ],
             True,
         ),
+        # two, so no All box
         (
             "/worksheets/algebra-and-functions/writing-linear-equations/",
             b"/api/worksheets/writing_linear_equations.pdf",
@@ -1091,7 +1138,7 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
                 (b"fraction", b" checked", b"Fractions (5/2)"),
                 (b"decimal", b" checked", b"Decimals (2.5)"),
             ],
-            True,
+            False,
         ),
         # every given by default, with an All box
         (
@@ -1117,7 +1164,7 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             ],
             True,
         ),
-        # both by default: two, so no All box of their own, though the form's given has one
+        # both by default: two, so no All box
         (
             "/worksheets/algebra-and-functions/graphing-linear-equations/",
             b"/api/worksheets/graphing_linear_equations.pdf",
@@ -1126,7 +1173,7 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
                 (b"graph", b" checked", b"Graph the line"),
                 (b"table", b" checked", b"Complete the table"),
             ],
-            True,
+            False,
         ),
         # every type by default, with an All box
         (
@@ -1166,6 +1213,64 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
                 (b"fraction", b" checked", b"Fractions"),
             ],
             True,
+        ),
+        # every type by default, with an All box
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            b"/api/worksheets/word_problem_equations.pdf",
+            "question_types",
+            [
+                (b"equation", b" checked", b"Equation for a story"),
+                (b"operation_boxes", b" checked", b"Missing signs in an equation"),
+                (b"value", b" checked", b"Value of the unknown in an equation"),
+                (b"story_value", b" checked", b"Value of the unknown, with its story"),
+                (b"write_and_solve", b" checked", b"Write an equation and solve it"),
+                # the apostrophe, as HTML writes it
+                (b"result_expression", b" checked", b"Expression for a story&#x27;s result"),
+            ],
+            True,
+        ),
+        # every number of operations by default, with an All box
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            b"/api/worksheets/word_problem_equations.pdf",
+            "operations",
+            [
+                (b"2", b" checked", b"2"),
+                (b"3", b" checked", b"3"),
+                (b"4", b" checked", b"4"),
+            ],
+            True,
+        ),
+        # both places by default: two, so no All box of their own
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            b"/api/worksheets/word_problem_equations.pdf",
+            "variable_places",
+            [
+                (
+                    b"alone",
+                    b" checked",
+                    f"Alone on one side: c = 45 {MINUS} (5 {TIMES} 3) + 17".encode(),
+                ),
+                (
+                    b"inside",
+                    b" checked",
+                    f"Inside the equation: 3 {TIMES} p {MINUS} 10 = 47".encode(),
+                ),
+            ],
+            False,
+        ),
+        # both kinds by default: two, so no All box
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            b"/api/worksheets/word_problem_equations.pdf",
+            "numbers",
+            [
+                (b"whole", b" checked", b"Whole numbers"),
+                (b"cents", b" checked", b"Money with cents"),
+            ],
+            False,
         ),
         # every type by default, with an All box
         (
@@ -1282,7 +1387,7 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
                 (b"numerator", b" checked", b"Same numerator"),
                 (b"denominator", b" checked", b"Same denominator"),
             ],
-            True,
+            False,
         ),
         # every type and representation by default, each with an All box
         (
@@ -1451,18 +1556,27 @@ def test_a_checkbox_group_sends_each_ticked_choice_s_id_and_shows_its_name(
     """
     content = client.get(url).content
     form = re.search(rb'<form [^>]*?action="' + action + rb'".*?</form>', content, re.S)
-
     assert form is not None
+    # the group's own div: another group on the form may have an All box
+    group = re.search(
+        rb'<div class="choices" role="group"(?:(?!</div>).)*?name="'
+        + name.encode()
+        + rb'"(?:(?!</div>).)*</div>',
+        form.group(),
+        re.S,
+    )
+
+    assert group is not None
     assert (
         re.findall(
             rb'<input type="checkbox" name="'
             + name.encode()
             + rb'" value="(\w+)"( checked)?> ([^<]+)<',
-            form.group(),
+            group.group(),
         )
         == expected
     )
-    assert (b"data-all" in form.group()) is all_box
+    assert (b"data-all" in group.group()) is all_box
 
 
 @pytest.mark.parametrize(
@@ -1480,6 +1594,7 @@ def test_a_checkbox_group_sends_each_ticked_choice_s_id_and_shows_its_name(
         ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
+        ("/worksheets/algebra-and-functions/equations-for-multi-step-problems/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
         ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
@@ -1519,6 +1634,7 @@ def test_the_place_value_page_keeps_from_and_to_different(
         ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
+        ("/worksheets/algebra-and-functions/equations-for-multi-step-problems/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
         ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
@@ -1560,6 +1676,7 @@ def test_the_input_output_tables_page_shows_missing_table_values_only_for_tables
         ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
+        ("/worksheets/algebra-and-functions/equations-for-multi-step-problems/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
         ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
@@ -1600,6 +1717,7 @@ def test_the_slope_and_intercepts_page_shows_intercepts_as_only_for_an_intercept
         ("/worksheets/algebra-and-functions/writing-linear-equations/", True),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
+        ("/worksheets/algebra-and-functions/equations-for-multi-step-problems/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
         ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
@@ -1640,6 +1758,7 @@ def test_the_line_pages_show_blank_grids_only_with_two_points(
         ("/worksheets/algebra-and-functions/writing-linear-equations/", True),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
+        ("/worksheets/algebra-and-functions/equations-for-multi-step-problems/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
         ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
@@ -1690,6 +1809,7 @@ def test_the_writing_page_shows_statements_only_with_vertical_or_horizontal_line
             b'<script id="tile-types" type="application/json">'
             b'["value", "next_step", "has_value", "first_operation"]</script>',
         ),
+        ("/worksheets/algebra-and-functions/equations-for-multi-step-problems/", None),
         (
             # the types with a counting form, whose answer the question doesn't print
             "/worksheets/factors-and-primes/prime-and-composite-numbers/",
@@ -1776,6 +1896,12 @@ def test_the_tile_types_script_greys_out_types_tiles_cant_ask(
         ("/worksheets/algebra-and-functions/writing-linear-equations/", True, False, False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", True, False, False),
         ("/worksheets/algebra-and-functions/order-of-operations/", True, False, False),
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            True,
+            False,
+            False,
+        ),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", True, False, False),
         ("/worksheets/factors-and-primes/odd-and-even-numbers/", False, False, False),
         ("/worksheets/fractions/naming-fractions/", True, False, False),
@@ -1874,6 +2000,16 @@ def test_ticking_self_check_tiles_asks_for_12_questions(
         ),
         ("/worksheets/algebra-and-functions/order-of-operations/", "choice-titles", None),
         (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            "representation-operations",
+            None,
+        ),
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            "choice-titles",
+            None,
+        ),
+        (
             "/worksheets/factors-and-primes/prime-and-composite-numbers/",
             "representation-operations",
             None,
@@ -1959,6 +2095,10 @@ def test_the_representation_script_s_data(
         (
             "/worksheets/algebra-and-functions/order-of-operations/",
             [(b"/api/worksheets/order_of_operations.pdf", b" data-check-first")],
+        ),
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            [(b"/api/worksheets/word_problem_equations.pdf", b" data-check-first")],
         ),
         (
             "/worksheets/factors-and-primes/prime-and-composite-numbers/",
@@ -2197,6 +2337,19 @@ def test_only_core_forms_check_their_options_before_opening_a_tab(
             ],
         ),
         (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            [
+                (b"title", b"Title"),
+                (b"label", b"Label"),
+                (b"name_line", b"Add Name/Date blanks"),
+                (b"problems", b"Problems"),
+                (b"largest_number", b"Largest number"),
+                (b"multiple_choice", b"Multiple choice"),
+                (b"answer_key", b"Add an answer key page"),
+                (b"self_check_tiles", b"Self-check tile answers"),
+            ],
+        ),
+        (
             "/worksheets/factors-and-primes/prime-and-composite-numbers/",
             [
                 (b"title", b"Title"),
@@ -2316,6 +2469,15 @@ def test_each_field_carries_its_label_for_the_check_first_messages(
                 None,
             ),
         ),
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            "largest_number",
+            (
+                b"Every number in a story, its equation and the working is at most this.",
+                b"Largest number",
+                None,
+            ),
+        ),
         # a field whose description is a hint has no mouseover
         (
             "/worksheets/factors-and-primes/prime-and-composite-numbers/",
@@ -2395,6 +2557,7 @@ def test_legacy_page(client: Client) -> None:
         "/worksheets/algebra-and-functions/writing-linear-equations/",
         "/worksheets/algebra-and-functions/graphing-linear-equations/",
         "/worksheets/algebra-and-functions/order-of-operations/",
+        "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
         "/worksheets/factors-and-primes/prime-and-composite-numbers/",
         "/worksheets/factors-and-primes/odd-and-even-numbers/",
         "/worksheets/fractions/naming-fractions/",
@@ -2454,6 +2617,7 @@ def test_group_and_old_paths_redirect(client: Client, url: str, location: str) -
         ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
+        ("/worksheets/algebra-and-functions/equations-for-multi-step-problems/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
         ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
         ("/worksheets/fractions/naming-fractions/", False),
@@ -2618,6 +2782,7 @@ def test_fraction_style_labels_show_each_fraction_drawn(client: Client, url: str
         ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/order-of-operations/", False),
+        ("/worksheets/algebra-and-functions/equations-for-multi-step-problems/", False),
         ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
         ("/worksheets/factors-and-primes/odd-and-even-numbers/", True),
         ("/worksheets/fractions/naming-fractions/", False),
@@ -2671,3 +2836,94 @@ def test_the_arithmetic_page_heads_each_operation_s_row_and_shows_it_while_the_o
         (b"multiply", b"Multiplication", "Multiplication: x \N{DOT OPERATOR} y".encode()),
         (b"divide", b"Division", "Division: x \N{DIVISION SIGN} y".encode()),
     ]
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("/worksheets/basic-operations/arithmetic/", None),
+        ("/worksheets/basic-operations/word-problems/", None),
+        ("/worksheets/basic-operations/strip-choice/", None),
+        ("/worksheets/basic-operations/base-ten-blocks/", None),
+        ("/worksheets/basic-operations/multiplication-models/", None),
+        ("/worksheets/place-value/", None),
+        ("/worksheets/data-and-graphs/", None),
+        ("/worksheets/algebra-and-functions/input-output-tables/", None),
+        ("/worksheets/algebra-and-functions/slope-and-intercepts/", None),
+        ("/worksheets/algebra-and-functions/writing-linear-equations/", None),
+        ("/worksheets/algebra-and-functions/graphing-linear-equations/", None),
+        ("/worksheets/algebra-and-functions/order-of-operations/", None),
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            b'<script id="equation-ticks" type="application/json">'
+            b'{"tile_types": ["value", "story_value", "write_and_solve"], '
+            b'"cents_types": ["story_value", "result_expression"], '
+            b'"result_type": "result_expression"}</script>',
+        ),
+        ("/worksheets/factors-and-primes/prime-and-composite-numbers/", None),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", None),
+        ("/worksheets/fractions/naming-fractions/", None),
+        ("/worksheets/fractions/fractions-on-a-number-line/", None),
+        ("/worksheets/fractions/comparing-fractions/", None),
+        ("/worksheets/fractions/equivalent-fractions/", None),
+        ("/worksheets/fractions/unit-fractions/", None),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", None),
+        ("/worksheets/geometry/quadrilaterals/", None),
+        ("/worksheets/legacy/", None),
+    ],
+)
+def test_the_equation_ticks_script_s_data(client: Client, url: str, expected: bytes | None) -> None:
+    """
+    The multi-step equations page has the data its script needs: the question types tiles can
+    ask, the types that can use money with cents, and the type that shows no variable, whose
+    being the only one ticked hides the Variable boxes. No other page includes the script.
+    Whether the script works is checked manually in a browser.
+    """
+    found = re.search(rb'<script id="equation-ticks".*?</script>', client.get(url).content)
+    assert (found.group() if found else None) == expected
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("/worksheets/basic-operations/arithmetic/", None),
+        ("/worksheets/basic-operations/word-problems/", None),
+        ("/worksheets/basic-operations/strip-choice/", None),
+        ("/worksheets/basic-operations/base-ten-blocks/", None),
+        ("/worksheets/basic-operations/multiplication-models/", None),
+        ("/worksheets/place-value/", None),
+        ("/worksheets/data-and-graphs/", None),
+        ("/worksheets/algebra-and-functions/input-output-tables/", None),
+        ("/worksheets/algebra-and-functions/slope-and-intercepts/", None),
+        ("/worksheets/algebra-and-functions/writing-linear-equations/", None),
+        ("/worksheets/algebra-and-functions/graphing-linear-equations/", None),
+        (
+            "/worksheets/algebra-and-functions/order-of-operations/",
+            b'<script id="nested-groups" type="application/json">'
+            b'{"name": "grouping", "values": ["two"]}</script>',
+        ),
+        (
+            "/worksheets/algebra-and-functions/equations-for-multi-step-problems/",
+            b'<script id="nested-groups" type="application/json">'
+            b'{"name": "operations", "values": ["3", "4"]}</script>',
+        ),
+        ("/worksheets/factors-and-primes/prime-and-composite-numbers/", None),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", None),
+        ("/worksheets/fractions/naming-fractions/", None),
+        ("/worksheets/fractions/fractions-on-a-number-line/", None),
+        ("/worksheets/fractions/comparing-fractions/", None),
+        ("/worksheets/fractions/equivalent-fractions/", None),
+        ("/worksheets/fractions/unit-fractions/", None),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", None),
+        ("/worksheets/geometry/quadrilaterals/", None),
+        ("/worksheets/legacy/", None),
+    ],
+)
+def test_the_nested_groups_script_s_data(client: Client, url: str, expected: bytes | None) -> None:
+    """
+    The pages whose expressions nest groups have the data their script needs: the option and the
+    values of it that nest them, to show the choice of group symbols only then. No other page
+    includes the script. Whether the script works is checked manually in a browser.
+    """
+    found = re.search(rb'<script id="nested-groups".*?</script>', client.get(url).content)
+    assert (found.group() if found else None) == expected

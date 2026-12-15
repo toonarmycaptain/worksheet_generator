@@ -1,0 +1,945 @@
+=== written_answer_key ===
+title: Equations for Multi-Step Problems
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 678 Tm (Ava ordered 6 boxes of baseballs with 12 baseballs in each box. Ava used 15 of the) Tj T* ET
+BT 1 0 0 1 78 663 Tm (baseballs during a game.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 640 Tm (Write an equation that can be used to find b, the number of baseballs not used.) Tj T* ET
+n 78 601 m 558 601 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 573 Tm (2.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 573 Tm (Ben had 95 stickers and gave 15 of them to Cleo. Ben put the rest into 4 equal piles.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 543 Tm (s = \(95  ) Tj T* ET
+n 141.333 538.45 18.2 18.2 re S
+BT 1 0 0 1 159.533 543 Tm (  15\)  ) Tj T* ET
+n 192.774 538.45 18.2 18.2 re S
+BT 1 0 0 1 210.974 543 Tm (  4) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 520 Tm (Write a sign in each box to complete the equation.) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 479 Tm (3.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 78 479 Tm (n = 1,368 \367 18 + 1) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 456 Tm (What is the value of n?) Tj T* ET
+n 78 417 m 558 417 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 389 Tm (4.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 389 Tm (Dev bought 3 tickets that each cost the same amount and paid $10 for parking. Dev spent) Tj T* ET
+BT 1 0 0 1 78 374 Tm ($47 in all.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 344 Tm (3 \327 p + 10 = 47) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 321 Tm (The equation can be used to find p, the price of each ticket, in dollars. What is the value of) Tj T* ET
+BT 1 0 0 1 78 306 Tm (p?) Tj T* ET
+n 78 267 m 558 267 l S
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (5.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 678 Tm (Eli ran 40 miles over three days. The table shows the miles Eli ran on two of the days.) Tj T* ET
+.929412 .94902 .968627 rg
+n 94 645 133.372 20 re f*
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 124.676 652 Tm (Day) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 187.36 652 Tm (Miles) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 114.338 632 Tm (Monday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 195.694 632 Tm (12) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 112.67 612 Tm (Tuesday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 197.368 612 Tm (m) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 592 Tm (Wednesday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 195.694 592 Tm (15) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 94 585 133.372 80 re S
+n 177.36 665 m 177.36 585 l S
+n 94 645 m 227.372 645 l S
+n 94 625 m 227.372 625 l S
+n 94 605 m 227.372 605 l S
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 567 Tm (Write an equation that can be used to find m, the number of miles Eli ran on Tuesday.) Tj T* ET
+BT 1 0 0 1 78 552 Tm (Then find the value of m.) Tj T* ET
+n 78 513 m 558 513 l S
+n 78 487 m 558 487 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 459 Tm (6.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 459 Tm (A store had 3 cases of lightbulbs with 8 lightbulbs in each case. The store sold 2 lightbulbs) Tj T* ET
+BT 1 0 0 1 78 444 Tm (in the morning and 7 in the afternoon.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 421 Tm (Write an expression that can be used to show that there are 15 lightbulbs still in the cases.) Tj T* ET
+n 78 382 m 558 382 l S
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (b = 6 \327 12 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 15) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (, \367: s = \(95 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 15\) \367 4) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 668 Tm (n = 77: 77 = 1,368 \367 18 + 1) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 648 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 648 Tm (p = 19: 3 \327 19 + 10 = 47) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 628 Tm (5.) Tj T* ET
+BT 1 0 0 1 82 628 Tm (m = 40 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 12 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 15; m = 13) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 608 Tm (6.) Tj T* ET
+BT 1 0 0 1 82 608 Tm (3 \327 8 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( \(2 + 7\) = 15) Tj T* ET
+
+=== written ===
+title: Equations for Multi-Step Problems
+media boxes: 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 678 Tm (Ava ordered 6 boxes of baseballs with 12 baseballs in each box. Ava used 15 of the) Tj T* ET
+BT 1 0 0 1 78 663 Tm (baseballs during a game.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 640 Tm (Write an equation that can be used to find b, the number of baseballs not used.) Tj T* ET
+n 78 601 m 558 601 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 573 Tm (2.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 573 Tm (Ben had 95 stickers and gave 15 of them to Cleo. Ben put the rest into 4 equal piles.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 543 Tm (s = \(95  ) Tj T* ET
+n 141.333 538.45 18.2 18.2 re S
+BT 1 0 0 1 159.533 543 Tm (  15\)  ) Tj T* ET
+n 192.774 538.45 18.2 18.2 re S
+BT 1 0 0 1 210.974 543 Tm (  4) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 520 Tm (Write a sign in each box to complete the equation.) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 479 Tm (3.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 78 479 Tm (n = 1,368 \367 18 + 1) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 456 Tm (What is the value of n?) Tj T* ET
+n 78 417 m 558 417 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 389 Tm (4.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 389 Tm (Dev bought 3 tickets that each cost the same amount and paid $10 for parking. Dev spent) Tj T* ET
+BT 1 0 0 1 78 374 Tm ($47 in all.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 344 Tm (3 \327 p + 10 = 47) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 321 Tm (The equation can be used to find p, the price of each ticket, in dollars. What is the value of) Tj T* ET
+BT 1 0 0 1 78 306 Tm (p?) Tj T* ET
+n 78 267 m 558 267 l S
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (5.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 678 Tm (Eli ran 40 miles over three days. The table shows the miles Eli ran on two of the days.) Tj T* ET
+.929412 .94902 .968627 rg
+n 94 645 133.372 20 re f*
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 124.676 652 Tm (Day) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 187.36 652 Tm (Miles) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 114.338 632 Tm (Monday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 195.694 632 Tm (12) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 112.67 612 Tm (Tuesday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 197.368 612 Tm (m) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 592 Tm (Wednesday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 195.694 592 Tm (15) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 94 585 133.372 80 re S
+n 177.36 665 m 177.36 585 l S
+n 94 645 m 227.372 645 l S
+n 94 625 m 227.372 625 l S
+n 94 605 m 227.372 605 l S
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 567 Tm (Write an equation that can be used to find m, the number of miles Eli ran on Tuesday.) Tj T* ET
+BT 1 0 0 1 78 552 Tm (Then find the value of m.) Tj T* ET
+n 78 513 m 558 513 l S
+n 78 487 m 558 487 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 459 Tm (6.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 459 Tm (A store had 3 cases of lightbulbs with 8 lightbulbs in each case. The store sold 2 lightbulbs) Tj T* ET
+BT 1 0 0 1 78 444 Tm (in the morning and 7 in the afternoon.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 421 Tm (Write an expression that can be used to show that there are 15 lightbulbs still in the cases.) Tj T* ET
+n 78 382 m 558 382 l S
+
+=== choices_answer_key ===
+title: Equations for Multi-Step Problems
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 678 Tm (Ava ordered 6 boxes of baseballs with 12 baseballs in each box. Ava used 15 of the) Tj T* ET
+BT 1 0 0 1 78 663 Tm (baseballs during a game.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 640 Tm (Which equation can be used to find b, the number of baseballs not used?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 615 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 615 Tm (b = 6 + 12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 15) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 594 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 594 Tm (b = 6 \327 12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 15) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 573 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 573 Tm (b = 6 \327 \(12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 15\)) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 552 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 552 Tm (b = 6 \327 12 + 15) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 521 Tm (2.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 521 Tm (Ben had 95 stickers and gave 15 of them to Cleo. Ben put the rest into 4 equal piles.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 491 Tm (s = \(95  ) Tj T* ET
+n 141.333 486.45 18.2 18.2 re S
+BT 1 0 0 1 159.533 491 Tm (  15\)  ) Tj T* ET
+n 192.774 486.45 18.2 18.2 re S
+BT 1 0 0 1 210.974 491 Tm (  4) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 468 Tm (Which signs complete the equation, in order?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 443 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 443 Tm (+, \367) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 198 443 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 222 443 Tm /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (, \327) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 443 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 342 443 Tm /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL (, \367) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 443 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 462 443 Tm (+, \327) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 412 Tm (3.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 78 412 Tm (n = 1,368 \367 18 + 1) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 389 Tm (What is the value of n?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 364 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 364 Tm (75) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 198 364 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 222 364 Tm (77) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 364 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 342 364 Tm (86) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 364 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 462 364 Tm (81) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 333 Tm (4.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 333 Tm (Dev bought 3 tickets that each cost the same amount and paid $10 for parking. Dev spent) Tj T* ET
+BT 1 0 0 1 78 318 Tm ($47 in all.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 288 Tm (3 \327 p + 10 = 47) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 265 Tm (The equation can be used to find p, the price of each ticket, in dollars. What is the value of) Tj T* ET
+BT 1 0 0 1 78 250 Tm (p?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 225 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 225 Tm (19) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 198 225 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 222 225 Tm (12) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 225 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 342 225 Tm (57) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 225 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 462 225 Tm (11) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (5.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 678 Tm (Eli ran 40 miles over three days. The table shows the miles Eli ran on two of the days.) Tj T* ET
+.929412 .94902 .968627 rg
+n 94 645 133.372 20 re f*
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 124.676 652 Tm (Day) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 187.36 652 Tm (Miles) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 114.338 632 Tm (Monday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 195.694 632 Tm (12) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 112.67 612 Tm (Tuesday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 197.368 612 Tm (m) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 592 Tm (Wednesday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 195.694 592 Tm (15) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 94 585 133.372 80 re S
+n 177.36 665 m 177.36 585 l S
+n 94 645 m 227.372 645 l S
+n 94 625 m 227.372 625 l S
+n 94 605 m 227.372 605 l S
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 567 Tm (Write an equation that can be used to find m, the number of miles Eli ran on Tuesday.) Tj T* ET
+BT 1 0 0 1 78 552 Tm (What is the value of m?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 527 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 527 Tm (37) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 198 527 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 222 527 Tm (43) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 527 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 342 527 Tm (13) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 527 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 462 527 Tm (3) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 496 Tm (6.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 496 Tm (A store had 3 cases of lightbulbs with 8 lightbulbs in each case. The store sold 2 lightbulbs) Tj T* ET
+BT 1 0 0 1 78 481 Tm (in the morning and 7 in the afternoon.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 458 Tm (Which expression can be used to show that there are 15 lightbulbs still in the cases?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 433 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 433 Tm (3 \327 8 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 2 + 7) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 412 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 412 Tm (\(3 + 8\) ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( \(2 + 7\)) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 391 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 391 Tm (3 \327 \(8 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 2\) + 7) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 370 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 370 Tm (3 \327 8 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( \(2 + 7\)) Tj T* ET
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (B\) b = 6 \327 12 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 15) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (C\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL (, \367: s = \(95 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 15\) \367 4) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 668 Tm (B\) n = 77: 77 = 1,368 \367 18 + 1) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 648 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 648 Tm (A\) p = 19: 3 \327 19 + 10 = 47) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 628 Tm (5.) Tj T* ET
+BT 1 0 0 1 82 628 Tm (C\) m = 40 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 12 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 15; m = 13) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 608 Tm (6.) Tj T* ET
+BT 1 0 0 1 82 608 Tm (D\) 3 \327 8 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( \(2 + 7\) = 15) Tj T* ET
+
+=== money_answer_key ===
+title: Equations for Multi-Step Problems
+media boxes: 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 678 Tm (Fay bought 5 boxes of snacks for $16.95 each and a drink for $7.50.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 648 Tm (t = 5 \327 16.95 + 7.50) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 625 Tm (The equation can be used to find t, the total Fay spent, in dollars. What is the value of t?) Tj T* ET
+n 78 586 m 558 586 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 558 Tm (2.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 558 Tm (Fay bought 5 boxes of snacks for $16.95 each and a drink for $7.50.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 528 Tm (t = 5 \327 16.95 + 7.50) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 505 Tm (The equation can be used to find t, the total Fay spent, in dollars. What is the value of t?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 480 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 480 Tm (92.25) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 198 480 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 222 480 Tm (77.25) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 318 480 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 342 480 Tm (84.75) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 480 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 462 480 Tm (120.25) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 449 Tm (3.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 449 Tm (Fay bought 5 boxes of snacks for $16.95 each and a drink for $7.50.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 426 Tm (Which expression can be used to show that Fay spent $92.25?) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 401 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 401 Tm (5 + 16.95 + 7.50) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 380 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 380 Tm (5 \327 16.95 + 7.50) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 359 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 359 Tm (5 \327 \(16.95 + 7.50\)) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 338 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 338 Tm (5 \327 16.95 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 7.50) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (t = 92.25: 92.25 = 5 \327 16.95 + 7.50) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (A\) t = 92.25: 92.25 = 5 \327 16.95 + 7.50) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 668 Tm (B\) 5 \327 16.95 + 7.50 = 92.25) Tj T* ET
+
+=== groups_answer_key ===
+title: Equations for Multi-Step Problems
+media boxes: 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 678 Tm (Gus had 500 feet of fence. Gus used 2 pieces of 130 feet each, then split the rest into 2) Tj T* ET
+BT 1 0 0 1 78 663 Tm (equal sections.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 633 Tm (h = [500 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( \(2 \327 130\)] \367 2) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 610 Tm (The equation can be used to find h, the length of each section, in feet. What is the value of) Tj T* ET
+BT 1 0 0 1 78 595 Tm (h?) Tj T* ET
+n 78 556 m 558 556 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 528 Tm (2.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 528 Tm (Gus had 500 feet of fence. Gus used 2 pieces of 130 feet each, then split the rest into 2) Tj T* ET
+BT 1 0 0 1 78 513 Tm (equal sections.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 483 Tm (h = \(500 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( \(2 \327 130\)\) \367 2) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 460 Tm (The equation can be used to find h, the length of each section, in feet. What is the value of) Tj T* ET
+BT 1 0 0 1 78 445 Tm (h?) Tj T* ET
+n 78 406 m 558 406 l S
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (h = 120: 120 = [500 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( \(2 \327 130\)] \367 2) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (h = 120: 120 = \(500 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( \(2 \327 130\)\) \367 2) Tj T* ET
+
+=== tiles_answer_key ===
+title: Equations for Multi-Step Problems
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 78 678 Tm (n = 1,368 \367 18 + 1) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 655 Tm (What is the value of n?) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 614 Tm (2.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 614 Tm (Dev bought 3 tickets that each cost the same amount and paid $10 for parking. Dev spent) Tj T* ET
+BT 1 0 0 1 78 599 Tm ($47 in all.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 569 Tm (3 \327 p + 10 = 47) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 546 Tm (The equation can be used to find p, the price of each ticket, in dollars. What is the value of) Tj T* ET
+BT 1 0 0 1 78 531 Tm (p?) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 490 Tm (3.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 490 Tm (Eli ran 40 miles over three days. The table shows the miles Eli ran on two of the days.) Tj T* ET
+.929412 .94902 .968627 rg
+n 94 457 133.372 20 re f*
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 124.676 464 Tm (Day) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 187.36 464 Tm (Miles) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 114.338 444 Tm (Monday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 195.694 444 Tm (12) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 112.67 424 Tm (Tuesday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 197.368 424 Tm (m) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 404 Tm (Wednesday) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 195.694 404 Tm (15) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 94 397 133.372 80 re S
+n 177.36 477 m 177.36 397 l S
+n 94 457 m 227.372 457 l S
+n 94 437 m 227.372 437 l S
+n 94 417 m 227.372 417 l S
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 379 Tm (Write an equation that can be used to find m, the number of miles Eli ran on Tuesday.) Tj T* ET
+BT 1 0 0 1 78 364 Tm (Then find the value of m.) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 323 Tm (4.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 323 Tm (Fay bought 5 boxes of snacks for $16.95 each and a drink for $7.50.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 293 Tm (t = 5 \327 16.95 + 7.50) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 270 Tm (The equation can be used to find t, the total Fay spent, in dollars. What is the value of t?) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 678 Tm (Answer bank) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 662 Tm (Put each numbered tile in the slot whose letter matches the answer to its question. Shaded boxes are) Tj T* ET
+BT 1 0 0 1 54 649 Tm (not used.) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 54 578 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 91.668 626 Tm (A) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 138 578 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 175.668 626 Tm (B) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 222 578 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 259.668 626 Tm (C) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 306 578 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 343.668 626 Tm (D) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 390 578 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 427.998 626 Tm (E) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 474 578 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 512.334 626 Tm (F) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 54 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 75.984 551 Tm (92.25) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 91.332 520 Tm (G) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 138 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 171.104 551 Tm (77) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 175.668 520 Tm (H) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 222 534 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 262.332 520 Tm (I) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 306 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 339.104 551 Tm (19) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 344.664 520 Tm (J) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 390 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 423.104 551 Tm (13) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 427.668 520 Tm (K) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 474 534 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 512.334 520 Tm (L) Tj T* ET
+q
+1 1 1 rg
+n 318 432 40 40 re f*
+.941176 .745098 0 rg
+n 358 472 m 338 472 l 338 452 l 318 432 l 358 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 318 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 358 432 40 40 re f*
+.941176 .745098 0 rg
+n 358 472 m 378 472 l 378 452 l 398 432 l 358 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 358 432 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 398 432 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 398 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 438 432 40 40 re f*
+0 .235294 .784314 rg
+n 438 472 m 458 472 l 458 452 l 478 432 l 438 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 438 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 478 432 40 40 re f*
+.85098 .14902 .172549 rg
+n 518 472 m 498 472 l 498 452 l 478 432 l 518 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 478 432 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 518 432 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 518 432 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 318 392 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 318 392 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 358 392 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 358 392 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 398 392 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 398 392 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 438 392 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 438 392 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 478 392 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 478 392 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 518 392 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 518 392 40 40 re S
+Q
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 458 Tm (Close the case and flip it over. If every) Tj T* ET
+BT 1 0 0 1 54 443 Tm (answer is right, the back looks like this.) Tj T* ET
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Equations for Multi-Step Problems: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (n = 77: 77 = 1,368 \367 18 + 1    \(H\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (p = 19: 3 \327 19 + 10 = 47    \(J\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 668 Tm (m = 40 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 12 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 15; m = 13    \(K\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 648 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 648 Tm (t = 92.25: 92.25 = 5 \327 16.95 + 7.50    \(G\)) Tj T* ET
+

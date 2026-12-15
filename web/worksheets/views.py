@@ -55,8 +55,13 @@ from core.sorting_figures.generator import TILE_TYPES as SORTING_FIGURES_TILE_TY
 from core.sorting_figures.representation import SORTING_FIGURES_NAME
 from core.unit_fractions.generator import TILE_TYPES as UNIT_FRACTIONS_TILE_TYPES
 from core.unit_fractions.representation import UNIT_FRACTIONS_NAME
+from core.word_problem_equations.data import CENTS_TYPES as WORD_PROBLEM_EQUATIONS_CENTS_TYPES
+from core.word_problem_equations.data import TILE_TYPES as WORD_PROBLEM_EQUATIONS_TILE_TYPES
+from core.word_problem_equations.representation import WORD_PROBLEM_EQUATIONS_NAME
 
 from .registry import CORE_KINDS, LEGACY_KINDS, CoreKind, Kind
+from .registry.order_of_operations import GroupingChoice
+from .registry.word_problem_equations import OperationCountChoice, WordProblemEquationsTypeChoice
 
 # The worksheets catalogue, for the sidebar and the home page's cards: each builder's title,
 # description and sheets, by kind, which is also each sheet's URL name. A builder's own page is
@@ -92,13 +97,15 @@ BUILDERS: list[dict[str, Any]] = [
         "title": "Algebra and Functions",
         "description": "Fill in tables of number pairs that follow a rule about a real "
         "situation, or choose the table that matches the rule. Find the slope and intercepts of "
-        "a line from its equation, points, table or graph, write its equation, or graph it.",
+        "a line from its equation, points, table or graph, write its equation, or graph it. "
+        "Write and solve equations for multi-step word problems.",
         "sheets": [
             "input_output_tables",
             "slope_and_intercepts",
             "writing_linear_equations",
             "graphing_linear_equations",
             "order_of_operations",
+            "word_problem_equations",
         ],
     },
     {
@@ -147,6 +154,7 @@ HEADINGS = {
     "equivalent_fractions": EQUIVALENT_FRACTIONS_NAME,
     "comparing_fractions": COMPARING_FRACTIONS_NAME,
     "order_of_operations": ORDER_OF_OPERATIONS_NAME,
+    "word_problem_equations": WORD_PROBLEM_EQUATIONS_NAME,
     "slope_and_intercepts": SLOPE_AND_INTERCEPTS_NAME,
     "writing_linear_equations": WRITING_LINEAR_EQUATIONS_NAME,
     "graphing_linear_equations": GRAPHING_LINEAR_EQUATIONS_NAME,
@@ -345,7 +353,29 @@ SCRIPT_DATA: dict[str, dict[str, Any]] = {
     # the smallest largest number that leaves room for missing digits
     "odd_even": {"missing_digit_largest": MISSING_DIGIT_LARGEST},
     "order_of_operations": {
-        "tile_types": [question_type.value for question_type in ORDER_OF_OPERATIONS_TILE_TYPES]
+        "tile_types": [question_type.value for question_type in ORDER_OF_OPERATIONS_TILE_TYPES],
+        # the ticks that can put a group inside a group, which Groups inside groups needs
+        "nested_groups": {"name": "grouping", "values": [GroupingChoice.TWO.value]},
+    },
+    "word_problem_equations": {
+        "nested_groups": {
+            "name": "operations",
+            "values": [OperationCountChoice.THREE.value, OperationCountChoice.FOUR.value],
+        },
+        # the page's own script greys out types for tiles and for whole numbers unticked
+        "equation_ticks": {
+            "tile_types": [
+                choice.value
+                for choice in WordProblemEquationsTypeChoice
+                if choice.core in WORD_PROBLEM_EQUATIONS_TILE_TYPES
+            ],
+            "cents_types": [
+                choice.value
+                for choice in WordProblemEquationsTypeChoice
+                if choice.core in WORD_PROBLEM_EQUATIONS_CENTS_TYPES
+            ],
+            "result_type": WordProblemEquationsTypeChoice.RESULT_EXPRESSION.value,
+        },
     },
     "fraction_number_lines": {
         "tile_types": [question_type.value for question_type in FRACTION_NUMBER_LINES_TILE_TYPES]

@@ -242,6 +242,71 @@
   </script>
   {% endif %}
 
+  {% if equation_ticks %}
+  {{ equation_ticks|json_script:"equation-ticks" }}
+  <script type="module">
+    // The equations for multi-step problems form, in one pass so no two scripts set the same
+    // boxes: a question type is greyed out while tiles are ticked and it has no tiles form, or
+    // while Whole numbers is unticked and its numbers are always whole. Money with cents is
+    // greyed out while no ticked type that isn't greyed out can have cents, and the Variable
+    // boxes are hidden while the expression for a result, which shows no variable, is the only
+    // one. Greyed out or hidden, boxes aren't sent; their ticks come back with the others.
+    const ticks = JSON.parse(document.getElementById("equation-ticks").textContent);
+    const tiles = document.querySelector("input[name=self_check_tiles]");
+    const form = tiles.form;
+    const types = [...form.querySelectorAll("input[name=question_types]")];
+    const whole = form.querySelector("input[name=numbers][value=whole]");
+    const cents = form.querySelector("input[name=numbers][value=cents]");
+    const places = [...form.querySelectorAll("input[name=variable_places]")];
+    let updating = false;
+    function update() {
+      // the change events sent below would run this again partway
+      if (updating) return;
+      updating = true;
+      for (const box of types) {
+        box.disabled =
+          (tiles.checked && !ticks.tile_types.includes(box.value)) ||
+          (!whole.checked && !ticks.cents_types.includes(box.value));
+      }
+      const live = types.filter((box) => box.checked && !box.disabled).map((box) => box.value);
+      cents.disabled = !live.some((type) => ticks.cents_types.includes(type));
+      const resultOnly = live.length > 0 && live.every((type) => type === ticks.result_type);
+      for (const box of places) box.disabled = resultOnly;
+      places[0].closest("[role=group]").style.display = resultOnly ? "none" : "";
+      // the checkboxes script counts only the boxes that aren't greyed out
+      for (const box of [...types, cents, ...places]) box.dispatchEvent(new Event("change"));
+      updating = false;
+    }
+    for (const box of [tiles, whole, ...types]) box.addEventListener("change", update);
+    // also when the browser restores the choices, going back to the page
+    window.addEventListener("pageshow", update);
+    update();
+  </script>
+  {% endif %}
+
+  {% if nested_groups %}
+  {{ nested_groups|json_script:"nested-groups" }}
+  <script type="module">
+    // The order of operations and equations forms' Groups inside groups: only while a tick that
+    // can put a group inside a group is, such as Two levels or 3 operations. Hidden, its radios
+    // are disabled so they aren't sent, and the default applies.
+    const nested = JSON.parse(document.getElementById("nested-groups").textContent);
+    const radios = [...document.querySelectorAll("input[name=group_symbols]")];
+    const boxes = [...radios[0].form.querySelectorAll(`input[name=${nested.name}]`)];
+    function showGroupSymbols() {
+      const show = boxes.some(
+        (box) => box.checked && !box.disabled && nested.values.includes(box.value),
+      );
+      for (const radio of radios) radio.disabled = !show;
+      radios[0].closest("[role=radiogroup]").style.display = show ? "" : "none";
+    }
+    for (const box of boxes) box.addEventListener("change", showGroupSymbols);
+    // also when the browser restores the choices, going back to the page
+    window.addEventListener("pageshow", showGroupSymbols);
+    showGroupSymbols();
+  </script>
+  {% endif %}
+
   {% if missing_digit_largest %}
   <script type="module">
     // The odd and even form: a missing digit needs a largest number with room for every ones

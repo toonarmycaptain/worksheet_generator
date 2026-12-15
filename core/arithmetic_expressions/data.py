@@ -22,6 +22,17 @@ class Grouping(StrEnum):
     BRACKETS = "brackets"  # [45 - (6 + 3)], around parentheses
 
 
+class GroupSymbols(StrEnum):
+    """
+    How a sheet writes a group with a group inside it. Values are stable identifiers for the API
+    and storage.
+    """
+
+    BRACKETS = "brackets"  # [(9 - 5) x (3 + 7)], as exams write it
+    PARENTHESES = "parentheses"  # ((9 - 5) x (3 + 7))
+    MIXED = "mixed"  # each expression one way or the other
+
+
 # An arithmetic expression: a number, a variable, or a calculation on two expressions
 type Expression = Number | Variable | Calculation
 

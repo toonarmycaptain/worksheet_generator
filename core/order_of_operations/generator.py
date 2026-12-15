@@ -16,6 +16,7 @@ from core.arithmetic_expressions.data import (
     Calculation,
     Expression,
     Grouping,
+    GroupSymbols,
     Number,
     NumberValue,
 )
@@ -59,7 +60,6 @@ from core.order_of_operations.data import (
     FirstChoice,
     FirstOperationQuestionData,
     FirstResultQuestionData,
-    GroupSymbols,
     HasValueQuestionData,
     Improper,
     NextStepQuestionData,

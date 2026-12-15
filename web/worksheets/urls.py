@@ -70,6 +70,12 @@ urlpatterns = [
         {"kind": "order_of_operations"},
         name="order_of_operations",
     ),
+    path(
+        "algebra-and-functions/equations-for-multi-step-problems/",
+        views.sheet,
+        {"kind": "word_problem_equations"},
+        name="word_problem_equations",
+    ),
     path("factors-and-primes/", RedirectView.as_view(pattern_name="prime_composite")),
     path(
         "factors-and-primes/prime-and-composite-numbers/",

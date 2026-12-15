@@ -10,14 +10,13 @@ from pydantic import model_validator
 
 from core.arithmetic_expressions.random_expressions import NumberKind
 from core.order_of_operations.data import TILE_TYPES as ORDER_OF_OPERATIONS_TILE_TYPES
-from core.order_of_operations.data import GroupSymbols, SheetSettings
 from core.order_of_operations.data import QuestionType as OrderOfOperationsType
+from core.order_of_operations.data import SheetSettings
 from core.order_of_operations.generator import (
     generate_order_of_operations_questions,
     tile_answers_limit,
 )
 from core.order_of_operations.representation import (
-    GROUP_SYMBOLS_NAMES,
     LEVEL_NAMES,
     NUMBER_KIND_NAMES,
     ORDER_OF_OPERATIONS_NAME,
@@ -30,6 +29,7 @@ from render.pdf.order_of_operations_worksheet import render_order_of_operations_
 from .common import (
     AnswerKey,
     Choice,
+    GroupSymbolsChoice,
     HeaderOptions,
     Problems,
     SelfCheckTiles,
@@ -62,15 +62,6 @@ class GroupingChoice(Choice, names=LEVEL_NAMES):
     NONE = "none", 0
     ONE = "one", 1
     TWO = "two", 2
-
-
-class GroupSymbolsChoice(Choice, names=GROUP_SYMBOLS_NAMES):
-    """The Groups inside groups radio buttons: each way of writing them, as it looks."""
-
-    core: GroupSymbols
-    BRACKETS = "brackets", GroupSymbols.BRACKETS
-    PARENTHESES = "parentheses", GroupSymbols.PARENTHESES
-    MIXED = "mixed", GroupSymbols.MIXED
 
 
 class NumberKindChoice(Choice, names=NUMBER_KIND_NAMES):

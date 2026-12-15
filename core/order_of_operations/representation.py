@@ -7,7 +7,13 @@ as the bank shows it. Expressions are pieces, so a PDF can stack their fractions
 from decimal import Decimal
 from fractions import Fraction
 
-from core.arithmetic_expressions.data import Calculation, Expression, Number, NumberValue, Variable
+from core.arithmetic_expressions.data import (
+    Calculation,
+    Expression,
+    Number,
+    NumberValue,
+    Variable,
+)
 from core.arithmetic_expressions.evaluation import replaced, step, steps, value
 from core.arithmetic_expressions.random_expressions import NumberKind
 from core.arithmetic_expressions.representation import expression_pieces, value_pieces
@@ -19,7 +25,6 @@ from core.order_of_operations.data import (
     FirstChoice,
     FirstOperationQuestionData,
     FirstResultQuestionData,
-    GroupSymbols,
     HasValueQuestionData,
     Improper,
     NextStepQuestionData,
@@ -54,12 +59,6 @@ LEVEL_NAMES = {
     0: "No grouping: 20 \N{MINUS SIGN} 3 \N{MULTIPLICATION SIGN} 4 + 6",
     1: "One level: 8 \N{MULTIPLICATION SIGN} (3.8 + 13.2) \N{MINUS SIGN} 6",
     2: "Two levels: [45 \N{MINUS SIGN} (6 + 3)] \N{MULTIPLICATION SIGN} 27",
-}
-# How a group with a group inside it is written, with what it looks like
-GROUP_SYMBOLS_NAMES = {
-    GroupSymbols.BRACKETS: "Brackets: [(9 \N{MINUS SIGN} 5) \N{MULTIPLICATION SIGN} (3 + 7)]",
-    GroupSymbols.PARENTHESES: "Parentheses: ((9 \N{MINUS SIGN} 5) \N{MULTIPLICATION SIGN} (3 + 7))",
-    GroupSymbols.MIXED: "Mixed",
 }
 NUMBER_KIND_NAMES = {
     NumberKind.WHOLE: "Whole numbers",

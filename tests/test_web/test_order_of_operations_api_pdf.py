@@ -19,10 +19,10 @@ from typing import Any
 import pytest
 from django.test import Client
 
+from core.arithmetic_expressions.data import GroupSymbols
 from core.arithmetic_expressions.random_expressions import NumberKind
 from core.arithmetic_expressions.representation import parse
 from core.order_of_operations.data import (
-    GroupSymbols,
     OrderOfOperationsQuestion,
     QuestionType,
     SheetSettings,

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from fractions import Fraction
 
-from core.arithmetic_expressions.data import Expression, NumberValue
+from core.arithmetic_expressions.data import Expression, GroupSymbols, NumberValue
 from core.arithmetic_expressions.evaluation import Path
 from core.arithmetic_expressions.random_expressions import NumberKind
 from core.basic_operations.data import Operation
@@ -39,17 +39,6 @@ TILE_TYPES = (
     QuestionType.HAS_VALUE,
     QuestionType.FIRST_OPERATION,
 )
-
-
-class GroupSymbols(StrEnum):
-    """
-    How a sheet writes a group with a group inside it. Values are stable identifiers for the API
-    and storage.
-    """
-
-    BRACKETS = "brackets"  # [(9 - 5) x (3 + 7)], as exams write it
-    PARENTHESES = "parentheses"  # ((9 - 5) x (3 + 7))
-    MIXED = "mixed"  # each expression one way or the other
 
 
 @dataclass(frozen=True)
