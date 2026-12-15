@@ -1,7 +1,7 @@
 """
-Coordinate grids as plain functions over a canvas: the grid itself, with its axes and numbers,
-drawn apart from what is plotted on it (lines, points, segments and rays, with open or closed
-ends), so any sheet can plot what it needs on one.
+Coordinate grids as plain functions over a canvas: the grid itself, four quadrants or the first
+alone, with its axes, numbers and titles, drawn apart from what is plotted on it (lines, points,
+segments and rays, with open or closed ends), so any sheet can plot what it needs on one.
 """
 
 from collections.abc import Sequence
@@ -11,7 +11,7 @@ from math import hypot, inf
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 
-from render.pdf.page import FONT, ITALIC_FONT
+from render.pdf.page import BOLD_FONT, FONT, ITALIC_FONT, fit_font
 
 GRIDLINE_COLOUR = HexColor("#cbd5e0")  # light grey
 AXIS_COLOUR = HexColor("#2d3748")  # near black, as table outlines
@@ -31,36 +31,43 @@ LABEL_PADDING = 1  # the white behind a number or label, past its text
 # How many gridlines apart the axes' numbers can be, as a share of every gridline: the first
 # whose numbers don't run into each other
 NUMBER_INTERVALS = (1, 2, 5, 10)
+TITLE_SIZE = 10  # a first-quadrant graph's title, above it
+AXIS_TITLE_SIZE = 8  # what an axis counts, beside its numbers
+TITLE_GAP = 4  # from a title to what it names
+DESCENT = 0.25  # how far below its baseline a title's letters reach, as a share of its size
 
 
 @dataclass(frozen=True)
 class Plane:
     """
-    Where a grid is drawn on the page: its left edge and bottom, ``unit``, the length of one
-    coordinate unit, and how far it runs, x from -``largest_x`` to ``largest_x`` and y from
-    -``largest_y`` to ``largest_y``.
+    Where a grid is drawn on the page: its left edge and bottom, the length of one coordinate
+    unit along each axis, ``x_unit`` and ``y_unit``, and how far it runs, x from ``smallest_x``
+    to ``largest_x`` and y from ``smallest_y`` to ``largest_y``.
     """
 
     left: float
     bottom: float
-    unit: float
+    x_unit: float
+    y_unit: float
+    smallest_x: float
     largest_x: float
+    smallest_y: float
     largest_y: float
 
     def at(self, x: float, y: float) -> tuple[float, float]:
         """Return the page position of the point (``x``, ``y``)."""
         return (
-            self.left + (x + self.largest_x) * self.unit,
-            self.bottom + (y + self.largest_y) * self.unit,
+            self.left + (x - self.smallest_x) * self.x_unit,
+            self.bottom + (y - self.smallest_y) * self.y_unit,
         )
 
     @property
     def width(self) -> float:
-        return 2 * self.largest_x * self.unit
+        return (self.largest_x - self.smallest_x) * self.x_unit
 
     @property
     def height(self) -> float:
-        return 2 * self.largest_y * self.unit
+        return (self.largest_y - self.smallest_y) * self.y_unit
 
 
 def plane_height(width: float, largest_x: float, largest_y: float) -> float:
@@ -84,7 +91,7 @@ def draw_coordinate_plane(
     """
     unit = width / (2 * largest_x)
     height = 2 * largest_y * unit
-    plane = Plane(left, top - height, unit, largest_x, largest_y)
+    plane = Plane(left, top - height, unit, unit, -largest_x, largest_x, -largest_y, largest_y)
     right, bottom = left + width, top - height
 
     pdf.setStrokeColor(GRIDLINE_COLOUR)
@@ -113,19 +120,128 @@ def draw_coordinate_plane(
     pdf.drawString(right + AXIS_OVERHANG - AXIS_LABEL_SIZE / 2, origin_y + NUMBER_GAP + 2, "x")
     pdf.drawString(origin_x + NUMBER_GAP + 2, top + AXIS_OVERHANG - AXIS_LABEL_SIZE, "y")
 
-    every = _number_interval(pdf, largest_x, step, unit)
+    every = _number_interval(pdf.stringWidth(_signed(-largest_x), FONT, NUMBER_SIZE), step * unit)
     pdf.setFont(FONT, NUMBER_SIZE)
     for x in range(-largest_x + step, largest_x, step):
         if x and (x // step) % every == 0:
             page_x, _ = plane.at(x, 0)
             _number(pdf, page_x, origin_y - NUMBER_GAP - NUMBER_SIZE, _signed(x), "centre")
-    every = max(every, _number_interval(pdf, largest_y, step, unit, across=False))
+    every = max(every, _number_interval(NUMBER_SIZE, step * unit))
     for y in range(-largest_y + step, largest_y, step):
         if y and (y // step) % every == 0:
             _, page_y = plane.at(0, y)
             _number(pdf, origin_x - NUMBER_GAP - 1, page_y - NUMBER_SIZE / 3, _signed(y), "right")
     pdf.setStrokeColor("black")
     pdf.setFillColor("black")
+    return plane
+
+
+def draw_first_quadrant(
+    pdf: Canvas,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    x_step: int,
+    x_lines: int,
+    y_step: int,
+    y_lines: int,
+    *,
+    title: str | None = None,
+    x_title: str | None = None,
+    y_title: str | None = None,
+) -> Plane:
+    """
+    Draw a first-quadrant grid, with its numbers and titles, filling the box ``width`` by
+    ``height`` whose top-left corner is at (``left``, ``top``), so graphs drawn in equal boxes
+    match whatever they count.
+
+    x runs from 0 to ``x_step`` times ``x_lines``, with a gridline every ``x_step``, and y
+    likewise, so a square's width and height differ when the two axes count differently. Each
+    axis starts at the origin and runs a little past the grid, ending in an arrowhead, with x
+    past the x-axis's tip and y beside the y-axis's, above the grid. Gridlines are numbered
+    below the x-axis and left of the y-axis, every one when the numbers fit, otherwise every
+    second, fifth or tenth, as ``NUMBER_INTERVALS`` has it, each axis on its own; 0 is
+    numbered once, at the corner. ``title`` goes above the grid in bold, ``x_title`` below the
+    x-axis's numbers and ``y_title`` left of the y-axis's, reading upwards, each on one line,
+    in a smaller size if it is too long for the grid.
+
+    Returns the ``Plane`` to plot on.
+    """
+    largest_x, largest_y = x_step * x_lines, y_step * y_lines
+    widest_y = pdf.stringWidth(str(largest_y), FONT, NUMBER_SIZE)
+    grid_left = left + widest_y + NUMBER_GAP + 1
+    if y_title:
+        grid_left += AXIS_TITLE_SIZE * (1 + DESCENT) + TITLE_GAP
+    grid_bottom = top - height + NUMBER_SIZE + NUMBER_GAP
+    if x_title:
+        grid_bottom += AXIS_TITLE_SIZE * (1 + DESCENT) + TITLE_GAP
+    grid_top = top - AXIS_OVERHANG
+    if title:
+        grid_top -= TITLE_SIZE * (1 + DESCENT) + TITLE_GAP
+    grid_right = left + width - AXIS_OVERHANG - NUMBER_GAP - AXIS_LABEL_SIZE / 2
+    plane = Plane(
+        grid_left,
+        grid_bottom,
+        (grid_right - grid_left) / largest_x,
+        (grid_top - grid_bottom) / largest_y,
+        0,
+        largest_x,
+        0,
+        largest_y,
+    )
+
+    pdf.setStrokeColor(GRIDLINE_COLOUR)
+    pdf.setLineWidth(GRIDLINE_WIDTH)
+    for x in range(x_step, largest_x + 1, x_step):
+        page_x, _ = plane.at(x, 0)
+        pdf.line(page_x, grid_bottom, page_x, grid_top)
+    for y in range(y_step, largest_y + 1, y_step):
+        _, page_y = plane.at(0, y)
+        pdf.line(grid_left, page_y, grid_right, page_y)
+
+    pdf.setStrokeColor(AXIS_COLOUR)
+    pdf.setFillColor(AXIS_COLOUR)
+    pdf.setLineWidth(AXIS_WIDTH)
+    pdf.line(grid_left, grid_bottom, grid_right + AXIS_OVERHANG, grid_bottom)
+    pdf.line(grid_left, grid_bottom, grid_left, grid_top + AXIS_OVERHANG)
+    _arrowhead(pdf, (grid_right + AXIS_OVERHANG, grid_bottom), (1, 0))
+    _arrowhead(pdf, (grid_left, grid_top + AXIS_OVERHANG), (0, 1))
+    pdf.setFont(ITALIC_FONT, AXIS_LABEL_SIZE)
+    pdf.drawString(grid_right + AXIS_OVERHANG + NUMBER_GAP, grid_bottom - AXIS_LABEL_SIZE / 3, "x")
+    pdf.drawString(grid_left + NUMBER_GAP + 2, grid_top + DESCENT * AXIS_LABEL_SIZE, "y")
+
+    x_baseline = grid_bottom - NUMBER_GAP - NUMBER_SIZE
+    every = _number_interval(
+        pdf.stringWidth(str(largest_x), FONT, NUMBER_SIZE), x_step * plane.x_unit
+    )
+    for x in range(x_step, largest_x + 1, x_step):
+        if (x // x_step) % every == 0:
+            _number(pdf, plane.at(x, 0)[0], x_baseline, str(x), "centre")
+    every = _number_interval(NUMBER_SIZE, y_step * plane.y_unit)
+    for y in range(y_step, largest_y + 1, y_step):
+        if (y // y_step) % every == 0:
+            _, page_y = plane.at(0, y)
+            _number(pdf, grid_left - NUMBER_GAP - 1, page_y - NUMBER_SIZE / 3, str(y), "right")
+    _number(pdf, grid_left - NUMBER_GAP - 1, x_baseline, "0", "right")
+
+    pdf.setFillColor("black")
+    if title:
+        fit_font(pdf, title, BOLD_FONT, TITLE_SIZE, plane.width)
+        pdf.drawCentredString(grid_left + plane.width / 2, top - TITLE_SIZE, title)
+    if x_title:
+        fit_font(pdf, x_title, FONT, AXIS_TITLE_SIZE, plane.width)
+        pdf.drawCentredString(
+            grid_left + plane.width / 2, x_baseline - TITLE_GAP - AXIS_TITLE_SIZE, x_title
+        )
+    if y_title:
+        pdf.saveState()
+        pdf.translate(left + AXIS_TITLE_SIZE, grid_bottom + plane.height / 2)
+        pdf.rotate(90)
+        fit_font(pdf, y_title, FONT, AXIS_TITLE_SIZE, plane.height)
+        pdf.drawCentredString(0, 0, y_title)
+        pdf.restoreState()
+    pdf.setStrokeColor("black")
     return plane
 
 
@@ -219,17 +335,15 @@ def draw_point(
     _number(pdf, centre_x, centre_y - height / 3, label, "centre", POINT_LABEL_SIZE)
 
 
-def _number_interval(
-    pdf: Canvas, largest: int, step: int, unit: float, *, across: bool = True
-) -> int:
+def _number_interval(size: float, spacing: float) -> int:
     """
-    Return how many gridlines apart an axis's numbers go: the first of ``NUMBER_INTERVALS`` at
-    which the widest number, across the x-axis, or the font's height, up the y-axis, fits
+    Return how many gridlines apart an axis's numbers go, its gridlines ``spacing`` apart on
+    the page: the first of ``NUMBER_INTERVALS`` at which a number's ``size`` along the axis,
+    the widest number's width across the x-axis or the font's height up the y-axis, fits
     between neighbours with ``NUMBER_GAP`` to spare.
     """
-    size = pdf.stringWidth(_signed(-largest), FONT, NUMBER_SIZE) if across else NUMBER_SIZE
     for every in NUMBER_INTERVALS:
-        if size + NUMBER_GAP <= every * step * unit:
+        if size + NUMBER_GAP <= every * spacing:
             return every
     return NUMBER_INTERVALS[-1]
 
@@ -276,15 +390,15 @@ def _span(
     ``None`` if it never does.
     """
     low, high = -inf, inf
-    for origin, change, largest in (
-        (start[0], direction[0], plane.largest_x),
-        (start[1], direction[1], plane.largest_y),
+    for origin, change, smallest, largest in (
+        (start[0], direction[0], plane.smallest_x, plane.largest_x),
+        (start[1], direction[1], plane.smallest_y, plane.largest_y),
     ):
         if change == 0:
-            if abs(origin) > largest:
+            if not smallest <= origin <= largest:
                 return None
             continue
-        first, second = (-largest - origin) / change, (largest - origin) / change
+        first, second = (smallest - origin) / change, (largest - origin) / change
         low, high = max(low, min(first, second)), min(high, max(first, second))
     return (low, high) if low < high else None
 
