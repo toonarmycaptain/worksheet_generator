@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from core.basic_operations.data import Operation
-from core.input_output_tables.contexts import TableContext
 from core.question import FreeResponse, MultipleChoice, Question, QuestionData
+from core.table_contexts import TableContext
 
 # A table's number pairs, in order, each as (input, output)
 type NumberPairs = tuple[tuple[int, int], ...]

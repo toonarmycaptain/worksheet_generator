@@ -1,5 +1,6 @@
 """
-The context bank for input-output tables: real situations that relate two quantities.
+The context bank for tables of number pairs: real situations that relate two quantities, shared
+by input-output tables and numerical patterns.
 
 In every context, the larger quantity is the smaller one plus a number, n, or the smaller one
 times n. ``CONTEXTS`` holds the contexts under that operation, ``Operation.ADD`` or
@@ -11,7 +12,7 @@ A context's text takes these slots:
 - ``{n}``: the rule's number, in the ``rule``;
 - ``{n:point|points}``: any word in the ``rule`` or ``comparisons`` that agrees with n, singular
   first. Addition contexts use it wherever n meets a noun, since their n can be 1;
-  multiplication's n starts at 2;
+  multiplication's n is never 1: a whole n starts at 2, and a decimal one isn't whole;
 - ``{more|fewer}``: in an addition context's ``comparisons``, the word saying the subject is the
   larger quantity, then the one saying it is the smaller.
 
@@ -23,14 +24,36 @@ The headings take no slots. A new context is one more entry in its tuple; the te
 of their own, so it changes none of them.
 """
 
+import re
 from dataclasses import dataclass
 
 from core.basic_operations.data import Operation
 
+# A word agreeing with the rule's number, singular first: {n:point|points}
+_AGREEING = re.compile(r"\{n:([^|}]*)\|([^}]*)\}")
+
+
+def fill_slots(text: str, number: int | str, name: str | None) -> str:
+    """
+    Fill the slots of a context's text: the words agreeing with ``number``, then the rest.
+    ``number`` can be written out, "0.25", or be a blank; the words take their singular only
+    beside 1.
+    """
+    singular = str(number) == "1"
+    agreeing = _AGREEING.sub(lambda match: match[1] if singular else match[2], text)
+    return agreeing.format(n=number, name=name)
+
 
 @dataclass(frozen=True)
 class TableContext:
-    """A real situation relating a smaller quantity to a larger one, worded for a table."""
+    """
+    A real situation relating a smaller quantity to a larger one, worded for a table.
+
+    ``smaller_decimals`` and ``larger_decimals`` say whether each quantity can be a decimal: a
+    measure, such as miles or cups, can; a count, such as socks, can't. ``money`` says the larger
+    quantity is an amount of money, written with cents; an addition context's two quantities
+    share a unit, so its smaller quantity is money too.
+    """
 
     title: str  # "Packages of Socks", above the table
     smaller: str  # "Number of Packages", heading the smaller quantity's column or row
@@ -42,10 +65,29 @@ class TableContext:
     # {more|fewer} spinach {n:plant|plants} than tomato plants.", ...), or ("Each vase has {n}
     # times as many yellow flowers as red flowers.", ...); empty for contexts with none
     comparisons: tuple[str, ...] = ()
+    smaller_decimals: bool = False
+    larger_decimals: bool = False
+    money: bool = False
 
 
 CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
     Operation.ADD: (
+        TableContext(
+            title="Plant Heights",
+            smaller="Start of Month (cm)",
+            larger="End of Month (cm)",
+            smaller_noun="the height at the start of the month",
+            larger_noun="the height at the end of the month",
+            rule="Each plant grows {n} {n:centimeter|centimeters} in a month.",
+            comparisons=(
+                "At the end of the month, each plant is {n} {n:centimeter|centimeters} "
+                "{taller|shorter} than at the start.",
+                "At the start of the month, each plant is {n} {n:centimeter|centimeters} "
+                "{taller|shorter} than at the end.",
+            ),
+            smaller_decimals=True,
+            larger_decimals=True,
+        ),
         TableContext(
             title="Book Sale",
             smaller="Sale Price ($)",
@@ -57,6 +99,9 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
                 "Each book's regular price is ${n} {more|less} than its sale price.",
                 "Each book's sale price is ${n} {more|less} than its regular price.",
             ),
+            smaller_decimals=True,
+            larger_decimals=True,
+            money=True,
         ),
         TableContext(
             title="Muffins and Cookies",
@@ -109,6 +154,8 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
                 "The working scale always shows {n} {more|fewer} {n:ounce|ounces} "
                 "than the broken scale.",
             ),
+            smaller_decimals=True,
+            larger_decimals=True,
         ),
         TableContext(
             title="Temperatures",
@@ -121,6 +168,8 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
                 "Each afternoon is {n} {n:degree|degrees} {warmer|cooler} than that morning.",
                 "Each morning is {n} {n:degree|degrees} {warmer|cooler} than that afternoon.",
             ),
+            smaller_decimals=True,
+            larger_decimals=True,
         ),
         TableContext(
             title="{name}'s Orders",
@@ -145,6 +194,9 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
                 "Each toy's selling price is ${n} {more|less} than the price the store paid.",
                 "The price the store paid for each toy is ${n} {more|less} than its selling price.",
             ),
+            smaller_decimals=True,
+            larger_decimals=True,
+            money=True,
         ),
         TableContext(
             title="Garden Plants",
@@ -172,6 +224,45 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
         ),
     ),
     Operation.MULTIPLY: (
+        TableContext(
+            title="{name}'s Laps",
+            smaller="Number of Laps",
+            larger="Miles Run",
+            smaller_noun="the number of laps",
+            larger_noun="the number of miles {name} runs",
+            rule="{name} runs {n} {n:mile|miles} for each lap.",
+            larger_decimals=True,
+        ),
+        TableContext(
+            title="Cooking Rice",
+            smaller="Cups of Rice",
+            larger="Cups of Water",
+            smaller_noun="the number of cups of rice",
+            larger_noun="the number of cups of water",
+            rule="A recipe uses {n} {n:cup|cups} of water for each cup of rice.",
+            smaller_decimals=True,
+            larger_decimals=True,
+        ),
+        TableContext(
+            title="Apples by the Pound",
+            smaller="Pounds of Apples",
+            larger="Cost ($)",
+            smaller_noun="the number of pounds of apples",
+            larger_noun="the cost in dollars",
+            rule="Apples cost ${n} per pound.",
+            smaller_decimals=True,
+            larger_decimals=True,
+            money=True,
+        ),
+        TableContext(
+            title="Ribbon Bows",
+            smaller="Number of Bows",
+            larger="Feet of Ribbon",
+            smaller_noun="the number of bows",
+            larger_noun="the number of feet of ribbon",
+            rule="{name} uses {n} {n:foot|feet} of ribbon for each bow.",
+            larger_decimals=True,
+        ),
         TableContext(
             title="Packages of Socks",
             smaller="Number of Packages",
@@ -235,6 +326,8 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of dogs {name} walks",
             larger_noun="the number of dollars {name} earns",
             rule="{name} earns ${n} for walking each dog.",
+            larger_decimals=True,
+            money=True,
         ),
         TableContext(
             title="Soccer Teams",
@@ -259,6 +352,7 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of pounds of meat",
             larger_noun="the number of burritos",
             rule="A chef makes {n} burritos with every pound of meat.",
+            smaller_decimals=True,
         ),
         TableContext(
             title="Sticker Packs",
@@ -283,6 +377,8 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of weeks",
             larger_noun="the number of dollars {name} saves",
             rule="{name} saves ${n} every week.",
+            larger_decimals=True,
+            money=True,
         ),
         TableContext(
             title="Bracelets Sold",

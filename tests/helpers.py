@@ -62,6 +62,7 @@ from core.input_output_tables.data import (
 )
 from core.line_equations.data import LineAnswer, LineQuestionData, answer_of
 from core.naming_fractions.data import NamingFractionsQuestion
+from core.numerical_patterns.data import PatternQuestion
 from core.odd_even.data import OddEvenQuestion
 from core.order_of_operations.data import OrderOfOperationsQuestion
 from core.placevalue.data import PlaceValueQuestionData
@@ -94,6 +95,7 @@ from render.pdf.input_output_tables_worksheet import render_input_output_tables_
 from render.pdf.line_equations_worksheet import render_line_equations_worksheet
 from render.pdf.multiplication_models_worksheet import render_multiplication_models_worksheet
 from render.pdf.naming_fractions_worksheet import render_naming_fractions_worksheet
+from render.pdf.numerical_patterns_worksheet import render_numerical_patterns_worksheet
 from render.pdf.odd_even_worksheet import render_odd_even_worksheet
 from render.pdf.order_of_operations_worksheet import render_order_of_operations_worksheet
 from render.pdf.page import Header
@@ -974,6 +976,26 @@ def render_word_problem_equations(
     """Render the multi-step equations sheet, its questions given with their responses."""
     out = BytesIO()
     render_word_problem_equations_worksheet(
+        questions=questions,
+        path=out,
+        header=Header(title=title, label=label, name_line=name_line),
+        answer_key=answer_key,
+        slot_of=slot_of,
+    )
+    return out.getvalue()
+
+
+def render_numerical_patterns(
+    questions: Sequence[PatternQuestion],
+    slot_of: tuple[int, ...] | None,
+    answer_key: bool,
+    title: str,
+    label: str,
+    name_line: bool = True,
+) -> bytes:
+    """Render the numerical patterns sheet, its questions given with their responses."""
+    out = BytesIO()
+    render_numerical_patterns_worksheet(
         questions=questions,
         path=out,
         header=Header(title=title, label=label, name_line=name_line),

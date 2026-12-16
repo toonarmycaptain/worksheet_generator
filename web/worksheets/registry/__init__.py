@@ -31,6 +31,7 @@ from . import (
     input_output_tables,
     multiplication_models,
     naming_fractions,
+    numerical_patterns,
     odd_even,
     order_of_operations,
     place_value,
@@ -121,6 +122,9 @@ CORE_KINDS: dict[str, CoreKind[Any]] = {
     "data_graphs": CoreKind(data_graphs.DataGraphsOptions, data_graphs.draw),
     "input_output_tables": CoreKind(
         input_output_tables.InputOutputTableOptions, input_output_tables.draw
+    ),
+    "numerical_patterns": CoreKind(
+        numerical_patterns.NumericalPatternsOptions, numerical_patterns.draw
     ),
     "prime_composite": CoreKind(prime_composite.PrimeCompositeOptions, prime_composite.draw),
     "odd_even": CoreKind(odd_even.OddEvenOptions, odd_even.draw),

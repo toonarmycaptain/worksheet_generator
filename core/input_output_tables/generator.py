@@ -9,7 +9,6 @@ from dataclasses import dataclass, replace
 from itertools import combinations, pairwise, permutations
 
 from core.basic_operations.data import Operation
-from core.input_output_tables.contexts import CONTEXTS, TableContext
 from core.input_output_tables.data import (
     Blanks,
     InputOutputQuestion,
@@ -23,6 +22,7 @@ from core.input_output_tables.data import (
 from core.input_output_tables.representation import SMALLER_FIRST, missing_numbers
 from core.names import NAMES
 from core.question import FreeResponse, Question, with_every
+from core.table_contexts import CONTEXTS, TableContext
 
 PAIRS = 4  # the number pairs in a table
 BLANK_PAIRS = 3  # the pairs a table to complete leaves a number out of, so one pair stays whole

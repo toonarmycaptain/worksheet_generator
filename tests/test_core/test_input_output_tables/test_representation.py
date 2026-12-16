@@ -7,7 +7,6 @@ question. Questions are built by hand from the contexts in ``tests.data``.
 import pytest
 
 from core.basic_operations.data import Operation
-from core.input_output_tables.contexts import CONTEXTS
 from core.input_output_tables.data import (
     InputOutputRuleQuestionData,
     InputOutputTableQuestionData,
@@ -34,6 +33,7 @@ from core.input_output_tables.representation import (
     written_rule_solution,
 )
 from core.self_check_tiles import TileQuestion
+from core.table_contexts import CONTEXTS
 from tests.data import (
     DIVIDED_BY,
     FLOWERS,

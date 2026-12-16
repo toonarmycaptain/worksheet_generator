@@ -265,6 +265,45 @@ def test_pages(client: Client) -> None:
             ],
         ),
         (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            [b"/api/worksheets/numerical_patterns.pdf"],
+            [
+                b"title",
+                b"label",
+                b"name_line",
+                b"problems",
+                b"question_types",
+                b"question_types",
+                b"given",
+                b"given",
+                b"given",
+                b"given",
+                b"forms",
+                b"forms",
+                b"forms",
+                b"operations",
+                b"operations",
+                b"largest_addend",
+                b"largest_factor",
+                b"rule_places",
+                b"rule_places",
+                b"rule_places",
+                b"any_hundredths",
+                b"decimal_x",
+                b"blanks",
+                b"blanks",
+                b"blanks",
+                b"blanks",
+                b"number_bank",
+                b"largest_number",
+                b"multiple_choice",
+                b"answer_key",
+                b"self_check_tiles",
+                b"tile_pattern",
+                b"tile_pattern",
+            ],
+        ),
+        (
             "/worksheets/algebra-and-functions/slope-and-intercepts/",
             [b"/api/worksheets/slope_and_intercepts.pdf"],
             [
@@ -662,6 +701,7 @@ def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], clien
         "/worksheets/place-value/",
         "/worksheets/data-and-graphs/",
         "/worksheets/algebra-and-functions/input-output-tables/",
+        "/worksheets/algebra-and-functions/numerical-patterns/",
         "/worksheets/algebra-and-functions/slope-and-intercepts/",
         "/worksheets/algebra-and-functions/writing-linear-equations/",
         "/worksheets/algebra-and-functions/graphing-linear-equations/",
@@ -709,6 +749,11 @@ def test_builder_page(url: str, actions: list[bytes], fields: list[bytes], clien
         ),
         (
             "/worksheets/algebra-and-functions/input-output-tables/",
+            "tile_pattern",
+            [(b"simple", b" checked", b"simple"), (b"complex", b"", b"complex")],
+        ),
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
             "tile_pattern",
             [(b"simple", b" checked", b"simple"), (b"complex", b"", b"complex")],
         ),
@@ -1024,6 +1069,75 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
                 (b"table", b" checked", b"Find the table that follows a rule"),
                 (b"sentence", b" checked", b"Complete a sentence about a table"),
                 (b"statement", b" checked", b"Give a true statement about a table"),
+            ],
+            True,
+        ),
+        # every question type by default, with no All box for the two
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            b"/api/worksheets/numerical_patterns.pdf",
+            "question_types",
+            [
+                (b"table", b" checked", b"Tables"),
+                (b"graph", b" checked", b"Graphs"),
+            ],
+            False,
+        ),
+        # every way the rule is given by default, with an All box
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            b"/api/worksheets/numerical_patterns.pdf",
+            "given",
+            [
+                (b"equation", b" checked", b"Equation"),
+                (b"story", b" checked", b"Story and equation"),
+                (b"graph", b" checked", b"Graph and equation"),
+                (b"story_graph", b" checked", b"Graph of a story"),
+            ],
+            True,
+        ),
+        # every table form by default, with an All box
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            b"/api/worksheets/numerical_patterns.pdf",
+            "forms",
+            [
+                (b"down", b" checked", b"Down the page"),
+                (b"across", b" checked", b"Across the page"),
+                (b"lists", b" checked", b"List X and List Y"),
+            ],
+            True,
+        ),
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            b"/api/worksheets/numerical_patterns.pdf",
+            "operations",
+            [
+                (b"multiply", b" checked", b"y = ax"),
+                (b"add", b" checked", b"y = x + a"),
+            ],
+            False,
+        ),
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            b"/api/worksheets/numerical_patterns.pdf",
+            "rule_places",
+            [
+                (b"whole", b" checked", b"Whole numbers"),
+                (b"tenths", b" checked", b"Tenths"),
+                (b"hundredths", b" checked", b"Hundredths"),
+            ],
+            True,
+        ),
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            b"/api/worksheets/numerical_patterns.pdf",
+            "blanks",
+            [
+                (b"y", b" checked", b"Some y-values"),
+                (b"x", b" checked", b"Some x-values"),
+                (b"x_and_y", b" checked", b"Some of each"),
+                (b"every_y", b" checked", b"Every y-value"),
             ],
             True,
         ),
@@ -1590,6 +1704,7 @@ def test_a_checkbox_group_sends_each_ticked_choice_s_id_and_shows_its_name(
         ("/worksheets/place-value/", True),
         ("/worksheets/data-and-graphs/", False),
         ("/worksheets/algebra-and-functions/input-output-tables/", False),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", False),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", False),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
@@ -1630,6 +1745,7 @@ def test_the_place_value_page_keeps_from_and_to_different(
         ("/worksheets/place-value/", False),
         ("/worksheets/data-and-graphs/", False),
         ("/worksheets/algebra-and-functions/input-output-tables/", True),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", False),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", False),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
@@ -1672,6 +1788,49 @@ def test_the_input_output_tables_page_shows_missing_table_values_only_for_tables
         ("/worksheets/place-value/", False),
         ("/worksheets/data-and-graphs/", False),
         ("/worksheets/algebra-and-functions/input-output-tables/", False),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", True),
+        ("/worksheets/algebra-and-functions/slope-and-intercepts/", False),
+        ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
+        ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
+        ("/worksheets/algebra-and-functions/order-of-operations/", False),
+        ("/worksheets/algebra-and-functions/equations-for-multi-step-problems/", False),
+        ("/worksheets/factors-and-primes/prime-and-composite-numbers/", False),
+        ("/worksheets/factors-and-primes/odd-and-even-numbers/", False),
+        ("/worksheets/fractions/naming-fractions/", False),
+        ("/worksheets/fractions/fractions-on-a-number-line/", False),
+        ("/worksheets/fractions/comparing-fractions/", False),
+        ("/worksheets/fractions/equivalent-fractions/", False),
+        ("/worksheets/fractions/unit-fractions/", False),
+        ("/worksheets/geometry/sorting-shapes-and-solids/", False),
+        ("/worksheets/geometry/quadrilaterals/", False),
+        ("/worksheets/legacy/", False),
+    ],
+)
+def test_the_numerical_patterns_page_shows_table_settings_only_while_tables_are_asked(
+    client: Client, url: str, script: bool
+) -> None:
+    """
+    Only the numerical patterns page includes the script that shows the table settings only while
+    Tables is ticked.
+
+    Whether the script works is checked manually in a browser.
+    """
+    content = client.get(url).content
+    assert (b"input[name=blanks][value=every_y]" in content) is script
+
+
+@pytest.mark.parametrize(
+    ("url", "script"),
+    [
+        ("/worksheets/basic-operations/arithmetic/", False),
+        ("/worksheets/basic-operations/word-problems/", False),
+        ("/worksheets/basic-operations/strip-choice/", False),
+        ("/worksheets/basic-operations/base-ten-blocks/", False),
+        ("/worksheets/basic-operations/multiplication-models/", False),
+        ("/worksheets/place-value/", False),
+        ("/worksheets/data-and-graphs/", False),
+        ("/worksheets/algebra-and-functions/input-output-tables/", False),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", False),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", True),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
@@ -1713,6 +1872,7 @@ def test_the_slope_and_intercepts_page_shows_intercepts_as_only_for_an_intercept
         ("/worksheets/place-value/", False),
         ("/worksheets/data-and-graphs/", False),
         ("/worksheets/algebra-and-functions/input-output-tables/", False),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", False),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", True),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", True),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
@@ -1754,6 +1914,7 @@ def test_the_line_pages_show_blank_grids_only_with_two_points(
         ("/worksheets/place-value/", False),
         ("/worksheets/data-and-graphs/", False),
         ("/worksheets/algebra-and-functions/input-output-tables/", False),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", False),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", False),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", True),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
@@ -1798,6 +1959,11 @@ def test_the_writing_page_shows_statements_only_with_vertical_or_horizontal_line
         (
             # tables to complete only
             "/worksheets/algebra-and-functions/input-output-tables/",
+            b'<script id="tile-types" type="application/json">["table"]</script>',
+        ),
+        (
+            # tables to complete only
+            "/worksheets/algebra-and-functions/numerical-patterns/",
             b'<script id="tile-types" type="application/json">["table"]</script>',
         ),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", None),
@@ -1892,6 +2058,7 @@ def test_the_tile_types_script_greys_out_types_tiles_cant_ask(
         ("/worksheets/place-value/", True, False, False),
         ("/worksheets/data-and-graphs/", False, False, False),
         ("/worksheets/algebra-and-functions/input-output-tables/", True, False, False),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", True, False, False),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", True, False, False),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", True, False, False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", True, False, False),
@@ -1975,6 +2142,12 @@ def test_ticking_self_check_tiles_asks_for_12_questions(
             None,
         ),
         ("/worksheets/algebra-and-functions/input-output-tables/", "choice-titles", None),
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            "representation-operations",
+            None,
+        ),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", "choice-titles", None),
         (
             "/worksheets/algebra-and-functions/slope-and-intercepts/",
             "representation-operations",
@@ -2079,6 +2252,10 @@ def test_the_representation_script_s_data(
         (
             "/worksheets/algebra-and-functions/input-output-tables/",
             [(b"/api/worksheets/input_output_tables.pdf", b" data-check-first")],
+        ),
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            [(b"/api/worksheets/numerical_patterns.pdf", b" data-check-first")],
         ),
         (
             "/worksheets/algebra-and-functions/slope-and-intercepts/",
@@ -2267,6 +2444,24 @@ def test_only_core_forms_check_their_options_before_opening_a_tab(
                 (b"problems", b"Problems"),
                 (b"largest_addend", b"Largest number added/subtracted"),
                 (b"largest_smaller_factor", b"Largest smaller factor or divisor"),
+                (b"largest_number", b"Largest number"),
+                (b"multiple_choice", b"Multiple choice"),
+                (b"answer_key", b"Add an answer key page"),
+                (b"self_check_tiles", b"Self-check tile answers"),
+            ],
+        ),
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            [
+                (b"title", b"Title"),
+                (b"label", b"Label"),
+                (b"name_line", b"Add Name/Date blanks"),
+                (b"problems", b"Problems"),
+                (b"largest_addend", b"Largest number added"),
+                (b"largest_factor", b"Largest multiplier"),
+                (b"any_hundredths", b"Any hundredths"),
+                (b"decimal_x", b"Decimal x-values"),
+                (b"number_bank", b"Number bank"),
                 (b"largest_number", b"Largest number"),
                 (b"multiple_choice", b"Multiple choice"),
                 (b"answer_key", b"Add an answer key page"),
@@ -2478,6 +2673,16 @@ def test_each_field_carries_its_label_for_the_check_first_messages(
                 None,
             ),
         ),
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            "largest_number",
+            (
+                b"Every x and y in every table and graph is at most this; a wrong choice&#x27;s "
+                b"may be a little more.",
+                b"Largest number",
+                None,
+            ),
+        ),
         # a field whose description is a hint has no mouseover
         (
             "/worksheets/factors-and-primes/prime-and-composite-numbers/",
@@ -2553,6 +2758,7 @@ def test_legacy_page(client: Client) -> None:
         "/worksheets/place-value/",
         "/worksheets/data-and-graphs/",
         "/worksheets/algebra-and-functions/input-output-tables/",
+        "/worksheets/algebra-and-functions/numerical-patterns/",
         "/worksheets/algebra-and-functions/slope-and-intercepts/",
         "/worksheets/algebra-and-functions/writing-linear-equations/",
         "/worksheets/algebra-and-functions/graphing-linear-equations/",
@@ -2613,6 +2819,7 @@ def test_group_and_old_paths_redirect(client: Client, url: str, location: str) -
         ("/worksheets/place-value/", False),
         ("/worksheets/data-and-graphs/", True),
         ("/worksheets/algebra-and-functions/input-output-tables/", False),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", False),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", False),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
@@ -2699,6 +2906,12 @@ def test_the_data_graphs_script_s_data(client: Client) -> None:
             [(b"multiply divide", b"max_group_size")],
             False,
         ),
+        # the largest number added or the largest multiplier, for the rule's operation
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            [(b"add", b"largest_addend"), (b"multiply", b"largest_factor")],
+            False,
+        ),
         # the arithmetic page's division fields have a script of their own
         ("/worksheets/basic-operations/arithmetic/", [], False),
     ],
@@ -2778,6 +2991,7 @@ def test_fraction_style_labels_show_each_fraction_drawn(client: Client, url: str
         ("/worksheets/place-value/", False),
         ("/worksheets/data-and-graphs/", False),
         ("/worksheets/algebra-and-functions/input-output-tables/", False),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", False),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", False),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", False),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", False),
@@ -2849,6 +3063,7 @@ def test_the_arithmetic_page_heads_each_operation_s_row_and_shows_it_while_the_o
         ("/worksheets/place-value/", None),
         ("/worksheets/data-and-graphs/", None),
         ("/worksheets/algebra-and-functions/input-output-tables/", None),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", None),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", None),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", None),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", None),
@@ -2894,6 +3109,7 @@ def test_the_equation_ticks_script_s_data(client: Client, url: str, expected: by
         ("/worksheets/place-value/", None),
         ("/worksheets/data-and-graphs/", None),
         ("/worksheets/algebra-and-functions/input-output-tables/", None),
+        ("/worksheets/algebra-and-functions/numerical-patterns/", None),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", None),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", None),
         ("/worksheets/algebra-and-functions/graphing-linear-equations/", None),

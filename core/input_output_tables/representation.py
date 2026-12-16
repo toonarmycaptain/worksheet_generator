@@ -19,6 +19,7 @@ from core.input_output_tables.data import (
 )
 from core.question import BLANK
 from core.self_check_tiles import TileQuestion
+from core.table_contexts import fill_slots
 
 INPUT_OUTPUT_TABLES_NAME = "Input-Output Tables"
 INSTRUCTION = "Use each rule to fill in the missing numbers in its table."
@@ -57,15 +58,13 @@ QUESTION_TYPE_NAMES = {
 # The operations that take a context's smaller quantity to its larger, making the smaller the input
 SMALLER_FIRST = frozenset({Operation.ADD, Operation.MULTIPLY})
 
-# A word agreeing with the rule's number, singular first: {n:point|points}
-_AGREEING = re.compile(r"\{n:([^|}]*)\|([^}]*)\}")
 # A comparison's word for the subject being the larger quantity, then the smaller: {more|fewer}
 _COMPARING = re.compile(r"\{([a-z]+)\|([a-z]+)\}")
 
 
 def rule(data: InputOutputQuestionData) -> str:
     """Return the rule as the context states it, with its number and any name filled in."""
-    return _fill(data.context.rule, data.number, data.name)
+    return fill_slots(data.context.rule, data.number, data.name)
 
 
 def table_question(data: InputOutputTableQuestionData) -> str:
@@ -75,7 +74,7 @@ def table_question(data: InputOutputTableQuestionData) -> str:
 
 def table_title(data: InputOutputQuestionData) -> str:
     """Return the title above the table, with any name filled in."""
-    return _fill(data.context.title, data.number, data.name)
+    return fill_slots(data.context.title, data.number, data.name)
 
 
 def headings(data: InputOutputQuestionData) -> tuple[str, str]:
@@ -95,8 +94,8 @@ def nouns(data: InputOutputQuestionData) -> tuple[str, str]:
     in, as in ("the number of packages", "the number of socks").
     """
     context = data.context
-    smaller = _fill(context.smaller_noun, data.number, data.name)
-    larger = _fill(context.larger_noun, data.number, data.name)
+    smaller = fill_slots(context.smaller_noun, data.number, data.name)
+    larger = fill_slots(context.larger_noun, data.number, data.name)
     return (smaller, larger) if data.operation in SMALLER_FIRST else (larger, smaller)
 
 
@@ -185,16 +184,16 @@ def statement(data: InputOutputRuleQuestionData, option: Rule | str) -> str:
         subject_larger = (operation is data.operation) is data.larger_subject
         if operation not in additive:
             # "times as many" has no word for fewer: the subject is swapped instead
-            return _fill(larger if subject_larger else smaller, number, data.name)
+            return fill_slots(larger if subject_larger else smaller, number, data.name)
         words = _COMPARING.sub(
             lambda match: match[1] if subject_larger else match[2],
             larger if data.larger_subject else smaller,
         )
-        return _fill(words, number, data.name)
+        return fill_slots(words, number, data.name)
     input_noun, output_noun = nouns(data)
     reason = f"{input_noun} {OPERATION_WORDS[operation]} {number}"
     if data.form is RuleForm.EXPLAINED:
-        fact = _fill(data.context.rule, number, data.name).removesuffix(".")
+        fact = fill_slots(data.context.rule, number, data.name).removesuffix(".")
         return f"{fact}, because {reason} equals {output_noun}."
     return f"{_capitalized(reason)} is equal to {output_noun}."
 
@@ -204,7 +203,7 @@ def fact_with_blank(data: InputOutputRuleQuestionData, blank: str = SENTENCE_BLA
     Return the context's fact with ``blank`` for the rule's number, and its words agreeing with a
     number other than 1, as in "There are ______ socks in each package."
     """
-    return _fill(data.context.rule, blank, data.name)
+    return fill_slots(data.context.rule, blank, data.name)
 
 
 def explained_with_blanks(data: InputOutputRuleQuestionData) -> str:
@@ -302,15 +301,6 @@ def input_output_rule_tile_question(data: InputOutputRuleQuestionData) -> TileQu
     return TileQuestion(
         prompt=fact_with_blank(data, BLANK), answer=str(data.number), solution=rule(data)
     )
-
-
-def _fill(text: str, number: int | str, name: str | None) -> str:
-    """
-    Fill the slots of a context's text: the words agreeing with ``number``, then the rest.
-    ``number`` can be a blank, which the words agree with as with a number other than 1.
-    """
-    agreeing = _AGREEING.sub(lambda match: match[1] if number == 1 else match[2], text)
-    return agreeing.format(n=number, name=name)
 
 
 def _rules(options: Sequence[Rule | str]) -> list[Rule]:

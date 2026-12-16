@@ -50,7 +50,6 @@ from typing import Any
 import pytest
 
 from core.basic_operations.data import Operation
-from core.input_output_tables.contexts import TableContext
 from core.input_output_tables.data import (
     Blanks,
     InputOutputRuleQuestionData,
@@ -63,6 +62,7 @@ from core.input_output_tables.generator import (
     generate_input_output_table_questions,
 )
 from core.question import FreeResponse, MultipleChoice, Question
+from core.table_contexts import TableContext
 from tests.data import (
     COMPARISON_CONTEXTS,
     FLOWERS,

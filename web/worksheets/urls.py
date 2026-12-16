@@ -47,6 +47,12 @@ urlpatterns = [
         name="input_output_tables",
     ),
     path(
+        "algebra-and-functions/numerical-patterns/",
+        views.sheet,
+        {"kind": "numerical_patterns"},
+        name="numerical_patterns",
+    ),
+    path(
         "algebra-and-functions/slope-and-intercepts/",
         views.sheet,
         {"kind": "slope_and_intercepts"},

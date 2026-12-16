@@ -1,12 +1,23 @@
 """Test data shared by more than one test module."""
 
+from decimal import Decimal
+
 from core.arithmetic_expressions.representation import parse
 from core.basic_operations.data import Operation
 from core.discrete_data.topics import FriendsTopic, NumberListTopic, SurveyTopic
 from core.figures.flat import CutFigure, LatticePolygon
-from core.input_output_tables.contexts import TableContext
+from core.numerical_patterns.data import (
+    NumberPairs,
+    PatternGraphQuestionData,
+    PatternQuestion,
+    PatternTableQuestionData,
+    QuadrantGrid,
+    RuleGiven,
+    TableForm,
+)
 from core.placevalue.data import PlaceValueForm
 from core.question import MultipleChoice, Question
+from core.table_contexts import TableContext
 from core.word_problem_equations.data import (
     Equation,
     EquationQuestionData,
@@ -231,3 +242,143 @@ EQUATION_CHOICE = Question(
     ),
 )
 VALUE_CHOICE = Question(VALUE_DATA, MultipleChoice((75, 77, 86, 81), frozenset({1})))
+
+
+def pairs(*written: tuple[str, str]) -> NumberPairs:
+    """Return number pairs written as strings, ("1", "4.8"), as ``Decimal`` pairs."""
+    return tuple((Decimal(x), Decimal(y)) for x, y in written)
+
+
+# Numerical patterns: one question of each kind, its numbers following its rule
+PATTERN_SALE = TableContext(
+    title="Book Sale",
+    smaller="Sale Price ($)",
+    larger="Regular Price ($)",
+    smaller_noun="the sale price",
+    larger_noun="the regular price",
+    rule="The sale price of each book is ${n} less than the regular price.",
+    smaller_decimals=True,
+    larger_decimals=True,
+    money=True,
+)
+TEN_BY_TEN = QuadrantGrid(x_step=1, x_lines=10, y_step=1, y_lines=10)
+# A table to complete from an equation, two y-values left out, with a bank
+EQUATION_TABLE = PatternTableQuestionData(
+    Operation.MULTIPLY,
+    Decimal("4.8"),
+    pairs(("1", "4.8"), ("2", "9.6"), ("3", "14.4"), ("5", "24")),
+    blank_y=(1, 3),
+    bank=(Decimal("7.2"), Decimal("9.6"), Decimal("24"), Decimal("28.8"), Decimal("48")),
+)
+# A story's table across the page, an x and a y left out, no bank
+STORY_TABLE = PatternTableQuestionData(
+    Operation.MULTIPLY,
+    Decimal("9"),
+    pairs(("2", "18"), ("3", "27"), ("4", "36"), ("6", "54")),
+    given=RuleGiven.STORY,
+    context=SOCKS,
+    blank_x=(2,),
+    blank_y=(0,),
+    form=TableForm.ACROSS,
+)
+# A money story's table: whole x-values, y-values with cents, one left out
+MONEY_TABLE = PatternTableQuestionData(
+    Operation.ADD,
+    Decimal("2.5"),
+    pairs(("4", "6.5"), ("5", "7.5"), ("8", "10.5")),
+    given=RuleGiven.STORY,
+    context=PATTERN_SALE,
+    blank_y=(1,),
+)
+# A table to complete with one y-value left out, from an equation
+ONE_BLANK_TABLE = PatternTableQuestionData(
+    Operation.MULTIPLY,
+    Decimal("7"),
+    pairs(("3", "21"), ("4", "28"), ("6", "42")),
+    blank_y=(2,),
+)
+# The rule given as a graph with its equation; every y-value left out
+GRAPH_GIVEN_TABLE = PatternTableQuestionData(
+    Operation.ADD,
+    Decimal("3"),
+    pairs(("0", "3"), ("5", "8"), ("6", "9")),
+    given=RuleGiven.GRAPH,
+    blank_y=(0, 1, 2),
+    graph=pairs(("1", "4"), ("2", "5"), ("4", "7")),
+    grid=TEN_BY_TEN,
+)
+# The rule given as a story's graph, without its equation; a named context
+STORY_GRAPH_TABLE = PatternTableQuestionData(
+    Operation.MULTIPLY,
+    Decimal("2"),
+    pairs(("5", "10"), ("7", "14"), ("9", "18"), ("10", "20")),
+    given=RuleGiven.STORY_GRAPH,
+    context=READING,
+    name="Ana",
+    blank_x=(1,),
+    blank_y=(3,),
+    graph=pairs(("1", "2"), ("2", "4"), ("3", "6")),
+    grid=TEN_BY_TEN,
+)
+# A table to choose, the last choice "None of these"
+CHOOSE_TABLE = PatternTableQuestionData(
+    Operation.MULTIPLY, Decimal("6"), pairs(("2", "12"), ("3", "18"), ("5", "30"))
+)
+CHOOSE_TABLE_QUESTION: PatternQuestion = Question(
+    CHOOSE_TABLE,
+    MultipleChoice(
+        (
+            pairs(("2", "8"), ("3", "9"), ("5", "11")),
+            pairs(("2", "12"), ("3", "18"), ("5", "30")),
+            pairs(("2", "12"), ("3", "18"), ("5", "31")),
+            "None of these",
+        ),
+        frozenset({1}),
+    ),
+)
+# Which List X and List Y diagram does NOT follow the rule
+NOT_LISTS = PatternTableQuestionData(
+    Operation.ADD,
+    Decimal("0.5"),
+    pairs(("1", "1.5"), ("2", "2.5"), ("3", "3.5")),
+    does_not=True,
+    form=TableForm.LISTS,
+)
+NOT_LISTS_QUESTION: PatternQuestion = Question(
+    NOT_LISTS,
+    MultipleChoice(
+        (
+            pairs(("1", "1.5"), ("2", "2.5"), ("3", "3.5")),
+            pairs(("4", "4.5"), ("6", "6.5"), ("8", "8.5")),
+            pairs(("5", "5.5"), ("7", "7.5"), ("9", "10")),
+            pairs(("10", "10.5"), ("11", "11.5"), ("12", "12.5")),
+        ),
+        frozenset({2}),
+    ),
+)
+# Points to plot, from a named story
+PLOT_GRAPH = PatternGraphQuestionData(
+    Operation.ADD,
+    Decimal("6"),
+    pairs(("1", "7"), ("2", "8"), ("3", "9")),
+    TEN_BY_TEN,
+    given=RuleGiven.STORY,
+    context=GIFTS,
+    name="Ben",
+)
+# A graph to choose, from an equation with a tenths number
+CHOOSE_GRAPH = PatternGraphQuestionData(
+    Operation.MULTIPLY, Decimal("1.5"), pairs(("2", "3"), ("4", "6")), TEN_BY_TEN
+)
+CHOOSE_GRAPH_QUESTION: PatternQuestion = Question(
+    CHOOSE_GRAPH,
+    MultipleChoice(
+        (
+            pairs(("2", "3.5"), ("4", "5.5")),
+            pairs(("3", "2"), ("6", "4")),
+            pairs(("2", "3"), ("4", "6")),
+            pairs(("2", "4"), ("4", "6")),
+        ),
+        frozenset({2}),
+    ),
+)

@@ -60,7 +60,8 @@ SLANTED_BOX_SCALE = 0.75  # the same, of a slanted fraction
 type WrittenFraction = Fraction | UnreducedFraction | FractionBlank
 
 # A word with its preceding whitespace. A bracketed term, such as (3 x 10,000), is one word.
-_WORD = re.compile(r"(\s*)(\([^)]*\)|\S+)")
+NO_BREAK_SPACE = "\u00a0"  # a space that ``wrap`` never breaks at, as inside "y = x + 10"
+_WORD = re.compile(r"([^\S\u00a0]*)(\([^)]*\)|[\S\u00a0]+)")
 _BLANKS = re.compile(f"({BLANK}|{CIRCLE})")  # an empty square or circle to write in
 
 
@@ -307,8 +308,9 @@ def wrap(text: str, size: float, width: float, sums: bool = True) -> list[str]:
     each line ends with its "+" and every term stays whole; without, a "+" is a word like any
     other, for text such as "2 + 8 should be simplified first". A term too long for a line,
     such as a number in word form before an "=", breaks between words, as does text that is not
-    a sum. A bracketed term, such as (3 x 10,000), counts as one word. Lines are measured as
-    drawn, including any trailing "+", and spacing within a line is preserved.
+    a sum. A bracketed term, such as (3 x 10,000), counts as one word, as do words joined by
+    ``NO_BREAK_SPACE``. Lines are measured as drawn, including any trailing "+", and spacing
+    within a line is preserved.
     """
 
     def fits(line: str) -> bool:
