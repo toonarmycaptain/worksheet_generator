@@ -21,6 +21,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from core.written_numbers import Pieces
+
 SLOTS = 12
 SLOTS_PER_ROW = 6
 
@@ -33,12 +35,13 @@ class TileQuestion[Answer = str]:
     ``prompt`` is the text the student reads, ``answer`` is what the answer's bank box shows,
     and ``solution`` is the completed question for the answer key, such as "3 + 4 = 7". A
     ``BLANK`` in the prompt is drawn as an empty square. The answer is text unless a sheet says
-    otherwise, such as written maths with fractions, or a picture.
+    otherwise, such as written maths with fractions, or a picture; the solution is text, or
+    written maths where it has a fraction to draw stacked.
     """
 
     prompt: str
     answer: Answer
-    solution: str
+    solution: str | Pieces
 
 
 # tile number -> (color, stem side, flare side), as printed on the case's tile backs

@@ -100,9 +100,10 @@ BUILDERS: list[dict[str, Any]] = [
         "title": "Algebra and Functions",
         "description": "Fill in tables of number pairs that follow a rule about a real "
         "situation, or choose the table that matches the rule. Make and choose tables and graphs "
-        "of number patterns from a rule y = ax or y = x + a. Find the slope and intercepts of "
-        "a line from its equation, points, table or graph, write its equation, or graph it. "
-        "Write and solve equations for multi-step word problems.",
+        "of number patterns from a rule, and tell additive patterns from multiplicative ones. "
+        "Find the slope and intercepts of a line from its equation, points, table or graph, "
+        "write its equation, or graph it. Find the value of an expression using the order of "
+        "operations. Write and solve equations for multi-step word problems.",
         "sheets": [
             "input_output_tables",
             "numerical_patterns",

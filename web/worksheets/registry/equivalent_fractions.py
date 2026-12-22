@@ -94,7 +94,7 @@ class EquivalentFractionsOptions(HeaderOptions):
     multiple_choice: bool = Field(
         False,
         title="Multiple choice",
-        description="Lettered choices instead of answer lines: fractions, statements or "
+        description="Multiple choice instead of answer lines: fractions, statements or "
         "pictures to choose from. The wrong ones are common mistakes, such as keeping the top "
         "number: 4/8 for a fraction equivalent to 4/6.",
     )

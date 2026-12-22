@@ -244,27 +244,38 @@
 
   {% if pattern_fields %}
   <script type="module">
-    // The numerical patterns form, in one pass: the table settings show only while Tables is
-    // ticked and not greyed out. Tables shown as greys out List X and List Y without multiple
-    // choice; Missing numbers and Number bank are for tables to complete, so they hide with
-    // multiple choice, Number bank with tiles too, which grey out Every y-value; Any hundredths
-    // shows only while Hundredths is ticked. A rule given as a graph is for tables, so those
-    // boxes are greyed out without them. Greyed out or hidden, boxes aren't sent, and the
-    // defaults apply; their ticks come back with the others.
+    // The numerical patterns form, in one pass. Rule given as shows only while Tables or Graphs
+    // is ticked, and a rule given as a graph is for tables, so those boxes are greyed out without
+    // them. Pattern shown as shows only while Additive or multiplicative is ticked, its graphs
+    // greyed out with tiles, which leave a number out of a table. The table settings show only
+    // while a table is asked: Tables, or a pattern shown as a table. Missing numbers is for
+    // tables to complete, so it hides with multiple choice, and tiles grey out Every y-value;
+    // Answer bank is for tables
+    // and sentences to complete, so it hides with multiple choice and tiles. Any hundredths
+    // shows only while Hundredths is ticked, Division shown as only while y = x ÷ a is, which is
+    // greyed out while Whole numbers is unticked, as it divides by whole numbers. Greyed
+    // out or hidden, boxes aren't sent, and the defaults apply; their ticks come back with the
+    // others.
     const tiles = document.querySelector("input[name=self_check_tiles]");
     const form = tiles.form;
     const choices = form.elements.multiple_choice;
-    const table = form.querySelector("input[name=question_types][value=table]");
+    const type = (value) => form.querySelector(`input[name=question_types][value=${value}]`);
+    const [table, graph, kind] = ["table", "graph", "kind"].map(type);
     const hundredths = form.querySelector("input[name=rule_places][value=hundredths]");
+    const divide = form.querySelector("input[name=operations][value=divide]");
+    const whole = form.querySelector("input[name=rule_places][value=whole]");
     const boxes = (name) => [...form.querySelectorAll(`input[name=${name}]`)];
+    const isGraph = (box) => ["graph", "story_graph"].includes(box.value);
     const tableForms = boxes("forms");
-    const lists = form.querySelector("input[name=forms][value=lists]");
     const blanks = boxes("blanks");
     const everyY = form.querySelector("input[name=blanks][value=every_y]");
-    const graphGivens = boxes("given").filter((box) => ["graph", "story_graph"].includes(box.value));
+    const givens = boxes("given");
+    const shown = boxes("shown");
+    const division = boxes("division");
     const [bank, decimalX, anyHundredths] = ["number_bank", "decimal_x", "any_hundredths"].map(
       (name) => form.elements[name],
     );
+    const live = (box) => box.checked && !box.disabled;
     // a group of boxes, or a single box with its label: shown or hidden and disabled
     function showGroup(group, show) {
       for (const box of group) box.disabled = !show;
@@ -274,24 +285,37 @@
       box.disabled = !show;
       box.closest("label").style.display = show ? "" : "none";
     }
+    let updating = false;
     function update() {
-      const tablesLive = table.checked && !table.disabled;
-      const choose = choices.checked && !choices.disabled;
-      const tilesOn = tiles.checked && !tiles.disabled;
-      showGroup(tableForms, tablesLive);
-      if (tablesLive) lists.disabled = !choose;
-      showGroup(blanks, tablesLive && !choose);
-      if (tablesLive && !choose) everyY.disabled = tilesOn;
-      showBox(bank, tablesLive && !choose && !tilesOn);
-      showBox(decimalX, tablesLive);
-      showBox(anyHundredths, tablesLive && hundredths.checked);
-      for (const box of graphGivens) box.disabled = !tablesLive;
+      // the change events sent below would run this again partway
+      if (updating) return;
+      updating = true;
+      divide.disabled = !whole.checked;
+      const tablesLive = live(table);
+      const kindLive = live(kind);
+      const choose = live(choices);
+      const tilesOn = live(tiles);
+      showGroup(givens, tablesLive || live(graph));
+      for (const box of givens.filter(isGraph)) box.disabled ||= !tablesLive;
+      showGroup(shown, kindLive);
+      for (const box of shown.filter(isGraph)) box.disabled ||= tilesOn;
+      const tablesAsked = tablesLive || shown.some((box) => live(box) && !isGraph(box));
+      showGroup(tableForms, tablesAsked);
+      showGroup(blanks, tablesAsked && !choose);
+      if (tablesAsked && !choose) everyY.disabled = tilesOn;
+      showBox(bank, (tablesLive || kindLive) && !choose && !tilesOn);
+      showBox(decimalX, tablesAsked);
+      showBox(anyHundredths, tablesAsked && hundredths.checked);
+      showGroup(division, live(divide));
       // the checkboxes script counts only the boxes that aren't greyed out
-      for (const box of [...tableForms, ...blanks, ...graphGivens]) {
+      for (const box of [divide, ...givens, ...shown, ...tableForms, ...blanks, ...division]) {
         box.dispatchEvent(new Event("change"));
       }
+      updating = false;
     }
-    for (const box of [tiles, choices, table, hundredths]) box.addEventListener("change", update);
+    for (const box of [tiles, choices, table, graph, kind, hundredths, whole, divide, ...shown]) {
+      box.addEventListener("change", update);
+    }
     // also when the browser restores the choices, going back to the page
     window.addEventListener("pageshow", update);
     update();

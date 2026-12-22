@@ -103,7 +103,7 @@ class DataGraphsOptions(HeaderOptions):
     multiple_choice: bool = Field(
         False,
         title="Multiple choice",
-        description="Lettered choices instead of written answers: the matching graph or table, "
+        description="Multiple choice instead of written answers: the matching graph or table, "
         "list, fix or number. The wrong ones are common mistakes. Which one doesn't match "
         "always has choices, and with self-check tiles, the word problems keep their tiles.",
     )

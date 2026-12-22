@@ -3,15 +3,22 @@ PDF worksheets of numerical patterns, with an optional answer key page.
 
 Each problem has its number, the rule as the question gives it, and what to do, one under the
 other, then its pictures below:
-- a table to complete: the table, beside the graph that gives its rule if there is one, its
-  empty cells for the numbers left out, then the number bank if it has one;
+- a table to complete: the table or mapping diagram, beside the graph that gives its rule if
+  there is one, its empty cells or boxes for the numbers left out, then the number bank if it
+  has one;
 - a table to choose: the graph giving its rule if there is one, then four lettered tables or
-  List X and List Y diagrams, two to a row, or tables set out across the page one under
+  mapping diagrams, two to a row, or tables set out across the page one under
   another; a written last choice, such as "None of these", takes the next table's place;
 - a graph to choose: four lettered graphs, two to a row, on the grid they share;
-- points to plot: a blank grid.
-A story's table has its title above it, and a story's graph its title above and what each axis
-counts beside it. A problem that would run past the bottom margin starts on the next page.
+- points to plot: a blank grid;
+- a question on a pattern's kind: the table or graph showing the pattern, then the lettered
+  statements one under another; or the sentence to complete, then its lettered completions two
+  to a row or its answer bank; or the sentence to circle words in, then its answer bank; or
+  lines to write the kind and why on.
+A table or graph to choose that names a kind instead of giving a rule has only what to do above
+it. A story's table has its title above it, and a story's graph its title above and what each
+axis counts beside it; tables or graphs to choose may each show a story of their own. A problem
+that would run past the bottom margin starts on the next page.
 
 A sheet for the self-check tiles case has tables to complete only, each leaving out one number,
 and ends with a page for the answer bank and pattern.
@@ -27,6 +34,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 from core.numerical_patterns.data import (
     GRAPH_GIVENS,
+    KindForm,
     NumberPairs,
     PatternGraphQuestionData,
     PatternKindQuestion,
@@ -39,45 +47,63 @@ from core.numerical_patterns.data import (
     TableForm,
 )
 from core.numerical_patterns.representation import (
+    ANSWER_BANK_HEADING,
     BANK_HEADING,
-    CHOOSE_GRAPH_PROMPT,
+    CHOICE_BLANK,
     axis_titles,
     bank_texts,
+    choice_data,
     choice_prompt,
+    choose_graph_prompt,
+    circle_sentence,
     complete_prompt,
-    equation,
+    completion_text,
+    equation_pieces,
     headings,
+    kind_bank_texts,
+    kind_headings,
+    kind_prompt,
+    kind_rows,
+    kind_solution,
+    kind_title,
     numerical_patterns_tile_question,
     pair_texts,
     plot_prompt,
-    plot_solution,
-    rule_text,
-    solution,
+    plot_solution_pieces,
+    rule_pieces,
+    sentence_with_blanks,
+    solution_pieces,
+    statement_text,
     title,
 )
 from core.question import MultipleChoice
+from core.written_numbers import Piece, Pieces, merge_pieces
 from render.pdf.graphics.common import draw_polygon
 from render.pdf.graphics.coordinate_plane import draw_first_quadrant, draw_point
 from render.pdf.page import (
     BOLD_FONT,
     CONTENT_WIDTH,
     FONT,
+    FRACTION_ROOM,
     MARGIN,
     NO_BREAK_SPACE,
+    TEXT_SIZE,
     Header,
     choice_label,
     correct_letters,
     draw_answer_key,
+    draw_pieces,
     fit_font,
     make_room,
     new_pdf,
+    stacked,
     start_page,
     wrap,
+    wrap_pieces,
 )
 from render.pdf.tables import CELL_PADDING, LINE_GAP, OUTLINE_COLOUR, draw_table
 from render.pdf.tiles import draw_tiles_page, tile_solutions
 
-KIND_NOT_DRAWN = "A question on a pattern's kind isn't drawn on this sheet yet."
 PROMPT_SIZE = 12  # every problem's text: its rule and what to do
 PROMPT_LINE_HEIGHT = 15
 NUMBER_WIDTH = 24  # from a problem's number to its text
@@ -103,20 +129,26 @@ LETTER_COLUMN_WIDTH = 56  # each column of a table down the page headed x and y
 STORY_COLUMN_WIDTH = 88  # each column of a table down the page headed with a story's quantities
 LETTER_HEADING_WIDTH = 30  # the headings' column of a table across the page headed x and y
 STORY_HEADING_WIDTH = 92  # the same, headed with a story's quantities
-ACROSS_CELL_WIDTH = 40  # each number's cell of a table across the page
+ACROSS_CELL_WIDTH = 40  # each number's cell of a table across the page, at least
+LABEL_COLUMN_WIDTH = 76  # a story table's first column down the page, of days or names
 
-LIST_PADDING = 10  # inside a List X and List Y diagram's box, round its lists
+LIST_PADDING = 10  # inside a mapping diagram's box, round its lists
 LIST_COLUMN_WIDTH = 46  # each list's numbers
 LIST_ARROW_WIDTH = 50  # between the lists, where each x's arrow to its y runs
 LIST_ARROW_GAP = 4  # between an arrow's ends and the numbers it joins
 LIST_ROW_HEIGHT = 20
+LIST_BLANK_WIDTH = 36  # a number left out's empty box
+LIST_BLANK_HEIGHT = 16
 LIST_UNDERLINE_DROP = 2  # from a list's heading's baseline down to its underline
 ARROW_LENGTH = 6
 ARROW_HALF_WIDTH = 2.5
 
 BANK_HEADING_GAP = 10  # from the number bank's heading to its box
 BANK_HEIGHT = 22
-BANK_SLOT_PADDING = 10  # each side of a number in the bank
+BANK_SLOT_PADDING = 10  # each side of a number or words in the bank
+
+WRITING_LINES = 3  # lines to write a pattern's kind, and why, on
+WRITING_LINE_GAP = 26  # from the top of the lines' space, or a line, down to the next line
 
 GIVEN_GRAPH_WIDTH, GIVEN_GRAPH_HEIGHT = 220, 170  # a graph giving a table's rule
 CHOICE_GRAPH_WIDTH = CHOICE_COLUMN - LETTER_WIDTH  # a graph to choose, after its letter
@@ -146,11 +178,12 @@ def render_numerical_patterns_worksheet(
 ) -> None:
     """
     Render numerical patterns problems, and the answer key if requested, to ``path``: tables to
-    complete or to choose, graphs to choose and points to plot, in any mix, each drawn as the
-    module says. The answer key gives, for a lettered choice, the correct letter and the rule's
-    equation; for a table to complete, the equation and each pair with a number left out,
-    completed; for points to plot, the equation and its points as examples. ``path`` is a
-    filename or a binary file-like object.
+    complete or to choose, graphs to choose, points to plot and questions on a pattern's kind,
+    in any mix, each drawn as the module says. The answer key gives, for a lettered table or
+    graph, the correct letter and the rule's equation; for a table to complete, the equation and
+    each pair with a number left out, completed; for points to plot, the equation and its points
+    as examples; for a question on a pattern's kind, the true statement, after the correct
+    letter where there is one. ``path`` is a filename or a binary file-like object.
 
     With ``slot_of``, the sheet is for the self-check tiles case: the answer bank and pattern
     follow on a page of their own. Each question must be a table to complete leaving out one
@@ -168,6 +201,7 @@ def render_numerical_patterns_worksheet(
         lines, rows = _problem(question)
         y = _draw_problem(pdf, header, number, lines, rows, y)
 
+    solutions: list[str | Pieces]
     if slot_of is None:
         solutions = [_solution(question) for question in questions]
     else:
@@ -195,49 +229,62 @@ def _asks_kind(question: PatternQuestion) -> TypeIs[PatternKindQuestion]:
     return isinstance(question.data, PatternKindQuestionData)
 
 
-def _solution(question: PatternQuestion) -> str:
+def _solution(question: PatternQuestion) -> str | Pieces:
     """Return the question's answer key entry, as ``render_numerical_patterns_worksheet`` says."""
     if _asks_kind(question):
-        raise ValueError(KIND_NOT_DRAWN)
+        if isinstance(question.response, MultipleChoice):
+            return f"{correct_letters(question.response)}) {kind_solution(question.data)}"
+        return kind_solution(question.data)
     data, response = question.data, question.response
     if isinstance(response, MultipleChoice):
-        return f"{correct_letters(response)}) {equation(data)}"
+        return merge_pieces((f"{correct_letters(response)}) ", *equation_pieces(data)))
     if isinstance(data, PatternTableQuestionData):
-        return solution(data)
-    return plot_solution(data)
+        return solution_pieces(data)
+    return plot_solution_pieces(data)
 
 
-def _problem(question: PatternQuestion) -> tuple[list[str], list[_Row]]:
+def _problem(question: PatternQuestion) -> tuple[Sequence[str | Pieces], list[_Row]]:
     """Return a problem's lines of text and its rows of pictures, as the module says."""
     if _asks_kind(question):
-        raise ValueError(KIND_NOT_DRAWN)
+        return _kind_problem(question)
     data, response = question.data, question.response
     if isinstance(data, PatternGraphQuestionData):
         if isinstance(response, MultipleChoice):
             graphs = [
-                _graph(data, option, data.grid, CHOICE_GRAPH_WIDTH, CHOICE_GRAPH_HEIGHT)
-                for option in response.options
+                _graph(
+                    option,
+                    data.grid,
+                    CHOICE_GRAPH_WIDTH,
+                    CHOICE_GRAPH_HEIGHT,
+                    *_titles(choice_data(data, index, option)),
+                )
+                for index, option in enumerate(response.options)
                 if not isinstance(option, str)  # a graph to choose has no written choice
             ]
-            return _lines(data, CHOOSE_GRAPH_PROMPT), _choice_rows(graphs, columns=2)
-        grid = _graph(data, (), data.grid, PLOT_GRAPH_WIDTH, PLOT_GRAPH_HEIGHT)
+            prompt = choose_graph_prompt(data)
+            lines = _wrapped(prompt) if data.kind_named else _lines(data, prompt)
+            return lines, _choice_rows(graphs, columns=2)
+        grid = _graph((), data.grid, PLOT_GRAPH_WIDTH, PLOT_GRAPH_HEIGHT, *_titles(data))
         return _lines(data, plot_prompt(data)), [[(0, grid)]]
 
     given_graph: _Picture | None = None
     if data.grid is not None and data.given in GRAPH_GIVENS:
-        given_graph = _graph(data, data.graph, data.grid, GIVEN_GRAPH_WIDTH, GIVEN_GRAPH_HEIGHT)
+        given_graph = _graph(
+            data.graph, data.grid, GIVEN_GRAPH_WIDTH, GIVEN_GRAPH_HEIGHT, *_titles(data)
+        )
     if isinstance(response, MultipleChoice):
-        choices: list[_Picture | str] = [
-            option
-            if isinstance(option, str)
-            else _lists(data, option)
-            if data.form is TableForm.LISTS
-            else _table(data, option)
-            for option in response.options
-        ]
+        choices: list[_Picture | str] = []
+        for index, option in enumerate(response.options):
+            if isinstance(option, str):
+                choices.append(option)
+            else:
+                shown = choice_data(data, index, option)
+                choices.append(_table(shown, option, titled=shown is not data))
         columns = 1 if data.form is TableForm.ACROSS else 2
         rows = [[(0.0, given_graph)]] if given_graph else []
-        return _lines(data, choice_prompt(data)), rows + _choice_rows(choices, columns)
+        prompt = choice_prompt(data)
+        lines = _wrapped(prompt) if data.kind_named else _lines(data, prompt)
+        return lines, rows + _choice_rows(choices, columns)
 
     titled = data.given is RuleGiven.STORY
     table = _table(data, data.answer, data.blank_x, data.blank_y, titled=titled)
@@ -246,20 +293,93 @@ def _problem(question: PatternQuestion) -> tuple[list[str], list[_Row]]:
         first = [(0, given_graph), (given_graph.width + SIDE_GAP, table)]
     rows = [first]
     if data.bank:
-        rows.append([(0, _bank(data))])
+        rows.append([(0, _bank(BANK_HEADING, bank_texts(data)))])
     return _lines(data, complete_prompt(data)), rows
 
 
-def _lines(data: PatternQuestionData, prompt: str) -> list[str]:
+def _kind_problem(question: PatternKindQuestion) -> tuple[Sequence[str | Pieces], list[_Row]]:
+    """
+    Return the lines of text and rows of pictures of a question on a pattern's kind, as the
+    module says.
+    """
+    data, response = question.data, question.response
+    lettered = isinstance(response, MultipleChoice)
+    shown = _kind_graph(data) if data.grid is not None else _kind_table(data)
+    rows: list[_Row] = [[(0, shown)]]
+    if isinstance(response, MultipleChoice):
+        if data.form is KindForm.STATEMENT:
+            statements = [
+                _text(statement_text(data, option), BODY_WIDTH - LETTER_WIDTH)
+                for option in response.options
+            ]
+            rows += _choice_rows(statements, columns=1)
+        else:
+            rows.append([(0, _text(sentence_with_blanks(data, CHOICE_BLANK)))])
+            completions = [
+                _text(completion_text(data, option), CHOICE_COLUMN - LETTER_WIDTH)
+                for option in response.options
+            ]
+            rows += _choice_rows(completions, columns=2)
+    elif data.form is KindForm.SENTENCE:
+        rows.append([(0, _text(sentence_with_blanks(data)))])
+    elif data.form is KindForm.CIRCLE:
+        rows.append([(0, _text(circle_sentence(data)))])
+    else:
+        rows.append([(0, _writing_lines())])
+    if data.bank:
+        rows.append([(0, _bank(ANSWER_BANK_HEADING, kind_bank_texts(data)))])
+    return _wrapped(kind_prompt(data, lettered)), rows
+
+
+def _lines(data: PatternQuestionData, prompt: str) -> list[str | Pieces]:
     """
     Return a problem's lines: its rule as given, its equation never split between lines, then
     ``prompt`` on a line of its own.
     """
-    rule = equation(data)
-    text = rule_text(data).replace(rule, rule.replace(" ", NO_BREAK_SPACE))
-    return wrap(text, PROMPT_SIZE, BODY_WIDTH, sums=False) + wrap(
-        prompt, PROMPT_SIZE, BODY_WIDTH, sums=False
-    )
+    texts = [part for part in equation_pieces(data) if isinstance(part, str)]
+    rule: list[Piece] = []
+    for piece in rule_pieces(data):
+        if isinstance(piece, str):
+            for text in texts:
+                piece = piece.replace(text, text.replace(" ", NO_BREAK_SPACE))
+        rule.append(piece)
+    return [*wrap_pieces(tuple(rule), PROMPT_SIZE, BODY_WIDTH), *_wrapped(prompt)]
+
+
+def _wrapped(text: str, width: float = BODY_WIDTH) -> list[str]:
+    """Return ``text`` in lines no wider than ``width``, as a problem's text is drawn."""
+    return wrap(text, PROMPT_SIZE, width, sums=False)
+
+
+def _text(text: str, width: float = BODY_WIDTH) -> _Picture:
+    """
+    Return ``text`` as a problem's text, in lines no wider than ``width``, the first line's
+    baseline as far below the top as a lettered choice's letter's.
+    """
+    lines = _wrapped(text, width)
+
+    def draw(pdf: Canvas, left: float, top: float) -> None:
+        pdf.setFillColor("black")
+        pdf.setFont(FONT, PROMPT_SIZE)
+        for index, line in enumerate(lines):
+            pdf.drawString(left, top - LETTER_DROP - index * PROMPT_LINE_HEIGHT, line)
+
+    return _Picture(width, len(lines) * PROMPT_LINE_HEIGHT, draw)
+
+
+def _writing_lines() -> _Picture:
+    """Return ``WRITING_LINES`` lines across the problem, to write a pattern's kind and why."""
+
+    def draw(pdf: Canvas, left: float, top: float) -> None:
+        pdf.saveState()
+        pdf.setStrokeColor(OUTLINE_COLOUR)
+        pdf.setLineWidth(0.5)
+        for line in range(1, WRITING_LINES + 1):
+            y = top - line * WRITING_LINE_GAP
+            pdf.line(left, y, left + BODY_WIDTH, y)
+        pdf.restoreState()
+
+    return _Picture(BODY_WIDTH, WRITING_LINES * WRITING_LINE_GAP, draw)
 
 
 def _choice_rows(choices: Sequence[_Picture | str], columns: int) -> list[_Row]:
@@ -294,23 +414,40 @@ def _lettered(index: int, choice: _Picture | str) -> _Picture:
 
 
 def _draw_problem(
-    pdf: Canvas, header: Header, number: int, lines: Sequence[str], rows: Sequence[_Row], y: float
+    pdf: Canvas,
+    header: Header,
+    number: int,
+    lines: Sequence[str | Pieces],
+    rows: Sequence[_Row],
+    y: float,
 ) -> float:
     """
-    Draw a problem's number and ``lines`` from baseline ``y``, then its ``rows`` of pictures one
-    under another, first moving to a new page if it won't fit. Returns the next baseline.
+    Draw a problem's number and ``lines`` from baseline ``y``, a line with a stacked fraction
+    given room above and below, then its ``rows`` of pictures one under another, first moving
+    to a new page if it won't fit. Returns the next baseline.
     """
     heights = [max(picture.height for _, picture in row) for row in rows]
     pictures = sum(heights) + ROW_GAP * (len(rows) - 1)
-    drop = (len(lines) - 1) * PROMPT_LINE_HEIGHT + PICTURE_GAP + pictures
+    rooms = [
+        FRACTION_ROOM * PROMPT_SIZE / TEXT_SIZE
+        if not isinstance(line, str) and any(map(stacked, line))
+        else 0
+        for line in lines
+    ]
+    drop = (len(lines) - 1) * PROMPT_LINE_HEIGHT + 2 * sum(rooms) + PICTURE_GAP + pictures
     y = make_room(pdf, header, y, drop)
     pdf.setFillColor("black")
     pdf.setFont(FONT, PROMPT_SIZE)
-    pdf.drawString(MARGIN, y, f"{number}.")
     baseline = y
-    for line in lines:
-        pdf.drawString(BODY_LEFT, baseline, line)
-        baseline -= PROMPT_LINE_HEIGHT
+    for index, (line, room) in enumerate(zip(lines, rooms, strict=True)):
+        baseline -= room
+        if index == 0:
+            pdf.drawString(MARGIN, baseline, f"{number}.")
+        if isinstance(line, str):
+            pdf.drawString(BODY_LEFT, baseline, line)
+        else:
+            draw_pieces(pdf, BODY_LEFT, baseline, line, PROMPT_SIZE)
+        baseline -= room + PROMPT_LINE_HEIGHT
     top = baseline + PROMPT_LINE_HEIGHT - PICTURE_GAP
     for row, height in zip(rows, heights, strict=True):
         for offset, picture in row:
@@ -329,39 +466,101 @@ def _table(
 ) -> _Picture:
     """
     Return ``pairs`` as a table under ``data``'s headings, set out as ``data.form`` says,
-    across the page or down it, the numbers at ``blank_x`` and ``blank_y`` empty cells, with
-    ``titled`` the story's title above it. A heading too long for one line takes more, and its
-    row grows to fit.
+    across the page or down it, or as a mapping diagram, the numbers at ``blank_x`` and
+    ``blank_y`` empty cells, with ``titled`` the story's title above it. A heading too long for
+    one line takes more, and its row grows to fit.
     """
     texts = pair_texts(data, pairs)
-    xs = [None if index in blank_x else x for index, (x, _) in enumerate(texts)]
-    ys = [None if index in blank_y else y for index, (_, y) in enumerate(texts)]
+    rows = [
+        (None if index in blank_x else x, None if index in blank_y else y)
+        for index, (x, y) in enumerate(texts)
+    ]
+    if data.form is TableForm.LISTS:
+        return _lists(headings(data), rows, table_title=title(data) if titled else None)
     story = axis_titles(data)[0] is not None
-    across = data.form is TableForm.ACROSS
+    return _grid(
+        headings(data),
+        rows,
+        story=story,
+        across=data.form is TableForm.ACROSS,
+        table_title=title(data) if titled else None,
+    )
+
+
+def _kind_table(data: PatternKindQuestionData) -> _Picture:
+    """
+    Return the table showing a pattern whose kind is asked, as ``kind_headings`` heads it and
+    ``kind_rows`` fills it, set out as ``data.table_form`` says, a story's title above it.
+    """
+    if data.table_form is TableForm.LISTS:
+        return _lists(kind_headings(data), kind_rows(data))
+    return _grid(
+        kind_headings(data),
+        kind_rows(data),
+        story=data.context is not None,
+        across=data.table_form is TableForm.ACROSS,
+        table_title=kind_title(data),
+        labelled=data.label_column is not None,
+    )
+
+
+def _grid(
+    heads: Sequence[str],
+    rows: Sequence[Sequence[str | None]],
+    *,
+    story: bool,
+    across: bool,
+    table_title: str | None,
+    labelled: bool = False,
+) -> _Picture:
+    """
+    Return a table headed ``heads``, each of ``rows`` holding one pair's cells in their order,
+    ``None`` for an empty cell: ``across`` the page, each heading beside its row, each pair's
+    cells a column at least ``ACROSS_CELL_WIDTH`` wide, wider for its widest text; else down
+    the page, each heading over its column. Headings are as wide as a ``story``'s quantities
+    need, a ``labelled`` table's first column, of days or names, ``LABEL_COLUMN_WIDTH``. A
+    heading too long for one line takes more, and its row grows to fit. ``table_title``, if
+    given, goes above the table.
+    """
     if across:
         heading_width = STORY_HEADING_WIDTH if story else LETTER_HEADING_WIDTH
+        cell_width = max(
+            [
+                ACROSS_CELL_WIDTH,
+                *(
+                    stringWidth(cell, FONT, BODY_SIZE) + 2 * CELL_PADDING
+                    for row in rows
+                    for cell in row
+                    if cell is not None
+                ),
+            ]
+        )
+        heading_widths = [heading_width] * len(heads)
     else:
-        heading_width = STORY_COLUMN_WIDTH if story else LETTER_COLUMN_WIDTH
+        column_width = STORY_COLUMN_WIDTH if story else LETTER_COLUMN_WIDTH
+        heading_widths = [column_width] * len(heads)
+        if labelled:
+            heading_widths[0] = LABEL_COLUMN_WIDTH
     lines = [
-        simpleSplit(heading, BOLD_FONT, HEADING_SIZE, heading_width - 2 * CELL_PADDING)
-        for heading in headings(data)
+        simpleSplit(heading, BOLD_FONT, HEADING_SIZE, width - 2 * CELL_PADDING)
+        for heading, width in zip(heads, heading_widths, strict=True)
     ]
     heading_height = max(
         ROW_HEIGHT, max(map(len, lines)) * (HEADING_SIZE + LINE_GAP) + 2 * HEADING_PADDING
     )
-    x_heading, y_heading = ("\n".join(each) for each in lines)
+    head_texts = ["\n".join(each) for each in lines]
     widths: Sequence[float]
     heights: Sequence[float]
     cells: list[list[str | None]]
     if across:
-        widths = [heading_width] + [ACROSS_CELL_WIDTH] * len(pairs)
-        heights = [heading_height] * 2
-        cells = [[x_heading, *xs], [y_heading, *ys]]
+        widths = [heading_width] + [cell_width] * len(rows)
+        heights = [heading_height] * len(heads)
+        columns = zip(*rows, strict=True)
+        cells = [[head, *column] for head, column in zip(head_texts, columns, strict=True)]
     else:
-        widths = [heading_width] * 2
-        heights = [heading_height] + [ROW_HEIGHT] * len(pairs)
-        cells = [[x_heading, y_heading], *([x, y] for x, y in zip(xs, ys, strict=True))]
-    table_title = title(data) if titled else None
+        widths = heading_widths
+        heights = [heading_height] + [ROW_HEIGHT] * len(rows)
+        cells = [list(head_texts), *map(list, rows)]
     above = TITLE_HEIGHT if table_title else 0
 
     def draw(pdf: Canvas, left: float, top: float) -> None:
@@ -387,21 +586,30 @@ def _table(
     return _Picture(sum(widths), above + sum(heights), draw)
 
 
-def _lists(data: PatternTableQuestionData, pairs: NumberPairs) -> _Picture:
+def _lists(
+    heads: Sequence[str], rows: Sequence[Sequence[str | None]], *, table_title: str | None = None
+) -> _Picture:
     """
-    Return ``pairs`` as a List X and List Y diagram: one box holding the two lists side by
-    side, each headed and underlined, each x level with its y and an arrow from x to y.
+    Return a mapping diagram headed ``heads``, each of ``rows`` an x and its y, ``None`` for a
+    number left out: one box holding the two lists side by side, each headed and underlined,
+    each x level with its y and an arrow from x to y, a number left out an empty box in its
+    list. ``table_title``, if given, goes above the diagram.
     """
-    texts = pair_texts(data, pairs)
     width = 2 * LIST_PADDING + 2 * LIST_COLUMN_WIDTH + LIST_ARROW_WIDTH
-    height = 2 * LIST_PADDING + (len(pairs) + 1) * LIST_ROW_HEIGHT
-    x_heading, y_heading = headings(data)
+    above = TITLE_HEIGHT if table_title else 0
+    box_height = 2 * LIST_PADDING + (len(rows) + 1) * LIST_ROW_HEIGHT
+    x_heading, y_heading = heads
 
     def draw(pdf: Canvas, left: float, top: float) -> None:
         pdf.saveState()
+        if table_title:
+            pdf.setFillColor("black")
+            fit_font(pdf, table_title, BOLD_FONT, TITLE_SIZE, width)
+            pdf.drawCentredString(left + width / 2, top - TITLE_DROP, table_title)
+            top -= above
         pdf.setStrokeColor(OUTLINE_COLOUR)
         pdf.setLineWidth(1)
-        pdf.rect(left, top - height, width, height, stroke=1, fill=0)
+        pdf.rect(left, top - box_height, width, box_height, stroke=1, fill=0)
         x_left = left + LIST_PADDING
         y_left = x_left + LIST_COLUMN_WIDTH + LIST_ARROW_WIDTH
         baseline = top - LIST_PADDING - LIST_ROW_HEIGHT / 2 - BODY_SIZE / 3
@@ -413,17 +621,33 @@ def _lists(data: PatternTableQuestionData, pairs: NumberPairs) -> _Picture:
             underline = baseline - LIST_UNDERLINE_DROP
             heading_width = pdf.stringWidth(heading, FONT, BODY_SIZE)
             pdf.line(heading_left, underline, heading_left + heading_width, underline)
-        for x, y in texts:
+        for x, y in rows:
             baseline -= LIST_ROW_HEIGHT
-            fit_font(pdf, x, FONT, BODY_SIZE, LIST_COLUMN_WIDTH)
-            pdf.drawString(x_left, baseline, x)
-            start = x_left + pdf.stringWidth(x, FONT, BODY_SIZE) + LIST_ARROW_GAP
-            fit_font(pdf, y, FONT, BODY_SIZE, LIST_COLUMN_WIDTH)
-            pdf.drawString(y_left, baseline, y)
-            _arrow(pdf, start, y_left - LIST_ARROW_GAP, baseline + BODY_SIZE / 3)
+            middle = baseline + BODY_SIZE / 3
+            x_width = _list_entry(pdf, x, x_left, baseline)
+            _list_entry(pdf, y, y_left, baseline)
+            _arrow(pdf, x_left + x_width + LIST_ARROW_GAP, y_left - LIST_ARROW_GAP, middle)
         pdf.restoreState()
 
-    return _Picture(width, height, draw)
+    return _Picture(width, above + box_height, draw)
+
+
+def _list_entry(pdf: Canvas, text: str | None, left: float, baseline: float) -> float:
+    """
+    Draw a mapping diagram's number ``text`` from ``left`` on ``baseline``, or for ``None`` an
+    empty box level with the numbers, and return its width.
+    """
+    if text is None:
+        pdf.saveState()
+        pdf.setStrokeColor(OUTLINE_COLOUR)
+        pdf.setLineWidth(0.75)
+        middle = baseline + BODY_SIZE / 3
+        pdf.rect(left, middle - LIST_BLANK_HEIGHT / 2, LIST_BLANK_WIDTH, LIST_BLANK_HEIGHT)
+        pdf.restoreState()
+        return LIST_BLANK_WIDTH
+    fit_font(pdf, text, FONT, BODY_SIZE, LIST_COLUMN_WIDTH)
+    pdf.drawString(left, baseline, text)
+    return pdf.stringWidth(text, FONT, BODY_SIZE)
 
 
 def _arrow(pdf: Canvas, start: float, tip: float, y: float) -> None:
@@ -439,49 +663,77 @@ def _arrow(pdf: Canvas, start: float, tip: float, y: float) -> None:
     )
 
 
-def _bank(data: PatternTableQuestionData) -> _Picture:
+def _bank(heading: str, texts: Sequence[str]) -> _Picture:
     """
-    Return the number bank: its heading, then its numbers in a box, each in an equal slot,
-    the slots narrower if they don't all fit beside the heading.
+    Return a bank: ``heading``, then ``texts``, numbers or words, in a box beside it, each in
+    an equal slot, as many to a row as fit and the rest in rows below.
     """
-    texts = bank_texts(data)
-    heading_width = stringWidth(BANK_HEADING, BOLD_FONT, BODY_SIZE) + BANK_HEADING_GAP
+    heading_width = stringWidth(heading, BOLD_FONT, BODY_SIZE) + BANK_HEADING_GAP
+    room = BODY_WIDTH - heading_width
     widest = max(stringWidth(text, FONT, BODY_SIZE) for text in texts)
-    slot = min(widest + 2 * BANK_SLOT_PADDING, (BODY_WIDTH - heading_width) / len(texts))
-    width = heading_width + slot * len(texts)
+    slot = min(widest + 2 * BANK_SLOT_PADDING, room)
+    per_row = min(len(texts), int(room // slot))
+    rows = -(-len(texts) // per_row)
+    height = rows * BANK_HEIGHT
 
     def draw(pdf: Canvas, left: float, top: float) -> None:
         pdf.saveState()
-        baseline = top - BANK_HEIGHT / 2 - BODY_SIZE / 3
+        first_baseline = top - BANK_HEIGHT / 2 - BODY_SIZE / 3
         pdf.setFillColor("black")
         pdf.setFont(BOLD_FONT, BODY_SIZE)
-        pdf.drawString(left, baseline, BANK_HEADING)
+        pdf.drawString(left, first_baseline, heading)
         box_left = left + heading_width
         pdf.setStrokeColor(OUTLINE_COLOUR)
         pdf.setLineWidth(1)
-        pdf.rect(box_left, top - BANK_HEIGHT, slot * len(texts), BANK_HEIGHT, stroke=1, fill=0)
+        pdf.rect(box_left, top - height, slot * per_row, height, stroke=1, fill=0)
         for index, text in enumerate(texts):
+            row, column = divmod(index, per_row)
             fit_font(pdf, text, FONT, BODY_SIZE, slot - 2)
-            pdf.drawCentredString(box_left + (index + 0.5) * slot, baseline, text)
+            baseline = first_baseline - row * BANK_HEIGHT
+            pdf.drawCentredString(box_left + (column + 0.5) * slot, baseline, text)
         pdf.restoreState()
 
-    return _Picture(width, BANK_HEIGHT, draw)
+    return _Picture(heading_width + slot * per_row, height, draw)
+
+
+def _titles(data: PatternQuestionData) -> tuple[str | None, str | None, str | None]:
+    """Return a graph's title, then what its x-axis and y-axis count, as a story gives them."""
+    return title(data), *axis_titles(data)
+
+
+def _kind_graph(data: PatternKindQuestionData) -> _Picture:
+    """
+    Return the graph showing a pattern whose kind is asked: its points on its grid, a story's
+    title above and its quantities beside the axes.
+    """
+    if data.grid is None:
+        raise ValueError("A pattern shown as a graph needs its grid.")
+    x_title, y_title = kind_headings(data)[-2:] if data.context is not None else (None, None)
+    return _graph(
+        data.pairs,
+        data.grid,
+        GIVEN_GRAPH_WIDTH,
+        GIVEN_GRAPH_HEIGHT,
+        kind_title(data),
+        x_title,
+        y_title,
+    )
 
 
 def _graph(
-    data: PatternQuestionData,
     points: NumberPairs,
     grid: QuadrantGrid,
     width: float,
     height: float,
+    graph_title: str | None = None,
+    x_title: str | None = None,
+    y_title: str | None = None,
 ) -> _Picture:
     """
-    Return ``points`` plotted on ``grid``, filling a box ``width`` by ``height``, the story's
-    title above it and what each axis counts beside it, as ``draw_first_quadrant`` draws them;
-    with no points, the grid is blank.
+    Return ``points`` plotted on ``grid``, filling a box ``width`` by ``height``, with
+    ``graph_title`` above it and what each axis counts beside it, as ``draw_first_quadrant``
+    draws them; with no points, the grid is blank.
     """
-    graph_title = title(data)
-    x_title, y_title = axis_titles(data)
 
     def draw(pdf: Canvas, left: float, top: float) -> None:
         plane = draw_first_quadrant(

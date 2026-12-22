@@ -45,6 +45,7 @@ from core.basic_operations.representation import (
 )
 from core.question import MultipleChoice
 from core.self_check_tiles import TileQuestion
+from core.written_numbers import Pieces
 from render.pdf.graphics.base_ten_blocks import (
     BLOCKS_KEY_HEIGHT,
     COLOUR_BLOCKS,
@@ -209,7 +210,7 @@ def render_word_problems_worksheet(
         )
 
     if slot_of is None:
-        solutions = [_solution(question) for question in questions]
+        solutions: list[str | Pieces] = [_solution(question) for question in questions]
     else:
         tile_questions = [_tile_question(question.data) for question in questions]
         answers = [tile_question.answer for tile_question in tile_questions]

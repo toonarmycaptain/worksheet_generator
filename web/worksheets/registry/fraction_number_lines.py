@@ -87,7 +87,7 @@ class FractionNumberLinesOptions(HeaderOptions):
     multiple_choice: bool = Field(
         False,
         title="Multiple choice",
-        description="Lettered choices instead of answer lines: fractions, points on the line, or "
+        description="Multiple choice instead of answer lines: fractions, points on the line, or "
         "number lines to choose from. The wrong ones are common mistakes, such as counting the "
         "ticks instead of the parts.",
     )

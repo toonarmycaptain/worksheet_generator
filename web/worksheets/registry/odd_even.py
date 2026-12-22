@@ -71,7 +71,7 @@ class OddEvenOptions(HeaderOptions):
     multiple_choice: bool = Field(
         False,
         title="Multiple choice",
-        description="Lettered choices instead of answer lines where a question has them. The "
+        description="Multiple choice instead of answer lines where a question has them. The "
         "wrong ones are common mistakes, such as judging by the first digit.",
     )
     black_and_white: bool = Field(False, title="Black and white blocks")  # for photocopying

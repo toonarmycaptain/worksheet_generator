@@ -1,6 +1,7 @@
 """
-Data for numerical patterns: number pairs (x, y) made by a rule, y = ax or y = x + a, and
-questions that give the rule and ask for its pairs.
+Data for numerical patterns: number pairs (x, y) made by a rule, y = x + a, y = x - a, y = ax or
+y = x / a; questions that give the rule and ask for its pairs; and questions that show the pairs
+and ask whether the pattern is additive or multiplicative.
 """
 
 from dataclasses import dataclass
@@ -17,7 +18,7 @@ type NumberPairs = tuple[tuple[Decimal, Decimal], ...]
 
 class QuestionType(StrEnum):
     """
-    What a question shows the rule's pairs as. Values are stable identifiers for the API and
+    What a question asks about a rule's pairs. Values are stable identifiers for the API and
     storage.
     """
 
@@ -26,10 +27,13 @@ class QuestionType(StrEnum):
     # Whether a pattern shown without its rule is additive or multiplicative, and why; a table to
     # complete to show a named kind; or which table or graph shows a named kind
     KIND = "kind"
+    # A story's table, diagram or graph, asking for the number in its rule
+    RULE_NUMBER = "rule_number"
 
 
-# The types a self-check tile can ask: one number left out of a table is a single answer
-TILE_TYPES = frozenset({QuestionType.TABLE, QuestionType.KIND})
+# The types a self-check tile can ask, whose answer is a single number: one left out of a table,
+# or the rule's
+TILE_TYPES = frozenset({QuestionType.TABLE, QuestionType.KIND, QuestionType.RULE_NUMBER})
 
 
 class RuleGiven(StrEnum):
@@ -53,8 +57,8 @@ class TableForm(StrEnum):
 
     DOWN = "down"  # two columns, x and y, a pair in each row
     ACROSS = "across"  # two rows, x and y, a pair in each column
-    # Two lists, List X and List Y, each x level with its y and an arrow from x to y: for tables
-    # to choose only
+    # A mapping diagram: two lists, List X and List Y, each x level with its y and an arrow from
+    # x to y; never for a table whose headings alone name a story's quantities
     LISTS = "lists"
 
 
@@ -81,6 +85,21 @@ class Blanks(StrEnum):
     X = "x"  # some x-values
     X_AND_Y = "x_and_y"  # some of each, never both of one pair
     EVERY_Y = "every_y"  # every y-value: the pattern made from the rule and the x-values
+
+
+@dataclass(frozen=True)
+class ChoiceRule:
+    """
+    The rule a table or graph to choose follows, each y x ``operation`` ``number``, or for one
+    that follows none, the rule its mistake was made from, and the
+    story it shows, ``context`` with ``name`` in its ``{name}`` slot, or ``None`` without one;
+    under one of ``DECREASING_OPERATIONS``, x is the story's larger quantity.
+    """
+
+    operation: Operation
+    number: Decimal
+    context: TableContext | None = None
+    name: str | None = None
 
 
 @dataclass(frozen=True)
@@ -112,8 +131,11 @@ class PatternTableQuestionData(QuestionData[NumberPairs]):
     ``ADDITIVE_OPERATIONS`` and multiplicative for the others, instead of giving the rule,
     ``given`` either ``RuleGiven.EQUATION`` or ``RuleGiven.STORY``: a table to complete leaves
     at least two pairs whole, so the kind and either pair give the rule; a table to choose,
-    given as ``RuleGiven.EQUATION``, asks which table shows that kind, the others each
-    following a rule of the other kind.
+    given as ``RuleGiven.EQUATION`` without a ``context``, asks which table shows that kind,
+    the others each following a rule of the other kind, or made from a rule of the named kind
+    to follow no rule. ``choice_rules`` holds each choice's rule, the one it follows or is made
+    from, and story if the tables show one each, in the choices' order; empty for other
+    questions.
     """
 
     operation: Operation
@@ -131,6 +153,7 @@ class PatternTableQuestionData(QuestionData[NumberPairs]):
     form: TableForm = TableForm.DOWN
     kind_named: bool = False
     fraction_bar: bool = False
+    choice_rules: tuple[ChoiceRule, ...] = ()
 
 
 # A table to complete, written in, or a table to choose, the last choice perhaps "None of these"
@@ -148,9 +171,11 @@ class PatternGraphQuestionData(QuestionData[NumberPairs]):
     points to plot, the grid is blank and ``answer`` holds points that follow the rule, as the
     answer key shows them. ``given``, never one of ``GRAPH_GIVENS``, ``context``, ``name`` and
     ``fraction_bar`` are as ``PatternTableQuestionData`` has them. With ``kind_named``, a graph
-    to choose, given as ``RuleGiven.EQUATION``, names the rule's kind instead of giving the
-    rule, and asks which graph shows that kind, the others each following a rule of the other
-    kind.
+    to choose, given as ``RuleGiven.EQUATION`` without a ``context``, names the rule's kind
+    instead of giving the rule, and asks which graph shows that kind, the others each following
+    a rule of the other kind, or made from a rule of the named kind to follow no rule, all on
+    ``grid``; ``choice_rules`` is as
+    ``PatternTableQuestionData`` has it, a story's graph titled, its axes too.
     """
 
     operation: Operation
@@ -162,6 +187,7 @@ class PatternGraphQuestionData(QuestionData[NumberPairs]):
     name: str | None = None
     kind_named: bool = False
     fraction_bar: bool = False
+    choice_rules: tuple[ChoiceRule, ...] = ()
 
 
 # Points to plot on a blank grid, or a graph to choose
@@ -203,12 +229,15 @@ class Statement:
     ``Reason.RULE``, each y is x ``operation`` ``number``; for ``Reason.X_STEP``, ``number`` is
     the step, negative for a decrease; for ``Reason.X_MULTIPLE``, it is the factor every
     x-value shares. Other reasons have neither, and only ``Reason.RULE`` has an ``operation``.
+    With ``longer``, the reason takes its longer wording, saying where in the table or graph it
+    holds.
     """
 
     kind: Operation
     reason: Reason
     operation: Operation | None = None
     number: Decimal | None = None
+    longer: bool = False
 
 
 class KindForm(StrEnum):
@@ -240,12 +269,18 @@ class Wording(StrEnum):
     PATTERN_TO = "pattern_to"  # "the pattern is to add 5 to ... in order to get ..."
 
 
-# The wordings whose rule's words fill one blank, for both operations: "increased by 18" or
-# "multiplied by 4"
+# The wordings whose rule's words fill one blank, for adding and multiplying: "increased by 18"
+# or "multiplied by 4"
 SENTENCE_WORDINGS = (Wording.MORE_THAN, Wording.CREATE)
-# The wordings whose rule's words are an operation's word and a number, for both operations, so
-# a student can circle the word and write the number: "the (sum / product) of ______ and"
+# The wordings whose rule's words are an operation's word and a number, for adding and
+# multiplying, so a student can circle the word and write the number: "the (sum / product) of
+# ______ and"
 CIRCLE_WORDINGS = (Wording.MORE_THAN, Wording.CREATE, Wording.SUM_PRODUCT)
+# Those wordings for a table whose y is less than its x, its sentence's rules subtracting and
+# dividing: Wording.MORE_THAN has no words for dividing to fill its blank ("6 less than", but
+# not "4 ___")
+DECREASING_SENTENCE_WORDINGS = (Wording.CREATE,)
+DECREASING_CIRCLE_WORDINGS = (Wording.CREATE, Wording.SUM_PRODUCT)
 
 
 class PatternShown(StrEnum):
@@ -260,9 +295,10 @@ class PatternShown(StrEnum):
     STORY_GRAPH = "story_graph"  # a real situation's points, titled, its axes titled likewise
 
 
-# The ways of showing a pattern as a table, and as a graph
+# The ways of showing a pattern as a table, as a graph, and from a story
 TABLES_SHOWN = (PatternShown.TABLE, PatternShown.STORY_TABLE)
 GRAPHS_SHOWN = (PatternShown.GRAPH, PatternShown.STORY_GRAPH)
+STORIES_SHOWN = (PatternShown.STORY_TABLE, PatternShown.STORY_GRAPH)
 
 
 class LabelColumn(StrEnum):
@@ -286,7 +322,9 @@ class PatternKindQuestionData(QuestionData[Statement]):
     empty for days. ``form`` is how the question asks, and ``wording`` the words its rule takes
     as a reason. A table headed Input and Output has ``input_output``. ``context`` and ``name``
     are as ``PatternTableQuestionData`` has them, a story only for ``PatternShown.STORY_TABLE``
-    and ``PatternShown.STORY_GRAPH``. ``table_form`` is ``TableForm.DOWN`` or ``TableForm.ACROSS``.
+    and ``PatternShown.STORY_GRAPH``. ``table_form`` is how a table is set out, ``TableForm.LISTS``
+    only for ``PatternShown.TABLE``, whose diagram has neither ``input_output`` nor a
+    ``label_column``.
     A pattern shown as a graph, one of ``GRAPHS_SHOWN``, has its points in ``pairs``, x whole and
     increasing, on ``grid``, each coordinate on a gridline or halfway between two; else ``grid``
     is ``None``.
@@ -316,6 +354,37 @@ class PatternKindQuestionData(QuestionData[Statement]):
 # A statement or a sentence's completion to choose, or a sentence or reason written in
 type PatternKindQuestion = Question[
     PatternKindQuestionData, FreeResponse | MultipleChoice[Statement]
+]
+
+
+@dataclass(frozen=True)
+class PatternNumberQuestionData(QuestionData[Decimal]):
+    """
+    A story's number pairs, shown without their rule, each y x ``operation`` ``answer``, for the
+    student to find the rule's number: how many cookies there were before any students arrived,
+    or how many socks are in each package. ``pairs`` holds the pairs in the order shown, x
+    increasing. The question gives ``situation``, one of ``context``'s, which doesn't state the
+    number, and ``name`` fills any ``{name}`` slot.
+
+    The pairs are shown as a table set out in ``table_form``, a mapping diagram for
+    ``TableForm.LISTS``, or with ``grid``, as points on it. ``fraction_bar`` writes y = x / a in
+    the answer key with a fraction bar.
+    """
+
+    operation: Operation
+    answer: Decimal
+    pairs: NumberPairs
+    context: TableContext
+    situation: str
+    name: str | None = None
+    table_form: TableForm = TableForm.DOWN
+    grid: QuadrantGrid | None = None
+    fraction_bar: bool = False
+
+
+# An amount to choose, or a number written on a line beside its unit
+type PatternNumberQuestion = Question[
+    PatternNumberQuestionData, FreeResponse | MultipleChoice[Decimal]
 ]
 
 # Any question on the sheet, and the data of a question with a rule, given or named by its kind

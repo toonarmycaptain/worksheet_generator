@@ -64,6 +64,7 @@ from core.input_output_tables.representation import (
     written_rule_solution,
 )
 from core.question import FreeResponse, MultipleChoice
+from core.written_numbers import Pieces
 from render.pdf.page import (
     BOLD_FONT,
     CONTENT_WIDTH,
@@ -176,7 +177,7 @@ def render_input_output_tables_worksheet(
                 y = _draw_written_rule(pdf, header, number, row.data, turn % 2 == 1, y)
 
     if slot_of is None:
-        solutions = [_solution(question) for question in questions]
+        solutions: list[str | Pieces] = [_solution(question) for question in questions]
     else:
         tile_questions = [input_output_tile_question(question.data) for question in tables]
         answers = [tile_question.answer for tile_question in tile_questions]

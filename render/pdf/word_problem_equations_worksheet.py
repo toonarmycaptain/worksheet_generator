@@ -41,6 +41,7 @@ from core.word_problem_equations.representation import (
     tile_answer,
     word_problem_equations_tile_question,
 )
+from core.written_numbers import Pieces
 from render.pdf.page import (
     BOLD_FONT,
     CONTENT_WIDTH,
@@ -111,7 +112,7 @@ def render_word_problem_equations_worksheet(
         y = _draw_problem(pdf, header, number, each, slot_of is not None, y)
 
     if slot_of is None:
-        solutions = [_solution(each) for each in questions]
+        solutions: list[str | Pieces] = [_solution(each) for each in questions]
     else:
         tile_data = [_tile_data(each) for each in questions]
         draw_tiles_page(pdf, header, [tile_answer(data) for data in tile_data], slot_of)

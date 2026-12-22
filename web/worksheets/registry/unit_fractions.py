@@ -107,7 +107,7 @@ class UnitFractionsOptions(HeaderOptions):
     multiple_choice: bool = Field(
         False,
         title="Multiple choice",
-        description="Lettered choices instead of answer lines: fractions, sums, statements or "
+        description="Multiple choice instead of answer lines: fractions, sums, statements or "
         "pictures to choose from. The wrong ones are common mistakes, such as counting the "
         "unshaded parts: 1/3 for 1 of 4 equal parts.",
     )

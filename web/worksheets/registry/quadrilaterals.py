@@ -77,7 +77,7 @@ class QuadrilateralsOptions(HeaderOptions):
     multiple_choice: bool = Field(
         False,
         title="Multiple choice",
-        description="Lettered choices instead of answer lines: names, counts, figures, sets or "
+        description="Multiple choice instead of answer lines: names, counts, figures, sets or "
         "statements to choose from. The wrong ones are common mistakes, such as calling a "
         "trapezoid a parallelogram.",
     )

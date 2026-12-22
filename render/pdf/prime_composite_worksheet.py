@@ -42,6 +42,7 @@ from core.prime_composite.representation import (
     verdict_text,
 )
 from core.question import ALL_OF_THESE, NONE_OF_THESE, FreeResponse, MultipleChoice
+from core.written_numbers import Pieces
 from render.pdf.page import (
     BOLD_FONT,
     CONTENT_WIDTH,
@@ -109,7 +110,7 @@ def render_prime_composite_worksheet(
         y = _draw_problem(pdf, header, number, each, slot_of is not None, y)
 
     if slot_of is None:
-        solutions = [_solution(each) for each in questions]
+        solutions: list[str | Pieces] = [_solution(each) for each in questions]
     else:
         tile_questions = [prime_composite_tile_question(_tile_data(each)) for each in questions]
         draw_tiles_page(pdf, header, [each.answer for each in tile_questions], slot_of)

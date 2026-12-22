@@ -134,7 +134,7 @@ class WordProblemEquationsOptions(HeaderOptions):
     multiple_choice: bool = Field(
         False,
         title="Multiple choice",
-        description="Lettered choices instead of answer lines. The wrong ones are common "
+        description="Multiple choice instead of answer lines. The wrong ones are common "
         "mistakes, such as a sign the wrong way round or parentheses in the wrong place.",
     )
     answer_key: AnswerKey = False

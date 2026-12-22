@@ -82,7 +82,7 @@ class PrimeCompositeOptions(HeaderOptions):
     multiple_choice: bool = Field(
         False,
         title="Multiple choice",
-        description="Lettered choices instead of answer lines. The wrong ones are common "
+        description="Multiple choice instead of answer lines. The wrong ones are common "
         "mistakes, such as 1 or 2 in a factor pair, or an odd composite for a prime.",
     )
     answer_key: AnswerKey = False

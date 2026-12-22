@@ -119,7 +119,7 @@ class InputOutputTableOptions(HeaderOptions):
     multiple_choice: bool = Field(
         False,
         title="Multiple choice",
-        description="Lettered choices instead of written answers: tables, words for a sentence's "
+        description="Multiple choice instead of written answers: tables, words for a sentence's "
         "blank, or statements.",
     )
     # The problems are shared evenly among the ticked types, each asked in a mix of forms. Tiles

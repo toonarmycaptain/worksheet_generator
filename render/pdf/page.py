@@ -27,6 +27,7 @@ from core.written_numbers import (
     Piece,
     Pieces,
     UnreducedFraction,
+    VariableFraction,
     merge_pieces,
 )
 
@@ -57,11 +58,12 @@ BOX_SCALE = 1.0  # a box for a number left out of a stacked fraction, by the tex
 SLANTED_BOX_SCALE = 0.75  # the same, of a slanted fraction
 
 # A fraction as ``draw_fraction`` draws it
-type WrittenFraction = Fraction | UnreducedFraction | FractionBlank
+type WrittenFraction = Fraction | UnreducedFraction | FractionBlank | VariableFraction
 
 # A word with its preceding whitespace. A bracketed term, such as (3 x 10,000), is one word.
 NO_BREAK_SPACE = "\u00a0"  # a space that ``wrap`` never breaks at, as inside "y = x + 10"
 _WORD = re.compile(r"([^\S\u00a0]*)(\([^)]*\)|[\S\u00a0]+)")
+_SPACES = re.compile(r"([^\S\u00a0]+)")  # where ``wrap_pieces`` may break a line
 _BLANKS = re.compile(f"({BLANK}|{CIRCLE})")  # an empty square or circle to write in
 
 
@@ -95,11 +97,11 @@ def draw_fraction(pdf: Canvas, x: float, y: float, fraction: WrittenFraction, si
     Draw ``fraction`` from ``x`` beside text on baseline ``y`` in ``FONT`` at ``size``, and
     return the x after it. The fraction is drawn as given, so a sign goes in the text before it.
 
-    A ``Fraction`` is drawn stacked, and an ``UnreducedFraction`` in its style. Stacked, the
-    numerator and denominator are centred over and under a bar at the height of a minus sign, at
-    ``FRACTION_SCALE`` of ``size``. With a slash, it's text: 3/4. Slanted, like ¾, a small
-    numerator is raised before a slanting slash, and a small denominator sits on the baseline
-    after it.
+    A ``Fraction`` or ``VariableFraction`` is drawn stacked, and an ``UnreducedFraction`` in its
+    style. Stacked, the numerator and denominator are centred over and under a bar at the height
+    of a minus sign, at ``FRACTION_SCALE`` of ``size``. With a slash, it's text: 3/4. Slanted,
+    like ¾, a small numerator is raised before a slanting slash, and a small denominator sits on
+    the baseline after it.
 
     A ``FractionBlank``'s missing number is an empty box: ``BOX_SCALE`` of ``size`` stacked,
     ``SLANTED_BOX_SCALE`` slanted, or with a slash, a ``BLANK`` as wide as ``size``.
@@ -121,11 +123,11 @@ def draw_fraction(pdf: Canvas, x: float, y: float, fraction: WrittenFraction, si
     if fraction.numerator is None:
         pdf.rect(middle - box / 2, bar + gap * 0.5, box, box, stroke=1, fill=0)
     else:
-        pdf.drawCentredString(middle, bar + gap, f"{fraction.numerator:,}")
+        pdf.drawCentredString(middle, bar + gap, _written(fraction.numerator))
     if fraction.denominator is None:
         pdf.rect(middle - box / 2, bar - gap * 0.5 - box, box, box, stroke=1, fill=0)
     else:  # 0.72: a digit's height
-        pdf.drawCentredString(middle, bar - gap - small * 0.72, f"{fraction.denominator:,}")
+        pdf.drawCentredString(middle, bar - gap - small * 0.72, _written(fraction.denominator))
     pdf.line(x + size * 0.1, bar, x + width - size * 0.1, bar)
     pdf.setFont(FONT, size)
     return x + width
@@ -150,10 +152,18 @@ def _style(fraction: WrittenFraction) -> FractionStyle:
     return FractionStyle.STACKED
 
 
-def _number_width(number: int | None, small: float, size: float) -> float:
-    """Return the width of a fraction's number at ``small``, or of the box for one left out,
-    ``BOX_SCALE`` of the text's ``size``."""
-    return size * BOX_SCALE if number is None else float(stringWidth(f"{number:,}", FONT, small))
+def _number_width(number: int | str | None, small: float, size: float) -> float:
+    """Return the width of a fraction's number or variable at ``small``, or of the box for a
+    number left out, ``BOX_SCALE`` of the text's ``size``."""
+    if number is None:
+        return size * BOX_SCALE
+    return float(stringWidth(_written(number), FONT, small))
+
+
+def _written(number: int | str) -> str:
+    """Return a fraction's number with commas between groups of three digits, or its
+    variable."""
+    return number if isinstance(number, str) else f"{number:,}"
 
 
 def stacked(piece: Piece) -> bool:
@@ -161,15 +171,15 @@ def stacked(piece: Piece) -> bool:
     its line."""
     if isinstance(piece, UnreducedFraction | FractionBlank):
         return piece.style is FractionStyle.STACKED
-    return isinstance(piece, Fraction)
+    return isinstance(piece, Fraction | VariableFraction)
 
 
 def _slash_text(fraction: WrittenFraction) -> str:
     """Return ``fraction`` written on the line with a slash: 3/4, or □/8 with a number left
     out."""
     numerator, denominator = fraction.numerator, fraction.denominator
-    top = BLANK if numerator is None else f"{numerator:,}"
-    bottom = BLANK if denominator is None else f"{denominator:,}"
+    top = BLANK if numerator is None else _written(numerator)
+    bottom = BLANK if denominator is None else _written(denominator)
     return f"{top}/{bottom}"
 
 
@@ -204,11 +214,11 @@ def _draw_slanted(pdf: Canvas, x: float, y: float, fraction: WrittenFraction, si
     if fraction.numerator is None:
         pdf.rect(x + numerator_left, raised, box, box, stroke=1, fill=0)
     else:
-        pdf.drawString(x + numerator_left, raised, f"{fraction.numerator:,}")
+        pdf.drawString(x + numerator_left, raised, _written(fraction.numerator))
     if fraction.denominator is None:
         pdf.rect(x + denominator_left, y, box, box, stroke=1, fill=0)
     else:
-        pdf.drawString(x + denominator_left, y, f"{fraction.denominator:,}")
+        pdf.drawString(x + denominator_left, y, _written(fraction.denominator))
     pdf.saveState()
     pdf.setLineWidth(size / 16)
     pdf.line(x + slash, y, x + slash + size * SLASH_RUN, y + size * SLASH_RISE)
@@ -245,14 +255,15 @@ def wrap_pieces(pieces: Pieces, size: float, width: float) -> list[Pieces]:
     """
     Split ``pieces`` into lines no wider than ``width``, between words, as far as they allow,
     measured as ``draw_pieces`` draws them. A fraction is a word, joined to any text it touches
-    without a space, so "of 3/8?" can break before "3/8?" but never inside it. Spacing within a
-    line is kept, and the space at a break is dropped.
+    without a space, so "of 3/8?" can break before "3/8?" but never inside it, as are words
+    joined by ``NO_BREAK_SPACE``. Spacing within a line is kept, and the space at a break is
+    dropped.
     """
     words: list[tuple[str, list[Piece]]] = []  # each word, after the space before it
     for piece in pieces:
-        parts = re.split(r"(\s+)", piece) if isinstance(piece, str) else [piece]
+        parts = _SPACES.split(piece) if isinstance(piece, str) else [piece]
         for part in parts:
-            if isinstance(part, str) and part.isspace():
+            if isinstance(part, str) and _SPACES.fullmatch(part):
                 if words and not words[-1][1]:  # spaces at the end of one piece and the next
                     words[-1] = (words[-1][0] + part, [])
                 else:
@@ -449,7 +460,7 @@ def draw_answer_key(
     ``wrap`` does with ``sums``, and written maths as ``wrap_pieces`` does, each fraction in its
     style, a line with a stacked fraction given room above and below.
 
-    A newline in a text solution starts a new line. A solution that would run past the bottom
+    A newline in a solution's text starts a new line. A solution that would run past the bottom
     margin starts on the next page.
     """
     key_header = replace(header, title=f"{header.title}: Answer Key", name_line=False)
@@ -464,7 +475,9 @@ def draw_answer_key(
                 for line in wrap(row, TEXT_SIZE, TEXT_WIDTH, sums)
             ]
         else:
-            lines = list(wrap_pieces(solution, TEXT_SIZE, TEXT_WIDTH))
+            lines = [
+                line for row in _rows(solution) for line in wrap_pieces(row, TEXT_SIZE, TEXT_WIDTH)
+            ]
         rooms = [
             FRACTION_ROOM if not isinstance(line, str) and any(map(stacked, line)) else 0
             for line in lines
@@ -482,3 +495,16 @@ def draw_answer_key(
             else:
                 draw_pieces(pdf, MARGIN + TEXT_INDENT, y, line, TEXT_SIZE)
             y -= LINE_HEIGHT + room
+
+
+def _rows(pieces: Pieces) -> list[Pieces]:
+    """Split ``pieces`` at each newline in their text."""
+    rows: list[list[Piece]] = [[]]
+    for piece in pieces:
+        if isinstance(piece, str):
+            first, *rest = piece.split("\n")
+            rows[-1].append(first)
+            rows += [[part] for part in rest]
+        else:
+            rows[-1].append(piece)
+    return [merge_pieces(row) for row in rows]

@@ -27,7 +27,7 @@ from core.self_check_tiles import (
     pattern,
     tile_outline,
 )
-from core.written_numbers import Piece, Pieces
+from core.written_numbers import Piece, Pieces, merge_pieces
 from render.pdf.page import (
     BOLD_FONT,
     CONTENT_WIDTH,
@@ -143,12 +143,19 @@ def draw_picture_tiles_pages(
     _draw_pattern(pdf, pattern(slot_of), baseline)
 
 
-def tile_solutions(questions: Sequence[TileQuestion[Any]], slot_of: Sequence[int]) -> list[str]:
+def tile_solutions(
+    questions: Sequence[TileQuestion[Any]], slot_of: Sequence[int]
+) -> list[str | Pieces]:
     """Return each question's solution for the answer key, followed by its answer's slot letter."""
-    return [
-        f"{question.solution}    ({ascii_uppercase[slot]})"
-        for question, slot in zip(questions, slot_of, strict=True)
-    ]
+    solutions: list[str | Pieces] = []
+    for question, slot in zip(questions, slot_of, strict=True):
+        letter = f"    ({ascii_uppercase[slot]})"
+        solution = question.solution
+        if isinstance(solution, str):
+            solutions.append(f"{solution}{letter}")
+        else:
+            solutions.append(merge_pieces((*solution, letter)))
+    return solutions
 
 
 def _bank_lines(

@@ -28,6 +28,7 @@ from core.base_ten_blocks import (
 from core.basic_operations.data import BasicOperationQuestionData
 from core.placevalue.data import PlaceValueQuestionData
 from core.question import FreeResponse, Question
+from core.written_numbers import Pieces
 from render.pdf.graphics.base_ten_blocks import (
     BLOCKS_KEY_HEIGHT,
     COLOUR_BLOCKS,
@@ -106,7 +107,7 @@ def render_base_ten_blocks_worksheet(
         y = _draw_question(pdf, number, question.data, lines, diagram, boxes, colours, y)
 
     if slot_of is None:
-        solutions = [blocks_solution(question.data) for question in questions]
+        solutions: list[str | Pieces] = [blocks_solution(question.data) for question in questions]
     else:
         tile_questions = [blocks_tile_question(question.data) for question in questions]
         answers = [tile_question.answer for tile_question in tile_questions]

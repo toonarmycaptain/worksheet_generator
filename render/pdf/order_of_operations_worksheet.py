@@ -108,7 +108,7 @@ def render_order_of_operations_worksheet(
         y = _draw_problem(pdf, header, number, each, slot_of is not None, y)
 
     if slot_of is None:
-        solutions = [_solution(each) for each in questions]
+        solutions: list[str | Pieces] = [_solution(each) for each in questions]
     else:
         tile_data = [_tile_data(each) for each in questions]
         answers = [tile_answer_pieces(data) for data in tile_data]

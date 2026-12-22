@@ -1,29 +1,31 @@
 """
-Generate numerical patterns questions: tables of number pairs made by a rule, y = ax or
-y = x + a, to complete or to choose, and graphs of its points, to plot or to choose.
+Generate numerical patterns questions: tables of number pairs made by a rule, y = x + a,
+y = x - a, y = ax or y = x / a, to complete or to choose, and graphs of its points, to plot or
+to choose.
 """
 
 import random
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from decimal import ROUND_FLOOR, Decimal
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from functools import lru_cache
 from itertools import combinations, pairwise
-from math import ceil
+from math import ceil, gcd
 
 from core.basic_operations.data import Operation
 from core.names import NAMES
 from core.numerical_patterns.data import (
+    ADDITIVE_OPERATIONS,
+    DECREASING_OPERATIONS,
     GRAPH_GIVENS,
     Blanks,
     NumberPairs,
     PatternGraphQuestion,
     PatternGraphQuestionData,
-    PatternQuestion,
     PatternTableQuestion,
     PatternTableQuestionData,
     QuadrantGrid,
-    QuestionType,
+    Rule,
     RuleGiven,
     TableForm,
 )
@@ -38,24 +40,39 @@ DEFAULT_LARGEST_FACTOR = 12
 DEFAULT_PLACES = 2
 DEFAULT_DECIMAL_DIVISORS = False
 
-OPERATIONS = (Operation.ADD, Operation.MULTIPLY)
+OPERATIONS = (Operation.ADD, Operation.SUBTRACT, Operation.MULTIPLY, Operation.DIVIDE)
 RULE_PLACES = (0, 1, 2)  # the decimal places of a rule's number: whole, tenths, hundredths
 ROWS = (3, 4, 4, 4, 5)  # a table's pairs, drawn from these: four most often
 MOST_ROWS = max(ROWS)
 # A hundredths rule number's last digit unless any is asked for: 0.25, 2.05, as exams use;
 # 4.01 and 0.66 only on request
 ROUND_HUNDREDTH = 5
-LOWEST_WHOLE_RULE = {Operation.ADD: 1, Operation.MULTIPLY: 2}  # y = 1x is no pattern
-LOWEST_X = {Operation.ADD: 0, Operation.MULTIPLY: 2}  # 0 and 1 under y = ax show little
-ONE_SHARE = 1 / 6  # of y = ax tables, those whose x may be 1, its y showing a
+# y = 1x and y = x / 1 are no pattern
+LOWEST_WHOLE_RULE = {
+    Operation.ADD: 1,
+    Operation.SUBTRACT: 1,
+    Operation.MULTIPLY: 2,
+    Operation.DIVIDE: 2,
+}
+# The lowest smaller quantity: x under y = x + a and y = ax, y under y = x - a and y = x / a, as
+# their tables are their inverses' read backwards; 0 and 1 under y = ax show little
+LOWEST_X = {Operation.ADD: 0, Operation.SUBTRACT: 0, Operation.MULTIPLY: 2, Operation.DIVIDE: 2}
+# of y = ax and y = x / a tables, those whose smaller quantity may be 1, its pair showing a
+ONE_SHARE = 1 / 6
 EVEN_SHARE = 0.5  # of tables, those whose x-values are evenly spaced
 # of tables to choose, as an evenly spaced right table stands out beside wrong ones that go
 # wrong after the first pair
 CHOICE_EVEN_SHARE = 0.35
 EVEN_GAPS = range(1, 6)  # the whole steps between evenly spaced x-values
 FEWEST_BLANK_PAIRS = 2  # in a table to complete; at least one pair stays whole
+# in a table to complete naming its rule's kind, the pairs left whole, so the kind and either
+# pair give the rule
+KIND_WHOLE_PAIRS = 2
 WRONG_IN_BANK = (3, 4)  # a bank's numbers from mistakes, with even chance
 WRONG_OVERSHOOT = Decimal("1.25")  # a bank's wrong numbers reach this times the largest number
+# Of banks, those whose wrong numbers may repeat a number shown in the table, as a student who
+# doesn't know copies one; the rest leave them out, as crossing them off needs no maths
+SHOWN_IN_BANK_SHARE = 0.2
 DISTINCT_TRIES = 1000  # questions drawn for one place before distinct answers give up
 
 WRONG_CHOICES = 3  # beside the right table, in a table to choose
@@ -98,12 +115,30 @@ PLOT_POINTS = 3  # points a student plots, and the answer key shows
 GIVEN_GRAPH_POINTS = (2, 3, 4, 5)  # points on a graph giving a table's rule, as exams show
 # A graphed rule's number is a multiple of this, so its points land on whole or half units at
 # whole x-values a step or two apart, as exams' graphed rules do (y = x + 4.5, y = 1.5x), and
-# its wrong graphs fit the same grid
-GRAPH_RULE_UNITS = {Operation.ADD: Decimal("0.5"), Operation.MULTIPLY: Decimal("0.25")}
+# its wrong graphs fit the same grid; a divisor is whole
+GRAPH_RULE_UNITS = {
+    Operation.ADD: Decimal("0.5"),
+    Operation.SUBTRACT: Decimal("0.5"),
+    Operation.MULTIPLY: Decimal("0.25"),
+    Operation.DIVIDE: Decimal(1),
+}
 GRAPH_NUMBERS_CACHED = 64  # searches for graphed rules kept, the latest first
 
-_INVERSES = {Operation.ADD: Operation.SUBTRACT, Operation.MULTIPLY: Operation.DIVIDE}
-_OTHERS = {Operation.ADD: Operation.MULTIPLY, Operation.MULTIPLY: Operation.ADD}
+_INVERSES = {
+    Operation.ADD: Operation.SUBTRACT,
+    Operation.SUBTRACT: Operation.ADD,
+    Operation.MULTIPLY: Operation.DIVIDE,
+    Operation.DIVIDE: Operation.MULTIPLY,
+}
+# The other kind's operation a student mistakes the rule's for: the one in the same direction,
+# as grade 3 pairs them; or, where its numbers don't fit, the opposite direction's
+_OTHERS = {
+    Operation.ADD: Operation.MULTIPLY,
+    Operation.SUBTRACT: Operation.DIVIDE,
+    Operation.MULTIPLY: Operation.ADD,
+    Operation.DIVIDE: Operation.SUBTRACT,
+}
+_OPPOSITES = {Operation.SUBTRACT: Operation.MULTIPLY, Operation.DIVIDE: Operation.ADD}
 # the columns, 0 for x and 1 for y, a kind of blank leaves a number out of
 _BLANK_COLUMNS = {Blanks.X: (0,), Blanks.Y: (1,), Blanks.X_AND_Y: (0, 1), Blanks.EVERY_Y: ()}
 
@@ -144,85 +179,6 @@ class _ChoicePlan:
     slips: str
     mirror: str
     rank: int
-
-
-def generate_numerical_patterns_questions(
-    count: int,
-    question_types: Sequence[QuestionType] = (QuestionType.TABLE, QuestionType.GRAPH),
-    *,
-    operations: Sequence[Operation] = OPERATIONS,
-    rule_places: Sequence[int] = RULE_PLACES,
-    given: Sequence[RuleGiven] = tuple(RuleGiven),
-    blanks: Sequence[Blanks] = tuple(Blanks),
-    forms: Sequence[TableForm] = tuple(TableForm),
-    multiple_choice: bool = False,
-    number_bank: bool = True,
-    decimal_x: bool = False,
-    any_hundredths: bool = False,
-    distinct_answers: bool = False,
-    largest_number: int = DEFAULT_LARGEST_NUMBER,
-    largest_addend: int = DEFAULT_LARGEST_ADDEND,
-    largest_factor: int = DEFAULT_LARGEST_FACTOR,
-    places: int = DEFAULT_PLACES,
-    decimal_divisors: bool = DEFAULT_DECIMAL_DIVISORS,
-) -> list[PatternQuestion]:
-    """
-    Generate a sheet's ``count`` questions, shared as evenly as can be among
-    ``question_types``, in shuffled order: tables as ``generate_pattern_table_questions`` makes
-    them, and graphs as ``generate_pattern_graph_questions`` does, each given the settings it
-    takes. Each ticked type's generator runs even when it gets no question, so its refusals
-    don't depend on how the questions were shared; with ``count`` 0, nothing is drawn but every
-    refusal is checked.
-
-    Raises ``ValueError`` if ``question_types`` is empty or holds ``QuestionType.KIND``, which
-    this sheet doesn't make yet; if ``distinct_answers`` is asked with ``QuestionType.GRAPH``,
-    which has no single number to answer; or as either generator does.
-    """
-    if not question_types:
-        raise ValueError("At least one question type is needed.")
-    if QuestionType.KIND in question_types:
-        raise ValueError("Questions on a pattern's kind aren't made yet.")
-    if distinct_answers and QuestionType.GRAPH in question_types:
-        raise ValueError("Different answers are for tables to complete, not graphs.")
-    types = _spread(list(dict.fromkeys(question_types)), count)
-    tables: Iterator[PatternQuestion] = iter(())
-    graphs: Iterator[PatternQuestion] = iter(())
-    if QuestionType.TABLE in types or QuestionType.TABLE in question_types:
-        tables = iter(
-            generate_pattern_table_questions(
-                types.count(QuestionType.TABLE),
-                operations=operations,
-                rule_places=rule_places,
-                given=given,
-                blanks=blanks,
-                forms=forms,
-                multiple_choice=multiple_choice,
-                number_bank=number_bank,
-                decimal_x=decimal_x,
-                any_hundredths=any_hundredths,
-                distinct_answers=distinct_answers,
-                largest_number=largest_number,
-                largest_addend=largest_addend,
-                largest_factor=largest_factor,
-                places=places,
-                decimal_divisors=decimal_divisors,
-            )
-        )
-    if QuestionType.GRAPH in question_types:
-        graphs = iter(
-            generate_pattern_graph_questions(
-                types.count(QuestionType.GRAPH),
-                operations=operations,
-                rule_places=rule_places,
-                given=given,
-                multiple_choice=multiple_choice,
-                largest_number=largest_number,
-                largest_addend=largest_addend,
-                largest_factor=largest_factor,
-                places=places,
-            )
-        )
-    return [next(tables if kind is QuestionType.TABLE else graphs) for kind in types]
 
 
 def count_possible_answers(
@@ -318,11 +274,12 @@ def _missing_count(
             )
         )
         for number in rule_numbers:
-            lowest = min(LOWEST_X[operation], 1)  # 1 under y = ax, as _pairs may start there
+            # 1 under y = ax and y = x / a, as _pairs may start there
+            lowest = min(LOWEST_X[operation], 1)
             low, high = _x_units(operation, number, lowest, scale, limits)
-            for index in range(_x_count(low, high, scale)):
-                x = Decimal(_nth_x(low, index, scale)).scaleb(-x_places)
-                pair = (x, _apply(operation, number, x))
+            skip = _skip(operation, number, x_places)
+            for index in range(_x_count(low, high, skip)):
+                pair = _pair_at(operation, number, _nth_x(low, index, skip), x_places)
                 found.update(pair[column] for column in columns)
                 if len(found) >= most:
                     return most
@@ -347,10 +304,15 @@ def generate_pattern_table_questions(
     largest_factor: int = DEFAULT_LARGEST_FACTOR,
     places: int = DEFAULT_PLACES,
     decimal_divisors: bool = DEFAULT_DECIMAL_DIVISORS,
+    fraction_bars: Sequence[bool] = (False,),
+    kind_named: bool = False,
+    used: set[Decimal] | None = None,
 ) -> list[PatternTableQuestion]:
     """
     Generate ``count`` tables to complete, or to choose with ``multiple_choice``, each made by
-    a rule, y = ax for ``Operation.MULTIPLY`` or y = x + a for ``Operation.ADD``.
+    a rule, y = x ``operation`` a: y = x + a, y = x - a, y = ax or y = x / a. A table of
+    y = x - a or y = x / a is its inverse's read backwards, y from ``LOWEST_X`` and x the
+    larger, so no number is negative.
 
     Each question draws its rule's operation and the decimal places of its number, a, at random
     from the pairs of ``operations`` and ``rule_places`` that ``_rule_kinds`` allows, then a
@@ -361,8 +323,9 @@ def generate_pattern_table_questions(
     as many places as ``places`` leaves beside a; else every x is whole. No number has more
     than ``places`` decimal places.
 
-    ``given``, ``blanks`` and ``forms`` are shared evenly among the questions, then shuffled;
-    tables to complete leave out ``TableForm.LISTS``, which only tables to choose take. A question
+    ``given``, ``blanks`` and ``forms`` are shared evenly among the questions, then shuffled; a
+    table that names its kind in a story, whose headings alone name the story's quantities,
+    takes a form other than ``TableForm.LISTS`` in its place, drawn from ``forms``. A question
     given as ``RuleGiven.STORY`` or ``RuleGiven.STORY_GRAPH`` takes the next context from a
     shuffled deck of its operation's contexts that fits its numbers, as ``_next_context``
     describes, so no context repeats on a sheet until all of them have been used. A question
@@ -375,16 +338,30 @@ def generate_pattern_table_questions(
 
     Without ``decimal_divisors``, a grade rule, a table whose rule multiplies by a decimal
     leaves out y-values only, as finding its x would divide by a decimal. Lifting it needs
-    nothing else.
+    nothing else. A divisor, a under y = x / a, is whole whatever ``decimal_divisors`` says:
+    with whole x, a decimal divisor would need room counted per divisor, every y a multiple of
+    10**p / gcd(10**p, a's digits) for a's p places.
+
+    A division rule's equation is written with a fraction bar or not as drawn from
+    ``fraction_bars``, with even chance: ``(False, True)`` mixes them.
+
+    With ``kind_named``, each table to complete names its rule's kind instead of giving the
+    rule, ``given`` holding only ``RuleGiven.EQUATION``, for a table headed x and y, and
+    ``RuleGiven.STORY``, for a story's table; it leaves at least ``KIND_WHOLE_PAIRS`` pairs
+    whole, so has at least ``FEWEST_BLANK_PAIRS`` more, ``Blanks.EVERY_Y`` doesn't apply, and
+    its bank holds a number from the other kind's rule too, as ``_bank`` describes.
 
     With ``distinct_answers``, as the self-check tiles case needs, each table leaves out one
-    number, has no bank, and no two questions leave out the same number; ``Blanks.EVERY_Y``
-    doesn't apply.
+    number, has no bank, and no two questions leave out the same number, nor one in ``used``,
+    which gains each number left out, so another generator's tiles can share it;
+    ``Blanks.EVERY_Y`` doesn't apply.
 
-    Raises ``ValueError`` if ``operations``, ``rule_places`` or ``given`` is empty; if
-    ``blanks`` is empty for tables to complete, or holds only ``Blanks.EVERY_Y`` with
-    ``distinct_answers``; if ``forms`` is empty, or for tables to complete holds only
-    ``TableForm.LISTS``; if ``distinct_answers`` is asked of tables to choose; if a place in
+    Raises ``ValueError`` if ``operations``, ``rule_places``, ``given`` or ``fraction_bars`` is
+    empty; if ``blanks`` is empty for tables to complete, or holds only ``Blanks.EVERY_Y`` with
+    ``distinct_answers`` or ``kind_named``; if ``kind_named`` is asked of tables to choose or
+    with a rule given as a graph; if ``forms`` is empty, or with ``kind_named`` and
+    ``RuleGiven.STORY`` holds only ``TableForm.LISTS``; if ``distinct_answers`` is asked of
+    tables to choose; if a place in
     ``rule_places`` is past ``places``; if the limits leave no rule, as ``_rule_kinds``
     describes, or no tables to choose, as ``_choice_numbers`` does; if ``given`` holds one of
     ``GRAPH_GIVENS`` and no rule of the kinds left has points on a grid; or if
@@ -396,22 +373,25 @@ def generate_pattern_table_questions(
         raise ValueError("At least one kind of rule number is needed.")
     if not given:
         raise ValueError("At least one way to give the rule is needed.")
+    if not fraction_bars:
+        raise ValueError("At least one way to write division is needed.")
     if multiple_choice and distinct_answers:
         raise ValueError("Different answers are for tables to complete, not to choose.")
-    if distinct_answers:
+    if kind_named and (multiple_choice or GRAPH_GIVENS.intersection(given)):
+        raise ValueError("A table naming its kind is to complete, shown alone or in a story.")
+    if distinct_answers or kind_named:
         blanks = [kind for kind in blanks if kind is not Blanks.EVERY_Y]
+    if kind_named and not blanks:
+        raise ValueError("Tables naming a kind need missing numbers other than every y-value.")
     if multiple_choice:
         blanks = blanks or (Blanks.Y,)  # unused: a table to choose leaves nothing out
     if not blanks:
         raise ValueError("At least one kind of blank leaving out one number is needed.")
-    if not multiple_choice:
-        forms = [form for form in forms if form is not TableForm.LISTS]
     if not forms:
-        raise ValueError(
-            "List X and List Y diagrams are for tables to choose: tick tables down or across too."
-            if not multiple_choice
-            else "At least one way to set out a table is needed."
-        )
+        raise ValueError("At least one way to set out a table is needed.")
+    row_forms = [form for form in forms if form is not TableForm.LISTS]
+    if kind_named and RuleGiven.STORY in given and not row_forms:
+        raise ValueError("A story's table naming its kind is set out down or across.")
     if any(not 0 <= rule_place <= places for rule_place in rule_places):
         raise ValueError(f"A rule's number has 0 to {places} decimal places.")
     limits = _Limits(
@@ -434,7 +414,7 @@ def generate_pattern_table_questions(
     blank_kinds = _spread(blanks, count)
     table_forms = _spread(forms, count)
     decks: dict[Operation, list[TableContext]] = {}
-    used: set[Decimal] = set()
+    used = set() if used is None else used
     made: dict[int, PatternTableQuestion] = {}
     # With distinct answers, the questions giving their rule as a graph are made first: their
     # rules are fewer, so the others' numbers left out don't use up theirs.
@@ -446,18 +426,24 @@ def generate_pattern_table_questions(
         for _ in range(DISTINCT_TRIES):
             graph_given = givens[index] in GRAPH_GIVENS
             kind = random.choice(graph_kinds if graph_given else kinds)
+            form = table_forms[index]
+            # a mapping diagram's headings, List X and List Y, would drop the story's quantities
+            if kind_named and givens[index] is RuleGiven.STORY and form is TableForm.LISTS:
+                form = random.choice(row_forms)
             question = _question(
                 kind,
                 graph_numbers[kind] if graph_given else None,
                 givens[index],
                 blank_kinds[index],
-                table_forms[index],
+                form,
                 decks,
                 limits,
                 decimal_x=decimal_x,
                 number_bank=number_bank and not distinct_answers,
                 one_blank=distinct_answers,
                 multiple_choice=multiple_choice,
+                kind_named=kind_named,
+                fraction_bar=random.choice(fraction_bars),
             )
             missing = missing_numbers(question.data)
             if not distinct_answers or missing[0] not in used:
@@ -483,11 +469,12 @@ def generate_pattern_graph_questions(
     largest_addend: int = DEFAULT_LARGEST_ADDEND,
     largest_factor: int = DEFAULT_LARGEST_FACTOR,
     places: int = DEFAULT_PLACES,
+    fraction_bars: Sequence[bool] = (False,),
 ) -> list[PatternGraphQuestion]:
     """
     Generate ``count`` blank grids to plot ``PLOT_POINTS`` points of a rule on, or graphs to
-    choose with ``multiple_choice``, each rule y = ax for ``Operation.MULTIPLY`` or y = x + a
-    for ``Operation.ADD``.
+    choose with ``multiple_choice``, each rule y = x ``operation`` a, as
+    ``generate_pattern_table_questions`` has them.
 
     Each question draws its rule's operation and the decimal places of its number, a, from the
     pairs of ``operations`` and ``rule_places`` with a rule ``_graph_numbers`` keeps, then for a
@@ -495,13 +482,15 @@ def generate_pattern_graph_questions(
     some kept rule has, then a from those rules. A kept a is a multiple of ``GRAPH_RULE_UNITS``
     (y = x + 4.5, y = 0.75x) with enough points on a grid ``_grid_points`` fits, every
     coordinate on a gridline or halfway between two, x whole: so a hundredths a under y = x + a
-    is never kept, nor under y = ax unless it ends in 5. A graph to choose has three wrong
-    graphs as ``_graph_choices`` makes them. ``given`` is shared evenly among the questions,
-    then shuffled, but for ``GRAPH_GIVENS``, which a graph answering the question would give
-    away; contexts are drawn as for tables.
+    or y = x - a is never kept, nor under y = ax unless it ends in 5. A graph to choose has
+    three wrong graphs as ``_graph_choices`` makes them. ``given`` is shared evenly among the
+    questions, then shuffled, but for ``GRAPH_GIVENS``, which a graph answering the question
+    would give away; contexts are drawn as for tables, and a division rule's fraction bar from
+    ``fraction_bars``.
 
-    Raises ``ValueError`` if ``operations``, ``rule_places`` or ``given`` is empty, or
-    ``given`` holds only ``GRAPH_GIVENS``; if a place in ``rule_places`` is past ``places``; if
+    Raises ``ValueError`` if ``operations``, ``rule_places``, ``given`` or ``fraction_bars`` is
+    empty, or ``given`` holds only ``GRAPH_GIVENS``; if a place in ``rule_places`` is past
+    ``places``; if
     no rule of ``operations`` and ``rule_places`` is kept within the limits; or if
     ``_graph_choices`` finds no wrong graphs.
     """
@@ -511,6 +500,8 @@ def generate_pattern_graph_questions(
         raise ValueError("At least one kind of rule number is needed.")
     if not given:
         raise ValueError("At least one way to give the rule is needed.")
+    if not fraction_bars:
+        raise ValueError("At least one way to write division is needed.")
     given = [kind for kind in given if kind not in GRAPH_GIVENS]
     if not given:
         raise ValueError(
@@ -563,6 +554,7 @@ def generate_pattern_graph_questions(
                 decks,
                 limits,
                 multiple_choice=multiple_choice,
+                fraction_bar=random.choice(fraction_bars),
             )
         )
     return questions
@@ -577,13 +569,15 @@ def _graph_question(
     limits: _Limits,
     *,
     multiple_choice: bool,
+    fraction_bar: bool = False,
 ) -> PatternGraphQuestion:
     """
     Return points to plot, or a graph to choose with ``multiple_choice``, of a rule of
     ``kind``, its operation and decimal places, with a number from ``numbers``, which
     ``_graph_numbers`` keeps for ``points`` points. Points to plot take one at random, and
     their answer is the first ``points`` of its points on the grid ``_grid_points`` fits, on a
-    grid ``_fitted_grid`` fits to them.
+    grid ``_fitted_grid`` fits to them. A division rule's equation has a fraction bar with
+    ``fraction_bar``.
     """
     operation, rule_place = kind
     choices: MultipleChoice[NumberPairs] | None = None
@@ -603,12 +597,21 @@ def _graph_question(
         context = _next_context(
             decks,
             operation,
-            smaller_decimals=operation is Operation.ADD and number % 1 != 0,
+            smaller_decimals=operation in ADDITIVE_OPERATIONS and number % 1 != 0,
             larger_decimals=rule_place > 0,
         )
         texts = (context.title, context.rule, context.smaller_noun, context.larger_noun)
         name = random.choice(NAMES) if any("{name}" in text for text in texts) else None
-    data = PatternGraphQuestionData(operation, number, answer, grid, given, context, name)
+    data = PatternGraphQuestionData(
+        operation,
+        number,
+        answer,
+        grid,
+        given,
+        context,
+        name,
+        fraction_bar=fraction_bar and operation is Operation.DIVIDE,
+    )
     return Question(data, choices if choices is not None else FreeResponse())
 
 
@@ -722,8 +725,9 @@ def _grid_points(operation: Operation, number: Decimal, limits: _Limits, need: i
     """
     Return the points of the rule, x ``operation`` ``number``, on the first grid with at least
     ``need`` of them, trying steps from ``GRID_STEPS`` for x, smallest first, and for each, for
-    y: every point with a whole x from ``LOWEST_X``, x and y at most the largest number and
-    within ``MOST_GRID_LINES`` gridlines, each on a gridline or halfway between two. Returns
+    y: every point with a whole x, its smaller quantity (x, or y under y = x - a and y = x / a)
+    from ``LOWEST_X``, y from 0 and whole under y = x / a, x and y at most the largest number
+    and within ``MOST_GRID_LINES`` gridlines, each on a gridline or halfway between two. Returns
     no points if no grid has ``need``, or if a isn't a multiple of ``GRAPH_RULE_UNITS``.
     """
     if number % GRAPH_RULE_UNITS[operation] != 0:
@@ -734,12 +738,17 @@ def _grid_points(operation: Operation, number: Decimal, limits: _Limits, need: i
             break
         # Whole x-values a half step apart, or a step apart when a half step isn't whole
         x_gap = x_step // 2 if x_step % 2 == 0 else x_step
-        first = -(-LOWEST_X[operation] // x_gap) * x_gap
-        points = [
-            (Decimal(x), y)
-            for x in range(first, min(largest, MOST_GRID_LINES * x_step) + 1, x_gap)
-            if (y := _apply(operation, number, Decimal(x))) <= largest
-        ]
+        points: list[tuple[Decimal, Decimal]] = []
+        for whole in range(0, min(largest, MOST_GRID_LINES * x_step) + 1, x_gap):
+            x = Decimal(whole)
+            y = _apply(operation, number, x)
+            smaller = y if operation in DECREASING_OPERATIONS else x
+            if (
+                0 <= y <= largest
+                and smaller >= LOWEST_X[operation]
+                and (operation is not Operation.DIVIDE or y % 1 == 0)
+            ):
+                points.append((x, y))
         if len(points) < need:
             continue
         for y_step in GRID_STEPS:
@@ -791,17 +800,19 @@ def _rule_kinds(
     """
     Return each pair of an operation in ``operations`` and a number of decimal places in
     ``rule_places`` that has a rule within the limits, as ``_rule_count`` counts them. With
-    ``decimal_x``, y = ax keeps only rules whose places leave x at least one of its own: a and x
-    together have at most ``limits.places``.
+    ``decimal_x``, only pairs that ``_has_decimal_x`` keeps.
 
-    Raises ``ValueError`` if no pair is left.
+    Raises ``ValueError`` if ``operations`` holds only ``Operation.DIVIDE`` and
+    ``rule_places`` no 0, as divisors are whole; or if no pair is left.
     """
+    if set(operations) == {Operation.DIVIDE} and 0 not in rule_places:
+        raise ValueError("Divide rules use whole numbers: tick Whole numbers, or another rule.")
     kinds = [
         (operation, rule_place)
         for operation in dict.fromkeys(operations)
         for rule_place in dict.fromkeys(rule_places)
         if _rule_count(operation, rule_place, limits) > 0
-        and (not decimal_x or _x_places(operation, rule_place, limits) > 0)
+        and (not decimal_x or _has_decimal_x(operation, rule_place, limits))
     ]
     if not kinds:
         raise ValueError(
@@ -811,18 +822,31 @@ def _rule_kinds(
     return kinds
 
 
+def _has_decimal_x(operation: Operation, rule_place: int, limits: _Limits) -> bool:
+    """
+    Return whether a rule of ``operation`` with ``rule_place`` decimal places leaves room for x
+    with places of its own: ``_x_places`` gives some, and under y = x / a, every divisor is
+    below 10 to the power of those places, so some y with those places makes x = ay a decimal.
+    On the page, with hundredths and factors to 99, it always is.
+    """
+    x_places = _x_places(operation, rule_place, limits)
+    if x_places == 0:
+        return False
+    return operation is not Operation.DIVIDE or _highest_rule(operation, 0, limits) < 10**x_places
+
+
 def _highest_rule(operation: Operation, rule_place: int, limits: _Limits) -> int:
     """
     Return the highest rule number, a, with ``rule_place`` decimal places, counted in units of
-    that place, so 0.25 is 25. A table needs room for ``MOST_ROWS`` x-values from ``LOWEST_X``
-    with every x and y at most the largest number, so y = ax has no rule below a largest number
-    of 6; past that, y = x + a has a up to the largest
-    addend, and y = ax up to the largest factor. A decimal a stays below a whole cap, as
-    ``_rule_count`` counts no number ending in 0.
+    that place, so 0.25 is 25. A table needs room for ``MOST_ROWS`` values of its smaller
+    quantity from ``LOWEST_X`` with every x and y at most the largest number, so y = ax and
+    y = x / a have no rule below a largest number of 6; past that, y = x + a and y = x - a have
+    a up to the largest addend, and y = ax and y = x / a up to the largest factor. A decimal a
+    stays below a whole cap, as ``_rule_count`` counts no number ending in 0.
     """
     scale: int = 10**rule_place
     largest = limits.largest_number
-    if operation is Operation.ADD:
+    if operation in ADDITIVE_OPERATIONS:
         return min(limits.largest_addend, largest - MOST_ROWS + 1) * scale
     last_x = MOST_ROWS + LOWEST_X[Operation.MULTIPLY] - 1
     if largest < last_x:  # x is itself at most the largest number, whatever a is
@@ -836,8 +860,10 @@ def _rule_count(operation: Operation, rule_place: int, limits: _Limits) -> int:
     Return how many rule numbers there are up to ``_highest_rule``: whole ones from
     ``LOWEST_WHOLE_RULE``, and for a decimal place, only those with a non-zero last digit, as
     1.50 is tenths; for hundredths, only those ending in ``ROUND_HUNDREDTH`` unless
-    ``limits.any_hundredths``.
+    ``limits.any_hundredths``. A divisor is whole, so y = x / a has no decimal rule.
     """
+    if operation is Operation.DIVIDE and rule_place > 0:
+        return 0
     highest = _highest_rule(operation, rule_place, limits)
     if rule_place == 0:
         return max(0, highest - LOWEST_WHOLE_RULE[operation] + 1)
@@ -868,8 +894,11 @@ def _round_hundredths(rule_place: int, limits: _Limits) -> bool:
 
 
 def _x_places(operation: Operation, rule_place: int, limits: _Limits) -> int:
-    """Return the decimal places a decimal x can have beside a rule number with ``rule_place``:
-    under y = ax their product has both's places."""
+    """
+    Return the decimal places the value ``_pairs`` draws can have beside a rule number with
+    ``rule_place``: x's, as under y = ax their product has both's places; or under y = x / a,
+    y's, x = ay having at most as many, a being whole.
+    """
     if operation is Operation.MULTIPLY:
         return limits.places - rule_place
     return limits.places
@@ -888,12 +917,20 @@ def _question(
     number_bank: bool,
     one_blank: bool,
     multiple_choice: bool,
+    kind_named: bool = False,
+    fraction_bar: bool = False,
 ) -> PatternTableQuestion:
     """
     Return a table to complete, or to choose with ``multiple_choice``, of a rule of ``kind``,
     its operation and decimal places, its number drawn from ``numbers``, or with ``None`` as
-    ``_rule_number`` draws it, its pairs set out in ``form``.
+    ``_rule_number`` draws it, its pairs set out in ``form``. With ``kind_named``, a table to
+    complete names its rule's kind and keeps ``KIND_WHOLE_PAIRS`` pairs whole, its rows drawn
+    from those of ``ROWS`` with room for them beside ``FEWEST_BLANK_PAIRS`` blanks unless it
+    leaves out one number. A division rule's equation has a fraction bar with ``fraction_bar``.
     """
+    fraction_bar = fraction_bar and kind[0] is Operation.DIVIDE
+    whole = KIND_WHOLE_PAIRS if kind_named else 1
+    rows = ROWS if one_blank else [each for each in ROWS if each >= FEWEST_BLANK_PAIRS + whole]
     operation, rule_place = kind
     x_places = _x_places(operation, rule_place, limits) if decimal_x else 0
     choices: MultipleChoice[NumberPairs | str] | None = None
@@ -904,7 +941,7 @@ def _question(
         )
     else:
         number = _draw_rule(operation, rule_place, numbers, limits)
-        pairs = _pairs(operation, number, x_places, random.choice(ROWS), limits)
+        pairs = _pairs(operation, number, x_places, random.choice(rows), limits)
     graph: NumberPairs = ()
     grid: QuadrantGrid | None = None
     if given in GRAPH_GIVENS:
@@ -916,7 +953,7 @@ def _question(
         context = _next_context(
             decks,
             operation,
-            smaller_decimals=decimal_x or (decimal_rule and operation is Operation.ADD),
+            smaller_decimals=decimal_x or (decimal_rule and operation in ADDITIVE_OPERATIONS),
             larger_decimals=decimal_x or decimal_rule,
         )
         texts = (context.title, context.rule, context.smaller_noun, context.larger_noun)
@@ -933,12 +970,15 @@ def _question(
             graph=graph,
             grid=grid,
             form=form,
+            fraction_bar=fraction_bar,
         )
         return Question(data, choices)
     if operation is Operation.MULTIPLY and rule_place > 0 and not limits.decimal_divisors:
         blanks = Blanks.Y if blanks in (Blanks.X, Blanks.X_AND_Y) else blanks
-    blank_x, blank_y = _blank_cells(blanks, len(pairs), one_blank)
-    bank = _bank(operation, number, pairs, blank_x, blank_y, limits) if number_bank else ()
+    blank_x, blank_y = _blank_cells(blanks, len(pairs), one_blank, whole)
+    bank: tuple[Decimal, ...] = ()
+    if number_bank:
+        bank = _bank(operation, number, pairs, blank_x, blank_y, limits, kind_named)
     data = PatternTableQuestionData(
         operation,
         number,
@@ -952,6 +992,8 @@ def _question(
         graph=graph,
         grid=grid,
         form=form,
+        kind_named=kind_named,
+        fraction_bar=fraction_bar,
     )
     return Question(data, FreeResponse())
 
@@ -998,68 +1040,110 @@ def _pairs(
     even_share: float = EVEN_SHARE,
 ) -> NumberPairs:
     """
-    Return a table's pairs under the rule: ``rows`` of them, x increasing from above
-    ``LOWEST_X``, or with chance ``ONE_SHARE`` from 1 under y = ax. With chance
-    ``even_share`` the x-values are evenly spaced, a whole step from ``EVEN_GAPS`` apart, where
-    the limits leave room; else they are a sample of those the limits allow. With
-    ``x_places``, every x is a decimal with up to that many places; else every x is whole.
+    Return a table's pairs under the rule: ``rows`` of them, x increasing, its smaller quantity
+    (x, or y under y = x - a and y = x / a) from ``LOWEST_X``, or with chance ``ONE_SHARE``
+    from 1 under y = ax and y = x / a. The value drawn is x, or y under y = x / a, so every
+    quotient is whole with whole x. With chance ``even_share`` the values drawn are evenly
+    spaced, a whole step from ``EVEN_GAPS`` apart, where the limits leave room; else they are a
+    sample of those the limits allow. With ``x_places``, every x is a decimal, the value drawn
+    having up to that many places; else every x is whole.
     """
     scale: int = 10**x_places
+    skip = _skip(operation, number, x_places)
     lowest = LOWEST_X[operation]
-    if operation is Operation.MULTIPLY and random.random() < ONE_SHARE:
+    if operation in (Operation.MULTIPLY, Operation.DIVIDE) and random.random() < ONE_SHARE:
         lowest = 1
     low, high = _x_units(operation, number, lowest, scale, limits)
     gaps = [
-        gap * scale
-        for gap in EVEN_GAPS
-        if _x_count(low, high - (rows - 1) * gap * scale, scale) > 0
+        gap * scale for gap in EVEN_GAPS if _x_count(low, high - (rows - 1) * gap * scale, skip) > 0
     ]
     if gaps and random.random() < even_share:
         gap = random.choice(gaps)
         last_start = high - (rows - 1) * gap
-        start = _nth_x(low, random.randrange(_x_count(low, last_start, scale)), scale)
+        start = _nth_x(low, random.randrange(_x_count(low, last_start, skip)), skip)
         units = [start + row * gap for row in range(rows)]
     else:
-        drawn = sorted(random.sample(range(_x_count(low, high, scale)), rows))
-        units = [_nth_x(low, index, scale) for index in drawn]
-    xs = [Decimal(unit).scaleb(-x_places) for unit in units]
-    return tuple((x, _apply(operation, number, x)) for x in xs)
+        drawn = sorted(random.sample(range(_x_count(low, high, skip)), rows))
+        units = [_nth_x(low, index, skip) for index in drawn]
+    return tuple(_pair_at(operation, number, unit, x_places) for unit in units)
+
+
+def _pair_at(
+    operation: Operation, number: Decimal, unit: int, x_places: int
+) -> tuple[Decimal, Decimal]:
+    """
+    Return the pair whose value ``_pairs`` draws is ``unit`` in units of 1 / 10**``x_places``:
+    that value is x, or y under y = x / a, x then being ay.
+    """
+    value = Decimal(unit).scaleb(-x_places)
+    if operation is Operation.DIVIDE:
+        return value * number, value
+    return value, _apply(operation, number, value)
 
 
 def _x_units(
     operation: Operation, number: Decimal, lowest: int, scale: int, limits: _Limits
 ) -> tuple[int, int]:
     """
-    Return the lowest and highest x a table of the rule, x ``operation`` ``number``, may have,
-    in units of 1 / ``scale``: from ``lowest`` to the highest whose y is at most the largest
-    number, and which is itself.
+    Return the lowest and highest value ``_pairs`` draws for the rule, x ``operation``
+    ``number``, in units of 1 / ``scale``: x, from where the smaller quantity is ``lowest``
+    (x, or y under y = x - a) to the highest whose x and y are at most the largest number; or
+    under y = x / a, y, from ``lowest`` to the highest whose x is.
     """
     largest = Decimal(limits.largest_number)
-    top = largest - number if operation is Operation.ADD else min(largest, largest / number)
-    return lowest * scale, int((top * scale).to_integral_value(rounding=ROUND_FLOOR))
+    match operation:
+        case Operation.ADD:
+            low, high = Decimal(lowest), largest - number
+        case Operation.SUBTRACT:
+            low, high = number + lowest, largest
+        case Operation.MULTIPLY:
+            low, high = Decimal(lowest), min(largest, largest / number)
+        case Operation.DIVIDE:
+            low, high = Decimal(lowest), largest / number
+    return (
+        int((low * scale).to_integral_value(rounding=ROUND_CEILING)),
+        int((high * scale).to_integral_value(rounding=ROUND_FLOOR)),
+    )
 
 
-def _x_count(low: int, high: int, scale: int) -> int:
+def _skip(operation: Operation, number: Decimal, x_places: int) -> int:
     """
-    Return how many x-values lie from ``low`` to ``high``, both counted in units of
-    1 / ``scale``: every whole one with ``scale`` 1, else only those that aren't whole.
+    Return the step whose multiples ``_x_count`` skips among the values ``_pairs`` draws, in
+    units of 1 / 10**``x_places``, so every x is a decimal: 1, skipping none, for whole x; under
+    y = x / a, whose value drawn is y, 10**``x_places`` / gcd(a, 10**``x_places``), the y-values
+    whose x = ay is whole; else 10**``x_places``, the whole x-values. ``_has_decimal_x`` keeps
+    every divisor below 10**``x_places``, so the first is never 1 with ``x_places``.
+    """
+    if x_places == 0:
+        return 1
+    scale: int = 10**x_places
+    if operation is Operation.DIVIDE:
+        return scale // gcd(int(number), scale)
+    return scale
+
+
+def _x_count(low: int, high: int, skip: int) -> int:
+    """
+    Return how many values lie from ``low`` to ``high``, both counted in units, that aren't
+    multiples of ``skip``; with ``skip`` 1, every one.
     """
     if high < low:
         return 0
-    if scale == 1:
+    if skip == 1:
         return high - low + 1
-    return _non_multiples(high, scale) - _non_multiples(low, scale)
+    return _non_multiples(high, skip) - _non_multiples(low - 1, skip)
 
 
-def _nth_x(low: int, index: int, scale: int) -> int:
-    """Return the x-value at ``index`` among those ``_x_count`` counts from ``low``."""
-    if scale == 1:
+def _nth_x(low: int, index: int, skip: int) -> int:
+    """Return the value at ``index`` among those ``_x_count`` counts from ``low``."""
+    if skip == 1:
         return low + index
-    return _nth_non_multiple(_non_multiples(low, scale) + index, scale)
+    return _nth_non_multiple(_non_multiples(low - 1, skip) + index, skip)
 
 
 def _non_multiples(number: int, scale: int) -> int:
-    """Return how many numbers from 1 to ``number`` aren't multiples of ``scale``."""
+    """Return how many numbers from 1 to ``number`` aren't multiples of ``scale``, 0 for
+    ``number`` 0 or -1."""
     return number - number // scale
 
 
@@ -1332,33 +1416,44 @@ def _rule_tables(
     Only tables that ``_fits_wrong`` allows are kept.
     """
     xs = [x for x, _ in pairs]
-    rules: dict[str, list[tuple[Operation, Decimal]]] = {
-        "inverse": [(_INVERSES[operation], number)],
-        "other operation": [(_OTHERS[operation], number)],
-        "nearby number": [(operation, nearby) for nearby in _nearby_numbers(number)],
-        "decimal place": [(operation, slip) for slip in _decimal_place_slips(number)],
-    }
     first_y = pairs[0][1]
+    other = _rule_table(_OTHERS[operation], number, xs, first_y, shared)
+    if operation in _OPPOSITES and not _fits_wrong(other, pairs, shared, places, limits):
+        other = _rule_table(_OPPOSITES[operation], number, xs, first_y, shared)
     kinds = {
-        kind: [
-            tuple(
-                (x, first_y if shared and row == 0 else _apply(rule_operation, rule_number, x))
-                for row, x in enumerate(xs)
-            )
-            for rule_operation, rule_number in kind_rules
-        ]
-        for kind, kind_rules in rules.items()
+        "inverse": [_rule_table(_INVERSES[operation], number, xs, first_y, shared)],
+        "other operation": [other],
+        "nearby number": [
+            _rule_table(operation, nearby, xs, first_y, shared)
+            for nearby in _nearby_numbers(number)
+        ],
+        "decimal place": [
+            _rule_table(operation, slip, xs, first_y, shared)
+            for slip in _decimal_place_slips(number)
+        ],
     }
     if shared:
         kinds["count on"] = [tuple((x, first_y + row * number) for row, x in enumerate(xs))]
     else:
         kinds["swapped"] = [_swapped(pairs)]
-        kinds["row count"] = [tuple((x, (row + 1) * number) for row, x in enumerate(xs))]
+        if operation in (Operation.ADD, Operation.MULTIPLY):  # as exams show it
+            kinds["row count"] = [tuple((x, (row + 1) * number) for row, x in enumerate(xs))]
     weighted: list[tuple[float, NumberPairs]] = []
     for kind, tables in kinds.items():
         kept = [table for table in tables if _fits_wrong(table, pairs, shared, places, limits)]
         weighted += [(KIND_WEIGHTS[kind] / len(kept), table) for table in kept]
     return weighted
+
+
+def _rule_table(
+    operation: Operation, number: Decimal, xs: Sequence[Decimal], first_y: Decimal, shared: int
+) -> NumberPairs:
+    """Return the table the rule, x ``operation`` ``number``, makes of ``xs``, its first y
+    ``first_y`` with ``shared`` 1."""
+    return tuple(
+        (x, first_y if shared and row == 0 else _apply(operation, number, x))
+        for row, x in enumerate(xs)
+    )
 
 
 def _nearby_numbers(number: Decimal) -> list[Decimal]:
@@ -1510,28 +1605,33 @@ def _next_context(
     """
     Take the first context in ``operation``'s deck in ``decks`` whose quantities can be
     decimals where the table's are, refilling the deck with all of the operation's contexts,
-    shuffled, when none is left. So a table of decimal y-values never counts socks.
+    shuffled, when none is left. So a table of decimal y-values never counts socks. Under
+    y = x - a and y = x / a, the deck is their inverse's, x being the larger quantity, so
+    y = x + a and y = x - a share one.
 
     Raises ``ValueError`` if no context of the operation fits.
     """
-    deck = decks.setdefault(operation, [])
+    forward = _INVERSES[operation] if operation in DECREASING_OPERATIONS else operation
+    deck = decks.setdefault(forward, [])
     for _ in range(2):
         for index, context in enumerate(deck):
             if (context.smaller_decimals or not smaller_decimals) and (
                 context.larger_decimals or not larger_decimals
             ):
                 return deck.pop(index)
-        deck[:] = CONTEXTS[operation]
+        deck[:] = CONTEXTS[forward]
         random.shuffle(deck)
-    raise ValueError(f"No {operation.name.lower()} context has these decimals.")
+    raise ValueError(f"No {forward.name.lower()} context has these decimals.")
 
 
-def _blank_cells(blanks: Blanks, rows: int, one_blank: bool) -> tuple[tuple[int, ...], ...]:
+def _blank_cells(
+    blanks: Blanks, rows: int, one_blank: bool, whole: int = 1
+) -> tuple[tuple[int, ...], ...]:
     """
     Return the indexes of the pairs whose x, then whose y, is left out: every y with
     ``Blanks.EVERY_Y``; else, with ``one_blank``, one number, in a column ``blanks`` allows;
-    else ``FEWEST_BLANK_PAIRS`` to all but one of the pairs, each losing its x or its y as
-    ``blanks`` says, with ``Blanks.X_AND_Y`` at least one of each.
+    else ``FEWEST_BLANK_PAIRS`` to all but ``whole`` of the pairs, each losing its x or its y
+    as ``blanks`` says, with ``Blanks.X_AND_Y`` at least one of each.
     """
     if blanks is Blanks.EVERY_Y:
         return (), tuple(range(rows))
@@ -1539,7 +1639,7 @@ def _blank_cells(blanks: Blanks, rows: int, one_blank: bool) -> tuple[tuple[int,
         row = random.randrange(rows)
         columns = (Blanks.X, Blanks.Y) if blanks is Blanks.X_AND_Y else (blanks,)
         return ((row,), ()) if random.choice(columns) is Blanks.X else ((), (row,))
-    chosen = random.sample(range(rows), random.randint(FEWEST_BLANK_PAIRS, rows - 1))
+    chosen = random.sample(range(rows), random.randint(FEWEST_BLANK_PAIRS, rows - whole))
     if blanks is Blanks.Y:
         return (), tuple(sorted(chosen))
     if blanks is Blanks.X:
@@ -1556,19 +1656,28 @@ def _bank(
     blank_x: tuple[int, ...],
     blank_y: tuple[int, ...],
     limits: _Limits,
+    kind_named: bool = False,
 ) -> tuple[Decimal, ...]:
     """
     Return the bank for a table: each number left out once, and ``WRONG_IN_BANK`` numbers drawn
     from those mistakes make, or as many as there are, all in ascending order. The mistakes are
     those ``_wrong_ys`` and ``_wrong_xs`` list; each wrong number is above 0, has at most the
     places allowed, is at most ``WRONG_OVERSHOOT`` times the largest number, and isn't a number
-    left out.
+    left out. Numbers shown in the table are drawn only once the others run out, except with
+    chance ``SHOWN_IN_BANK_SHARE``, when every number is drawn alike. With ``kind_named``, the
+    mistakes also take the other kind's rule from a whole pair, as ``_one_pair_rules`` finds
+    them, applied to each x left out, undone, and each y; if one survives and none was drawn,
+    one replaces the first drawn: one not shown in the table where there is one, unless every
+    number is drawn alike.
     """
     right = {pairs[row][0] for row in blank_x} | {pairs[row][1] for row in blank_y}
+    shown = {x for row, (x, _) in enumerate(pairs) if row not in blank_x}
+    shown |= {y for row, (_, y) in enumerate(pairs) if row not in blank_y}
+    any_shown = random.random() < SHOWN_IN_BANK_SHARE
     shown_ys = [y for row, (_, y) in enumerate(pairs) if row not in blank_y]
     candidates: set[Decimal] = set()
     for row in blank_y:
-        candidates.update(_wrong_ys(operation, number, pairs, row, shown_ys))
+        candidates.update(_wrong_ys(operation, number, pairs, row, shown_ys, limits.places))
     for row in blank_x:
         candidates.update(_wrong_xs(operation, number, pairs[row]))
     ceiling = limits.largest_number * WRONG_OVERSHOOT
@@ -1577,8 +1686,75 @@ def _bank(
         for value in candidates
         if 0 < value <= ceiling and _fits(value, limits.places) and value not in right
     )
-    drawn = random.sample(wrong, min(random.choice(WRONG_IN_BANK), len(wrong)))
+    count = min(random.choice(WRONG_IN_BANK), len(wrong))
+    if any_shown:
+        drawn = random.sample(wrong, count)
+    else:
+        fresh = [value for value in wrong if value not in shown]
+        drawn = random.sample(fresh, min(count, len(fresh)))
+        repeats = [value for value in wrong if value in shown]
+        drawn += random.sample(repeats, count - len(drawn))
+    if kind_named:
+        whole = tuple(pair for row, pair in enumerate(pairs) if row not in {*blank_x, *blank_y})
+        slips: set[Decimal] = set()
+        for slip_operation, slip_number in _one_pair_rules(operation, number, whole, limits):
+            undone = _INVERSES[slip_operation]
+            slips.update(_apply(undone, slip_number, pairs[row][1]) for row in blank_x)
+            slips.update(_apply(slip_operation, slip_number, pairs[row][0]) for row in blank_y)
+        kept = sorted(
+            value
+            for value in slips
+            if 0 < value <= ceiling and _fits(value, limits.places) and value not in right
+        )
+        if not any_shown:
+            kept = [value for value in kept if value not in shown] or kept
+        if kept and not slips.intersection(drawn):
+            drawn[0] = random.choice(kept)
     return tuple(sorted(right | set(drawn)))
+
+
+def _one_pair_rules(
+    operation: Operation, number: Decimal, pairs: NumberPairs, limits: _Limits
+) -> list[Rule]:
+    """
+    Return the rules of the other kind, in the same direction, that each fit one of ``pairs``,
+    in its order: under y = x + a, y = (y / x)x for a pair whose y / x is whole or ends in .5,
+    as ``_fits_multiplying`` keeps (6 → 24 under y = x + 18 fits y = 4x); under y = x - a,
+    y = x / (x / y) for a pair whose x / y is whole and above 1, as divisors are whole (24 → 6
+    under y = x - 18 fits y = x / 4); under y = ax, y = x + (y - x) for a pair whose y is above
+    its x (6 → 30 under y = 5x fits y = x + 24); under y = x / a, y = x - (x - y) for a pair
+    whose y is below its x (30 → 6 under y = x / 5 fits y = x - 24). Each has at most the
+    places allowed.
+    """
+    match operation:
+        case Operation.ADD:
+            return [
+                (Operation.MULTIPLY, y / x) for x, y in pairs if _fits_multiplying(x, y, limits)
+            ]
+        case Operation.SUBTRACT:
+            return [(Operation.DIVIDE, x / y) for x, y in pairs if y > 0 and x > y and x % y == 0]
+        case Operation.MULTIPLY:
+            return [
+                (Operation.ADD, y - x) for x, y in pairs if y > x and _fits(y - x, limits.places)
+            ]
+        case Operation.DIVIDE:
+            return [
+                (Operation.SUBTRACT, x - y)
+                for x, y in pairs
+                if x > y and _fits(x - y, limits.places)
+            ]
+
+
+def _fits_multiplying(x: Decimal, y: Decimal, limits: _Limits) -> bool:
+    """
+    Return whether y = (y / x)x is a rule a student might read from the one pair: y / x above 1,
+    whole or ending in .5, as exams' wrong reasons have them (4, 3, 1.5), with at most the places
+    allowed.
+    """
+    if x <= 0:
+        return False
+    ratio = y / x
+    return ratio > 1 and (ratio * 2) % 1 == 0 and _fits(ratio, limits.places)
 
 
 def _wrong_ys(
@@ -1587,18 +1763,21 @@ def _wrong_ys(
     pairs: NumberPairs,
     row: int,
     shown_ys: Sequence[Decimal],
+    places: int,
 ) -> list[Decimal]:
     """
-    Return the y-values mistakes make for the pair at ``row``: the inverse operation, x - a or
-    x / a; the other operation, ax for x + a and x + a for ax; counting on, the pair before's y
-    plus a; a slip of one step, (x + 1)a and (x - 1)a, or y + 1 and y - 1; x copied; another
-    y shown; and for a decimal a, the decimal point slipped, 10y and y / 10.
+    Return the y-values mistakes make for the pair at ``row``: the inverse operation applied to
+    x; the other operation, as ``_OTHERS`` has it, or where that gives no number above 0 with at
+    most ``places`` places, as ``_OPPOSITES`` has it; counting on, the pair before's y plus a; a
+    slip of one step, (x + 1)a and (x - 1)a under y = ax, else y + 1 and y - 1; x copied;
+    another y shown; and for a decimal a, the decimal point slipped, 10y and y / 10.
     """
     x, y = pairs[row]
-    if operation is Operation.MULTIPLY:
-        wrong = [x / number, x + number, y + number, y - number]
-    else:
-        wrong = [x - number, x * number, y + 1, y - 1]
+    other = _apply(_OTHERS[operation], number, x)
+    if operation in _OPPOSITES and not (other > 0 and _fits(other, places)):
+        other = _apply(_OPPOSITES[operation], number, x)
+    step = number if operation is Operation.MULTIPLY else Decimal(1)
+    wrong = [_apply(_INVERSES[operation], number, x), other, y + step, y - step]
     if row > 0:
         wrong.append(pairs[row - 1][1] + number)
     wrong.append(x)
@@ -1612,14 +1791,13 @@ def _wrong_xs(
     operation: Operation, number: Decimal, pair: tuple[Decimal, Decimal]
 ) -> list[Decimal]:
     """
-    Return the x-values mistakes make for ``pair``, its y shown: the rule applied to y, y + a
-    or ay; the other operation undone, y / a for x + a and y - a for ax; a slip of one, x + 1
-    and x - 1; and y copied.
+    Return the x-values mistakes make for ``pair``, its y shown: the rule applied to y, as y + a
+    for x + a; the other operation, as ``_OTHERS`` has it, undone, as y / a for x + a; a slip of
+    one, x + 1 and x - 1; and y copied.
     """
     x, y = pair
-    if operation is Operation.MULTIPLY:
-        return [y * number, y - number, x + 1, x - 1, y]
-    return [y + number, y / number, x + 1, x - 1, y]
+    undone = _INVERSES[_OTHERS[operation]]
+    return [_apply(operation, number, y), _apply(undone, number, y), x + 1, x - 1, y]
 
 
 def _fits(value: Decimal, places: int) -> bool:

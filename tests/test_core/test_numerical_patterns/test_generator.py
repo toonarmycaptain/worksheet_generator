@@ -6,9 +6,10 @@ scripted; and the requests the generators refuse.
 """
 
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
-from itertools import combinations, pairwise
+from itertools import combinations
 
 import pytest
 
@@ -20,6 +21,7 @@ from core.numerical_patterns.data import (
     Blanks,
     NumberPairs,
     PatternGraphQuestion,
+    PatternKindQuestionData,
     PatternTableQuestion,
     PatternTableQuestionData,
     QuadrantGrid,
@@ -29,16 +31,20 @@ from core.numerical_patterns.data import (
 )
 from core.numerical_patterns.generator import (
     count_possible_answers,
-    generate_numerical_patterns_questions,
     generate_pattern_graph_questions,
     generate_pattern_table_questions,
 )
 from core.numerical_patterns.representation import missing_numbers
+from core.numerical_patterns.sheet import generate_numerical_patterns_questions
 from core.question import NONE_OF_THESE, FreeResponse, MultipleChoice
-from core.table_contexts import CONTEXTS
+from core.table_contexts import CONTEXTS, TableContext
 from tests.data import SOCKS, pairs
 from tests.helpers import (
     choice_returns,
+    decimal_places,
+    increasing,
+    on_grid,
+    pattern_limits,
     randint_returns,
     random_always_returns,
     random_returns,
@@ -74,19 +80,22 @@ TABLE_SHEETS = [
     Sheet((ADD, MULTIPLY), (0, 1), decimal_x=True, places=1),
     Sheet((MULTIPLY,), (1,), decimal_divisors=True),
     Sheet((ADD, MULTIPLY), (0, 1, 2), largest_number=1000, decimal_x=True),
+    Sheet((SUBTRACT,), (0, 1, 2)),
+    Sheet((DIVIDE,), (0,)),
+    Sheet((SUBTRACT, DIVIDE), (0, 1), decimal_x=True),
+    Sheet((SUBTRACT, DIVIDE), (0, 1, 2), largest_number=1000),
 ]
 GRAPH_SHEETS = [
     Sheet((ADD, MULTIPLY), (0, 1, 2)),
     Sheet((ADD, MULTIPLY), (0, 1), largest_number=12),
     Sheet((MULTIPLY,), (2,)),
     Sheet((ADD, MULTIPLY), (0, 1, 2), largest_number=1000),
+    Sheet((SUBTRACT,), (0, 1, 2)),
+    Sheet((DIVIDE,), (0,)),
+    Sheet((SUBTRACT, DIVIDE), (0, 1), largest_number=30),
+    Sheet((SUBTRACT, DIVIDE), (0, 1, 2), largest_number=1000),
 ]
 DEFAULT_SHEET = TABLE_SHEETS[0]
-
-
-def limits(largest_number: int = 100, any_hundredths: bool = False) -> generator._Limits:
-    """Return the generators' limits for ``largest_number``, every other limit its default."""
-    return generator._Limits(largest_number, 25, 12, 2, False, any_hundredths)
 
 
 def _tables(
@@ -139,34 +148,41 @@ def _graphs(
 
 
 def _rule_y(operation: Operation, number: Decimal, x: Decimal) -> Decimal:
-    """Return the y the rule y = x + a or y = ax makes from ``x``."""
-    return x + number if operation is ADD else x * number
+    """Return the y the rule, x ``operation`` ``number``, makes from ``x``."""
+    return {
+        ADD: x + number,
+        SUBTRACT: x - number,
+        MULTIPLY: x * number,
+        DIVIDE: x / number,
+    }[operation]
+
+
+def _smaller(operation: Operation, table: NumberPairs) -> list[Decimal]:
+    """Return a table's smaller quantity in each pair: x, or y under y = x - a and y = x / a."""
+    return [y if operation in (SUBTRACT, DIVIDE) else x for x, y in table]
+
+
+def _suits(
+    context: TableContext, operation: Operation, xs: Sequence[Decimal], ys: Sequence[Decimal]
+) -> bool:
+    """
+    Return whether ``context`` is one of the operation's or its inverse's, relating the same two
+    quantities, that can be decimals where ``xs`` and ``ys`` are, x the larger quantity under
+    y = x - a and y = x / a.
+    """
+    x_decimals, y_decimals = context.smaller_decimals, context.larger_decimals
+    if operation in (SUBTRACT, DIVIDE):
+        x_decimals, y_decimals = y_decimals, x_decimals
+    return (
+        context in CONTEXTS[ADD if operation in (ADD, SUBTRACT) else MULTIPLY]
+        and (x_decimals or all(x % 1 == 0 for x in xs))
+        and (y_decimals or all(y % 1 == 0 for y in ys))
+    )
 
 
 def _follows(operation: Operation, number: Decimal, table: object) -> bool:
     """Return whether ``table`` is number pairs that all follow the rule."""
     return isinstance(table, tuple) and all(y == _rule_y(operation, number, x) for x, y in table)
-
-
-def _places(value: Decimal) -> int:
-    """Return how many decimal places ``value`` has, trailing zeros not counted."""
-    return next(places for places in range(29) if value.scaleb(places) % 1 == 0)
-
-
-def _increasing(values: list[Decimal]) -> bool:
-    """Return whether ``values`` increase."""
-    return all(before < after for before, after in pairwise(values))
-
-
-def _on(grid: QuadrantGrid, point: tuple[Decimal, Decimal]) -> bool:
-    """Return whether ``point`` lies on ``grid``, each coordinate on a gridline or halfway."""
-    x, y = point
-    return (
-        0 <= x <= grid.x_step * grid.x_lines
-        and 0 <= y <= grid.y_step * grid.y_lines
-        and x * 2 % grid.x_step == 0
-        and y * 2 % grid.y_step == 0
-    )
 
 
 def _tables_shown(question: PatternTableQuestion) -> list[NumberPairs]:
@@ -189,8 +205,9 @@ def test_every_table_follows_its_rule_x_increasing_within_the_largest_number(
     multiple_choice: bool, sheet: Sheet
 ) -> None:
     """
-    Each table's answer has 3 to 5 pairs that follow its rule, x increasing from 0 under
-    y = x + a and from 1 under y = ax, every x and y at most the largest number.
+    Each table's answer has 3 to 5 pairs that follow its rule, x increasing, its smaller quantity
+    from 0 under y = x + a and y = x - a and from 1 under y = ax and y = x / a, every x and y at
+    most the largest number.
     """
     broken = []
     for each in _tables(sheet, multiple_choice=multiple_choice):
@@ -199,8 +216,9 @@ def test_every_table_follows_its_rule_x_increasing_within_the_largest_number(
         if not (
             len(data.answer) in (3, 4, 5)
             and _follows(data.operation, data.number, data.answer)
-            and _increasing(xs)
-            and xs[0] >= (0 if data.operation is ADD else 1)
+            and increasing(xs)
+            and _smaller(data.operation, data.answer)[0]
+            >= (0 if data.operation in (ADD, SUBTRACT) else 1)
             and all(value <= sheet.largest_number for pair in data.answer for value in pair)
         ):
             broken.append(data)
@@ -214,17 +232,18 @@ def test_every_rule_number_is_of_a_ticked_kind_within_its_cap(
 ) -> None:
     """
     Each rule is of a ticked operation, its number of a ticked count of decimal places, a
-    hundredths number ending in 5 unless any hundredths are asked for; y = x + a has a at most
-    the largest addend, 25, and 4 below the largest number; y = ax has a at most the largest
-    factor, 12, a sixth of the largest number, and if whole at least 2.
+    hundredths number ending in 5 unless any hundredths are asked for; y = x + a and
+    y = x - a have a at most the largest addend, 25, and 4 below the largest number; y = ax and
+    y = x / a have a at most the largest factor, 12, a sixth of the largest number, and if whole
+    at least 2.
     """
     broken = []
     for each in _tables(sheet, multiple_choice=multiple_choice):
         operation, number = each.data.operation, each.data.number
-        places = _places(number)
+        places = decimal_places(number)
         capped = (
             number <= 25 and number <= sheet.largest_number - 4
-            if operation is ADD
+            if operation in (ADD, SUBTRACT)
             else number <= 12 and 6 * number <= sheet.largest_number and number != 1
         )
         if not (
@@ -270,11 +289,13 @@ def test_no_number_shown_has_more_decimal_places_than_allowed_or_passes_its_ceil
         ]
         left_out = missing_numbers(each.data)
         if not (
-            all(0 <= value <= ceiling and _places(value) <= sheet.places for value in numbers)
+            all(
+                0 <= value <= ceiling and decimal_places(value) <= sheet.places for value in numbers
+            )
             and all(
                 (value > 0 or value in left_out)
                 and value <= ceiling
-                and _places(value) <= sheet.places
+                and decimal_places(value) <= sheet.places
                 for value in each.data.bank
             )
         ):
@@ -347,7 +368,7 @@ def test_only_tables_given_as_a_graph_show_one_its_points_on_its_grid(
 ) -> None:
     """
     A table given as a graph shows 2 to 5 points of its rule, x whole and increasing, each on
-    its grid, its rule's number a multiple of 0.5 under y = x + a and of 0.25 under y = ax; a
+    its grid, its rule's number a multiple of 0.5 under y = x + a and y = x - a, else of 0.25; a
     table given otherwise shows no graph and no grid.
     """
     broken = []
@@ -358,14 +379,14 @@ def test_only_tables_given_as_a_graph_show_one_its_points_on_its_grid(
                 broken.append(data)
             continue
         xs = [x for x, _ in data.graph]
-        unit = Decimal("0.5") if data.operation is ADD else Decimal("0.25")
+        unit = Decimal("0.5") if data.operation in (ADD, SUBTRACT) else Decimal("0.25")
         if not (
             2 <= len(data.graph) <= 5
             and _follows(data.operation, data.number, data.graph)
-            and _increasing(xs)
+            and increasing(xs)
             and all(x % 1 == 0 for x in xs)
             and data.grid is not None
-            and all(_on(data.grid, point) for point in data.graph)
+            and all(on_grid(data.grid, point) for point in data.graph)
             and data.number % unit == 0
         ):
             broken.append(data)
@@ -393,12 +414,10 @@ def test_stories_take_a_context_of_their_operation_that_suits_their_decimals(
         assert context is not None
         texts = (context.title, context.rule, context.smaller_noun, context.larger_noun)
         named = any("{name}" in text for text in texts)
-        numbers = [pair for table in _tables_shown(each) for pair in table]
+        ys = [y for table in _tables_shown(each) for _, y in table]
         if not (
-            context in CONTEXTS[data.operation]
+            _suits(context, data.operation, [x for x, _ in data.answer], ys)
             and (data.name in NAMES if named else data.name is None)
-            and (context.smaller_decimals or all(x % 1 == 0 for x, _ in data.answer))
-            and (context.larger_decimals or all(y % 1 == 0 for _, y in numbers))
         ):
             broken.append(data)
     assert broken == []
@@ -415,24 +434,21 @@ def test_a_story_sheet_uses_every_context_before_any_repeats() -> None:
     assert sorted(contexts.values()) == [2] * count
 
 
-@pytest.mark.parametrize(
-    ("multiple_choice", "expected_forms"),
-    [(False, {DOWN: 6, ACROSS: 6}), (True, {DOWN: 4, ACROSS: 4, LISTS: 4})],
-)
-def test_ways_of_giving_the_rule_and_forms_are_shared_evenly(
-    multiple_choice: bool, expected_forms: dict[TableForm, int]
-) -> None:
+@pytest.mark.parametrize("multiple_choice", [False, True])
+def test_ways_of_giving_the_rule_and_forms_are_shared_evenly(multiple_choice: bool) -> None:
     """
-    Twelve tables give their rule each of the four ways three times, and are set out in each
-    form as often: down and across for tables to complete, which leave lists out, and also
-    lists for tables to choose.
+    Twelve tables, to complete or to choose, give their rule each of the four ways three times,
+    and are set out in each form, down, across and as lists, four times.
     """
     questions = _tables(DEFAULT_SHEET, 12, multiple_choice=multiple_choice)
     shared = (
         Counter(each.data.given for each in questions),
         Counter(each.data.form for each in questions),
     )
-    assert shared == ({EQUATION: 3, STORY: 3, GRAPH: 3, STORY_GRAPH: 3}, expected_forms)
+    assert shared == (
+        {EQUATION: 3, STORY: 3, GRAPH: 3, STORY_GRAPH: 3},
+        {DOWN: 4, ACROSS: 4, LISTS: 4},
+    )
 
 
 @pytest.mark.parametrize("sheet", TABLE_SHEETS)
@@ -646,8 +662,9 @@ def test_every_graph_s_points_follow_its_rule_on_its_grid(
 ) -> None:
     """
     Each graph question's answer has 3 points to plot, or 2 or 3 on a graph to choose, that
-    follow its rule, x whole and increasing from 0 under y = x + a and from 2 under y = ax, every
-    coordinate at most the largest number and on its grid, which has 9 to 12 gridlines each way.
+    follow its rule, x whole and increasing, its smaller quantity from 0 under y = x + a and
+    y = x - a and from 2 under y = ax and y = x / a, every coordinate at most the largest number
+    and on its grid, which has 9 to 12 gridlines each way.
     """
     broken = []
     counts = set()
@@ -658,11 +675,12 @@ def test_every_graph_s_points_follow_its_rule_on_its_grid(
         grid = data.grid
         if not (
             _follows(data.operation, data.number, data.answer)
-            and _increasing(xs)
+            and increasing(xs)
             and all(x % 1 == 0 for x in xs)
-            and xs[0] >= (0 if data.operation is ADD else 2)
+            and _smaller(data.operation, data.answer)[0]
+            >= (0 if data.operation in (ADD, SUBTRACT) else 2)
             and all(value <= sheet.largest_number for pair in data.answer for value in pair)
-            and all(_on(grid, point) for point in data.answer)
+            and all(on_grid(grid, point) for point in data.answer)
             and 9 <= grid.x_lines <= 12
             and 9 <= grid.y_lines <= 12
         ):
@@ -677,15 +695,15 @@ def test_every_graphed_rule_is_of_a_ticked_kind_on_whole_or_half_units(
 ) -> None:
     """
     Each graph question's rule is of a ticked operation and count of decimal places, its number
-    a multiple of 0.5 under y = x + a and of 0.25 under y = ax.
+    a multiple of 0.5 under y = x + a and y = x - a, else of 0.25.
     """
     broken = []
     for each in _graphs(sheet, multiple_choice=multiple_choice):
         operation, number = each.data.operation, each.data.number
-        unit = Decimal("0.5") if operation is ADD else Decimal("0.25")
+        unit = Decimal("0.5") if operation in (ADD, SUBTRACT) else Decimal("0.25")
         if not (
             operation in sheet.operations
-            and _places(number) in sheet.rule_places
+            and decimal_places(number) in sheet.rule_places
             and number % unit == 0
         ):
             broken.append((operation, number))
@@ -708,7 +726,7 @@ def test_a_graph_to_choose_has_four_different_graphs_on_its_grid_one_right(sheet
             and len(set(response.options)) == 4
             and len(others) == 3
             and not any(_follows(data.operation, data.number, option) for option in others)
-            and all(_on(data.grid, point) for option in response.options for point in option)
+            and all(on_grid(data.grid, point) for option in response.options for point in option)
         ):
             broken.append(each)
     assert broken == []
@@ -732,9 +750,7 @@ def test_graph_questions_give_their_rule_as_an_equation_or_a_story_never_a_graph
             assert context is not None
             graphs = each.response.options if isinstance(each.response, MultipleChoice) else []
             ys = [y for graph in [data.answer, *graphs] for _, y in graph]
-            if context not in CONTEXTS[data.operation] or not (
-                context.larger_decimals or all(y % 1 == 0 for y in ys)
-            ):
+            if not _suits(context, data.operation, [x for x, _ in data.answer], ys):
                 broken.append(data)
         elif context is not None or data.name is not None:
             broken.append(data)
@@ -755,6 +771,12 @@ def test_graph_questions_give_their_rule_as_an_equation_or_a_story_never_a_graph
         ([QuestionType.GRAPH, QuestionType.TABLE], 3, {"table": 1, "graph": 2}),
         ([QuestionType.TABLE, QuestionType.TABLE], 4, {"table": 4}),
         ([QuestionType.GRAPH], 3, {"graph": 3}),
+        ([QuestionType.KIND], 3, {"kind": 3}),
+        (
+            [QuestionType.TABLE, QuestionType.GRAPH, QuestionType.KIND],
+            13,
+            {"table": 5, "graph": 4, "kind": 4},
+        ),
         ([QuestionType.TABLE, QuestionType.GRAPH], 0, {}),
     ],
 )
@@ -773,34 +795,56 @@ def test_a_sheet_shares_its_questions_among_its_types_in_shuffled_order(
     reverse_shuffle(monkeypatch)
     questions = generate_numerical_patterns_questions(count, question_types)
     kinds = Counter(
-        "table" if isinstance(each.data, PatternTableQuestionData) else "graph"
+        "kind"
+        if isinstance(each.data, PatternKindQuestionData) or each.data.kind_named
+        else "table"
+        if isinstance(each.data, PatternTableQuestionData)
+        else "graph"
         for each in questions
     )
     assert kinds == expected
 
 
-def test_a_sheet_s_settings_reach_both_kinds_of_question() -> None:
+def test_a_sheet_s_settings_reach_every_type_of_question() -> None:
     """
-    A sheet of tables and graphs to choose, y = x + a with tenths up to 50, makes every question
-    lettered, every rule y = x + a with a tenths number, every number at most 50.
+    A lettered sheet of tables, graphs and questions on a pattern's kind, y = x + a with tenths
+    up to 50, makes every question lettered, every rule y = x + a with a tenths number, every
+    number of its pairs at most 50.
     """
     questions = generate_numerical_patterns_questions(
-        8,
+        12,
         operations=[ADD],
         rule_places=[1],
         multiple_choice=True,
         largest_number=50,
     )
-    shapes = {
-        (
-            type(each.response),
-            each.data.operation,
-            _places(each.data.number),
-            max(value for pair in each.data.answer for value in pair) <= 50,
+    shapes = set()
+    for each in questions:
+        data = each.data
+        table = data.pairs if isinstance(data, PatternKindQuestionData) else data.answer
+        shapes.add(
+            (
+                type(each.response),
+                data.operation,
+                decimal_places(data.number),
+                max(value for pair in table for value in pair) <= 50,
+            )
         )
-        for each in questions
-    }
     assert shapes == {(MultipleChoice, ADD, 1, True)}
+
+
+def test_tables_and_questions_on_a_kind_share_the_numbers_a_tiles_sheet_leaves_out() -> None:
+    """
+    A tiles sheet of twelve tables, half naming their rule's kind, leaves out one number in each,
+    no two the same.
+    """
+    questions = generate_numerical_patterns_questions(
+        12, [QuestionType.TABLE, QuestionType.KIND], distinct_answers=True
+    )
+    tables = [each.data for each in questions if isinstance(each.data, PatternTableQuestionData)]
+    missing = [value for data in tables for value in missing_numbers(data)]
+    named = Counter(data.kind_named for data in tables)
+    assert (named, len(missing), len(set(missing))) == ({True: 6, False: 6}, 12, 12)
 
 
 @pytest.mark.parametrize(
@@ -901,7 +945,7 @@ def test_rule_count_counts_rules_leaving_room_for_five_pairs(
     whole numbers and hundredths end in 5 unless any hundredths are asked for.
     """
     assert (
-        generator._rule_count(operation, rule_place, limits(largest_number, any_hundredths))
+        generator._rule_count(operation, rule_place, pattern_limits(largest_number, any_hundredths))
         == count
     )
 
@@ -927,7 +971,7 @@ def test_nth_rule_counts_through_whole_tenths_or_hundredths_skipping_whole_numbe
 ) -> None:
     """The rule number at an index: whole from the lowest rule, tenths and hundredths skipping
     numbers with a last digit 0, hundredths ending in 5 unless any are asked for."""
-    found = generator._nth_rule(operation, rule_place, limits(100, any_hundredths), index)
+    found = generator._nth_rule(operation, rule_place, pattern_limits(100, any_hundredths), index)
     assert found == number
 
 
@@ -995,7 +1039,7 @@ def test_grid_points_are_the_rule_s_points_on_the_first_grid_with_enough(
     The points are those of the rule with whole x on the first grid, smallest steps first, with
     at least ``need`` of them, each coordinate on a gridline or halfway, at most 100.
     """
-    assert generator._grid_points(operation, number, limits(), need) == expected
+    assert generator._grid_points(operation, number, pattern_limits(), need) == expected
 
 
 @pytest.mark.parametrize(
@@ -1150,7 +1194,7 @@ def test_rule_tables_are_the_mistakes_tables_that_fit_weighted_by_kind(
     that fit: numbers from 0 to 125 with at most ``places`` places, columns increasing, no
     y-value the right table's past a shared first pair.
     """
-    found = generator._rule_tables(operation, number, right, shared, places, limits())
+    found = generator._rule_tables(operation, number, right, shared, places, pattern_limits())
     assert found == expected
 
 
@@ -1223,7 +1267,7 @@ def test_slipped_miscomputes_one_or_two_y_values_by_1_10_or_a(
     """
     choice_returns(monkeypatch, chosen)
     sample_returns(monkeypatch, sampled)
-    assert generator._slipped(base, operation, number, shared, places, limits()) == expected
+    assert generator._slipped(base, operation, number, shared, places, pattern_limits()) == expected
 
 
 @pytest.mark.parametrize(
@@ -1270,7 +1314,18 @@ def test_blank_cells_leave_out_every_y_one_number_or_some_pairs_x_or_y(
 
 
 @pytest.mark.parametrize(
-    ("operation", "number", "table", "blank_x", "blank_y", "chosen", "sampled", "expected"),
+    (
+        "operation",
+        "number",
+        "table",
+        "blank_x",
+        "blank_y",
+        "kind_named",
+        "drawn",
+        "chosen",
+        "sampled",
+        "expected",
+    ),
     [
         (
             # mistakes 2, 3, 4, 6, 7, 8, 10 and 18; -1 is below 0, and 5 and 9 are right
@@ -1279,6 +1334,8 @@ def test_blank_cells_leave_out_every_y_one_number_or_some_pairs_x_or_y(
             pairs(("1", "4"), ("2", "5"), ("4", "7"), ("6", "9")),
             (),
             (1, 3),
+            False,
+            0.1,
             [3],
             [[Decimal(18), Decimal(4), Decimal(7)]],
             (Decimal(4), Decimal(5), Decimal(7), Decimal(9), Decimal(18)),
@@ -1290,6 +1347,8 @@ def test_blank_cells_leave_out_every_y_one_number_or_some_pairs_x_or_y(
             pairs(("2", "8"), ("3", "12"), ("5", "20")),
             (1,),
             (),
+            False,
+            0.1,
             [4],
             [[Decimal(2), Decimal(4), Decimal(8), Decimal(48)]],
             (Decimal(2), Decimal(3), Decimal(4), Decimal(8), Decimal(48)),
@@ -1301,9 +1360,77 @@ def test_blank_cells_leave_out_every_y_one_number_or_some_pairs_x_or_y(
             pairs(("1", "1.5"), ("2", "2.5"), ("3", "3.5")),
             (),
             (1,),
+            False,
+            0.1,
             [3],
             [[Decimal("0.25"), Decimal(25), Decimal(1)]],
             (Decimal("0.25"), Decimal(1), Decimal("2.5"), Decimal(25)),
+        ),
+        (
+            # the first table, its shown 2, 4, 6 and 7 left out of the draw: 3, 8, 10 and 18
+            ADD,
+            Decimal(3),
+            pairs(("1", "4"), ("2", "5"), ("4", "7"), ("6", "9")),
+            (),
+            (1, 3),
+            False,
+            0.9,
+            [3],
+            [[Decimal(3), Decimal(8), Decimal(18)], []],
+            (Decimal(3), Decimal(5), Decimal(8), Decimal(9), Decimal(18)),
+        ),
+        (
+            # only 0.25 and 25 aren't shown, so the third is one that is
+            ADD,
+            Decimal("0.5"),
+            pairs(("1", "1.5"), ("2", "2.5"), ("3", "3.5")),
+            (),
+            (1,),
+            False,
+            0.9,
+            [3],
+            [[Decimal("0.25"), Decimal(25)], [Decimal(1)]],
+            (Decimal("0.25"), Decimal(1), Decimal("2.5"), Decimal(25)),
+        ),
+        (
+            # naming its kind: (1, 4) fits y = 4x, so 8 or 24 is among the mistakes; none was
+            # drawn, and 24 takes the first's place
+            ADD,
+            Decimal(3),
+            pairs(("1", "4"), ("2", "5"), ("4", "7"), ("6", "9")),
+            (),
+            (1, 3),
+            True,
+            0.9,
+            [3, Decimal(24)],
+            [[Decimal(3), Decimal(10), Decimal(18)], []],
+            (Decimal(5), Decimal(9), Decimal(10), Decimal(18), Decimal(24)),
+        ),
+        (
+            # 8 was drawn already
+            ADD,
+            Decimal(3),
+            pairs(("1", "4"), ("2", "5"), ("4", "7"), ("6", "9")),
+            (),
+            (1, 3),
+            True,
+            0.9,
+            [3],
+            [[Decimal(3), Decimal(8), Decimal(18)], []],
+            (Decimal(3), Decimal(5), Decimal(8), Decimal(9), Decimal(18)),
+        ),
+        (
+            # (2, 8) fits y = x + 6, so x is 6 for y = 12, shown but the only such number
+            MULTIPLY,
+            Decimal(4),
+            pairs(("2", "8"), ("3", "12"), ("5", "20"), ("6", "24")),
+            (1,),
+            (),
+            True,
+            0.9,
+            [3, Decimal(6)],
+            [[Decimal(48), Decimal(4)], [Decimal(2)]],
+            (Decimal(2), Decimal(3), Decimal(4), Decimal(6)),
         ),
     ],
 )
@@ -1314,20 +1441,28 @@ def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
     table: NumberPairs,
     blank_x: tuple[int, ...],
     blank_y: tuple[int, ...],
+    kind_named: bool,
+    drawn: float,
     chosen: list[int],
     sampled: list[list[Decimal]],
     expected: tuple[Decimal, ...],
 ) -> None:
     """
     The bank holds each number left out and those drawn from mistakes above 0, at most 125, not
-    a number left out, in ascending order.
+    a number left out, in ascending order; for a table naming its kind, one at least from a rule
+    of the other kind that fits a whole pair, where there is one.
 
-    - ``random.choice``: how many numbers from mistakes.
-    - ``random.sample``: which, from the mistakes in ascending order.
+    - ``random.random``: below 0.2, mistakes are drawn alike; else those the table shows are
+      drawn only once the others run out.
+    - ``random.choice``: how many numbers from mistakes, then the other kind's to put in.
+    - ``random.sample``: which, from the mistakes in ascending order; when they aren't drawn
+      alike, first from those not shown, then from those shown.
     """
+    random_always_returns(monkeypatch, drawn)
     choice_returns(monkeypatch, chosen)
     sample_returns(monkeypatch, sampled)
-    found = generator._bank(operation, number, table, blank_x, blank_y, limits())
+    limits = pattern_limits()
+    found = generator._bank(operation, number, table, blank_x, blank_y, limits, kind_named)
     assert found == expected
 
 
@@ -1416,6 +1551,18 @@ def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
             [],
             pairs(("0.1", "2.6"), ("2.1", "4.6"), ("4.1", "6.6")),
         ),
+        (
+            # y from 2 in tenths; 2.5 would make x = 4y whole, so it is skipped
+            DIVIDE,
+            Decimal(4),
+            1,
+            3,
+            [0.9, 0.9],
+            [],
+            [],
+            [[0, 3, 4]],
+            pairs(("8.4", "2.1"), ("9.6", "2.4"), ("10.4", "2.6")),
+        ),
     ],
 )
 def test_pairs_are_evenly_spaced_or_drawn_from_the_x_values_the_limits_allow(
@@ -1445,7 +1592,7 @@ def test_pairs_are_evenly_spaced_or_drawn_from_the_x_values_the_limits_allow(
     randrange_returns(monkeypatch, ranged)
     sample_returns(monkeypatch, sampled)
     largest = 10 if operation is ADD else 100
-    found = generator._pairs(operation, number, x_places, rows, limits(largest))
+    found = generator._pairs(operation, number, x_places, rows, pattern_limits(largest))
     assert found == expected
 
 
@@ -1530,7 +1677,6 @@ def test_spread_shares_kinds_evenly_then_shuffles(
     ("question_types", "distinct_answers", "message"),
     [
         ([], False, "At least one question type is needed."),
-        ([QuestionType.KIND], False, "Questions on a pattern's kind aren't made yet."),
         (
             [QuestionType.TABLE, QuestionType.GRAPH],
             True,
@@ -1555,6 +1701,8 @@ def test_generate_numerical_patterns_questions_errors(
         "given",
         "blanks",
         "forms",
+        "fraction_bars",
+        "kind_named",
         "multiple_choice",
         "distinct_answers",
         "decimal_x",
@@ -1570,6 +1718,8 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION],
             [Blanks.Y],
             [DOWN],
+            [False],
+            False,
             False,
             False,
             False,
@@ -1584,6 +1734,8 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION],
             [Blanks.Y],
             [DOWN],
+            [False],
+            False,
             False,
             False,
             False,
@@ -1598,6 +1750,8 @@ def test_generate_numerical_patterns_questions_errors(
             [],
             [Blanks.Y],
             [DOWN],
+            [False],
+            False,
             False,
             False,
             False,
@@ -1612,6 +1766,8 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION],
             [Blanks.Y],
             [DOWN],
+            [False],
+            False,
             True,
             True,
             False,
@@ -1626,6 +1782,8 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION],
             [],
             [DOWN],
+            [False],
+            False,
             False,
             False,
             False,
@@ -1640,6 +1798,8 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION],
             [Blanks.EVERY_Y],
             [DOWN],
+            [False],
+            False,
             False,
             True,
             False,
@@ -1652,22 +1812,10 @@ def test_generate_numerical_patterns_questions_errors(
             [ADD],
             [0],
             [EQUATION],
-            [Blanks.Y],
-            [LISTS],
-            False,
-            False,
-            False,
-            100,
-            2,
-            "List X and List Y diagrams are for tables to choose: tick tables down or across too.",
-        ),
-        (
-            3,
-            [ADD],
-            [0],
-            [EQUATION],
             [],
             [],
+            [False],
+            False,
             True,
             False,
             False,
@@ -1682,6 +1830,8 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION],
             [Blanks.Y],
             [DOWN],
+            [False],
+            False,
             False,
             False,
             False,
@@ -1696,6 +1846,8 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION],
             [Blanks.Y],
             [DOWN],
+            [False],
+            False,
             False,
             False,
             False,
@@ -1710,6 +1862,8 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION],
             [Blanks.Y],
             [DOWN],
+            [False],
+            False,
             False,
             False,
             False,
@@ -1724,6 +1878,8 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION],
             [Blanks.Y],
             [DOWN],
+            [False],
+            False,
             True,
             False,
             False,
@@ -1738,6 +1894,8 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION],
             [Blanks.Y],
             [DOWN],
+            [False],
+            False,
             False,
             False,
             True,
@@ -1753,6 +1911,8 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION, GRAPH],
             [Blanks.Y],
             [DOWN],
+            [False],
+            False,
             False,
             False,
             False,
@@ -1770,12 +1930,39 @@ def test_generate_numerical_patterns_questions_errors(
             [EQUATION],
             [Blanks.Y],
             [DOWN],
+            [False],
+            False,
             False,
             True,
             False,
             5,
             2,
             "Cannot make 6 questions with different answers within these limits.",
+        ),
+        (
+            *(3, [DIVIDE], [0], [EQUATION], [Blanks.Y], [DOWN], [], False, False, False, False),
+            *(100, 2),
+            "At least one way to write division is needed.",
+        ),
+        (
+            *(3, [ADD], [0], [EQUATION], [Blanks.Y], [DOWN], [False], True, True, False, False),
+            *(100, 2),
+            "A table naming its kind is to complete, shown alone or in a story.",
+        ),
+        (
+            *(3, [ADD], [0], [EQUATION, GRAPH], [Blanks.Y], [DOWN], [False], True, False, False),
+            *(False, 100, 2),
+            "A table naming its kind is to complete, shown alone or in a story.",
+        ),
+        (
+            *(3, [ADD], [0], [EQUATION], [Blanks.EVERY_Y], [DOWN], [False], True, False, False),
+            *(False, 100, 2),
+            "Tables naming a kind need missing numbers other than every y-value.",
+        ),
+        (
+            *(3, [ADD], [0], [STORY], [Blanks.Y], [LISTS], [False], True, False, False, False),
+            *(100, 2),
+            "A story's table naming its kind is set out down or across.",
         ),
     ],
 )
@@ -1787,6 +1974,8 @@ def test_generate_pattern_table_questions_errors(
     given: list[RuleGiven],
     blanks: list[Blanks],
     forms: list[TableForm],
+    fraction_bars: list[bool],
+    kind_named: bool,
     multiple_choice: bool,
     distinct_answers: bool,
     decimal_x: bool,
@@ -1809,6 +1998,8 @@ def test_generate_pattern_table_questions_errors(
             given=given,
             blanks=blanks,
             forms=forms,
+            fraction_bars=fraction_bars,
+            kind_named=kind_named,
             multiple_choice=multiple_choice,
             distinct_answers=distinct_answers,
             decimal_x=decimal_x,
@@ -1819,24 +2010,26 @@ def test_generate_pattern_table_questions_errors(
 
 
 @pytest.mark.parametrize(
-    ("operations", "rule_places", "given", "largest_number", "message"),
+    ("operations", "rule_places", "given", "fraction_bars", "largest_number", "message"),
     [
-        ([], [0], [EQUATION], 100, "At least one operation is needed."),
-        ([ADD], [], [EQUATION], 100, "At least one kind of rule number is needed."),
-        ([ADD], [0], [], 100, "At least one way to give the rule is needed."),
+        ([], [0], [EQUATION], [False], 100, "At least one operation is needed."),
+        ([ADD], [], [EQUATION], [False], 100, "At least one kind of rule number is needed."),
+        ([ADD], [0], [], [False], 100, "At least one way to give the rule is needed."),
         (
             [ADD],
             [0],
             [GRAPH, STORY_GRAPH],
+            [False],
             100,
             "A graph to choose or points to plot can't give the rule as a graph: give it as an"
             " equation or a story too.",
         ),
-        ([ADD], [3], [EQUATION], 100, "A rule's number has 0 to 2 decimal places."),
+        ([ADD], [3], [EQUATION], [False], 100, "A rule's number has 0 to 2 decimal places."),
         (
             [ADD],
             [2],
             [EQUATION],
+            [False],
             100,
             "No rule's points land on whole or half units within these limits: tick Whole"
             " numbers or Tenths, or raise the largest number.",
@@ -1845,16 +2038,19 @@ def test_generate_pattern_table_questions_errors(
             [MULTIPLY],
             [0],
             [EQUATION],
+            [False],
             11,
             "No rule's points land on whole or half units within these limits: tick Whole"
             " numbers or Tenths, or raise the largest number.",
         ),
+        ([DIVIDE], [0], [EQUATION], [], 100, "At least one way to write division is needed."),
     ],
 )
 def test_generate_pattern_graph_questions_errors(
     operations: list[Operation],
     rule_places: list[int],
     given: list[RuleGiven],
+    fraction_bars: list[bool],
     largest_number: int,
     message: str,
 ) -> None:
@@ -1868,6 +2064,7 @@ def test_generate_pattern_graph_questions_errors(
             operations=operations,
             rule_places=rule_places,
             given=given,
+            fraction_bars=fraction_bars,
             largest_number=largest_number,
         )
     assert str(error.value) == message

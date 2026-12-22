@@ -274,17 +274,26 @@ def test_pages(client: Client) -> None:
                 b"problems",
                 b"question_types",
                 b"question_types",
+                b"question_types",
                 b"given",
                 b"given",
                 b"given",
                 b"given",
+                b"shown",
+                b"shown",
+                b"shown",
+                b"shown",
                 b"forms",
                 b"forms",
                 b"forms",
+                b"operations",
+                b"operations",
                 b"operations",
                 b"operations",
                 b"largest_addend",
                 b"largest_factor",
+                b"division",
+                b"division",
                 b"rule_places",
                 b"rule_places",
                 b"rule_places",
@@ -1072,7 +1081,7 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             ],
             True,
         ),
-        # every question type by default, with no All box for the two
+        # every question type by default, with an All box for the three
         (
             "/worksheets/algebra-and-functions/numerical-patterns/",
             b"/api/worksheets/numerical_patterns.pdf",
@@ -1080,8 +1089,9 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             [
                 (b"table", b" checked", b"Tables"),
                 (b"graph", b" checked", b"Graphs"),
+                (b"kind", b" checked", b"Additive or multiplicative"),
             ],
-            False,
+            True,
         ),
         # every way the rule is given by default, with an All box
         (
@@ -1096,6 +1106,19 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             ],
             True,
         ),
+        # every way a pattern is shown by default, with an All box
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            b"/api/worksheets/numerical_patterns.pdf",
+            "shown",
+            [
+                (b"table", b" checked", b"Table"),
+                (b"story_table", b" checked", b"Table from a story"),
+                (b"graph", b" checked", b"Graph"),
+                (b"story_graph", b" checked", b"Graph of a story"),
+            ],
+            True,
+        ),
         # every table form by default, with an All box
         (
             "/worksheets/algebra-and-functions/numerical-patterns/",
@@ -1104,7 +1127,7 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             [
                 (b"down", b" checked", b"Down the page"),
                 (b"across", b" checked", b"Across the page"),
-                (b"lists", b" checked", b"List X and List Y"),
+                (b"lists", b" checked", b"Mapping diagram"),
             ],
             True,
         ),
@@ -1115,6 +1138,19 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
             [
                 (b"multiply", b" checked", b"y = ax"),
                 (b"add", b" checked", b"y = x + a"),
+                (b"subtract", b" checked", "y = x \N{MINUS SIGN} a".encode()),
+                (b"divide", b" checked", "y = x ÷ a".encode()),
+            ],
+            True,
+        ),
+        # the division sign by default
+        (
+            "/worksheets/algebra-and-functions/numerical-patterns/",
+            b"/api/worksheets/numerical_patterns.pdf",
+            "division",
+            [
+                (b"sign", b" checked", "÷".encode()),
+                (b"fraction_bar", b"", b"Fraction bar"),
             ],
             False,
         ),
@@ -1962,9 +1998,9 @@ def test_the_writing_page_shows_statements_only_with_vertical_or_horizontal_line
             b'<script id="tile-types" type="application/json">["table"]</script>',
         ),
         (
-            # tables to complete only
+            # tables to complete, and patterns' kinds asked of a table
             "/worksheets/algebra-and-functions/numerical-patterns/",
-            b'<script id="tile-types" type="application/json">["table"]</script>',
+            b'<script id="tile-types" type="application/json">["table", "kind"]</script>',
         ),
         ("/worksheets/algebra-and-functions/slope-and-intercepts/", None),
         ("/worksheets/algebra-and-functions/writing-linear-equations/", None),
@@ -2029,13 +2065,14 @@ def test_the_tile_types_script_greys_out_types_tiles_cant_ask(
     client: Client, url: str, expected: bytes | None
 ) -> None:
     """
-    Only the input-output tables, prime and composite, order of operations, fractions on a
-    number line, comparing, equivalent and unit fractions, sorting shapes and solids, and
-    quadrilaterals pages include the script that greys out, while self-check tiles are ticked,
-    the question types a tiles sheet can't ask, with the data of those it keeps: on the first,
-    every type but tables to complete; on the next two, those with no form whose answer the
-    question doesn't print; on the others, the types with no single answer, such as dividing a
-    line.
+    Only the input-output tables, numerical patterns, prime and composite, order of operations,
+    fractions on a number line, comparing, equivalent and unit fractions, sorting shapes and
+    solids, and quadrilaterals pages include the script that greys out, while self-check tiles
+    are ticked, the question types a tiles sheet can't ask, with the data of those it keeps: for
+    input-output tables, every type but tables to complete goes; numerical patterns keeps tables
+    and additive or multiplicative; prime and composite and order of operations drop those with
+    no form whose answer the question doesn't print; the others drop the types with no single
+    answer, such as dividing a line.
 
     Whether the script works is checked manually in a browser.
     """
@@ -2457,11 +2494,11 @@ def test_only_core_forms_check_their_options_before_opening_a_tab(
                 (b"label", b"Label"),
                 (b"name_line", b"Add Name/Date blanks"),
                 (b"problems", b"Problems"),
-                (b"largest_addend", b"Largest number added"),
-                (b"largest_factor", b"Largest multiplier"),
+                (b"largest_addend", b"Largest number added or subtracted"),
+                (b"largest_factor", b"Largest multiplier or divisor"),
                 (b"any_hundredths", b"Any hundredths"),
                 (b"decimal_x", b"Decimal x-values"),
-                (b"number_bank", b"Number bank"),
+                (b"number_bank", b"Answer bank"),
                 (b"largest_number", b"Largest number"),
                 (b"multiple_choice", b"Multiple choice"),
                 (b"answer_key", b"Add an answer key page"),
@@ -2906,10 +2943,11 @@ def test_the_data_graphs_script_s_data(client: Client) -> None:
             [(b"multiply divide", b"max_group_size")],
             False,
         ),
-        # the largest number added or the largest multiplier, for the rule's operation
+        # the largest number added or subtracted, or multiplier or divisor, for the rule's
+        # operation
         (
             "/worksheets/algebra-and-functions/numerical-patterns/",
-            [(b"add", b"largest_addend"), (b"multiply", b"largest_factor")],
+            [(b"add subtract", b"largest_addend"), (b"multiply divide", b"largest_factor")],
             False,
         ),
         # the arithmetic page's division fields have a script of their own

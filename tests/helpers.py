@@ -17,7 +17,9 @@ import re
 import zlib
 from collections.abc import Callable, Sequence
 from datetime import date
+from decimal import Decimal
 from io import BytesIO
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -62,7 +64,8 @@ from core.input_output_tables.data import (
 )
 from core.line_equations.data import LineAnswer, LineQuestionData, answer_of
 from core.naming_fractions.data import NamingFractionsQuestion
-from core.numerical_patterns.data import PatternQuestion
+from core.numerical_patterns import generator as patterns_generator
+from core.numerical_patterns.data import PatternQuestion, QuadrantGrid
 from core.odd_even.data import OddEvenQuestion
 from core.order_of_operations.data import OrderOfOperationsQuestion
 from core.placevalue.data import PlaceValueQuestionData
@@ -1003,6 +1006,35 @@ def render_numerical_patterns(
         slot_of=slot_of,
     )
     return out.getvalue()
+
+
+def pattern_limits(
+    largest_number: int = 100, any_hundredths: bool = False
+) -> patterns_generator._Limits:
+    """Return the numerical patterns generators' limits for ``largest_number``, every other
+    limit its default."""
+    return patterns_generator._Limits(largest_number, 25, 12, 2, False, any_hundredths)
+
+
+def decimal_places(value: Decimal) -> int:
+    """Return how many decimal places ``value`` has, trailing zeros not counted."""
+    return next(places for places in range(29) if value.scaleb(places) % 1 == 0)
+
+
+def increasing(values: Sequence[Decimal]) -> bool:
+    """Return whether ``values`` increase."""
+    return all(before < after for before, after in pairwise(values))
+
+
+def on_grid(grid: QuadrantGrid, point: tuple[Decimal, Decimal]) -> bool:
+    """Return whether ``point`` lies on ``grid``, each coordinate on a gridline or halfway."""
+    x, y = point
+    return (
+        0 <= x <= grid.x_step * grid.x_lines
+        and 0 <= y <= grid.y_step * grid.y_lines
+        and x * 2 % grid.x_step == 0
+        and y * 2 % grid.y_step == 0
+    )
 
 
 def refused(message: str) -> dict[str, Any]:

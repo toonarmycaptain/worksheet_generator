@@ -100,7 +100,7 @@ class NamingFractionsOptions(HeaderOptions):
     multiple_choice: bool = Field(
         False,
         title="Multiple choice",
-        description="Lettered choices instead of answer lines, and four pictures to choose from "
+        description="Multiple choice instead of answer lines, and four pictures to choose from "
         "for shading. The wrong ones are common mistakes, such as the unshaded parts over the "
         "whole.",
     )

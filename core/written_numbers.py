@@ -84,15 +84,27 @@ class FractionBlank:
     style: FractionStyle = FractionStyle.STACKED
 
 
-# A piece of written maths: text, or a fraction: a ``Fraction``, positive and not whole, drawn
-# stacked, or an ``UnreducedFraction`` or a ``FractionBlank``, drawn in its style
-type Piece = str | Fraction | UnreducedFraction | FractionBlank
+@dataclass(frozen=True)
+class VariableFraction:
+    """
+    A variable over a whole number, x/4: a division written with a fraction bar, drawn stacked.
+    ``numerator`` is the variable's letter.
+    """
+
+    numerator: str
+    denominator: int
+
+
+# A piece of written maths: text, or a fraction: a ``Fraction``, positive and not whole, or a
+# ``VariableFraction``, drawn stacked, or an ``UnreducedFraction`` or a ``FractionBlank``, drawn
+# in its style
+type Piece = str | Fraction | UnreducedFraction | FractionBlank | VariableFraction
 type Pieces = tuple[Piece, ...]
 
 
 def inline(pieces: Iterable[Piece]) -> str:
-    """Return ``pieces`` as one line of text, each fraction written as 3/4, and a number left
-    out as a white square: □/8."""
+    """Return ``pieces`` as one line of text, each fraction written as 3/4 or x/4, and a number
+    left out as a white square: □/8."""
     return "".join(
         piece
         if isinstance(piece, str)
@@ -101,8 +113,9 @@ def inline(pieces: Iterable[Piece]) -> str:
     )
 
 
-def _number(number: int | None) -> str:
-    """Return a fraction's number as text, or a white square for one left out."""
+def _number(number: int | str | None) -> str:
+    """Return a fraction's number or variable as text, or a white square for a number left
+    out."""
     return WHITE_SQUARE if number is None else str(number)
 
 

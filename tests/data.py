@@ -7,13 +7,21 @@ from core.basic_operations.data import Operation
 from core.discrete_data.topics import FriendsTopic, NumberListTopic, SurveyTopic
 from core.figures.flat import CutFigure, LatticePolygon
 from core.numerical_patterns.data import (
+    ChoiceRule,
+    KindForm,
+    LabelColumn,
     NumberPairs,
     PatternGraphQuestionData,
+    PatternKindQuestionData,
     PatternQuestion,
+    PatternShown,
     PatternTableQuestionData,
     QuadrantGrid,
+    Reason,
     RuleGiven,
+    Statement,
     TableForm,
+    Wording,
 )
 from core.placevalue.data import PlaceValueForm
 from core.question import MultipleChoice, Question
@@ -41,6 +49,9 @@ SOCKS = TableContext(
     smaller_noun="the number of packages",
     larger_noun="the number of socks",
     rule="There are {n} socks in each package.",
+    situations=("Each package has the same number of socks.",),
+    question="How many socks are in each package?",
+    amount="{n} {n:sock|socks}",
 )
 ORANGES = TableContext(
     title="Oranges",
@@ -49,6 +60,9 @@ ORANGES = TableContext(
     smaller_noun="the number of bags",
     larger_noun="the number of oranges",
     rule="There are {n} oranges in each bag.",
+    situations=("Each bag has the same number of oranges.",),
+    question="How many oranges are in each bag?",
+    amount="{n} {n:orange|oranges}",
 )
 READING = TableContext(
     title="{name}'s Reading",
@@ -57,6 +71,9 @@ READING = TableContext(
     smaller_noun="the number of months",
     larger_noun="the number of books {name} reads",
     rule="{name} reads {n} books every month.",
+    situations=("{name} reads the same number of books every month.",),
+    question="How many books does {name} read every month?",
+    amount="{n} {n:book|books}",
 )
 SALE = TableContext(
     title="Book Sale",
@@ -65,6 +82,9 @@ SALE = TableContext(
     smaller_noun="the sale price",
     larger_noun="the regular price",
     rule="The sale price of each book is ${n} less than the regular price.",
+    situations=("The sale price of each book is the same amount less than the regular price.",),
+    question="How much less than the regular price is each sale price?",
+    amount="${n}",
 )
 GIFTS = TableContext(
     title="{name}'s Orders",
@@ -73,6 +93,9 @@ GIFTS = TableContext(
     smaller_noun="the number of items ordered",
     larger_noun="the number of items sent",
     rule="{name} sends {n} free {n:gift|gifts} with each order.",
+    situations=("{name} sends the same number of free gifts with each order.",),
+    question="How many free gifts does {name} send with each order?",
+    amount="{n} {n:gift|gifts}",
 )
 TABLE_CONTEXTS = {Operation.ADD: (SALE, GIFTS), Operation.MULTIPLY: (SOCKS, ORANGES, READING)}
 
@@ -84,6 +107,11 @@ GARDEN = TableContext(
     smaller_noun="the number of tomato plants",
     larger_noun="the number of spinach plants",
     rule="Each garden has {n} more spinach {n:plant|plants} than tomato plants.",
+    situations=(
+        "Each garden has more spinach plants than tomato plants, always by the same number.",
+    ),
+    question="How many more spinach plants than tomato plants does each garden have?",
+    amount="{n} more spinach {n:plant|plants}",
     comparisons=(
         "Each garden has {n} {more|fewer} spinach {n:plant|plants} than tomato plants.",
         "Each garden has {n} {more|fewer} tomato {n:plant|plants} than spinach plants.",
@@ -96,6 +124,9 @@ SCORES = TableContext(
     smaller_noun="the score before the bonus",
     larger_noun="the score after the bonus",
     rule="A teacher adds {n} bonus {n:point|points} to each test score.",
+    situations=("A teacher adds the same number of bonus points to each test score.",),
+    question="How many bonus points does the teacher add to each score?",
+    amount="{n} {n:point|points}",
     comparisons=(
         "Each score after the bonus is {n} {n:point|points} {higher|lower}"
         " than the score before it.",
@@ -110,6 +141,9 @@ FLOWERS = TableContext(
     smaller_noun="the number of red flowers",
     larger_noun="the number of yellow flowers",
     rule="Each vase has {n} times as many yellow flowers as red flowers.",
+    situations=("Each vase has more yellow flowers than red flowers.",),
+    question="How many times as many yellow flowers as red flowers are in each vase?",
+    amount="{n} {n:time|times} as many",
     comparisons=(
         "Each vase has {n} times as many yellow flowers as red flowers.",
         "Each vase has {n} times as many red flowers as yellow flowers.",
@@ -122,6 +156,9 @@ MARBLES = TableContext(
     smaller_noun="the number of blue marbles",
     larger_noun="the number of red marbles",
     rule="Each bag has {n} times as many red marbles as blue marbles.",
+    situations=("Each bag has more red marbles than blue marbles.",),
+    question="How many times as many red marbles as blue marbles are in each bag?",
+    amount="{n} {n:time|times} as many",
     comparisons=(
         "Each bag has {n} times as many red marbles as blue marbles.",
         "Each bag has {n} times as many blue marbles as red marbles.",
@@ -134,6 +171,9 @@ STICKERS = TableContext(
     smaller_noun="the number of heart stickers",
     larger_noun="the number of star stickers",
     rule="Each page of {name}'s book has {n} times as many star stickers as heart stickers.",
+    situations=("Each page of {name}'s book has more star stickers than heart stickers.",),
+    question="How many times as many star stickers as heart stickers are on each page?",
+    amount="{n} {n:time|times} as many",
     comparisons=(
         "Each page of {name}'s book has {n} times as many star stickers as heart stickers.",
         "Each page of {name}'s book has {n} times as many heart stickers as star stickers.",
@@ -257,6 +297,9 @@ PATTERN_SALE = TableContext(
     smaller_noun="the sale price",
     larger_noun="the regular price",
     rule="The sale price of each book is ${n} less than the regular price.",
+    situations=("The sale price of each book is the same amount less than the regular price.",),
+    question="How much less than the regular price is each sale price?",
+    amount="${n}",
     smaller_decimals=True,
     larger_decimals=True,
     money=True,
@@ -380,5 +423,252 @@ CHOOSE_GRAPH_QUESTION: PatternQuestion = Question(
             pairs(("2", "4"), ("4", "6")),
         ),
         frozenset({2}),
+    ),
+)
+# A mapping diagram to complete, an x and a y left out, with a bank
+LISTS_TABLE = PatternTableQuestionData(
+    Operation.MULTIPLY,
+    Decimal("3"),
+    pairs(("2", "6"), ("5", "15"), ("7", "21"), ("9", "27")),
+    blank_x=(1,),
+    blank_y=(3,),
+    bank=(Decimal("5"), Decimal("12"), Decimal("18"), Decimal("27")),
+    form=TableForm.LISTS,
+)
+# A story's mapping diagram to complete, titled, one y left out
+STORY_LISTS_TABLE = PatternTableQuestionData(
+    Operation.MULTIPLY,
+    Decimal("9"),
+    pairs(("2", "18"), ("3", "27"), ("5", "45")),
+    given=RuleGiven.STORY,
+    context=SOCKS,
+    blank_y=(1,),
+    form=TableForm.LISTS,
+)
+# A division rule written with a fraction bar
+FRACTION_BAR_TABLE = PatternTableQuestionData(
+    Operation.DIVIDE,
+    Decimal("4"),
+    pairs(("8", "2"), ("12", "3"), ("20", "5")),
+    blank_y=(1,),
+    fraction_bar=True,
+)
+
+# A pattern's kind, additive or multiplicative: one question of each form
+# Statements to choose from a table: a rule, a comparison, a step in its longer wording
+KIND_STATEMENT = PatternKindQuestionData(
+    Operation.ADD,
+    Decimal("6"),
+    Statement(Operation.ADD, Reason.RULE, Operation.ADD, Decimal("6")),
+    pairs(("2", "8"), ("4", "10"), ("6", "12"), ("8", "14")),
+    KindForm.STATEMENT,
+    Wording.MORE_THAN,
+)
+KIND_STATEMENT_QUESTION: PatternQuestion = Question(
+    KIND_STATEMENT,
+    MultipleChoice(
+        (
+            Statement(Operation.MULTIPLY, Reason.GREATER),
+            Statement(Operation.ADD, Reason.RULE, Operation.ADD, Decimal("6")),
+            Statement(Operation.MULTIPLY, Reason.X_STEP, None, Decimal("2"), longer=True),
+            Statement(Operation.MULTIPLY, Reason.RULE, Operation.MULTIPLY, Decimal("4")),
+        ),
+        frozenset({1}),
+    ),
+)
+# Statements to choose from a story's graph, y less than x, the true one in its longer wording
+KIND_STORY_GRAPH = PatternKindQuestionData(
+    Operation.DIVIDE,
+    Decimal("2"),
+    Statement(Operation.DIVIDE, Reason.RULE, Operation.DIVIDE, Decimal("2"), longer=True),
+    pairs(("2", "1"), ("6", "3"), ("8", "4")),
+    KindForm.STATEMENT,
+    Wording.PATTERN_TO,
+    shown=PatternShown.STORY_GRAPH,
+    context=ORANGES,
+    grid=TEN_BY_TEN,
+)
+KIND_STORY_GRAPH_QUESTION: PatternQuestion = Question(
+    KIND_STORY_GRAPH,
+    MultipleChoice(
+        (
+            Statement(Operation.DIVIDE, Reason.RULE, Operation.DIVIDE, Decimal("2"), longer=True),
+            Statement(Operation.SUBTRACT, Reason.GREATER, longer=True),
+            Statement(Operation.SUBTRACT, Reason.RULE, Operation.SUBTRACT, Decimal("1")),
+            Statement(Operation.SUBTRACT, Reason.X_MULTIPLE, None, Decimal("2")),
+        ),
+        frozenset({0}),
+    ),
+)
+# Lettered completions of a sentence about a story's table across the page
+KIND_COMPLETION = PatternKindQuestionData(
+    Operation.MULTIPLY,
+    Decimal("4"),
+    Statement(Operation.MULTIPLY, Reason.RULE, Operation.MULTIPLY, Decimal("4")),
+    pairs(("2", "8"), ("3", "12"), ("5", "20")),
+    KindForm.SENTENCE,
+    Wording.CREATE,
+    shown=PatternShown.STORY_TABLE,
+    table_form=TableForm.ACROSS,
+    context=SOCKS,
+)
+KIND_COMPLETION_QUESTION: PatternQuestion = Question(
+    KIND_COMPLETION,
+    MultipleChoice(
+        (
+            Statement(Operation.ADD, Reason.RULE, Operation.ADD, Decimal("6")),
+            Statement(Operation.ADD, Reason.RULE, Operation.MULTIPLY, Decimal("4")),
+            Statement(Operation.MULTIPLY, Reason.RULE, Operation.ADD, Decimal("6")),
+            Statement(Operation.MULTIPLY, Reason.RULE, Operation.MULTIPLY, Decimal("4")),
+        ),
+        frozenset({3}),
+    ),
+)
+# A sentence to complete from a bank, about a money story's table with a Day column
+KIND_SENTENCE = PatternKindQuestionData(
+    Operation.ADD,
+    Decimal("2.5"),
+    Statement(Operation.ADD, Reason.RULE, Operation.ADD, Decimal("2.5")),
+    pairs(("5", "7.5"), ("2", "4.5"), ("10", "12.5")),
+    KindForm.SENTENCE,
+    Wording.MORE_THAN,
+    shown=PatternShown.STORY_TABLE,
+    context=PATTERN_SALE,
+    label_column=LabelColumn.DAY,
+    bank=(
+        (Operation.ADD, Decimal("2.5")),
+        (Operation.ADD, Decimal("3.5")),
+        (Operation.MULTIPLY, Decimal("1.5")),
+        (Operation.MULTIPLY, Decimal("2.5")),
+    ),
+)
+# A sentence to circle words in, its number from a bank, about a decreasing Input and Output table
+KIND_CIRCLE = PatternKindQuestionData(
+    Operation.DIVIDE,
+    Decimal("4"),
+    Statement(Operation.DIVIDE, Reason.RULE, Operation.DIVIDE, Decimal("4")),
+    pairs(("24", "6"), ("16", "4"), ("8", "2")),
+    KindForm.CIRCLE,
+    Wording.SUM_PRODUCT,
+    input_output=True,
+    bank=(
+        (Operation.DIVIDE, Decimal("2")),
+        (Operation.DIVIDE, Decimal("4")),
+        (Operation.SUBTRACT, Decimal("6")),
+        (Operation.SUBTRACT, Decimal("18")),
+    ),
+)
+# The kind to write and explain, from a graph
+KIND_EXPLAIN = PatternKindQuestionData(
+    Operation.SUBTRACT,
+    Decimal("3"),
+    Statement(Operation.SUBTRACT, Reason.RULE, Operation.SUBTRACT, Decimal("3")),
+    pairs(("4", "1"), ("6", "3"), ("9", "6")),
+    KindForm.EXPLAIN,
+    Wording.DETERMINED,
+    shown=PatternShown.GRAPH,
+    grid=TEN_BY_TEN,
+)
+# A sentence to complete with no bank, about a mapping diagram
+KIND_DIAGRAM = PatternKindQuestionData(
+    Operation.SUBTRACT,
+    Decimal("7"),
+    Statement(Operation.SUBTRACT, Reason.RULE, Operation.SUBTRACT, Decimal("7")),
+    pairs(("9", "2"), ("12", "5"), ("15", "8")),
+    KindForm.SENTENCE,
+    Wording.CREATE,
+    table_form=TableForm.LISTS,
+)
+# A table to complete that names its rule's kind, with a bank
+KIND_NAMED_TABLE = PatternTableQuestionData(
+    Operation.MULTIPLY,
+    Decimal("5"),
+    pairs(("2", "10"), ("3", "15"), ("6", "30"), ("8", "40")),
+    blank_y=(2,),
+    bank=(Decimal("14"), Decimal("20"), Decimal("30")),
+    kind_named=True,
+)
+# A story's table that names its rule's kind, one x-value left out, no bank
+KIND_NAMED_STORY_TABLE = PatternTableQuestionData(
+    Operation.SUBTRACT,
+    Decimal("6"),
+    pairs(("8", "2"), ("11", "5"), ("15", "9")),
+    given=RuleGiven.STORY,
+    context=GIFTS,
+    name="Ben",
+    blank_x=(1,),
+    kind_named=True,
+)
+# Which table shows an additive pattern, one of the others following no rule
+KIND_WHICH_TABLE_QUESTION: PatternQuestion = Question(
+    PatternTableQuestionData(
+        Operation.ADD,
+        Decimal("4"),
+        pairs(("1", "5"), ("3", "7"), ("6", "10")),
+        kind_named=True,
+        choice_rules=(
+            ChoiceRule(Operation.MULTIPLY, Decimal("5")),
+            ChoiceRule(Operation.DIVIDE, Decimal("2")),
+            ChoiceRule(Operation.ADD, Decimal("4")),
+            ChoiceRule(Operation.ADD, Decimal("4")),
+        ),
+    ),
+    MultipleChoice(
+        (
+            pairs(("1", "5"), ("3", "15"), ("6", "30")),
+            pairs(("4", "2"), ("6", "3"), ("10", "5")),
+            pairs(("1", "5"), ("3", "7"), ("6", "10")),
+            pairs(("1", "5"), ("3", "7"), ("6", "11")),
+        ),
+        frozenset({2}),
+    ),
+)
+# Which table shows a multiplicative pattern, each table a story of its own
+KIND_WHICH_STORY_TABLE_QUESTION: PatternQuestion = Question(
+    PatternTableQuestionData(
+        Operation.MULTIPLY,
+        Decimal("3"),
+        pairs(("2", "6"), ("4", "12"), ("5", "15")),
+        kind_named=True,
+        choice_rules=(
+            ChoiceRule(Operation.ADD, Decimal("2.5"), PATTERN_SALE),
+            ChoiceRule(Operation.MULTIPLY, Decimal("3"), READING, "Ana"),
+            ChoiceRule(Operation.SUBTRACT, Decimal("5"), GARDEN),
+            ChoiceRule(Operation.ADD, Decimal("4"), GIFTS, "Ben"),
+        ),
+    ),
+    MultipleChoice(
+        (
+            pairs(("2", "4.5"), ("4", "6.5"), ("5", "7.5")),
+            pairs(("2", "6"), ("4", "12"), ("5", "15")),
+            pairs(("7", "2"), ("9", "4"), ("10", "5")),
+            pairs(("2", "6"), ("4", "8"), ("5", "9")),
+        ),
+        frozenset({1}),
+    ),
+)
+# Which graph shows a multiplicative pattern, each graph a story of its own
+KIND_WHICH_GRAPH_QUESTION: PatternQuestion = Question(
+    PatternGraphQuestionData(
+        Operation.DIVIDE,
+        Decimal("2"),
+        pairs(("2", "1"), ("6", "3"), ("10", "5")),
+        TEN_BY_TEN,
+        kind_named=True,
+        choice_rules=(
+            ChoiceRule(Operation.DIVIDE, Decimal("2"), ORANGES),
+            ChoiceRule(Operation.SUBTRACT, Decimal("1"), GARDEN),
+            ChoiceRule(Operation.ADD, Decimal("3"), GIFTS, "Ben"),
+            ChoiceRule(Operation.SUBTRACT, Decimal("4"), SCORES),
+        ),
+    ),
+    MultipleChoice(
+        (
+            pairs(("2", "1"), ("6", "3"), ("10", "5")),
+            pairs(("2", "1"), ("6", "5"), ("10", "9")),
+            pairs(("1", "4"), ("3", "6"), ("7", "10")),
+            pairs(("5", "1"), ("7", "3"), ("10", "6")),
+        ),
+        frozenset({0}),
     ),
 )

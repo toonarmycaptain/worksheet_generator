@@ -130,7 +130,7 @@ class OrderOfOperationsOptions(HeaderOptions):
     multiple_choice: bool = Field(
         False,
         title="Multiple choice",
-        description="Lettered choices instead of answer lines. The wrong ones are common "
+        description="Multiple choice instead of answer lines. The wrong ones are common "
         "mistakes, such as working left to right or ignoring the parentheses.",
     )
     answer_key: AnswerKey = False
