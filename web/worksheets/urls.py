@@ -53,6 +53,12 @@ urlpatterns = [
         name="numerical_patterns",
     ),
     path(
+        "algebra-and-functions/finding-a-patterns-rule/",
+        views.sheet,
+        {"kind": "pattern_rules"},
+        name="pattern_rules",
+    ),
+    path(
         "algebra-and-functions/slope-and-intercepts/",
         views.sheet,
         {"kind": "slope_and_intercepts"},

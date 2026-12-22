@@ -2,9 +2,10 @@
 Tests for what a numerical patterns question shows: numbers written plainly or as money, the
 rule as an equation, story or graph, the title, axis titles and headings, each question's
 prompt, the numbers left out and the bank, the answer key's entry and the self-check tile
-question; and for a question on a pattern's kind, its table, its statements, the sentences to
-complete or circle words in, and their bank. Questions are the ones in ``tests.data``, or built
-by hand from its contexts.
+question; for a question on a pattern's kind, its table, its statements, the sentences to
+complete or circle words in, and their bank; and for a question asking for a rule's number, its
+table, text, amounts, answer key's entry and tile. Questions are the ones in ``tests.data``, or
+built by hand from its contexts; one test words every story in the bank.
 """
 
 from decimal import Decimal
@@ -18,6 +19,7 @@ from core.numerical_patterns.data import (
     LabelColumn,
     PatternGraphQuestionData,
     PatternKindQuestionData,
+    PatternNumberQuestionData,
     PatternQuestionData,
     PatternShown,
     PatternTableQuestionData,
@@ -28,6 +30,7 @@ from core.numerical_patterns.data import (
     Wording,
 )
 from core.numerical_patterns.representation import (
+    amount_line,
     axis_titles,
     bank_texts,
     choice_data,
@@ -46,6 +49,13 @@ from core.numerical_patterns.representation import (
     kind_title,
     missing_numbers,
     money_columns,
+    number_choice_texts,
+    number_headings,
+    number_prompt,
+    number_rows,
+    number_solution_pieces,
+    number_tile_question,
+    number_title,
     numerical_patterns_tile_question,
     pair_texts,
     plot_prompt,
@@ -61,7 +71,7 @@ from core.numerical_patterns.representation import (
     value_text,
 )
 from core.self_check_tiles import TileQuestion
-from core.table_contexts import TableContext
+from core.table_contexts import CONTEXTS, TableContext
 from core.written_numbers import Pieces, VariableFraction
 from tests.data import (
     CHOOSE_GRAPH,
@@ -85,8 +95,15 @@ from tests.data import (
     MINUS,
     MONEY_TABLE,
     NOT_LISTS,
+    NUMBER_ACROSS,
+    NUMBER_CENTS,
+    NUMBER_FRACTION_BAR,
+    NUMBER_GRAPH,
+    NUMBER_LISTS,
+    NUMBER_TABLE,
     ONE_BLANK_TABLE,
     ORANGES,
+    PARTY,
     PATTERN_SALE,
     PLOT_GRAPH,
     READING,
@@ -866,12 +883,13 @@ def test_solution_is_the_equation_then_each_pair_with_a_number_left_out_complete
             ONE_BLANK_TABLE,
             TileQuestion(prompt="y = 7x", answer="42", solution=("y = 7x\nx = 6, y = 42",)),
         ),
+        # money: the tile leaves out the final zero, the solution keeps it
         (
             MONEY_TABLE,
             TileQuestion(
                 prompt="The sale price of each book is $2.50 less than the regular price. In the "
                 "equation y = x + 2.5, x is the sale price and y is the regular price.",
-                answer="7.50",
+                answer="7.5",
                 solution=("y = x + 2.5\nx = 5, y = 7.50",),
             ),
         ),
@@ -915,7 +933,7 @@ def test_numerical_patterns_tile_question_asks_for_the_one_number_left_out(
     data: PatternTableQuestionData, expected: TileQuestion
 ) -> None:
     """
-    The prompt is the rule as given, the answer the missing number as the table writes it, and
+    The prompt is the rule as given, the answer the missing number with no trailing zeros, and
     the solution the answer key's entry.
     """
     assert numerical_patterns_tile_question(data) == expected
@@ -1790,3 +1808,327 @@ def test_kind_solution_is_the_true_statement_in_the_questions_wording(
 ) -> None:
     """The answer key's entry for every form: the pattern's kind, with its rule as the reason."""
     assert kind_solution(data) == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "expected_title", "expected_headings", "expected_rows"),
+    [
+        (
+            NUMBER_TABLE,
+            "Packages of Socks",
+            ("Number of Packages", "Number of Socks"),
+            (("3", "24"), ("5", "40"), ("9", "72")),
+        ),
+        # y less than x: the larger quantity first; every number in a money column has cents
+        (
+            NUMBER_ACROSS,
+            "Book Sale",
+            ("Regular Price ($)", "Sale Price ($)"),
+            (("13.50", "4.50"), ("15.00", "6.00"), ("20.50", "11.50")),
+        ),
+        (
+            NUMBER_LISTS,
+            "Class Party",
+            ("List X", "List Y"),
+            (("2", "14"), ("5", "17"), ("9", "21")),
+        ),
+        # a name in the title; a graph's axes are titled as a table is headed
+        (
+            NUMBER_GRAPH,
+            "Ana's Reading",
+            ("Number of Months", "Books Read"),
+            (("2", "4"), ("3", "6"), ("5", "10")),
+        ),
+        # money, but no number in either column has cents
+        (
+            PatternNumberQuestionData(
+                ADD,
+                Decimal("9"),
+                pairs(("4", "13"), ("6", "15"), ("1200", "1209")),
+                PATTERN_SALE,
+                "The sale price of each book is the same amount less than the regular price.",
+            ),
+            "Book Sale",
+            ("Sale Price ($)", "Regular Price ($)"),
+            (("4", "13"), ("6", "15"), ("1,200", "1,209")),
+        ),
+        # only the column holding cents is written with them
+        (
+            PatternNumberQuestionData(
+                ADD,
+                Decimal("2.5"),
+                pairs(("4", "6.5"), ("6", "8.5"), ("7", "9.5")),
+                PATTERN_SALE,
+                "The sale price of each book is the same amount less than the regular price.",
+            ),
+            "Book Sale",
+            ("Sale Price ($)", "Regular Price ($)"),
+            (("4", "6.50"), ("6", "8.50"), ("7", "9.50")),
+        ),
+    ],
+)
+def test_number_title_headings_and_rows_are_the_storys_or_list_x_and_list_y(
+    data: PatternNumberQuestionData,
+    expected_title: str,
+    expected_headings: tuple[str, str],
+    expected_rows: tuple[tuple[str, str], ...],
+) -> None:
+    """
+    A question asking for a rule's number titles its pairs with its story's title and heads them
+    with its quantities, x's first, or a mapping diagram's with List X and List Y; its pairs are
+    in the order shown, amounts of money with cents throughout a column holding any.
+    """
+    found = number_title(data), number_headings(data), number_rows(data)
+    assert found == (expected_title, expected_headings, expected_rows)
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (
+            NUMBER_TABLE,
+            "Each package has the same number of socks. The table shows the relationship between "
+            "the number of packages and the number of socks. How many socks are in each package?",
+        ),
+        # x is the larger quantity
+        (
+            NUMBER_ACROSS,
+            "The sale price of each book is the same amount less than the regular price. The "
+            "table shows the relationship between the regular price and the sale price. How much "
+            "less than the regular price is each sale price?",
+        ),
+        (
+            NUMBER_LISTS,
+            "There were some cookies at a party before any students arrived. Each student brings "
+            "1 cookie. List X shows the number of students who have arrived, and List Y shows the "
+            "number of cookies at the party. How many cookies were there before any students "
+            "arrived?",
+        ),
+        (
+            NUMBER_GRAPH,
+            "Ana reads the same number of books every month. The graph shows the relationship "
+            "between the number of months and the number of books Ana reads. How many books does "
+            "Ana read every month?",
+        ),
+        (
+            PatternNumberQuestionData(
+                SUBTRACT,
+                Decimal("12"),
+                pairs(("14", "2"), ("17", "5"), ("21", "9")),
+                PARTY,
+                PARTY.situations[0],
+                table_form=TableForm.LISTS,
+            ),
+            "There were some cookies at a party before any students arrived. Each student brings "
+            "the same number of cookies. List X shows the number of cookies at the party, and "
+            "List Y shows the number of students who have arrived. How many cookies were there "
+            "before any students arrived?",
+        ),
+    ],
+)
+def test_number_prompt_tells_the_story_says_what_is_shown_and_asks_its_question(
+    data: PatternNumberQuestionData, expected: str
+) -> None:
+    """
+    The situation in the wording drawn, what the table or graph relates or each list of a mapping
+    diagram shows, x's quantity first, and the story's question, any name filled in.
+    """
+    assert number_prompt(data) == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "options", "expected_line", "expected_texts"),
+    [
+        (NUMBER_TABLE, ["8", "16"], "______ socks", ("8 socks", "16 socks")),
+        # 1 of a thing; a decimal or thousands of them
+        (
+            NUMBER_LISTS,
+            ["1", "12", "1.5", "1200"],
+            "______ cookies",
+            ("1 cookie", "12 cookies", "1.5 cookies", "1,200 cookies"),
+        ),
+        # every amount has cents if any does
+        (NUMBER_ACROSS, ["9", "4.5"], "$______", ("$9.00", "$4.50")),
+        (NUMBER_ACROSS, ["9", "7", "1"], "$______", ("$9", "$7", "$1")),
+        (NUMBER_CENTS, ["3.3", "0.25", "13"], "$______", ("$3.30", "$0.25", "$13.00")),
+        (
+            PatternNumberQuestionData(
+                MULTIPLY,
+                Decimal("4"),
+                pairs(("2", "8"), ("3", "12"), ("5", "20")),
+                FLOWERS,
+                "Each vase has more yellow flowers than red flowers.",
+            ),
+            ["4", "6"],
+            "______ times as many",
+            ("4 times as many", "6 times as many"),
+        ),
+    ],
+)
+def test_amounts_to_write_or_to_choose_have_the_storys_unit(
+    data: PatternNumberQuestionData,
+    options: list[str],
+    expected_line: str,
+    expected_texts: tuple[str, ...],
+) -> None:
+    """
+    The line to write the rule's number on stands beside its unit, or after a dollar sign, and so
+    does each number to choose, its unit agreeing with it.
+    """
+    texts = number_choice_texts(data, [Decimal(option) for option in options])
+    assert (amount_line(data), texts) == (expected_line, expected_texts)
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (
+            NUMBER_TABLE,
+            TileQuestion(
+                prompt="Each package has the same number of socks. The table shows the "
+                "relationship between the number of packages and the number of socks. How many "
+                "socks are in each package?",
+                answer="8",
+                solution=("8 socks; y = 8x",),
+            ),
+        ),
+        (
+            NUMBER_FRACTION_BAR,
+            TileQuestion(
+                prompt="Each package has the same number of socks. The table shows the "
+                "relationship between the number of socks and the number of packages. How many "
+                "socks are in each package?",
+                answer="8",
+                solution=("8 socks; y = ", VariableFraction("x", 8)),
+            ),
+        ),
+        (
+            NUMBER_LISTS,
+            TileQuestion(
+                prompt="There were some cookies at a party before any students arrived. Each "
+                "student brings 1 cookie. List X shows the number of students who have arrived, "
+                "and List Y shows the number of cookies at the party. How many cookies were "
+                "there before any students arrived?",
+                answer="12",
+                solution=("12 cookies; y = x + 12",),
+            ),
+        ),
+        # money: the tile leaves out the final zero, or the cents of a whole number, that the
+        # answer key keeps
+        (
+            NUMBER_CENTS,
+            TileQuestion(
+                prompt="The sale price of each book is the same amount less than the regular "
+                "price. The table shows the relationship between the sale price and the regular "
+                "price. How much less than the regular price is each sale price?",
+                answer="3.3",
+                solution=("$3.30; y = x + 3.3",),
+            ),
+        ),
+        (
+            NUMBER_ACROSS,
+            TileQuestion(
+                prompt="The sale price of each book is the same amount less than the regular "
+                "price. The table shows the relationship between the regular price and the sale "
+                "price. How much less than the regular price is each sale price?",
+                answer="9",
+                solution=(f"$9.00; y = x {MINUS} 9",),
+            ),
+        ),
+        # whole dollars throughout: no cents in the answer key either
+        (
+            PatternNumberQuestionData(
+                ADD,
+                Decimal("9"),
+                pairs(("4", "13"), ("6", "15"), ("7", "16")),
+                PATTERN_SALE,
+                "The sale price of each book is the same amount less than the regular price.",
+            ),
+            TileQuestion(
+                prompt="The sale price of each book is the same amount less than the regular "
+                "price. The table shows the relationship between the sale price and the regular "
+                "price. How much less than the regular price is each sale price?",
+                answer="9",
+                solution=("$9; y = x + 9",),
+            ),
+        ),
+        # one cookie; no fraction bar
+        (
+            PatternNumberQuestionData(
+                SUBTRACT,
+                Decimal("1"),
+                pairs(("3", "2"), ("5", "4"), ("6", "5")),
+                PARTY,
+                "There were some cookies at a party before any students arrived. Each student "
+                "brings 1 cookie.",
+            ),
+            TileQuestion(
+                prompt="There were some cookies at a party before any students arrived. Each "
+                "student brings 1 cookie. The table shows the relationship between the number of "
+                "cookies at the party and the number of students who have arrived. How many "
+                "cookies were there before any students arrived?",
+                answer="1",
+                solution=(f"1 cookie; y = x {MINUS} 1",),
+            ),
+        ),
+        (
+            PatternNumberQuestionData(
+                DIVIDE,
+                Decimal("8"),
+                pairs(("24", "3"), ("40", "5"), ("72", "9")),
+                SOCKS,
+                "Each package has the same number of socks.",
+            ),
+            TileQuestion(
+                prompt="Each package has the same number of socks. The table shows the "
+                "relationship between the number of socks and the number of packages. How many "
+                "socks are in each package?",
+                answer="8",
+                solution=(f"8 socks; y = x {DIVIDED_BY} 8",),
+            ),
+        ),
+    ],
+)
+def test_number_tile_question_and_solution_give_the_number_alone_then_with_its_unit_and_rule(
+    data: PatternNumberQuestionData, expected: TileQuestion
+) -> None:
+    """
+    The tile question's prompt is the question's; its answer the rule's number with no unit and
+    no trailing zeros; and its solution, the answer key's entry with or without tiles, the amount
+    and the rule's equation.
+    """
+    assert (number_tile_question(data), number_solution_pieces(data)) == (
+        expected,
+        expected.solution,
+    )
+
+
+@pytest.mark.parametrize("operation", [ADD, SUBTRACT, MULTIPLY, DIVIDE])
+def test_every_story_in_the_bank_asks_for_its_number_with_every_slot_filled_and_never_states_it(
+    operation: Operation,
+) -> None:
+    """
+    Each story of the operation, in each of its wordings, set out down, across, as a mapping
+    diagram and on a graph, has a title, headings, text, amounts and solution with no brace left
+    in them; no wording nor its question has a slot for the number asked for.
+    """
+    broken = []
+    for context in CONTEXTS[ADD if operation in (ADD, SUBTRACT) else MULTIPLY]:
+        for situation in context.situations:
+            for form, grid in [*((form, None) for form in TableForm), (TableForm.DOWN, TEN_BY_TEN)]:
+                data = PatternNumberQuestionData(
+                    *(operation, Decimal(2), pairs(("4", "2")), context, situation, "Ana"),
+                    table_form=form,
+                    grid=grid,
+                )
+                tile = number_tile_question(data)
+                texts = [
+                    *(number_title(data), *number_headings(data), tile.prompt, amount_line(data)),
+                    *number_choice_texts(data, [Decimal(1), Decimal(2)]),
+                    *(str(piece) for piece in tile.solution),
+                ]
+                if any("{" in text or "}" in text for text in texts):
+                    broken.append(texts)
+            if any(slot in situation + context.question for slot in ("{n}", "{n:")):
+                broken.append([situation, context.question])
+    assert broken == []

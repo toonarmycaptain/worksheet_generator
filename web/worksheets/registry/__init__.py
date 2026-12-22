@@ -126,6 +126,7 @@ CORE_KINDS: dict[str, CoreKind[Any]] = {
     "numerical_patterns": CoreKind(
         numerical_patterns.NumericalPatternsOptions, numerical_patterns.draw
     ),
+    "pattern_rules": CoreKind(numerical_patterns.PatternRulesOptions, numerical_patterns.draw),
     "prime_composite": CoreKind(prime_composite.PrimeCompositeOptions, prime_composite.draw),
     "odd_even": CoreKind(odd_even.OddEvenOptions, odd_even.draw),
     "naming_fractions": CoreKind(naming_fractions.NamingFractionsOptions, naming_fractions.draw),

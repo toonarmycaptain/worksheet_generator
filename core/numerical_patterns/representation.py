@@ -33,6 +33,7 @@ from core.table_contexts import TableContext, fill_slots
 from core.written_numbers import MINUS, Pieces, VariableFraction, inline, merge_pieces
 
 NUMERICAL_PATTERNS_NAME = "Numerical Patterns"
+PATTERN_RULES_NAME = "Finding a Pattern's Rule"
 QUESTION_TYPE_NAMES = {
     QuestionType.TABLE: "Tables",
     QuestionType.GRAPH: "Graphs",
@@ -546,17 +547,19 @@ def solution_pieces(data: PatternTableQuestionData) -> Pieces:
 def numerical_patterns_tile_question(data: PatternTableQuestionData) -> TileQuestion:
     """
     Convert a table with one number left out to a ``TileQuestion`` for the self-check tiles
-    sheet: the prompt is the rule as given, the answer is the missing number as the table writes
-    it, and the solution is the answer key's entry.
+    sheet: the prompt is the rule as given, the answer is the missing number as ``value_text``
+    writes it, 3.3 where the table writes 3.30, as cents would match a tile to a question about
+    money with no maths, and the solution is the answer key's entry.
 
     Raises ``ValueError`` if the table leaves out other than one number.
     """
     missing = len(data.blank_x) + len(data.blank_y)
     if missing != 1:
         raise ValueError(f"A tile question needs one number left out, not {missing}.")
-    texts = pair_texts(data)
-    answer = texts[data.blank_x[0]][0] if data.blank_x else texts[data.blank_y[0]][1]
-    return TileQuestion(prompt=rule_text(data), answer=answer, solution=solution_pieces(data))
+    answer = data.answer[data.blank_x[0]][0] if data.blank_x else data.answer[data.blank_y[0]][1]
+    return TileQuestion(
+        prompt=rule_text(data), answer=value_text(answer), solution=solution_pieces(data)
+    )
 
 
 def kind_title(data: PatternKindQuestionData) -> str | None:
@@ -858,12 +861,13 @@ def number_solution_pieces(data: PatternNumberQuestionData) -> Pieces:
 def number_tile_question(data: PatternNumberQuestionData) -> TileQuestion:
     """
     Convert a question asking for the rule's number to a ``TileQuestion`` for the self-check
-    tiles sheet: the answer is the number without its unit, which would match a tile to its
-    question with no maths, and the solution is the answer key's entry.
+    tiles sheet: the answer is the number without its unit, or an amount of money's final zero,
+    3.3 rather than 3.30, either of which would match a tile to its question with no maths, and
+    the solution is the answer key's entry.
     """
     return TileQuestion(
         prompt=number_prompt(data),
-        answer=_answer_text(data),
+        answer=value_text(data.answer),
         solution=number_solution_pieces(data),
     )
 

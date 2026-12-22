@@ -734,10 +734,7 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of red flowers",
             larger_noun="the number of yellow flowers",
             rule="Each vase has {n} times as many yellow flowers as red flowers.",
-            situations=(
-                "The number of yellow flowers in each vase is always the same number of "
-                "times the number of red flowers.",
-            ),
+            situations=("Each vase has the same number of yellow flowers for every red flower.",),
             question="How many times as many yellow flowers as red flowers are in each vase?",
             amount="{n} {n:time|times} as many",
             comparisons=(
@@ -752,10 +749,7 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of blue marbles",
             larger_noun="the number of red marbles",
             rule="Each bag has {n} times as many red marbles as blue marbles.",
-            situations=(
-                "The number of red marbles in each bag is always the same number of times "
-                "the number of blue marbles.",
-            ),
+            situations=("Each bag has the same number of red marbles for every blue marble.",),
             question="How many times as many red marbles as blue marbles are in each bag?",
             amount="{n} {n:time|times} as many",
             comparisons=(
@@ -770,10 +764,7 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of horses",
             larger_noun="the number of cows",
             rule="Each farm has {n} times as many cows as horses.",
-            situations=(
-                "The number of cows on each farm is always the same number of times the "
-                "number of horses.",
-            ),
+            situations=("Each farm has the same number of cows for every horse.",),
             question="How many times as many cows as horses does each farm have?",
             amount="{n} {n:time|times} as many",
             comparisons=(
@@ -788,10 +779,7 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of pens",
             larger_noun="the number of pencils",
             rule="Each pencil case has {n} times as many pencils as pens.",
-            situations=(
-                "The number of pencils in each pencil case is always the same number of "
-                "times the number of pens.",
-            ),
+            situations=("Each pencil case has the same number of pencils for every pen.",),
             question="How many times as many pencils as pens are in each pencil case?",
             amount="{n} {n:time|times} as many",
             comparisons=(
@@ -806,10 +794,7 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             smaller_noun="the number of cardinals",
             larger_noun="the number of sparrows",
             rule="Each bird feeder has {n} times as many sparrows as cardinals.",
-            situations=(
-                "The number of sparrows at each bird feeder is always the same number of "
-                "times the number of cardinals.",
-            ),
+            situations=("Each bird feeder has the same number of sparrows for every cardinal.",),
             question="How many times as many sparrows as cardinals are at each bird feeder?",
             amount="{n} {n:time|times} as many",
             comparisons=(
@@ -826,8 +811,8 @@ CONTEXTS: dict[Operation, tuple[TableContext, ...]] = {
             rule="Each page of {name}'s sticker book has {n} times as many star stickers as heart "
             "stickers.",
             situations=(
-                "The number of star stickers on each page of {name}'s sticker book is "
-                "always the same number of times the number of heart stickers.",
+                "Each page of {name}'s sticker book has the same number of star stickers for "
+                "every heart sticker.",
             ),
             question="How many times as many star stickers as heart stickers are on each page?",
             amount="{n} {n:time|times} as many",

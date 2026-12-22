@@ -11,9 +11,10 @@ is tested in ``test_numerical_patterns_worksheet``, and the generator in
 The endpoint's generator is replaced: it records what it's called with, and returns the case's
 questions, or raises its error. A valid request calls it twice, first to draw nothing, which
 checks the limits leave a rule, then for the real count. ``conventional_slot_of``, which gives
-the slots of the simple tile pattern, returns the slots of a real case. In the rows marked
-``short_count``, ``count_possible_answers``, which counts the different answers the limits
-allow, is replaced by one that finds 6 until a limit is raised past the one that refusal names.
+the slots of the simple tile pattern, returns the slots of a real case, and ``random.shuffle``,
+which orders the complex pattern's, reverses the list. In the rows marked ``short_count``,
+``count_possible_answers``, which counts the different answers the limits allow, is replaced by
+one that finds 6 until a limit is raised to the one that refusal names.
 """
 
 from typing import Any
@@ -36,13 +37,6 @@ from tests.data import (
     CHOOSE_TABLE_QUESTION,
     EQUATION_TABLE,
     FRACTION_BAR_TABLE,
-    KIND_DIAGRAM,
-    KIND_EXPLAIN,
-    KIND_NAMED_STORY_TABLE,
-    KIND_NAMED_TABLE,
-    KIND_STATEMENT_QUESTION,
-    KIND_STORY_GRAPH_QUESTION,
-    KIND_WHICH_GRAPH_QUESTION,
     LISTS_TABLE,
     MONEY_TABLE,
     ONE_BLANK_TABLE,
@@ -54,9 +48,10 @@ from tests.helpers import (
     pdf_text,
     refused,
     render_numerical_patterns,
+    reverse_shuffle,
 )
 
-DEFAULT_TYPES = [QuestionType.TABLE, QuestionType.GRAPH, QuestionType.KIND]
+DEFAULT_TYPES = [QuestionType.TABLE, QuestionType.GRAPH]
 DEFAULTS: dict[str, Any] = {
     "operations": [Operation.MULTIPLY, Operation.ADD, Operation.SUBTRACT, Operation.DIVIDE],
     "rule_places": [0, 1, 2],
@@ -71,12 +66,12 @@ DEFAULTS: dict[str, Any] = {
     "largest_number": 100,
     "largest_addend": 25,
     "largest_factor": 12,
-    "shown": [
+    "shown": (
         PatternShown.TABLE,
         PatternShown.STORY_TABLE,
         PatternShown.GRAPH,
         PatternShown.STORY_GRAPH,
-    ],
+    ),
     "fraction_bars": [False],
 }
 
@@ -143,12 +138,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 500,
                         "largest_addend": 40,
                         "largest_factor": 12,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -169,12 +164,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 500,
                         "largest_addend": 40,
                         "largest_factor": 12,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -223,12 +218,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 100,
                         "largest_addend": 25,
                         "largest_factor": 12,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -259,12 +254,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 100,
                         "largest_addend": 25,
                         "largest_factor": 12,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -303,12 +298,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 100,
                         "largest_addend": 25,
                         "largest_factor": 12,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -329,12 +324,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 100,
                         "largest_addend": 25,
                         "largest_factor": 12,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -383,12 +378,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 100,
                         "largest_addend": 25,
                         "largest_factor": 12,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -419,12 +414,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 100,
                         "largest_addend": 25,
                         "largest_factor": 12,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -524,7 +519,7 @@ DEFAULTS: dict[str, Any] = {
             422,
             refused(
                 "rule_places: a graph of y = x + a has no hundredths in its rule. Tick "
-                "Whole numbers or Tenths, or untick Graphs."
+                "Whole numbers or Tenths."
             ),
             None,
             None,
@@ -537,8 +532,7 @@ DEFAULTS: dict[str, Any] = {
             422,
             refused(
                 "rule_places: a graph of y = x + a has no hundredths in its rule. Tick "
-                "Whole numbers or Tenths, or untick Graph and equation and Graph of a "
-                "story."
+                "Whole numbers or Tenths."
             ),
             None,
             None,
@@ -551,8 +545,7 @@ DEFAULTS: dict[str, Any] = {
             422,
             refused(
                 "rule_places: a graph of y = x + a has no hundredths in its rule. Tick "
-                "Whole numbers or Tenths, or untick Graphs, Graph and equation under Rule "
-                "given as and Graph and Graph of a story under Pattern shown as."
+                "Whole numbers or Tenths, or untick Graphs and Graph and equation."
             ),
             None,
             None,
@@ -696,8 +689,8 @@ DEFAULTS: dict[str, Any] = {
                     {
                         "type": "literal_error",
                         "loc": ["query", "options", "question_types", 0],
-                        "msg": "Input should be 'table', 'graph' or 'kind'",
-                        "ctx": {"expected": "'table', 'graph' or 'kind'"},
+                        "msg": "Input should be 'table' or 'graph'",
+                        "ctx": {"expected": "'table' or 'graph'"},
                     }
                 ]
             },
@@ -842,12 +835,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 12,
                         "largest_addend": 25,
                         "largest_factor": 2,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -883,12 +876,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 12,
                         "largest_addend": 25,
                         "largest_factor": 12,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -934,12 +927,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 20,
                         "largest_addend": 10,
                         "largest_factor": 5,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -981,12 +974,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 20,
                         "largest_addend": 10,
                         "largest_factor": 5,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -1027,12 +1020,12 @@ DEFAULTS: dict[str, Any] = {
                         "largest_number": 20,
                         "largest_addend": 10,
                         "largest_factor": 5,
-                        "shown": [
+                        "shown": (
                             PatternShown.TABLE,
                             PatternShown.STORY_TABLE,
                             PatternShown.GRAPH,
                             PatternShown.STORY_GRAPH,
-                        ],
+                        ),
                         "fraction_bars": [False],
                     },
                 ),
@@ -1045,73 +1038,6 @@ DEFAULTS: dict[str, Any] = {
             ),
             None,
             None,
-        ),
-        # patterns whose kind is asked
-        (
-            "/api/worksheets/numerical_patterns.pdf?self_check_tiles=true&question_types=kind&shown=graph&shown=story_graph&sheet=1ab2c3",
-            False,
-            [],
-            [],
-            422,
-            refused(
-                "shown: self-check tiles leave one number out of a table. Tick Table or "
-                "Table from a story."
-            ),
-            None,
-            None,
-        ),
-        (
-            "/api/worksheets/numerical_patterns.pdf?question_types=kind&shown=story_table&forms=lists&sheet=1ab2c3",
-            False,
-            [],
-            [],
-            422,
-            refused(
-                "forms: a table from a story is shown down or across the page. Tick Down "
-                "the page or Across the page, or untick Table from a story."
-            ),
-            None,
-            None,
-        ),
-        (
-            "/api/worksheets/numerical_patterns.pdf?question_types=kind&shown=table&shown=story_table&forms=lists&sheet=1ab2c3",
-            False,
-            [],
-            [],
-            422,
-            refused(
-                "forms: a table from a story is shown down or across the page. Tick Down "
-                "the page or Across the page, or untick Table from a story."
-            ),
-            None,
-            None,
-        ),
-        (
-            "/api/worksheets/numerical_patterns.pdf?question_types=kind&shown=table&forms=lists&problems=1&sheet=1ab2c3",
-            False,
-            [Question(KIND_DIAGRAM, FreeResponse())],
-            [
-                (
-                    0,
-                    [QuestionType.KIND],
-                    DEFAULTS | {"shown": [PatternShown.TABLE], "forms": [TableForm.LISTS]},
-                ),
-                (
-                    1,
-                    [QuestionType.KIND],
-                    DEFAULTS | {"shown": [PatternShown.TABLE], "forms": [TableForm.LISTS]},
-                ),
-            ],
-            200,
-            None,
-            {
-                "slot_of": None,
-                "answer_key": False,
-                "title": "Numerical Patterns",
-                "label": "Sheet A",
-                "name_line": False,
-            },
-            "numerical_patterns-sheet-a.pdf",
         ),
         (
             "/api/worksheets/numerical_patterns.pdf?operations=divide&rule_places=tenths&sheet=1ab2c3",
@@ -1139,57 +1065,6 @@ DEFAULTS: dict[str, Any] = {
             None,
         ),
         (
-            "/api/worksheets/numerical_patterns.pdf?question_types=kind&operations=add&rule_places=hundredths&sheet=1ab2c3",
-            False,
-            [],
-            [],
-            422,
-            refused(
-                "rule_places: a graph of y = x + a has no hundredths in its rule. Tick "
-                "Whole numbers or Tenths, or untick Graph and Graph of a story under "
-                "Pattern shown as."
-            ),
-            None,
-            None,
-        ),
-        (
-            "/api/worksheets/numerical_patterns.pdf?question_types=kind&shown=table&operations=add&rule_places=hundredths&problems=1&sheet=1ab2c3",
-            False,
-            [Question(KIND_NAMED_TABLE, FreeResponse())],
-            [
-                (
-                    0,
-                    [QuestionType.KIND],
-                    DEFAULTS
-                    | {
-                        "operations": [Operation.ADD],
-                        "rule_places": [2],
-                        "shown": [PatternShown.TABLE],
-                    },
-                ),
-                (
-                    1,
-                    [QuestionType.KIND],
-                    DEFAULTS
-                    | {
-                        "operations": [Operation.ADD],
-                        "rule_places": [2],
-                        "shown": [PatternShown.TABLE],
-                    },
-                ),
-            ],
-            200,
-            None,
-            {
-                "slot_of": None,
-                "answer_key": False,
-                "title": "Numerical Patterns",
-                "label": "Sheet A",
-                "name_line": False,
-            },
-            "numerical_patterns-sheet-a.pdf",
-        ),
-        (
             "/api/worksheets/numerical_patterns.pdf?question_types=graph&operations=add&operations=subtract&rule_places=hundredths&sheet=1ab2c3",
             False,
             [],
@@ -1197,81 +1072,24 @@ DEFAULTS: dict[str, Any] = {
             422,
             refused(
                 "rule_places: a graph of y = x + a or y = x \N{MINUS SIGN} "
-                "a has no hundredths in its rule. Tick Whole numbers or Tenths, or untick Graphs."
+                "a has no hundredths in its rule. Tick Whole numbers or Tenths."
             ),
             None,
             None,
         ),
         (
-            "/api/worksheets/numerical_patterns.pdf?question_types=table&question_types=kind&given=equation&given=story_graph&shown=story_graph&operations=subtract&rule_places=hundredths&sheet=1ab2c3",
+            "/api/worksheets/numerical_patterns.pdf?question_types=table&given=equation&given=story_graph&operations=subtract&rule_places=hundredths&sheet=1ab2c3",
             False,
             [],
             [],
             422,
             refused(
                 "rule_places: a graph of y = x \N{MINUS SIGN} a has no hundredths in its rule. "
-                "Tick Whole numbers or Tenths, or untick Graph of a story under Rule given as "
-                "and Graph of a story under Pattern shown as."
+                "Tick Whole numbers or Tenths, or untick Graph of a story."
             ),
             None,
             None,
         ),
-        # tiles drop graphs, so a hundredths y = x - a rule is fine
-        (
-            "/api/worksheets/numerical_patterns.pdf?self_check_tiles=true&question_types=kind&operations=subtract&rule_places=hundredths&problems=2&sheet=1ab2c3",
-            False,
-            [
-                Question(FRACTION_BAR_TABLE, FreeResponse()),
-                Question(KIND_NAMED_STORY_TABLE, FreeResponse()),
-            ],
-            [
-                (
-                    0,
-                    [QuestionType.KIND],
-                    DEFAULTS
-                    | {
-                        "operations": [Operation.SUBTRACT],
-                        "rule_places": [2],
-                        "distinct_answers": True,
-                    },
-                ),
-                (
-                    2,
-                    [QuestionType.KIND],
-                    DEFAULTS
-                    | {
-                        "operations": [Operation.SUBTRACT],
-                        "rule_places": [2],
-                        "distinct_answers": True,
-                    },
-                ),
-            ],
-            200,
-            None,
-            {
-                "slot_of": REAL_CASE_SLOTS[:2],
-                "answer_key": False,
-                "title": "Numerical Patterns",
-                "label": "Sheet A",
-                "name_line": False,
-            },
-            "numerical_patterns-sheet-a.pdf",
-        ),
-        (
-            "/api/worksheets/numerical_patterns.pdf?question_types=kind&shown=table&decimal_x=true&operations=multiply&rule_places=hundredths&sheet=1ab2c3",
-            False,
-            [],
-            [],
-            422,
-            refused(
-                "decimal_x: y = ax with hundredths in the rule leaves no place for "
-                "decimal x-values. Tick Whole numbers or Tenths, or untick Decimal "
-                "x-values."
-            ),
-            None,
-            None,
-        ),
-        # graphs keep whole x-values
         # graphs to plot or choose alone: decimal x-values narrow nothing, as a graph's are whole
         (
             "/api/worksheets/numerical_patterns.pdf?question_types=graph&decimal_x=true&operations=multiply&rule_places=hundredths&problems=1&sheet=1ab2c3",
@@ -1311,60 +1129,6 @@ DEFAULTS: dict[str, Any] = {
             "numerical_patterns-sheet-a.pdf",
         ),
         (
-            "/api/worksheets/numerical_patterns.pdf?question_types=kind&shown=graph&decimal_x=true&operations=multiply&rule_places=hundredths&problems=1&sheet=1ab2c3",
-            False,
-            [Question(KIND_EXPLAIN, FreeResponse())],
-            [
-                (
-                    0,
-                    [QuestionType.KIND],
-                    DEFAULTS
-                    | {
-                        "operations": [Operation.MULTIPLY],
-                        "rule_places": [2],
-                        "shown": [PatternShown.GRAPH],
-                        "decimal_x": True,
-                    },
-                ),
-                (
-                    1,
-                    [QuestionType.KIND],
-                    DEFAULTS
-                    | {
-                        "operations": [Operation.MULTIPLY],
-                        "rule_places": [2],
-                        "shown": [PatternShown.GRAPH],
-                        "decimal_x": True,
-                    },
-                ),
-            ],
-            200,
-            None,
-            {
-                "slot_of": None,
-                "answer_key": False,
-                "title": "Numerical Patterns",
-                "label": "Sheet A",
-                "name_line": False,
-            },
-            "numerical_patterns-sheet-a.pdf",
-        ),
-        (
-            "/api/worksheets/numerical_patterns.pdf?question_types=kind&decimal_x=true&operations=multiply&operations=add&rule_places=hundredths&sheet=1ab2c3",
-            False,
-            [],
-            [],
-            422,
-            refused(
-                "decimal_x: y = ax with hundredths in the rule leaves no place for "
-                "decimal x-values, and a graph of y = x + a has no hundredths in its "
-                "rule. Tick Whole numbers or Tenths, untick Decimal x-values, or untick "
-                "Graph and Graph of a story under Pattern shown as."
-            ),
-            None,
-            None,
-        ),
-        (
             "/api/worksheets/numerical_patterns.pdf?question_types=table&given=equation&given=graph&decimal_x=true&operations=multiply&operations=subtract&rule_places=hundredths&sheet=1ab2c3",
             False,
             [],
@@ -1375,80 +1139,6 @@ DEFAULTS: dict[str, Any] = {
                 "decimal x-values, and a graph of y = x \N{MINUS SIGN} a has no hundredths in its "
                 "rule. Tick Whole numbers or Tenths, untick Decimal x-values, or untick "
                 "Graph and equation."
-            ),
-            None,
-            None,
-        ),
-        (
-            "/api/worksheets/numerical_patterns.pdf?question_types=table&question_types=kind&given=equation&given=graph&decimal_x=true&operations=multiply&operations=add&rule_places=hundredths&sheet=1ab2c3",
-            False,
-            [],
-            [],
-            422,
-            refused(
-                "decimal_x: y = ax with hundredths in the rule leaves no place for "
-                "decimal x-values, and a graph of y = x + a has no hundredths in its "
-                "rule. Tick Whole numbers or Tenths, untick Decimal x-values, or untick "
-                "Graph and equation under Rule given as and Graph and Graph of a story "
-                "under Pattern shown as."
-            ),
-            None,
-            None,
-        ),
-        (
-            "/api/worksheets/numerical_patterns.pdf?self_check_tiles=true&question_types=kind&shown=table&operations=multiply&rule_places=whole&largest_number=12&largest_factor=2&blanks=y&problems=12&sheet=1ab2c3",
-            False,
-            [],
-            [
-                (
-                    0,
-                    [QuestionType.KIND],
-                    DEFAULTS
-                    | {
-                        "operations": [Operation.MULTIPLY],
-                        "rule_places": [0],
-                        "shown": [PatternShown.TABLE],
-                        "blanks": [Blanks.Y],
-                        "distinct_answers": True,
-                        "largest_number": 12,
-                        "largest_factor": 2,
-                    },
-                )
-            ],
-            422,
-            refused(
-                "problems: at most 6 without repeated answers for that choice of rules, "
-                "missing numbers and largest numbers. Lower problems to 6, or raise the "
-                "largest number to 24."
-            ),
-            None,
-            None,
-        ),
-        (
-            "/api/worksheets/numerical_patterns.pdf?self_check_tiles=true&question_types=kind&shown=story_table&operations=divide&rule_places=whole&largest_number=12&largest_factor=2&blanks=y&problems=12&sheet=1ab2c3",
-            False,
-            [],
-            [
-                (
-                    0,
-                    [QuestionType.KIND],
-                    DEFAULTS
-                    | {
-                        "operations": [Operation.DIVIDE],
-                        "rule_places": [0],
-                        "shown": [PatternShown.STORY_TABLE],
-                        "blanks": [Blanks.Y],
-                        "distinct_answers": True,
-                        "largest_number": 12,
-                        "largest_factor": 2,
-                    },
-                )
-            ],
-            422,
-            refused(
-                "problems: at most 6 without repeated answers for that choice of rules, "
-                "missing numbers and largest numbers. Lower problems to 6, or raise the "
-                "largest number to 24."
             ),
             None,
             None,
@@ -1478,25 +1168,6 @@ DEFAULTS: dict[str, Any] = {
                 "largest number to 50, or raise the largest number added or subtracted "
                 "to 30, or raise the largest multiplier or divisor to 7."
             ),
-            None,
-            None,
-        ),
-        (
-            "/api/worksheets/numerical_patterns.pdf?shown=chart&sheet=1ab2c3",
-            False,
-            [],
-            [],
-            422,
-            {
-                "detail": [
-                    {
-                        "type": "literal_error",
-                        "loc": ["query", "options", "shown", 0],
-                        "msg": "Input should be 'table', 'story_table', 'graph' or 'story_graph'",
-                        "ctx": {"expected": "'table', 'story_table', 'graph' or 'story_graph'"},
-                    }
-                ]
-            },
             None,
             None,
         ),
@@ -1546,38 +1217,32 @@ DEFAULTS: dict[str, Any] = {
             },
             "numerical_patterns-sheet-a.pdf",
         ),
-        # every option of patterns' kinds
+        # with no graph giving a rule, y = x + a takes the hundredths and decimal x-values both
         (
-            "/api/worksheets/numerical_patterns.pdf?question_types=kind&shown=story_graph&operations=subtract&operations=divide&division=fraction_bar&number_bank=false&multiple_choice=true&largest_addend=30&largest_factor=9&problems=3&answer_key=true&sheet=1ab2c3",
+            "/api/worksheets/numerical_patterns.pdf?given=equation&decimal_x=true&operations=multiply&operations=add&rule_places=hundredths&problems=2&sheet=1ab2c3",
             False,
-            [KIND_STATEMENT_QUESTION, KIND_STORY_GRAPH_QUESTION, KIND_WHICH_GRAPH_QUESTION],
+            [Question(EQUATION_TABLE, FreeResponse()), Question(PLOT_GRAPH, FreeResponse())],
             [
                 (
                     0,
-                    [QuestionType.KIND],
+                    DEFAULT_TYPES,
                     DEFAULTS
                     | {
-                        "operations": [Operation.SUBTRACT, Operation.DIVIDE],
-                        "shown": [PatternShown.STORY_GRAPH],
-                        "multiple_choice": True,
-                        "number_bank": False,
-                        "largest_addend": 30,
-                        "largest_factor": 9,
-                        "fraction_bars": [True],
+                        "operations": [Operation.MULTIPLY, Operation.ADD],
+                        "rule_places": [2],
+                        "given": [RuleGiven.EQUATION],
+                        "decimal_x": True,
                     },
                 ),
                 (
-                    3,
-                    [QuestionType.KIND],
+                    2,
+                    DEFAULT_TYPES,
                     DEFAULTS
                     | {
-                        "operations": [Operation.SUBTRACT, Operation.DIVIDE],
-                        "shown": [PatternShown.STORY_GRAPH],
-                        "multiple_choice": True,
-                        "number_bank": False,
-                        "largest_addend": 30,
-                        "largest_factor": 9,
-                        "fraction_bars": [True],
+                        "operations": [Operation.MULTIPLY, Operation.ADD],
+                        "rule_places": [2],
+                        "given": [RuleGiven.EQUATION],
+                        "decimal_x": True,
                     },
                 ),
             ],
@@ -1585,12 +1250,305 @@ DEFAULTS: dict[str, Any] = {
             None,
             {
                 "slot_of": None,
+                "answer_key": False,
+                "title": "Numerical Patterns",
+                "label": "Sheet A",
+                "name_line": False,
+            },
+            "numerical_patterns-sheet-a.pdf",
+        ),
+        # the most tiles the limits allow, one more, and one more with the largest number raised
+        (
+            "/api/worksheets/numerical_patterns.pdf?self_check_tiles=true&question_types=table&given=equation&operations=multiply&rule_places=whole&largest_number=12&largest_factor=2&blanks=y&problems=6&sheet=1ab2c3",
+            False,
+            [Question(ONE_BLANK_TABLE, FreeResponse())] * 6,
+            [
+                (
+                    0,
+                    [QuestionType.TABLE],
+                    DEFAULTS
+                    | {
+                        "operations": [Operation.MULTIPLY],
+                        "rule_places": [0],
+                        "given": [RuleGiven.EQUATION],
+                        "blanks": [Blanks.Y],
+                        "distinct_answers": True,
+                        "largest_number": 12,
+                        "largest_factor": 2,
+                    },
+                ),
+                (
+                    6,
+                    [QuestionType.TABLE],
+                    DEFAULTS
+                    | {
+                        "operations": [Operation.MULTIPLY],
+                        "rule_places": [0],
+                        "given": [RuleGiven.EQUATION],
+                        "blanks": [Blanks.Y],
+                        "distinct_answers": True,
+                        "largest_number": 12,
+                        "largest_factor": 2,
+                    },
+                ),
+            ],
+            200,
+            None,
+            {
+                "slot_of": REAL_CASE_SLOTS[:6],
+                "answer_key": False,
+                "title": "Numerical Patterns",
+                "label": "Sheet A",
+                "name_line": False,
+            },
+            "numerical_patterns-sheet-a.pdf",
+        ),
+        (
+            "/api/worksheets/numerical_patterns.pdf?self_check_tiles=true&question_types=table&given=equation&operations=multiply&rule_places=whole&largest_number=12&largest_factor=2&blanks=y&problems=7&sheet=1ab2c3",
+            False,
+            [],
+            [
+                (
+                    0,
+                    [QuestionType.TABLE],
+                    DEFAULTS
+                    | {
+                        "operations": [Operation.MULTIPLY],
+                        "rule_places": [0],
+                        "given": [RuleGiven.EQUATION],
+                        "blanks": [Blanks.Y],
+                        "distinct_answers": True,
+                        "largest_number": 12,
+                        "largest_factor": 2,
+                    },
+                )
+            ],
+            422,
+            refused(
+                "problems: at most 6 without repeated answers for that choice of rules, "
+                "missing numbers and largest numbers. Lower problems to 6, or raise the "
+                "largest number to 14."
+            ),
+            None,
+            None,
+        ),
+        (
+            "/api/worksheets/numerical_patterns.pdf?self_check_tiles=true&question_types=table&given=equation&operations=multiply&rule_places=whole&largest_number=14&largest_factor=2&blanks=y&problems=7&sheet=1ab2c3",
+            False,
+            [Question(ONE_BLANK_TABLE, FreeResponse())] * 7,
+            [
+                (
+                    0,
+                    [QuestionType.TABLE],
+                    DEFAULTS
+                    | {
+                        "operations": [Operation.MULTIPLY],
+                        "rule_places": [0],
+                        "given": [RuleGiven.EQUATION],
+                        "blanks": [Blanks.Y],
+                        "distinct_answers": True,
+                        "largest_number": 14,
+                        "largest_factor": 2,
+                    },
+                ),
+                (
+                    7,
+                    [QuestionType.TABLE],
+                    DEFAULTS
+                    | {
+                        "operations": [Operation.MULTIPLY],
+                        "rule_places": [0],
+                        "given": [RuleGiven.EQUATION],
+                        "blanks": [Blanks.Y],
+                        "distinct_answers": True,
+                        "largest_number": 14,
+                        "largest_factor": 2,
+                    },
+                ),
+            ],
+            200,
+            None,
+            {
+                "slot_of": REAL_CASE_SLOTS[:7],
+                "answer_key": False,
+                "title": "Numerical Patterns",
+                "label": "Sheet A",
+                "name_line": False,
+            },
+            "numerical_patterns-sheet-a.pdf",
+        ),
+        # decimal x-values allow more tiles within the same limits
+        (
+            "/api/worksheets/numerical_patterns.pdf?self_check_tiles=true&question_types=table&given=equation&operations=multiply&rule_places=whole&decimal_x=true&largest_number=12&largest_factor=2&blanks=y&problems=7&sheet=1ab2c3",
+            False,
+            [Question(ONE_BLANK_TABLE, FreeResponse())] * 7,
+            [
+                (
+                    0,
+                    [QuestionType.TABLE],
+                    DEFAULTS
+                    | {
+                        "operations": [Operation.MULTIPLY],
+                        "rule_places": [0],
+                        "given": [RuleGiven.EQUATION],
+                        "blanks": [Blanks.Y],
+                        "decimal_x": True,
+                        "distinct_answers": True,
+                        "largest_number": 12,
+                        "largest_factor": 2,
+                    },
+                ),
+                (
+                    7,
+                    [QuestionType.TABLE],
+                    DEFAULTS
+                    | {
+                        "operations": [Operation.MULTIPLY],
+                        "rule_places": [0],
+                        "given": [RuleGiven.EQUATION],
+                        "blanks": [Blanks.Y],
+                        "decimal_x": True,
+                        "distinct_answers": True,
+                        "largest_number": 12,
+                        "largest_factor": 2,
+                    },
+                ),
+            ],
+            200,
+            None,
+            {
+                "slot_of": REAL_CASE_SLOTS[:7],
+                "answer_key": False,
+                "title": "Numerical Patterns",
+                "label": "Sheet A",
+                "name_line": False,
+            },
+            "numerical_patterns-sheet-a.pdf",
+        ),
+        # tiles in the complex pattern
+        (
+            "/api/worksheets/numerical_patterns.pdf?self_check_tiles=true&tile_pattern=complex&question_types=table&problems=2&answer_key=true&sheet=1ab2c3",
+            False,
+            [
+                Question(ONE_BLANK_TABLE, FreeResponse()),
+                Question(FRACTION_BAR_TABLE, FreeResponse()),
+            ],
+            [
+                (
+                    0,
+                    [QuestionType.TABLE],
+                    DEFAULTS | {"distinct_answers": True},
+                ),
+                (
+                    2,
+                    [QuestionType.TABLE],
+                    DEFAULTS | {"distinct_answers": True},
+                ),
+            ],
+            200,
+            None,
+            {
+                "slot_of": (11, 10),
                 "answer_key": True,
                 "title": "Numerical Patterns",
                 "label": "Sheet A",
                 "name_line": False,
             },
             "numerical_patterns-sheet-a.pdf",
+        ),
+        # the smallest and largest limits
+        (
+            "/api/worksheets/numerical_patterns.pdf?largest_number=12&largest_addend=1&largest_factor=2&problems=1&sheet=1ab2c3",
+            False,
+            [Question(PLOT_GRAPH, FreeResponse())],
+            [
+                (
+                    0,
+                    DEFAULT_TYPES,
+                    DEFAULTS | {"largest_number": 12, "largest_addend": 1, "largest_factor": 2},
+                ),
+                (
+                    1,
+                    DEFAULT_TYPES,
+                    DEFAULTS | {"largest_number": 12, "largest_addend": 1, "largest_factor": 2},
+                ),
+            ],
+            200,
+            None,
+            {
+                "slot_of": None,
+                "answer_key": False,
+                "title": "Numerical Patterns",
+                "label": "Sheet A",
+                "name_line": False,
+            },
+            "numerical_patterns-sheet-a.pdf",
+        ),
+        (
+            "/api/worksheets/numerical_patterns.pdf?largest_number=999&largest_addend=999&largest_factor=99&problems=1&sheet=1ab2c3",
+            False,
+            [Question(EQUATION_TABLE, FreeResponse())],
+            [
+                (
+                    0,
+                    DEFAULT_TYPES,
+                    DEFAULTS | {"largest_number": 999, "largest_addend": 999, "largest_factor": 99},
+                ),
+                (
+                    1,
+                    DEFAULT_TYPES,
+                    DEFAULTS | {"largest_number": 999, "largest_addend": 999, "largest_factor": 99},
+                ),
+            ],
+            200,
+            None,
+            {
+                "slot_of": None,
+                "answer_key": False,
+                "title": "Numerical Patterns",
+                "label": "Sheet A",
+                "name_line": False,
+            },
+            "numerical_patterns-sheet-a.pdf",
+        ),
+        # question types that finding a pattern's rule asks, alone and with one of this kind's
+        (
+            "/api/worksheets/numerical_patterns.pdf?question_types=kind&sheet=1ab2c3",
+            False,
+            [],
+            [],
+            422,
+            {
+                "detail": [
+                    {
+                        "type": "literal_error",
+                        "loc": ["query", "options", "question_types", 0],
+                        "msg": "Input should be 'table' or 'graph'",
+                        "ctx": {"expected": "'table' or 'graph'"},
+                    }
+                ]
+            },
+            None,
+            None,
+        ),
+        (
+            "/api/worksheets/numerical_patterns.pdf?question_types=table&question_types=rule_number&sheet=1ab2c3",
+            False,
+            [],
+            [],
+            422,
+            {
+                "detail": [
+                    {
+                        "type": "literal_error",
+                        "loc": ["query", "options", "question_types", 1],
+                        "msg": "Input should be 'table' or 'graph'",
+                        "ctx": {"expected": "'table' or 'graph'"},
+                    }
+                ]
+            },
+            None,
+            None,
         ),
     ],
 )
@@ -1642,6 +1600,7 @@ def test_numerical_patterns_pdf(
     if short_count:
         monkeypatch.setattr("worksheets.registry.numerical_patterns.count_possible_answers", count)
     conventional_slot_of_returns(monkeypatch, REAL_CASE_SLOTS)
+    reverse_shuffle(monkeypatch)
 
     response = client.get(url)
 

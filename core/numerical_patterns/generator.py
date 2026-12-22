@@ -5,11 +5,11 @@ to choose.
 """
 
 import random
-from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, replace
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from functools import lru_cache
-from itertools import combinations, pairwise
+from itertools import combinations, pairwise, product
 from math import ceil, gcd
 
 from core.basic_operations.data import Operation
@@ -29,6 +29,7 @@ from core.numerical_patterns.data import (
     RuleGiven,
     TableForm,
 )
+from core.numerical_patterns.dealing import deal_evenly, with_most
 from core.numerical_patterns.representation import missing_numbers
 from core.question import NONE_OF_THESE, FreeResponse, MultipleChoice, Question, multiple_choice
 from core.table_contexts import CONTEXTS, TableContext
@@ -141,6 +142,9 @@ _OTHERS = {
 _OPPOSITES = {Operation.SUBTRACT: Operation.MULTIPLY, Operation.DIVIDE: Operation.ADD}
 # the columns, 0 for x and 1 for y, a kind of blank leaves a number out of
 _BLANK_COLUMNS = {Blanks.X: (0,), Blanks.Y: (1,), Blanks.X_AND_Y: (0, 1), Blanks.EVERY_Y: ()}
+# A number a table can leave out: its rule's operation and decimal places, and number; its pair;
+# and its column in it, 0 for x and 1 for y
+type _Cell = tuple[tuple[Operation, int], Decimal, tuple[Decimal, Decimal], int]
 
 
 @dataclass(frozen=True)
@@ -202,8 +206,9 @@ def count_possible_answers(
     leaves out one number, no two tables the same one. The numbers are each x and y a table of
     a kind ``_rule_kinds`` keeps can hold, in a column ``blanks`` allows. A question giving its
     rule as a graph draws only rules ``_graph_numbers`` keeps, so their numbers must also
-    suffice for as many questions as ``given``'s graph ways take, shared as ``_spread`` shares
-    them. Counting stops at ``most``, as the numbers can run to millions under large limits.
+    suffice for as many questions as ``given``'s graph ways take, shared evenly, the first ways
+    taking any left over. Counting stops at ``most``, as the numbers can run to millions under
+    large limits.
 
     Raises ``ValueError`` as ``generate_pattern_table_questions`` does for these settings.
     """
@@ -251,12 +256,30 @@ def _missing_count(
 ) -> int:
     """
     Return how many different numbers, up to ``most``, a table with one number left out can
-    leave out: each x and y of a rule of ``kinds``, its number from ``numbers`` for its kind,
-    or with ``None`` any ``_rule_count`` counts, x as ``_pairs`` may draw it, in the columns
+    leave out, as ``_missing_cells`` finds them.
+    """
+    found: set[Decimal] = set()
+    for _, _, pair, column in _missing_cells(kinds, numbers, blanks, decimal_x, limits):
+        found.add(pair[column])
+        if len(found) >= most:
+            return most
+    return len(found)
+
+
+def _missing_cells(
+    kinds: Sequence[tuple[Operation, int]],
+    numbers: Mapping[tuple[Operation, int], Sequence[Decimal]] | None,
+    blanks: Sequence[Blanks],
+    decimal_x: bool,
+    limits: _Limits,
+) -> Iterator[_Cell]:
+    """
+    Yield each number a table with one number left out can leave out, once for each cell it can
+    stand in: each x and y of a rule of ``kinds``, its number from ``numbers`` for its kind, or
+    with ``None`` any ``_rule_count`` counts, x as ``_pairs`` may draw it, in the columns
     ``blanks`` allows; y only, under a rule that multiplies by a decimal, as ``_question`` has
     it without decimal divisors.
     """
-    found: set[Decimal] = set()
     for kind in kinds:
         operation, rule_place = kind
         if operation is Operation.MULTIPLY and rule_place > 0 and not limits.decimal_divisors:
@@ -280,10 +303,8 @@ def _missing_count(
             skip = _skip(operation, number, x_places)
             for index in range(_x_count(low, high, skip)):
                 pair = _pair_at(operation, number, _nth_x(low, index, skip), x_places)
-                found.update(pair[column] for column in columns)
-                if len(found) >= most:
-                    return most
-    return len(found)
+                for column in columns:
+                    yield kind, number, pair, column
 
 
 def generate_pattern_table_questions(
@@ -307,6 +328,7 @@ def generate_pattern_table_questions(
     fraction_bars: Sequence[bool] = (False,),
     kind_named: bool = False,
     used: set[Decimal] | None = None,
+    dealt: Sequence[tuple[RuleGiven, Operation, TableForm]] | None = None,
 ) -> list[PatternTableQuestion]:
     """
     Generate ``count`` tables to complete, or to choose with ``multiple_choice``, each made by
@@ -323,18 +345,19 @@ def generate_pattern_table_questions(
     as many places as ``places`` leaves beside a; else every x is whole. No number has more
     than ``places`` decimal places.
 
-    ``given``, ``blanks`` and ``forms`` are shared evenly among the questions, then shuffled; a
-    table that names its kind in a story, whose headings alone name the story's quantities,
-    takes a form other than ``TableForm.LISTS`` in its place, drawn from ``forms``. A question
-    given as ``RuleGiven.STORY`` or ``RuleGiven.STORY_GRAPH`` takes the next context from a
-    shuffled deck of its operation's contexts that fits its numbers, as ``_next_context``
-    describes, so no context repeats on a sheet until all of them have been used. A question
-    giving its rule as a graph, one of ``GRAPH_GIVENS``, draws its rule from those
-    ``_graph_numbers`` keeps, and shows a graph of it as ``_given_graph`` draws one. Each table
-    leaves out numbers as ``_blank_cells`` describes. With ``number_bank``, each has a bank of
-    the numbers left out and numbers from mistakes, as ``_bank`` makes it. A table to choose
-    leaves nothing out, has no bank, and ignores ``blanks``; its choices are as
-    ``_choice_numbers`` describes.
+    ``given``, ``blanks`` and ``forms`` are shared evenly among the questions, as
+    ``deal_evenly`` deals them, any left over at random; a table that names its kind in a story,
+    whose headings alone name the story's quantities, never takes ``TableForm.LISTS``. With
+    ``dealt``, each question takes its way of giving the rule, its operation and its form from
+    there instead, as a sheet deals them over more than one type. A question given as
+    ``RuleGiven.STORY`` or ``RuleGiven.STORY_GRAPH`` takes the next context from a shuffled deck
+    of its operation's contexts that fits its numbers, as ``_next_context`` describes, so no
+    context repeats on a sheet until all of them have been used. A question giving its rule as a
+    graph, one of ``GRAPH_GIVENS``, draws its rule from those ``_graph_numbers`` keeps, and
+    shows a graph of it as ``_given_graph`` draws one. Each table leaves out numbers as
+    ``_blank_cells`` describes. With ``number_bank``, each has a bank of the numbers left out
+    and numbers from mistakes, as ``_bank`` makes it. A table to choose leaves nothing out, has
+    no bank, and ignores ``blanks``; its choices are as ``_choice_numbers`` describes.
 
     Without ``decimal_divisors``, a grade rule, a table whose rule multiplies by a decimal
     leaves out y-values only, as finding its x would divide by a decimal. Lifting it needs
@@ -354,7 +377,12 @@ def generate_pattern_table_questions(
     With ``distinct_answers``, as the self-check tiles case needs, each table leaves out one
     number, has no bank, and no two questions leave out the same number, nor one in ``used``,
     which gains each number left out, so another generator's tiles can share it;
-    ``Blanks.EVERY_Y`` doesn't apply.
+    ``Blanks.EVERY_Y`` doesn't apply. Where ``DISTINCT_TRIES`` draws of a question find no new
+    number, it leaves out one drawn from those left, in any column ``blanks`` allows, and then
+    of any rule, if its own has none, so these may be shared less evenly. No more questions give
+    their rule as a graph than graphed rules have numbers for, where ``given`` has another way.
+    So it makes as many questions as ``count_possible_answers`` counts, if ``used`` starts
+    empty.
 
     Raises ``ValueError`` if ``operations``, ``rule_places``, ``given`` or ``fraction_bars`` is
     empty; if ``blanks`` is empty for tables to complete, or holds only ``Blanks.EVERY_Y`` with
@@ -365,7 +393,7 @@ def generate_pattern_table_questions(
     ``rule_places`` is past ``places``; if the limits leave no rule, as ``_rule_kinds``
     describes, or no tables to choose, as ``_choice_numbers`` does; if ``given`` holds one of
     ``GRAPH_GIVENS`` and no rule of the kinds left has points on a grid; or if
-    ``distinct_answers`` finds no new number to leave out in ``DISTINCT_TRIES`` questions.
+    ``distinct_answers`` has no new number left for a question to leave out.
     """
     if not operations:
         raise ValueError("At least one operation is needed.")
@@ -389,8 +417,7 @@ def generate_pattern_table_questions(
         raise ValueError("At least one kind of blank leaving out one number is needed.")
     if not forms:
         raise ValueError("At least one way to set out a table is needed.")
-    row_forms = [form for form in forms if form is not TableForm.LISTS]
-    if kind_named and RuleGiven.STORY in given and not row_forms:
+    if kind_named and RuleGiven.STORY in given and set(forms) == {TableForm.LISTS}:
         raise ValueError("A story's table naming its kind is set out down or across.")
     if any(not 0 <= rule_place <= places for rule_place in rule_places):
         raise ValueError(f"A rule's number has 0 to {places} decimal places.")
@@ -410,9 +437,22 @@ def generate_pattern_table_questions(
                 " largest number."
             )
     graph_kinds = list(graph_numbers)
-    givens = _spread(given, count)
-    blank_kinds = _spread(blanks, count)
-    table_forms = _spread(forms, count)
+    blank_kinds = deal_evenly([blanks] * count)
+    if dealt is None:
+        graphed = None
+        if distinct_answers and graph_numbers:
+            graphed = _missing_count(graph_kinds, graph_numbers, blanks, decimal_x, limits, count)
+        givens = deal_evenly(with_most(count, given, GRAPH_GIVENS, graphed))
+        # a mapping diagram's headings, List X and List Y, would drop the story's quantities
+        row_forms = [form for form in forms if form is not TableForm.LISTS]
+        table_forms = deal_evenly(
+            [row_forms if kind_named and each is RuleGiven.STORY else forms for each in givens]
+        )
+        own_kinds = [graph_kinds if each in GRAPH_GIVENS else kinds for each in givens]
+    else:
+        givens = [each for each, _, _ in dealt]
+        table_forms = [form for _, _, form in dealt]
+        own_kinds = [[kind for kind in kinds if kind[0] is operation] for _, operation, _ in dealt]
     decks: dict[Operation, list[TableContext]] = {}
     used = set() if used is None else used
     made: dict[int, PatternTableQuestion] = {}
@@ -420,22 +460,35 @@ def generate_pattern_table_questions(
     # rules are fewer, so the others' numbers left out don't use up theirs.
     order = sorted(range(count), key=lambda index: givens[index] not in GRAPH_GIVENS)
     for index in order if distinct_answers else range(count):
+        graph_given = givens[index] in GRAPH_GIVENS
         # Without distinct answers the first question is kept. With them, opt-in, a question is
-        # drawn again until its number left out is new; within the limits the page allows,
-        # there are many more such numbers than questions, and DISTINCT_TRIES ends it if not.
-        for _ in range(DISTINCT_TRIES):
-            graph_given = givens[index] in GRAPH_GIVENS
-            kind = random.choice(graph_kinds if graph_given else kinds)
-            form = table_forms[index]
-            # a mapping diagram's headings, List X and List Y, would drop the story's quantities
-            if kind_named and givens[index] is RuleGiven.STORY and form is TableForm.LISTS:
-                form = random.choice(row_forms)
+        # drawn again until its number left out is new. Small limits can have no more such
+        # numbers than questions, so the last try, after DISTINCT_TRIES, starts from one of those
+        # left, which always ends it.
+        for attempt in range(DISTINCT_TRIES + 1):
+            kind = random.choice(own_kinds[index])
+            rule_numbers = graph_numbers[kind] if graph_given else None
+            cell: _Cell | None = None
+            if attempt == DISTINCT_TRIES:
+                cell = _unused_cell(
+                    [own_kinds[index], graph_kinds if graph_given else kinds],
+                    graph_numbers if graph_given else None,
+                    [[blank_kinds[index]], blanks],
+                    used,
+                    decimal_x,
+                    limits,
+                )
+                if cell is None:
+                    raise ValueError(
+                        f"Cannot make {count} questions with different answers within these limits."
+                    )
+                kind, rule_numbers = cell[0], (cell[1],)
             question = _question(
                 kind,
-                graph_numbers[kind] if graph_given else None,
+                rule_numbers,
                 givens[index],
                 blank_kinds[index],
-                form,
+                table_forms[index],
                 decks,
                 limits,
                 decimal_x=decimal_x,
@@ -445,17 +498,53 @@ def generate_pattern_table_questions(
                 kind_named=kind_named,
                 fraction_bar=random.choice(fraction_bars),
             )
+            if cell is not None:
+                question = _leaving_out(question, *cell[2:])
             missing = missing_numbers(question.data)
             if not distinct_answers or missing[0] not in used:
                 break
-        else:
-            raise ValueError(
-                f"Cannot make {count} questions with different answers within these limits."
-            )
         if distinct_answers:
             used.add(missing[0])
         made[index] = question
     return [made[index] for index in range(count)]
+
+
+def _unused_cell(
+    kinds_in_turn: Sequence[Sequence[tuple[Operation, int]]],
+    numbers: Mapping[tuple[Operation, int], Sequence[Decimal]] | None,
+    blanks_in_turn: Sequence[Sequence[Blanks]],
+    used: set[Decimal],
+    decimal_x: bool,
+    limits: _Limits,
+) -> _Cell | None:
+    """
+    Return a number not in ``used`` that a table can leave out, drawn at random from those
+    ``_missing_cells`` finds under the first of ``kinds_in_turn``, in a column the first of
+    ``blanks_in_turn`` allows, to have one, or ``None`` if none has.
+    """
+    for kinds, blanks in product(kinds_in_turn, blanks_in_turn):
+        cells = _missing_cells(kinds, numbers, blanks, decimal_x, limits)
+        if unused := [cell for cell in cells if cell[2][cell[3]] not in used]:
+            return random.choice(unused)
+    return None
+
+
+def _leaving_out(
+    question: PatternTableQuestion, pair: tuple[Decimal, Decimal], column: int
+) -> PatternTableQuestion:
+    """
+    Return ``question``, a table to complete, leaving out only ``pair``'s x, ``column`` 0, or its
+    y, 1. ``pair`` follows the table's rule; where the table doesn't hold it, it takes the place
+    of a pair drawn at random.
+    """
+    pairs = question.data.answer
+    if pair not in pairs:
+        row = random.randrange(len(pairs))
+        pairs = tuple(sorted((*pairs[:row], pair, *pairs[row + 1 :])))
+    blank = (pairs.index(pair),)
+    blank_x, blank_y = (blank, ()) if column == 0 else ((), blank)
+    data = replace(question.data, answer=pairs, blank_x=blank_x, blank_y=blank_y)
+    return replace(question, data=data)
 
 
 def generate_pattern_graph_questions(
@@ -484,9 +573,9 @@ def generate_pattern_graph_questions(
     coordinate on a gridline or halfway between two, x whole: so a hundredths a under y = x + a
     or y = x - a is never kept, nor under y = ax unless it ends in 5. A graph to choose has
     three wrong graphs as ``_graph_choices`` makes them. ``given`` is shared evenly among the
-    questions, then shuffled, but for ``GRAPH_GIVENS``, which a graph answering the question
-    would give away; contexts are drawn as for tables, and a division rule's fraction bar from
-    ``fraction_bars``.
+    questions, any left over at random, but for ``GRAPH_GIVENS``, which a graph answering the
+    question would give away; contexts are drawn as for tables, and a division rule's fraction
+    bar from ``fraction_bars``.
 
     Raises ``ValueError`` if ``operations``, ``rule_places``, ``given`` or ``fraction_bars`` is
     empty, or ``given`` holds only ``GRAPH_GIVENS``; if a place in ``rule_places`` is past
@@ -539,7 +628,7 @@ def generate_pattern_graph_questions(
             " numbers or Tenths, or raise the largest number."
         )
     kinds = list(rules)
-    givens = _spread(given, count)
+    givens = deal_evenly([given] * count)
     decks: dict[Operation, list[TableContext]] = {}
     questions: list[PatternGraphQuestion] = []
     for index in range(count):
@@ -1038,21 +1127,23 @@ def _pairs(
     rows: int,
     limits: _Limits,
     even_share: float = EVEN_SHARE,
+    lowest: int | None = None,
 ) -> NumberPairs:
     """
     Return a table's pairs under the rule: ``rows`` of them, x increasing, its smaller quantity
-    (x, or y under y = x - a and y = x / a) from ``LOWEST_X``, or with chance ``ONE_SHARE``
-    from 1 under y = ax and y = x / a. The value drawn is x, or y under y = x / a, so every
-    quotient is whole with whole x. With chance ``even_share`` the values drawn are evenly
-    spaced, a whole step from ``EVEN_GAPS`` apart, where the limits leave room; else they are a
-    sample of those the limits allow. With ``x_places``, every x is a decimal, the value drawn
-    having up to that many places; else every x is whole.
+    (x, or y under y = x - a and y = x / a) from ``lowest``, or with ``None`` from ``LOWEST_X``,
+    or with chance ``ONE_SHARE`` from 1 under y = ax and y = x / a. The value drawn is x, or y
+    under y = x / a, so every quotient is whole with whole x. With chance ``even_share`` the
+    values drawn are evenly spaced, a whole step from ``EVEN_GAPS`` apart, where the limits leave
+    room; else they are a sample of those the limits allow. With ``x_places``, every x is a
+    decimal, the value drawn having up to that many places; else every x is whole.
     """
     scale: int = 10**x_places
     skip = _skip(operation, number, x_places)
-    lowest = LOWEST_X[operation]
-    if operation in (Operation.MULTIPLY, Operation.DIVIDE) and random.random() < ONE_SHARE:
-        lowest = 1
+    if lowest is None:
+        lowest = LOWEST_X[operation]
+        if operation in (Operation.MULTIPLY, Operation.DIVIDE) and random.random() < ONE_SHARE:
+            lowest = 1
     low, high = _x_units(operation, number, lowest, scale, limits)
     gaps = [
         gap * scale for gap in EVEN_GAPS if _x_count(low, high - (rows - 1) * gap * scale, skip) > 0
@@ -1535,13 +1626,13 @@ def _follows(operation: Operation, number: Decimal, table: NumberPairs) -> bool:
     return all(y == _apply(operation, number, x) for x, y in table)
 
 
-def _weighted_order(weighted: Sequence[tuple[float, NumberPairs]]) -> list[NumberPairs]:
+def _weighted_order[Item: Hashable](weighted: Sequence[tuple[float, Item]]) -> list[Item]:
     """
-    Return the tables of ``weighted`` in a random order where each comes first in proportion
-    to its weight, each table once.
+    Return the items of ``weighted`` in a random order where each comes first in proportion
+    to its weight, each item once.
     """
-    ordered = sorted(weighted, key=lambda item: random.random() ** (1 / item[0]), reverse=True)
-    return list(dict.fromkeys(table for _, table in ordered))
+    ordered = sorted(weighted, key=lambda each: random.random() ** (1 / each[0]), reverse=True)
+    return list(dict.fromkeys(item for _, item in ordered))
 
 
 def _table_places(tables: Sequence[NumberPairs], column: int | None = None) -> int:
@@ -1667,8 +1758,12 @@ def _bank(
     chance ``SHOWN_IN_BANK_SHARE``, when every number is drawn alike. With ``kind_named``, the
     mistakes also take the other kind's rule from a whole pair, as ``_one_pair_rules`` finds
     them, applied to each x left out, undone, and each y; if one survives and none was drawn,
-    one replaces the first drawn: one not shown in the table where there is one, unless every
-    number is drawn alike.
+    one replaces the first drawn, or joins those of a bank short of the fewest: one not shown in
+    the table where there is one, unless every number is drawn alike.
+
+    A bank still short of the fewest ``WRONG_IN_BANK`` holds 0 too, where a mistake makes it, as
+    1 - 1 does for 2 under y = x + 1, and it isn't left out. No other bank does, or 0 would be
+    an obvious wrong number in every one.
     """
     right = {pairs[row][0] for row in blank_x} | {pairs[row][1] for row in blank_y}
     shown = {x for row, (x, _) in enumerate(pairs) if row not in blank_x}
@@ -1709,7 +1804,11 @@ def _bank(
         if not any_shown:
             kept = [value for value in kept if value not in shown] or kept
         if kept and not slips.intersection(drawn):
-            drawn[0] = random.choice(kept)
+            if len(drawn) >= min(WRONG_IN_BANK):
+                drawn.pop(0)
+            drawn.append(random.choice(kept))
+    if len(drawn) < min(WRONG_IN_BANK) and 0 in candidates - right:
+        drawn.append(Decimal(0))
     return tuple(sorted(right | set(drawn)))
 
 
@@ -1803,11 +1902,3 @@ def _wrong_xs(
 def _fits(value: Decimal, places: int) -> bool:
     """Return whether ``value`` has at most ``places`` decimal places."""
     return value.scaleb(places) % 1 == 0
-
-
-def _spread[Kind](kinds: Sequence[Kind], count: int) -> list[Kind]:
-    """Return ``count`` of ``kinds``, shared as evenly as can be, shuffled."""
-    spread = [kinds[index % len(kinds)] for index in range(count)]
-    if len(kinds) > 1:
-        random.shuffle(spread)
-    return spread

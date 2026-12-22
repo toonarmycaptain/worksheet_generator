@@ -44,6 +44,7 @@ from core.numerical_patterns.data import (
     TableForm,
     Wording,
 )
+from core.numerical_patterns.dealing import Allowed, Dealt, deal_questions
 from core.numerical_patterns.generator import (
     _INVERSES,
     _OPPOSITES,
@@ -78,7 +79,6 @@ from core.numerical_patterns.generator import (
     _rule_kinds,
     _rule_number,
     _slipped,
-    _spread,
     _swapped,
     _table_places,
     _x_places,
@@ -116,6 +116,10 @@ STATEMENT_SETS = ("both kinds", "x facts", "greater", "greater and less")
 LONGER_SHARE = 1 / 3
 BANK_RULES = 4  # rules in a sentence's bank beside the two kinds, half of each operation
 CIRCLE_BANK_NUMBERS = 4  # numbers in a circled sentence's bank
+NO_GRAPHED_RULE = (
+    "No rule's points land on whole or half units within these limits, to show it as a graph:"
+    " tick Whole numbers or Tenths, or raise the largest number."
+)
 
 
 def generate_pattern_kind_questions(
@@ -138,6 +142,7 @@ def generate_pattern_kind_questions(
     places: int = DEFAULT_PLACES,
     decimal_divisors: bool = DEFAULT_DECIMAL_DIVISORS,
     fraction_bars: Sequence[bool] = (False,),
+    dealt: Sequence[Dealt] | None = None,
 ) -> list[PatternQuestion]:
     """
     Generate ``count`` questions on whether a pattern is additive or multiplicative. With
@@ -155,17 +160,18 @@ def generate_pattern_kind_questions(
     ``rule_places`` and the limits, but each operation left takes an even share of the
     questions, so with all four ticked the two kinds are answers equally often, though with one
     kind's ticked, the right one of graphs to choose can be of its other operation; ``decimal_x``
-    narrows them only while ``shown`` holds a table, as a graph's x-values are whole. A table shown
-    has 3 to 5 pairs, drawn as ``_pairs`` draws them, holding a pair that also fits a rule of
-    the other operation where ``_planted`` can find one, set out in an order drawn from
+    narrows them only while ``shown`` holds a table, as a graph's x-values are whole. A table
+    shown has 3 to 5 pairs, drawn as ``_pairs`` draws them, holding a pair that also fits a rule
+    of the other operation where ``_planted`` can find one, set out in an order drawn from
     ``ROW_ORDERS``. A graph shown has points as ``_shown_graph`` draws them, its rule one of
-    those ``_graph_numbers`` keeps for its fewest points; a graph question whose operation has
-    no such rule takes another operation's. ``shown`` and ``forms`` are shared evenly among the
-    questions, then shuffled; a story's table, whose headings alone name its quantities, takes
-    a form other than ``TableForm.LISTS`` in its place, drawn from ``forms``; a graph takes
-    none, its data holding ``TableForm.DOWN``; and a mapping diagram is headed List X and
-    List Y, never Input and Output. A story takes the next context
-    from a shuffled deck of its operation's contexts that fits its numbers, as ``_next_context``
+    those ``_graph_numbers`` keeps for its fewest points; no graph is dealt an operation without
+    such a rule. ``shown`` is shared evenly among the questions, and ``forms`` among those shown
+    as a table: a story's table never takes ``TableForm.LISTS``; a graph takes none, its data
+    holding ``TableForm.DOWN``; and a mapping diagram is headed List X and List Y, never Input
+    and Output. ``deal_questions`` deals these and the operations, as evenly as ``kind_allows``
+    lets them be, any left over at random; with ``dealt``, one for each question, they are dealt
+    already, as a sheet deals them over more than one type. A story takes the next context from
+    a shuffled deck of its operation's contexts that fits its numbers, as ``_next_context``
     describes. A pattern whose y is less than its x, under y = x - a or y = x / a, takes its
     sentences' wordings from ``DECREASING_SENTENCE_WORDINGS`` and ``DECREASING_CIRCLE_WORDINGS``.
 
@@ -188,33 +194,28 @@ def generate_pattern_kind_questions(
     no rule left has points on a grid; if ``distinct_answers`` is asked without a pattern shown
     as a table; or with ``distinct_answers``, as ``generate_pattern_table_questions`` does.
     """
-    if not operations:
-        raise ValueError("At least one operation is needed.")
-    if not rule_places:
-        raise ValueError("At least one kind of rule number is needed.")
-    if not shown:
-        raise ValueError("At least one way to show the pattern is needed.")
-    if not fraction_bars:
-        raise ValueError("At least one way to write division is needed.")
-    tables_shown = [each for each in shown if each in TABLES_SHOWN]
-    table_forms = [form for form in forms if form is not TableForm.LISTS]
-    if tables_shown and not forms:
-        raise ValueError("At least one way to set out a table is needed.")
-    if PatternShown.STORY_TABLE in shown and not table_forms:
-        raise ValueError("A story's table is set out down or across.")
-    if any(not 0 <= rule_place <= places for rule_place in rule_places):
-        raise ValueError(f"A rule's number has 0 to {places} decimal places.")
+    limits = _Limits(
+        largest_number, largest_addend, largest_factor, places, decimal_divisors, any_hundredths
+    )
+    allowed = kind_allows(
+        operations,
+        rule_places,
+        shown,
+        forms,
+        fraction_bars,
+        limits,
+        decimal_x=decimal_x,
+        distinct_answers=distinct_answers,
+    )
+    if dealt is None:
+        (dealt,) = deal_questions([(count, allowed)])
     if distinct_answers:
-        if not tables_shown:
-            raise ValueError(
-                "Self-check tiles need a table to complete: tick Table or Table from a story."
-            )
         return list(
             generate_pattern_table_questions(
                 count,
                 operations=operations,
                 rule_places=rule_places,
-                given=[TABLE_GIVENS[each] for each in dict.fromkeys(tables_shown)],
+                given=[TABLE_GIVENS[each] for each in allowed.shown],
                 blanks=blanks,
                 forms=forms,
                 multiple_choice=multiple_choice,
@@ -230,45 +231,18 @@ def generate_pattern_kind_questions(
                 decimal_divisors=decimal_divisors,
                 fraction_bars=fraction_bars,
                 kind_named=True,
+                dealt=[(TABLE_GIVENS[each.shown], each.operation, each.form) for each in dealt],
             )
         )
-    limits = _Limits(
-        largest_number, largest_addend, largest_factor, places, decimal_divisors, any_hundredths
-    )
-    # a graph's x-values are whole, so decimal x-values don't narrow its rules
-    decimal_x = decimal_x and bool(tables_shown)
-    kinds = _rule_kinds(operations, rule_places, decimal_x, limits)
-    graph_numbers: dict[tuple[Operation, int], tuple[Decimal, ...]] = {}
-    if any(each in GRAPHS_SHOWN for each in shown):
-        fewest = min(KIND_GRAPH_POINTS)
-        for kind in kinds:
-            if numbers := _graph_numbers(*kind, fewest, limits):
-                graph_numbers[kind] = numbers
-        if not graph_numbers:
-            raise ValueError(
-                "No rule's points land on whole or half units within these limits, to show it"
-                " as a graph: tick Whole numbers or Tenths, or raise the largest number."
-            )
+    kinds, graph_numbers = _shown_rules(operations, rule_places, shown, decimal_x, limits)
+    decimal_x = decimal_x and any(each in TABLES_SHOWN for each in shown)
     table_blanks = [each for each in blanks if each is not Blanks.EVERY_Y]
-    kind_operations = list(dict.fromkeys(operation for operation, _ in kinds))
-    question_operations = _spread(kind_operations, count)
-    shown_as = _spread(shown, count)
-    question_forms = _spread(forms or [TableForm.DOWN], count)
     decks: dict[Operation, list[TableContext]] = {}
     questions: list[PatternQuestion] = []
-    for index in range(count):
-        operation = question_operations[index]
-        shown_now = shown_as[index]
-        table_form = question_forms[index]
-        # a mapping diagram's headings, List X and List Y, would drop the story's quantities
-        if shown_now is PatternShown.STORY_TABLE and table_form is TableForm.LISTS:
-            table_form = random.choice(table_forms)
-        if shown_now in GRAPHS_SHOWN:
-            table_form = TableForm.DOWN  # unused: a diagram's headings would title the axes
-            fitting = [kind for kind in graph_numbers if kind[0] is operation]
-            kind = random.choice(fitting or list(graph_numbers))
-        else:
-            kind = operation, random.choice([place for each, place in kinds if each is operation])
+    for each_dealt in dealt:
+        shown_now, operation, table_form = each_dealt.shown, each_dealt.operation, each_dealt.form
+        fitting = graph_numbers if shown_now in GRAPHS_SHOWN else kinds
+        kind = random.choice([kind for kind in fitting if kind[0] is operation])
         form = random.choice(
             [
                 each
@@ -294,9 +268,8 @@ def generate_pattern_kind_questions(
                 fraction_bar=random.choice(fraction_bars),
             )
         elif form == "which" and shown_now in TABLES_SHOWN:
-            which_forms = forms if shown_now is PatternShown.TABLE else table_forms
             question = _which_table(
-                kind, shown_now, which_forms, operations, decks, limits, decimal_x=decimal_x
+                kind, shown_now, table_form, operations, decks, limits, decimal_x=decimal_x
             )
         elif form == "which":
             question = _which_graph(kind, shown_now, operations, decks, limits)
@@ -315,6 +288,84 @@ def generate_pattern_kind_questions(
             )
         questions.append(question)
     return questions
+
+
+def kind_allows(
+    operations: Sequence[Operation],
+    rule_places: Sequence[int],
+    shown: Sequence[PatternShown],
+    forms: Sequence[TableForm],
+    fraction_bars: Sequence[bool],
+    limits: _Limits,
+    *,
+    decimal_x: bool,
+    distinct_answers: bool,
+) -> Allowed:
+    """
+    Return what a question on a pattern's kind can be dealt with these settings, as
+    ``generate_pattern_kind_questions`` describes them: with ``distinct_answers``, a table only;
+    and for a story's table, no mapping diagram, as its headings, List X and List Y, would drop
+    the story's quantities. Raises ``ValueError`` as that generator does for these settings.
+    """
+    if not operations:
+        raise ValueError("At least one operation is needed.")
+    if not rule_places:
+        raise ValueError("At least one kind of rule number is needed.")
+    if not shown:
+        raise ValueError("At least one way to show the pattern is needed.")
+    if not fraction_bars:
+        raise ValueError("At least one way to write division is needed.")
+    tables_shown = [each for each in dict.fromkeys(shown) if each in TABLES_SHOWN]
+    if tables_shown and not forms:
+        raise ValueError("At least one way to set out a table is needed.")
+    if PatternShown.STORY_TABLE in shown and set(forms) == {TableForm.LISTS}:
+        raise ValueError("A story's table is set out down or across.")
+    if any(not 0 <= rule_place <= limits.places for rule_place in rule_places):
+        raise ValueError(f"A rule's number has 0 to {limits.places} decimal places.")
+    if distinct_answers:
+        if not tables_shown:
+            raise ValueError(
+                "Self-check tiles need a table to complete: tick Table or Table from a story."
+            )
+        shown = tables_shown
+    kinds, graph_numbers = _shown_rules(operations, rule_places, shown, decimal_x, limits)
+    return Allowed(
+        shown,
+        [operation for operation, _ in kinds],
+        [operation for operation, _ in graph_numbers],
+        {
+            PatternShown.TABLE: forms,
+            PatternShown.STORY_TABLE: [form for form in forms if form is not TableForm.LISTS],
+        },
+    )
+
+
+def _shown_rules(
+    operations: Sequence[Operation],
+    rule_places: Sequence[int],
+    shown: Sequence[PatternShown],
+    decimal_x: bool,
+    limits: _Limits,
+) -> tuple[list[tuple[Operation, int]], dict[tuple[Operation, int], tuple[Decimal, ...]]]:
+    """
+    Return the kinds of rule a pattern shown as a table can have, as ``_rule_kinds`` finds them,
+    and with one of ``GRAPHS_SHOWN`` in ``shown``, those a graph can, each with the numbers
+    ``_graph_numbers`` keeps for the fewest of ``KIND_GRAPH_POINTS``. ``decimal_x`` narrows them
+    only while ``shown`` holds a table, as a graph's x-values are whole.
+
+    Raises ``ValueError`` as ``_rule_kinds`` does, or if a graph can have no rule.
+    """
+    decimal_x = decimal_x and any(each in TABLES_SHOWN for each in shown)
+    kinds = _rule_kinds(operations, rule_places, decimal_x, limits)
+    graph_numbers: dict[tuple[Operation, int], tuple[Decimal, ...]] = {}
+    if any(each in GRAPHS_SHOWN for each in shown):
+        fewest = min(KIND_GRAPH_POINTS)
+        for kind in kinds:
+            if numbers := _graph_numbers(*kind, fewest, limits):
+                graph_numbers[kind] = numbers
+        if not graph_numbers:
+            raise ValueError(NO_GRAPHED_RULE)
+    return kinds, graph_numbers
 
 
 def _kind_question(
@@ -407,7 +458,7 @@ def _kind_question(
 
 
 def _shown_graph(
-    operation: Operation, number: Decimal, limits: _Limits
+    operation: Operation, number: Decimal, limits: _Limits, lowest: int | None = None
 ) -> tuple[NumberPairs, QuadrantGrid]:
     """
     Return the points of a graph showing the pattern of the rule, x ``operation`` ``number``,
@@ -415,14 +466,22 @@ def _shown_graph(
     drawn as ``_graph_points`` draws them from those ``_grid_points`` finds, on the grid
     ``_fitted_grid`` fits to them. The rule is one ``_graph_numbers`` keeps for the fewest
     points, so some count fits.
+
+    With ``lowest``, no less than ``LOWEST_X``, points whose smaller quantity is below it are
+    left out. There are at most as many as ``lowest`` is above ``LOWEST_X``, x being whole, so
+    the rule is one ``_graph_numbers`` keeps for that many points more.
     """
     wanted = random.choice(KIND_GRAPH_POINTS)
     fewest = min(KIND_GRAPH_POINTS)
+    left_out = 0 if lowest is None else lowest - LOWEST_X[operation]
     on_grid = next(
         found
         for count in range(wanted, fewest - 1, -1)
-        if (found := _grid_points(operation, number, limits, count))
+        if (found := _grid_points(operation, number, limits, count + left_out))
     )
+    if lowest is not None:
+        smaller = 1 if operation in DECREASING_OPERATIONS else 0
+        on_grid = tuple(point for point in on_grid if point[smaller] >= lowest)
     points = _graph_points(operation, number, on_grid, min(wanted, len(on_grid)), limits)
     return points, _grid_of([points])
 
@@ -503,7 +562,7 @@ def _reach(on_grid: NumberPairs, count: int) -> NumberPairs:
 def _which_table(
     kind: tuple[Operation, int],
     shown: PatternShown,
-    forms: Sequence[TableForm],
+    table_form: TableForm,
     operations: Sequence[Operation],
     decks: dict[Operation, list[TableContext]],
     limits: _Limits,
@@ -522,7 +581,7 @@ def _which_table(
     ``PatternShown.STORY_TABLE``, each table has a story of its own, each the next of its
     operation's deck as ``_story`` takes it, a name drawn for each, none twice. The four tables
     are drawn again until they, their stories and the rules followed all differ, up to
-    ``WHICH_TRIES`` times, then ``None``. The tables are set out in a form drawn from ``forms``.
+    ``WHICH_TRIES`` times, then ``None``. The tables are set out in ``table_form``.
     """
     operation, rule_place = kind
     x_places = _x_places(operation, rule_place, limits) if decimal_x else 0
@@ -558,7 +617,7 @@ def _which_table(
         operation,
         rules[0][1],
         tables[0],
-        form=random.choice(forms),
+        form=table_form,
         kind_named=True,
         choice_rules=_choice_rules(rules, tables, contexts, choices.options),
     )
@@ -874,9 +933,13 @@ def _story(
     )
 
 
-def _named(context: TableContext) -> bool:
-    """Return whether ``context`` has a ``{name}`` slot in its title, headings or nouns."""
+def _named(context: TableContext, *asked: str) -> bool:
+    """
+    Return whether ``context`` has a ``{name}`` slot in its title, headings or nouns, or in
+    ``asked``, any more of its texts that a question shows.
+    """
     texts = (
+        *asked,
         context.title,
         context.smaller,
         context.larger,

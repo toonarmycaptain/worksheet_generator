@@ -22,6 +22,8 @@ from core.numerical_patterns.data import (
     NumberPairs,
     PatternGraphQuestion,
     PatternKindQuestionData,
+    PatternNumberQuestionData,
+    PatternShown,
     PatternTableQuestion,
     PatternTableQuestionData,
     QuadrantGrid,
@@ -40,9 +42,11 @@ from core.question import NONE_OF_THESE, FreeResponse, MultipleChoice
 from core.table_contexts import CONTEXTS, TableContext
 from tests.data import SOCKS, pairs
 from tests.helpers import (
+    LAST,
     choice_returns,
     decimal_places,
     increasing,
+    numbers_from_mistakes,
     on_grid,
     pattern_limits,
     randint_returns,
@@ -50,6 +54,7 @@ from tests.helpers import (
     random_returns,
     randrange_returns,
     reverse_shuffle,
+    sample_first,
     sample_returns,
 )
 
@@ -278,7 +283,7 @@ def test_no_number_shown_has_more_decimal_places_than_allowed_or_passes_its_ceil
     """
     Every number of every table shown, its bank and its graph has at most the places allowed
     and lies from 0 to a quarter past the largest number; a bank's numbers from mistakes are
-    above 0 (a number left out, such as x = 0, may be 0).
+    above 0, unless there are fewer than three (a number left out, such as x = 0, may be 0).
     """
     ceiling = sheet.largest_number * Decimal("1.25")
     broken = []
@@ -288,12 +293,13 @@ def test_no_number_shown_has_more_decimal_places_than_allowed_or_passes_its_ceil
             *(value for pair in each.data.graph for value in pair),
         ]
         left_out = missing_numbers(each.data)
+        wrong_above_0 = [value for value in each.data.bank if value > 0 and value not in left_out]
         if not (
             all(
                 0 <= value <= ceiling and decimal_places(value) <= sheet.places for value in numbers
             )
             and all(
-                (value > 0 or value in left_out)
+                (value > 0 or value in left_out or len(wrong_above_0) < 3)
                 and value <= ceiling
                 and decimal_places(value) <= sheet.places
                 for value in each.data.bank
@@ -343,17 +349,26 @@ def test_tables_to_complete_leave_out_the_cells_their_kind_of_blank_asks_for(
 
 
 @pytest.mark.parametrize("sheet", TABLE_SHEETS)
-def test_a_bank_holds_each_number_left_out_and_three_or_four_from_mistakes(sheet: Sheet) -> None:
+def test_a_bank_holds_each_number_left_out_and_three_or_four_from_mistakes_or_all_there_are(
+    sheet: Sheet,
+) -> None:
     """
     Each bank is in ascending order, without repeats, and holds every number left out and 3 or 4
-    other numbers.
+    others that mistakes make, all above 0. Where mistakes make fewer than 3 above 0, as for a
+    few of the smallest numbers under y = x + 1, it holds them all, and 0 if they make it.
     """
-    extras = set()
+    broken = []
     for each in _tables(sheet, given=(EQUATION,)):
         bank, missing = each.data.bank, set(missing_numbers(each.data))
-        assert list(bank) == sorted(set(bank)) and missing <= set(bank)
-        extras.add(len(bank) - len(missing))
-    assert extras <= {3, 4}
+        wrong = set(bank) - missing
+        mistaken = numbers_from_mistakes(each.data, sheet.largest_number, sheet.places)
+        if len(mistaken - {0}) < 3:
+            fine = wrong == mistaken
+        else:
+            fine = len(wrong) in (3, 4) and wrong <= mistaken - {0}
+        if not (fine and increasing(bank) and missing <= set(bank)):
+            broken.append(each.data)
+    assert broken == []
 
 
 def test_without_a_bank_no_numbers_are_listed() -> None:
@@ -655,6 +670,152 @@ def test_a_tiles_sheet_leaves_out_one_number_in_each_table_no_two_the_same(sheet
     assert (shapes, len({numbers[0] for numbers in missing})) == ({(1, ())}, 12)
 
 
+@pytest.mark.parametrize(
+    ("used", "last_pairs", "last_blank_x", "last_blank_y"),
+    [
+        # 5, only ever a y, is left when the first table has taken 1, the last x
+        ([0, 2, 3, 4], pairs(("1", "2"), ("2", "3"), ("4", "5")), (), (2,)),
+        # 4 is left as an x, so the second table leaves out an x as dealt
+        ([0, 2, 3], pairs(("1", "2"), ("2", "3"), ("4", "5")), (2,), ()),
+    ],
+)
+def test_a_tiles_sheet_s_table_finding_no_new_number_is_made_from_one_still_left(
+    monkeypatch: pytest.MonkeyPatch,
+    used: list[int],
+    last_pairs: NumberPairs,
+    last_blank_x: tuple[int, ...],
+    last_blank_y: tuple[int, ...],
+) -> None:
+    """
+    Two tables of y = x + 1 up to 5, the first dealt a missing y and the second a missing x. The
+    first leaves out 1; the second draws x = 0, used already, so a pair holding a number still
+    left takes the place of its first pair: an x if there is one, else a y.
+
+    - ``generator.DISTINCT_TRIES``: 1, so the second table is drawn once before that.
+    - ``random.shuffle``: reverses, so the last table is dealt first, the missing x, ticked last.
+    - ``random.choice``: for each table drawn, its kind of rule, then for the last the number
+      left, then the fraction bar, for the last its rule's number, how many pairs and the column.
+    - ``random.randrange``: the rule's number, the row left out, then the pair to replace, by index.
+    - ``random.random``: not evenly spaced.
+    - ``random.sample``: the lowest x-values.
+    """
+    monkeypatch.setattr(generator, "DISTINCT_TRIES", 1)
+    reverse_shuffle(monkeypatch)
+    drawn = [LAST, LAST, 3, LAST]
+    choice_returns(monkeypatch, [*drawn, *drawn, LAST, LAST, LAST, LAST, 3, LAST])
+    randrange_returns(monkeypatch, [0, 0, 0, 0, 0, 0])
+    random_always_returns(monkeypatch, 0.9)
+    sample_first(monkeypatch)
+    questions = generate_pattern_table_questions(
+        2,
+        operations=[ADD],
+        rule_places=[0],
+        given=[EQUATION],
+        blanks=[Blanks.Y, Blanks.X],
+        forms=[DOWN],
+        distinct_answers=True,
+        used={Decimal(number) for number in used},
+        largest_number=5,
+    )
+    first = pairs(("0", "1"), ("1", "2"), ("2", "3"))
+    assert [each.data for each in questions] == [
+        PatternTableQuestionData(ADD, Decimal(1), first, blank_y=(0,)),
+        PatternTableQuestionData(
+            ADD, Decimal(1), last_pairs, blank_x=last_blank_x, blank_y=last_blank_y
+        ),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("operations", "given", "blanks", "largest_number", "kind_named", "expected"),
+    [
+        # y = x / 2: y 1 to 6, x 2 to 12 even
+        ([DIVIDE], [EQUATION], [Blanks.X, Blanks.Y], 12, False, [*range(1, 7), 8, 10, 12]),
+        ([DIVIDE], [EQUATION, STORY], [Blanks.X, Blanks.Y], 12, True, [*range(1, 7), 8, 10, 12]),
+        ([MULTIPLY], [EQUATION], [Blanks.X, Blanks.X_AND_Y], 12, False, [*range(1, 7), 8, 10, 12]),
+        ([ADD], [EQUATION], [Blanks.X, Blanks.Y], 5, False, range(6)),
+        ([SUBTRACT], [EQUATION], [Blanks.Y], 5, True, range(5)),
+        # a graph takes any of the 10, and those not given as one any left
+        ([ADD], [GRAPH], [Blanks.Y], 10, False, range(1, 11)),
+        ([ADD], [EQUATION, STORY_GRAPH], [Blanks.Y], 10, False, range(1, 11)),
+        (
+            [ADD, SUBTRACT, MULTIPLY, DIVIDE],
+            [EQUATION],
+            [Blanks.X, Blanks.Y, Blanks.X_AND_Y],
+            12,
+            False,
+            range(13),
+        ),
+    ],
+)
+def test_a_tiles_sheet_of_as_many_tables_as_numbers_leaves_out_every_one(
+    monkeypatch: pytest.MonkeyPatch,
+    operations: list[Operation],
+    given: list[RuleGiven],
+    blanks: list[Blanks],
+    largest_number: int,
+    kind_named: bool,
+    expected: Sequence[int],
+) -> None:
+    """
+    As many tables as ``count_possible_answers`` counts, their rules' numbers whole, leave out
+    every number a table can, once each, and each table follows its rule.
+
+    - ``generator.DISTINCT_TRIES``: 1, so tables soon run short of new numbers.
+    """
+    monkeypatch.setattr(generator, "DISTINCT_TRIES", 1)
+    count = count_possible_answers(
+        100,
+        operations=operations,
+        rule_places=[0],
+        given=given,
+        blanks=blanks,
+        largest_number=largest_number,
+    )
+    questions = generate_pattern_table_questions(
+        count,
+        operations=operations,
+        rule_places=[0],
+        given=given,
+        blanks=blanks,
+        distinct_answers=True,
+        kind_named=kind_named,
+        largest_number=largest_number,
+    )
+    missing = sorted(value for each in questions for value in missing_numbers(each.data))
+    follow = [
+        _follows(each.data.operation, each.data.number, each.data.answer)
+        and increasing([x for x, _ in each.data.answer])
+        for each in questions
+    ]
+    assert (missing, follow) == ([*expected], [True] * len(expected))
+
+
+def test_a_tiles_sheet_gives_no_more_rules_as_graphs_than_graphs_have_numbers_for(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Eleven tables, as many as ``count_possible_answers`` counts, of y = x + a in tenths up to 5,
+    each missing a y: graphs, whose rules hold only 0.5 and 1.5, have five numbers for it, so
+    five rules are given as graphs and six as equations.
+
+    - ``random.shuffle``: reverses, which would give the odd table's rule as a graph, ticked
+      last, if there were a sixth number.
+    """
+    reverse_shuffle(monkeypatch)
+    questions = generate_pattern_table_questions(
+        11,
+        operations=[ADD],
+        rule_places=[1],
+        given=[EQUATION, GRAPH],
+        blanks=[Blanks.Y],
+        distinct_answers=True,
+        largest_number=5,
+        largest_addend=2,
+    )
+    assert Counter(each.data.given for each in questions) == {EQUATION: 6, GRAPH: 5}
+
+
 @pytest.mark.parametrize("sheet", GRAPH_SHEETS)
 @pytest.mark.parametrize(("multiple_choice", "point_counts"), [(False, {3}), (True, {2, 3})])
 def test_every_graph_s_points_follow_its_rule_on_its_grid(
@@ -777,6 +938,17 @@ def test_graph_questions_give_their_rule_as_an_equation_or_a_story_never_a_graph
             13,
             {"table": 5, "graph": 4, "kind": 4},
         ),
+        ([QuestionType.RULE_NUMBER], 3, {"rule number": 3}),
+        (
+            [
+                QuestionType.TABLE,
+                QuestionType.RULE_NUMBER,
+                QuestionType.GRAPH,
+                QuestionType.KIND,
+            ],
+            14,
+            {"table": 4, "rule number": 4, "graph": 3, "kind": 3},
+        ),
         ([QuestionType.TABLE, QuestionType.GRAPH], 0, {}),
     ],
 )
@@ -795,7 +967,9 @@ def test_a_sheet_shares_its_questions_among_its_types_in_shuffled_order(
     reverse_shuffle(monkeypatch)
     questions = generate_numerical_patterns_questions(count, question_types)
     kinds = Counter(
-        "kind"
+        "rule number"
+        if isinstance(each.data, PatternNumberQuestionData)
+        else "kind"
         if isinstance(each.data, PatternKindQuestionData) or each.data.kind_named
         else "table"
         if isinstance(each.data, PatternTableQuestionData)
@@ -807,9 +981,9 @@ def test_a_sheet_shares_its_questions_among_its_types_in_shuffled_order(
 
 def test_a_sheet_s_settings_reach_every_type_of_question() -> None:
     """
-    A lettered sheet of tables, graphs and questions on a pattern's kind, y = x + a with tenths
-    up to 50, makes every question lettered, every rule y = x + a with a tenths number, every
-    number of its pairs at most 50.
+    A lettered sheet of tables, graphs, questions on a pattern's kind and questions on a rule's
+    number, y = x + a with tenths up to 50, makes every question lettered, every rule y = x + a
+    with a tenths number, every number of its pairs at most 50.
     """
     questions = generate_numerical_patterns_questions(
         12,
@@ -821,12 +995,17 @@ def test_a_sheet_s_settings_reach_every_type_of_question() -> None:
     shapes = set()
     for each in questions:
         data = each.data
-        table = data.pairs if isinstance(data, PatternKindQuestionData) else data.answer
+        if isinstance(data, PatternNumberQuestionData):
+            number, table = data.answer, data.pairs
+        elif isinstance(data, PatternKindQuestionData):
+            number, table = data.number, data.pairs
+        else:
+            number, table = data.number, data.answer
         shapes.add(
             (
                 type(each.response),
                 data.operation,
-                decimal_places(data.number),
+                decimal_places(number),
                 max(value for pair in table for value in pair) <= 50,
             )
         )
@@ -845,6 +1024,42 @@ def test_tables_and_questions_on_a_kind_share_the_numbers_a_tiles_sheet_leaves_o
     missing = [value for data in tables for value in missing_numbers(data)]
     named = Counter(data.kind_named for data in tables)
     assert (named, len(missing), len(set(missing))) == ({True: 6, False: 6}, 12, 12)
+
+
+@pytest.mark.parametrize(
+    ("question_types", "count"),
+    [
+        ([QuestionType.TABLE, QuestionType.RULE_NUMBER], 6),
+        ([QuestionType.RULE_NUMBER, QuestionType.TABLE], 6),
+        ([QuestionType.TABLE, QuestionType.KIND, QuestionType.RULE_NUMBER], 9),
+    ],
+)
+def test_tables_on_a_tiles_sheet_leave_out_none_of_its_rules_numbers(
+    question_types: list[QuestionType], count: int
+) -> None:
+    """
+    A tiles sheet on y = x / a up to 24 asks for all three numbers a can be, 2, 3 and 4, once
+    each, and its tables each leave out a y-value, 1 to 12, that is none of them, nor another's.
+    """
+    questions = generate_numerical_patterns_questions(
+        count,
+        question_types,
+        operations=[DIVIDE],
+        rule_places=[0],
+        blanks=[Blanks.Y],
+        distinct_answers=True,
+        largest_number=24,
+    )
+    numbers = [
+        each.data.answer for each in questions if isinstance(each.data, PatternNumberQuestionData)
+    ]
+    missing = [
+        value
+        for each in questions
+        if isinstance(each.data, PatternTableQuestionData)
+        for value in missing_numbers(each.data)
+    ]
+    assert (sorted(numbers), len({*numbers, *missing})) == ([2, 3, 4], count)
 
 
 @pytest.mark.parametrize(
@@ -1432,6 +1647,59 @@ def test_blank_cells_leave_out_every_y_one_number_or_some_pairs_x_or_y(
             [[Decimal(48), Decimal(4)], [Decimal(2)]],
             (Decimal(2), Decimal(3), Decimal(4), Decimal(6)),
         ),
+        (
+            # mistakes make only 3 and 5 above 0, so 0 joins them: 0 x 1, 1 - 1 or x copied
+            ADD,
+            Decimal(1),
+            pairs(("0", "1"), ("1", "2"), ("2", "3"), ("3", "4")),
+            (),
+            (0, 1, 3),
+            False,
+            0.9,
+            [3],
+            [[Decimal(5)], [Decimal(3)]],
+            (Decimal(0), Decimal(1), Decimal(2), Decimal(3), Decimal(4), Decimal(5)),
+        ),
+        (
+            # 1, 3 and 4 are three, so 0, from 1 - 1, stays out, though four were asked for
+            ADD,
+            Decimal(1),
+            pairs(("1", "2"), ("2", "3"), ("3", "4")),
+            (),
+            (0,),
+            False,
+            0.1,
+            [4],
+            [[Decimal(1), Decimal(3), Decimal(4)]],
+            (Decimal(1), Decimal(2), Decimal(3), Decimal(4)),
+        ),
+        (
+            # only 2 and 3 above 0, and 0 is left out itself
+            ADD,
+            Decimal(1),
+            pairs(("0", "1"), ("1", "2"), ("2", "3"), ("3", "4")),
+            (0, 1),
+            (),
+            False,
+            0.1,
+            [3],
+            [[Decimal(2), Decimal(3)]],
+            (Decimal(0), Decimal(1), Decimal(2), Decimal(3)),
+        ),
+        (
+            # naming its kind: beside 3 and 4 there is room for 1.5, as (2, 3) fits y = 1.5x, so
+            # it replaces neither, and 0 stays out
+            ADD,
+            Decimal(1),
+            pairs(("0", "1"), ("1", "2"), ("2", "3"), ("3", "4")),
+            (),
+            (0, 1),
+            True,
+            0.1,
+            [3, Decimal("1.5")],
+            [[Decimal(3), Decimal(4)]],
+            (Decimal(1), Decimal("1.5"), Decimal(2), Decimal(3), Decimal(4)),
+        ),
     ],
 )
 def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
@@ -1450,7 +1718,8 @@ def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
     """
     The bank holds each number left out and those drawn from mistakes above 0, at most 125, not
     a number left out, in ascending order; for a table naming its kind, one at least from a rule
-    of the other kind that fits a whole pair, where there is one.
+    of the other kind that fits a whole pair, where there is one; and 0 only where a mistake
+    makes it and there are fewer than three others.
 
     - ``random.random``: below 0.2, mistakes are drawn alike; else those the table shows are
       drawn only once the others run out.
@@ -1472,6 +1741,7 @@ def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
         "number",
         "x_places",
         "rows",
+        "lowest",
         "randoms",
         "chosen",
         "ranged",
@@ -1485,6 +1755,7 @@ def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
             Decimal(3),
             0,
             4,
+            None,
             [0.9, 0.1],
             [3],
             [5],
@@ -1497,6 +1768,7 @@ def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
             Decimal(3),
             0,
             4,
+            None,
             [0.9, 0.9],
             [],
             [],
@@ -1509,6 +1781,7 @@ def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
             Decimal(3),
             0,
             4,
+            None,
             [0.1, 0.9],
             [],
             [],
@@ -1521,6 +1794,7 @@ def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
             Decimal(12),
             0,
             5,
+            None,
             [0.9, 0.1],
             [1],
             [2],
@@ -1533,6 +1807,7 @@ def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
             Decimal("2.5"),
             1,
             3,
+            None,
             [0.9],
             [],
             [],
@@ -1545,6 +1820,7 @@ def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
             Decimal("2.5"),
             1,
             3,
+            None,
             [0.1],
             [20],
             [0],
@@ -1557,11 +1833,64 @@ def test_bank_holds_the_numbers_left_out_and_numbers_from_mistakes(
             Decimal(4),
             1,
             3,
+            None,
             [0.9, 0.9],
             [],
             [],
             [[0, 3, 4]],
             pairs(("8.4", "2.1"), ("9.6", "2.4"), ("10.4", "2.6")),
+        ),
+        (
+            # from a lowest smaller quantity, never 1 by chance
+            MULTIPLY,
+            Decimal(3),
+            0,
+            4,
+            2,
+            [0.9],
+            [],
+            [],
+            [[0, 1, 2, 31]],
+            pairs(("2", "6"), ("3", "9"), ("4", "12"), ("33", "99")),
+        ),
+        (
+            # x from 1, where it would be 0
+            ADD,
+            Decimal("2.5"),
+            0,
+            3,
+            1,
+            [0.9],
+            [],
+            [],
+            [[0, 1, 6]],
+            pairs(("1", "3.5"), ("2", "4.5"), ("7", "9.5")),
+        ),
+        (
+            # y the smaller quantity, from 1
+            SUBTRACT,
+            Decimal(3),
+            0,
+            3,
+            1,
+            [0.9],
+            [],
+            [],
+            [[0, 4, 96]],
+            pairs(("4", "1"), ("8", "5"), ("100", "97")),
+        ),
+        (
+            # y from 2 to 25, evenly spaced, 5 apart from the fourteenth
+            DIVIDE,
+            Decimal(4),
+            0,
+            3,
+            2,
+            [0.1],
+            [5],
+            [13],
+            [],
+            pairs(("60", "15"), ("80", "20"), ("100", "25")),
         ),
     ],
 )
@@ -1571,6 +1900,7 @@ def test_pairs_are_evenly_spaced_or_drawn_from_the_x_values_the_limits_allow(
     number: Decimal,
     x_places: int,
     rows: int,
+    lowest: int | None,
     randoms: list[float],
     chosen: list[int],
     ranged: list[int],
@@ -1579,10 +1909,11 @@ def test_pairs_are_evenly_spaced_or_drawn_from_the_x_values_the_limits_allow(
 ) -> None:
     """
     A table's x-values, with y at most 10 for y = x + 2.5 and 100 for y = ax, are a whole step
-    apart from a start drawn among those leaving room, or a sample of every x-value allowed.
+    apart from a start drawn among those leaving room, or a sample of every x-value allowed: every
+    one whose smaller quantity, y under y = x - a and y = x / a, is at least ``lowest``.
 
-    - ``random.random``: under y = ax first below 1/6 for x from 1; then below 0.5 for evenly
-      spaced.
+    - ``random.random``: under y = ax and y = x / a without ``lowest``, first below 1/6 for the
+      smaller quantity from 1; then below 0.5 for evenly spaced.
     - ``random.choice``, ``random.randrange``: the gap, in units of x's last place, and the
       start's index.
     - ``random.sample``: the indexes of the x-values drawn.
@@ -1592,7 +1923,8 @@ def test_pairs_are_evenly_spaced_or_drawn_from_the_x_values_the_limits_allow(
     randrange_returns(monkeypatch, ranged)
     sample_returns(monkeypatch, sampled)
     largest = 10 if operation is ADD else 100
-    found = generator._pairs(operation, number, x_places, rows, pattern_limits(largest))
+    limits = pattern_limits(largest)
+    found = generator._pairs(operation, number, x_places, rows, limits, lowest=lowest)
     assert found == expected
 
 
@@ -1654,42 +1986,41 @@ def test_choice_plan_draws_does_not_none_of_these_sharing_slips_mirror_and_rank(
 
 
 @pytest.mark.parametrize(
-    ("kinds", "count", "expected"),
+    ("count", "question_types", "shown", "distinct_answers", "message"),
     [
-        ([EQUATION, STORY], 4, [STORY, EQUATION, STORY, EQUATION]),
-        ([EQUATION, STORY, GRAPH], 5, [STORY, EQUATION, GRAPH, STORY, EQUATION]),
-        ([GRAPH], 3, [GRAPH, GRAPH, GRAPH]),
-        ([EQUATION, STORY], 0, []),
-    ],
-)
-def test_spread_shares_kinds_evenly_then_shuffles(
-    monkeypatch: pytest.MonkeyPatch, kinds: list[RuleGiven], count: int, expected: list[RuleGiven]
-) -> None:
-    """The kinds in turn, the first taking any left over, then shuffled.
-
-    - ``random.shuffle`` reverses the list.
-    """
-    reverse_shuffle(monkeypatch)
-    assert generator._spread(kinds, count) == expected
-
-
-@pytest.mark.parametrize(
-    ("question_types", "distinct_answers", "message"),
-    [
-        ([], False, "At least one question type is needed."),
+        (3, [], [PatternShown.TABLE], False, "At least one question type is needed."),
         (
+            3,
             [QuestionType.TABLE, QuestionType.GRAPH],
+            [PatternShown.TABLE],
             True,
             "Different answers are for tables to complete, not graphs.",
+        ),
+        # one question, a table's: a type given none still refuses
+        (
+            1,
+            [QuestionType.TABLE, QuestionType.RULE_NUMBER],
+            [PatternShown.TABLE],
+            False,
+            "Finding the rule's number needs a story: tick Table from a story or Graph of a story.",
         ),
     ],
 )
 def test_generate_numerical_patterns_questions_errors(
-    question_types: list[QuestionType], distinct_answers: bool, message: str
+    count: int,
+    question_types: list[QuestionType],
+    shown: list[PatternShown],
+    distinct_answers: bool,
+    message: str,
 ) -> None:
-    """A sheet needs a type, and different answers only for tables."""
+    """
+    A sheet needs a type, different answers only for types with one, and settings that every
+    type's generator takes.
+    """
     with pytest.raises(ValueError) as error:
-        generate_numerical_patterns_questions(3, question_types, distinct_answers=distinct_answers)
+        generate_numerical_patterns_questions(
+            count, question_types, shown=shown, distinct_answers=distinct_answers
+        )
     assert str(error.value) == message
 
 

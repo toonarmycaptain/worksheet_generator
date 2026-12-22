@@ -2806,7 +2806,7 @@ q
 n 138 534 84 44 re S
 Q
 BT /F1 16 Tf 19.2 TL ET
-BT 1 0 0 1 164.432 551 Tm (7.50) Tj T* ET
+BT 1 0 0 1 168.88 551 Tm (7.5) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
 BT 1 0 0 1 175.668 520 Tm (H) Tj T* ET
 q
@@ -5446,4 +5446,1929 @@ n 98.116 542 m 174 542 l S
 n 180 542 m 174 544.5 l 174 539.5 l h
 B*
 Q
+
+=== wide_table ===
+title: Numerical Patterns
+media boxes: 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 678 Tm (The graph shows the relationship between the number of months, x, and the number of) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 663 Tm (books Ana reads, y.) Tj T* ET
+BT 1 0 0 1 78 648 Tm (Complete the table.) Tj T* ET
+.796078 .835294 .878431 RG
+.5 w
+n 120.8056 491 m 120.8056 613.5 l S
+n 138.8272 491 m 138.8272 613.5 l S
+n 156.8488 491 m 156.8488 613.5 l S
+n 174.8704 491 m 174.8704 613.5 l S
+n 192.892 491 m 192.892 613.5 l S
+n 210.9136 491 m 210.9136 613.5 l S
+n 228.9352 491 m 228.9352 613.5 l S
+n 246.9568 491 m 246.9568 613.5 l S
+n 264.9784 491 m 264.9784 613.5 l S
+n 283 491 m 283 613.5 l S
+n 102.784 503.25 m 283 503.25 l S
+n 102.784 515.5 m 283 515.5 l S
+n 102.784 527.75 m 283 527.75 l S
+n 102.784 540 m 283 540 l S
+n 102.784 552.25 m 283 552.25 l S
+n 102.784 564.5 m 283 564.5 l S
+n 102.784 576.75 m 283 576.75 l S
+n 102.784 589 m 283 589 l S
+n 102.784 601.25 m 283 601.25 l S
+n 102.784 613.5 m 283 613.5 l S
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1 w
+n 102.784 491 m 291 491 l S
+n 102.784 491 m 102.784 621.5 l S
+n 291 491 m 284 494 l 284 488 l h
+f*
+n 102.784 621.5 m 99.784 614.5 l 105.784 614.5 l h
+f*
+BT /F3 10 Tf 12 TL ET
+BT 1 0 0 1 293 487.6667 Tm (x) Tj T* ET
+BT 1 0 0 1 106.784 616 Tm (y) Tj T* ET
+q
+1 1 1 rg
+n 117.8596 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 118.8596 482 Tm (1) Tj T* ET
+q
+1 1 1 rg
+n 135.8812 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 136.8812 482 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 153.9028 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 154.9028 482 Tm (3) Tj T* ET
+q
+1 1 1 rg
+n 171.9244 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 172.9244 482 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 189.946 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 190.946 482 Tm (5) Tj T* ET
+q
+1 1 1 rg
+n 207.9676 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 208.9676 482 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 225.9892 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 226.9892 482 Tm (7) Tj T* ET
+q
+1 1 1 rg
+n 244.0108 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 245.0108 482 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 262.0324 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 263.0324 482 Tm (9) Tj T* ET
+q
+1 1 1 rg
+n 278.108 479.25 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 279.108 482 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 94.892 498.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 500.9167 Tm (1) Tj T* ET
+q
+1 1 1 rg
+n 94.892 510.4167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 513.1667 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 94.892 522.6667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 525.4167 Tm (3) Tj T* ET
+q
+1 1 1 rg
+n 94.892 534.9167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 537.6667 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 94.892 547.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 549.9167 Tm (5) Tj T* ET
+q
+1 1 1 rg
+n 94.892 559.4167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 562.1667 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 94.892 571.6667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 574.4167 Tm (7) Tj T* ET
+q
+1 1 1 rg
+n 94.892 583.9167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 586.6667 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 94.892 596.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 598.9167 Tm (9) Tj T* ET
+q
+1 1 1 rg
+n 91 608.4167 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 92 611.1667 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 94.892 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 482 Tm (0) Tj T* ET
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 158.362 628 Tm (Ana's Reading) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 159.992 470 Tm (Number of Months) Tj T* ET
+q
+0 1 -1 0 86 552.25 cm
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 -21.788 0 Tm (Books Read) Tj T* ET
+Q
+0 0 0 RG
+n
+123.4056 515.5 m
+123.4056 516.9359 122.2415 518.1 120.8056 518.1 c
+119.3697 518.1 118.2056 516.9359 118.2056 515.5 c
+118.2056 514.0641 119.3697 512.9 120.8056 512.9 c
+122.2415 512.9 123.4056 514.0641 123.4056 515.5 c
+f*
+n
+141.4272 540 m
+141.4272 541.4359 140.2631 542.6 138.8272 542.6 c
+137.3913 542.6 136.2272 541.4359 136.2272 540 c
+136.2272 538.5641 137.3913 537.4 138.8272 537.4 c
+140.2631 537.4 141.4272 538.5641 141.4272 540 c
+f*
+n
+159.4488 564.5 m
+159.4488 565.9359 158.2847 567.1 156.8488 567.1 c
+155.4129 567.1 154.2488 565.9359 154.2488 564.5 c
+154.2488 563.0641 155.4129 561.9 156.8488 561.9 c
+158.2847 561.9 159.4488 563.0641 159.4488 564.5 c
+f*
+.929412 .94902 .968627 rg
+n 78 388 92 64 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 99 439 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 100.665 427 Tm (Months, x) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 186.942 433 Tm (4) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 226.942 433 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 266.942 433 Tm (7) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 306.942 433 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 343.884 433 Tm (10) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 89.545 401 Tm (Books Read, y) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 186.942 401 Tm (8) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 223.884 401 Tm (10) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 263.884 401 Tm (14) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 343.884 401 Tm (20) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 78 388 292 64 re S
+n 170 452 m 170 388 l S
+n 210 452 m 210 388 l S
+n 250 452 m 250 388 l S
+n 290 452 m 290 388 l S
+n 330 452 m 330 388 l S
+n 78 420 m 370 420 l S
+
+=== written_numbers_answer_key ===
+title: Numerical Patterns
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Each package has the same number of socks. The table shows the relationship between) Tj T* ET
+BT 1 0 0 1 78 663 Tm (the number of packages and the number of socks. How many socks are in each package?) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 120.7 643 Tm (Packages of Socks) Tj T* ET
+Q
+.929412 .94902 .968627 rg
+n 78 605 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 97 624 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 98.93 612 Tm (Packages) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 185 624 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 195.27 612 Tm (Socks) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 118.942 592 Tm (3) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 203.884 592 Tm (24) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 118.942 572 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 203.884 572 Tm (40) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 118.942 552 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 203.884 552 Tm (72) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 78 545 176 92 re S
+n 166 637 m 166 545 l S
+n 78 605 m 254 605 l S
+n 78 585 m 254 585 l S
+n 78 565 m 254 565 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 519 Tm (______ socks) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 486 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 486 Tm (The sale price of each book is the same amount less than the regular price. The table) Tj T* ET
+BT 1 0 0 1 78 471 Tm (shows the relationship between the regular price and the sale price. How much less than) Tj T* ET
+BT 1 0 0 1 78 456 Tm (the regular price is each sale price?) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 159.825 436 Tm (Book Sale) Tj T* ET
+Q
+.929412 .94902 .968627 rg
+n 78 390 92 40 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 84.265 417 Tm (Regular Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 176.239 417 Tm (13.50) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 216.239 417 Tm (15.00) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 256.239 417 Tm (20.50) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 92.595 397 Tm (Sale Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 179.297 397 Tm (4.50) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 219.297 397 Tm (6.00) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 256.239 397 Tm (11.50) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 78 390 212 40 re S
+n 170 430 m 170 390 l S
+n 210 430 m 210 390 l S
+n 250 430 m 250 390 l S
+n 78 410 m 290 410 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 364 Tm ($______) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 331 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 331 Tm (There were some cookies at a party before any students arrived. Each student brings 1) Tj T* ET
+BT 1 0 0 1 78 316 Tm (cookie. List X shows the number of students who have arrived, and List Y shows the) Tj T* ET
+BT 1 0 0 1 78 301 Tm (number of cookies at the party. How many cookies were there before any students) Tj T* ET
+BT 1 0 0 1 78 286 Tm (arrived?) Tj T* ET
+q
+.176471 .215686 .282353 RG
+1 w
+n 78 176 162 100 re S
+0 0 0 rg
+.75 w
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 252.3333 Tm (List X) Tj T* ET
+n 88 250.3333 m 115.511 250.3333 l S
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 252.3333 Tm (List Y) Tj T* ET
+n 184 250.3333 m 211.511 250.3333 l S
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 232.3333 Tm (2) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 232.3333 Tm (14) Tj T* ET
+n 98.116 236 m 174 236 l S
+n 180 236 m 174 238.5 l 174 233.5 l h
+B*
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 212.3333 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 212.3333 Tm (17) Tj T* ET
+n 98.116 216 m 174 216 l S
+n 180 216 m 174 218.5 l 174 213.5 l h
+B*
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 192.3333 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 192.3333 Tm (21) Tj T* ET
+n 98.116 196 m 174 196 l S
+n 180 196 m 174 198.5 l 174 193.5 l h
+B*
+Q
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 150 Tm (______ cookies) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (4.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Ana reads the same number of books every month. The graph shows the relationship) Tj T* ET
+BT 1 0 0 1 78 663 Tm (between the number of months and the number of books Ana reads. How many books) Tj T* ET
+BT 1 0 0 1 78 648 Tm (does Ana read every month?) Tj T* ET
+.796078 .835294 .878431 RG
+.5 w
+n 120.8056 491 m 120.8056 613.5 l S
+n 138.8272 491 m 138.8272 613.5 l S
+n 156.8488 491 m 156.8488 613.5 l S
+n 174.8704 491 m 174.8704 613.5 l S
+n 192.892 491 m 192.892 613.5 l S
+n 210.9136 491 m 210.9136 613.5 l S
+n 228.9352 491 m 228.9352 613.5 l S
+n 246.9568 491 m 246.9568 613.5 l S
+n 264.9784 491 m 264.9784 613.5 l S
+n 283 491 m 283 613.5 l S
+n 102.784 503.25 m 283 503.25 l S
+n 102.784 515.5 m 283 515.5 l S
+n 102.784 527.75 m 283 527.75 l S
+n 102.784 540 m 283 540 l S
+n 102.784 552.25 m 283 552.25 l S
+n 102.784 564.5 m 283 564.5 l S
+n 102.784 576.75 m 283 576.75 l S
+n 102.784 589 m 283 589 l S
+n 102.784 601.25 m 283 601.25 l S
+n 102.784 613.5 m 283 613.5 l S
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1 w
+n 102.784 491 m 291 491 l S
+n 102.784 491 m 102.784 621.5 l S
+n 291 491 m 284 494 l 284 488 l h
+f*
+n 102.784 621.5 m 99.784 614.5 l 105.784 614.5 l h
+f*
+BT /F3 10 Tf 12 TL ET
+BT 1 0 0 1 293 487.6667 Tm (x) Tj T* ET
+BT 1 0 0 1 106.784 616 Tm (y) Tj T* ET
+q
+1 1 1 rg
+n 117.8596 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 118.8596 482 Tm (1) Tj T* ET
+q
+1 1 1 rg
+n 135.8812 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 136.8812 482 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 153.9028 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 154.9028 482 Tm (3) Tj T* ET
+q
+1 1 1 rg
+n 171.9244 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 172.9244 482 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 189.946 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 190.946 482 Tm (5) Tj T* ET
+q
+1 1 1 rg
+n 207.9676 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 208.9676 482 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 225.9892 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 226.9892 482 Tm (7) Tj T* ET
+q
+1 1 1 rg
+n 244.0108 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 245.0108 482 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 262.0324 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 263.0324 482 Tm (9) Tj T* ET
+q
+1 1 1 rg
+n 278.108 479.25 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 279.108 482 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 94.892 498.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 500.9167 Tm (1) Tj T* ET
+q
+1 1 1 rg
+n 94.892 510.4167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 513.1667 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 94.892 522.6667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 525.4167 Tm (3) Tj T* ET
+q
+1 1 1 rg
+n 94.892 534.9167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 537.6667 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 94.892 547.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 549.9167 Tm (5) Tj T* ET
+q
+1 1 1 rg
+n 94.892 559.4167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 562.1667 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 94.892 571.6667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 574.4167 Tm (7) Tj T* ET
+q
+1 1 1 rg
+n 94.892 583.9167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 586.6667 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 94.892 596.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 598.9167 Tm (9) Tj T* ET
+q
+1 1 1 rg
+n 91 608.4167 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 92 611.1667 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 94.892 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 482 Tm (0) Tj T* ET
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 158.362 628 Tm (Ana's Reading) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 159.992 470 Tm (Number of Months) Tj T* ET
+q
+0 1 -1 0 86 552.25 cm
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 -21.788 0 Tm (Books Read) Tj T* ET
+Q
+0 0 0 RG
+n
+141.4272 540 m
+141.4272 541.4359 140.2631 542.6 138.8272 542.6 c
+137.3913 542.6 136.2272 541.4359 136.2272 540 c
+136.2272 538.5641 137.3913 537.4 138.8272 537.4 c
+140.2631 537.4 141.4272 538.5641 141.4272 540 c
+f*
+n
+159.4488 564.5 m
+159.4488 565.9359 158.2847 567.1 156.8488 567.1 c
+155.4129 567.1 154.2488 565.9359 154.2488 564.5 c
+154.2488 563.0641 155.4129 561.9 156.8488 561.9 c
+158.2847 561.9 159.4488 563.0641 159.4488 564.5 c
+f*
+n
+195.492 613.5 m
+195.492 614.9359 194.3279 616.1 192.892 616.1 c
+191.4561 616.1 190.292 614.9359 190.292 613.5 c
+190.292 612.0641 191.4561 610.9 192.892 610.9 c
+194.3279 610.9 195.492 612.0641 195.492 613.5 c
+f*
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 442 Tm (______ books) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 409 Tm (5.) Tj T* ET
+BT 1 0 0 1 78 409 Tm (Each package has the same number of socks. The table shows the relationship between) Tj T* ET
+BT 1 0 0 1 78 394 Tm (the number of socks and the number of packages. How many socks are in each package?) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 120.7 374 Tm (Packages of Socks) Tj T* ET
+Q
+.929412 .94902 .968627 rg
+n 78 336 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 97 355 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 107.27 343 Tm (Socks) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 185 355 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 186.93 343 Tm (Packages) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 115.884 323 Tm (24) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 206.942 323 Tm (3) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 115.884 303 Tm (40) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 206.942 303 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 115.884 283 Tm (72) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 206.942 283 Tm (9) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 78 276 176 92 re S
+n 166 368 m 166 276 l S
+n 78 336 m 254 336 l S
+n 78 316 m 254 316 l S
+n 78 296 m 254 296 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 250 Tm (______ socks) Tj T* ET
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 708 Tm (8 socks; y = 8x) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 688 Tm ($9.00; y = x ) Tj /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 9) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 668 Tm (12 cookies; y = x + 12) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 648 Tm (4.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 648 Tm (2 books; y = 2x) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 622 Tm (5.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 622 Tm (8 socks; y = ) Tj T* ET
+BT /F1 11.9 Tf 14.28 TL ET
+BT 1 0 0 1 163.3372 628.58 Tm (x) Tj T* ET
+BT 1 0 0 1 163.004 615.252 Tm (8) Tj T* ET
+n 161.604 626.2 m 171.0204 626.2 l S
+BT /F1 14 Tf 16.8 TL ET
+
+=== list_name_at_a_line_end ===
+title: Numerical Patterns
+media boxes: 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (There were some cookies at a party before any students arrived. Each student brings the) Tj T* ET
+BT 1 0 0 1 78 663 Tm (same number of cookies. List X shows the number of students who have arrived, and) Tj T* ET
+BT 1 0 0 1 78 648 Tm (List Y shows the number of cookies at the party. How many cookies were there before any) Tj T* ET
+BT 1 0 0 1 78 633 Tm (students arrived?) Tj T* ET
+q
+.176471 .215686 .282353 RG
+1 w
+n 78 523 162 100 re S
+0 0 0 rg
+.75 w
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 599.3333 Tm (List X) Tj T* ET
+n 88 597.3333 m 115.511 597.3333 l S
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 599.3333 Tm (List Y) Tj T* ET
+n 184 597.3333 m 211.511 597.3333 l S
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 579.3333 Tm (2) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 579.3333 Tm (14) Tj T* ET
+n 98.116 583 m 174 583 l S
+n 180 583 m 174 585.5 l 174 580.5 l h
+B*
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 559.3333 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 559.3333 Tm (17) Tj T* ET
+n 98.116 563 m 174 563 l S
+n 180 563 m 174 565.5 l 174 560.5 l h
+B*
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 539.3333 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 539.3333 Tm (21) Tj T* ET
+n 98.116 543 m 174 543 l S
+n 180 543 m 174 545.5 l 174 540.5 l h
+B*
+Q
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 497 Tm (______ cookies) Tj T* ET
+
+=== choices_numbers_answer_key ===
+title: Numerical Patterns
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Each package has the same number of socks. The table shows the relationship between) Tj T* ET
+BT 1 0 0 1 78 663 Tm (the number of packages and the number of socks. How many socks are in each package?) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 120.7 643 Tm (Packages of Socks) Tj T* ET
+Q
+.929412 .94902 .968627 rg
+n 78 605 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 97 624 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 98.93 612 Tm (Packages) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 185 624 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 195.27 612 Tm (Socks) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 118.942 592 Tm (3) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 203.884 592 Tm (24) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 118.942 572 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 203.884 572 Tm (40) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 118.942 552 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 203.884 552 Tm (72) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 78 545 176 92 re S
+n 166 637 m 166 545 l S
+n 78 605 m 254 605 l S
+n 78 585 m 254 585 l S
+n 78 565 m 254 565 l S
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 519 Tm (A\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 519 Tm (21 socks) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 519 Tm (B\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 356 519 Tm (8 socks) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 488 Tm (C\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 488 Tm (16 socks) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 488 Tm (D\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 356 488 Tm (6 socks) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 455 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 455 Tm (The sale price of each book is the same amount less than the regular price. The table) Tj T* ET
+BT 1 0 0 1 78 440 Tm (shows the relationship between the regular price and the sale price. How much less than) Tj T* ET
+BT 1 0 0 1 78 425 Tm (the regular price is each sale price?) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 159.825 405 Tm (Book Sale) Tj T* ET
+Q
+.929412 .94902 .968627 rg
+n 78 359 92 40 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 84.265 386 Tm (Regular Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 176.239 386 Tm (13.50) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 216.239 386 Tm (15.00) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 256.239 386 Tm (20.50) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 92.595 366 Tm (Sale Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 179.297 366 Tm (4.50) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 219.297 366 Tm (6.00) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 256.239 366 Tm (11.50) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 78 359 212 40 re S
+n 170 399 m 170 359 l S
+n 210 399 m 210 359 l S
+n 250 399 m 250 359 l S
+n 78 379 m 290 379 l S
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 333 Tm (A\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 333 Tm ($13.50) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 333 Tm (B\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 356 333 Tm ($1.50) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 302 Tm (C\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 302 Tm ($7.00) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 302 Tm (D\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 356 302 Tm ($9.00) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (There were some cookies at a party before any students arrived. Each student brings 1) Tj T* ET
+BT 1 0 0 1 78 663 Tm (cookie. List X shows the number of students who have arrived, and List Y shows the) Tj T* ET
+BT 1 0 0 1 78 648 Tm (number of cookies at the party. How many cookies were there before any students) Tj T* ET
+BT 1 0 0 1 78 633 Tm (arrived?) Tj T* ET
+q
+.176471 .215686 .282353 RG
+1 w
+n 78 523 162 100 re S
+0 0 0 rg
+.75 w
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 599.3333 Tm (List X) Tj T* ET
+n 88 597.3333 m 115.511 597.3333 l S
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 599.3333 Tm (List Y) Tj T* ET
+n 184 597.3333 m 211.511 597.3333 l S
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 579.3333 Tm (2) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 579.3333 Tm (14) Tj T* ET
+n 98.116 583 m 174 583 l S
+n 180 583 m 174 585.5 l 174 580.5 l h
+B*
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 559.3333 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 559.3333 Tm (17) Tj T* ET
+n 98.116 563 m 174 563 l S
+n 180 563 m 174 565.5 l 174 560.5 l h
+B*
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 88 539.3333 Tm (9) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 184 539.3333 Tm (21) Tj T* ET
+n 98.116 543 m 174 543 l S
+n 180 543 m 174 545.5 l 174 540.5 l h
+B*
+Q
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 497 Tm (A\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 497 Tm (12 cookies) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 497 Tm (B\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 356 497 Tm (3 cookies) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 466 Tm (C\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 466 Tm (7 cookies) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 466 Tm (D\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 356 466 Tm (14 cookies) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 433 Tm (4.) Tj T* ET
+BT 1 0 0 1 78 433 Tm (Ana reads the same number of books every month. The graph shows the relationship) Tj T* ET
+BT 1 0 0 1 78 418 Tm (between the number of months and the number of books Ana reads. How many books) Tj T* ET
+BT 1 0 0 1 78 403 Tm (does Ana read every month?) Tj T* ET
+.796078 .835294 .878431 RG
+.5 w
+n 120.8056 246 m 120.8056 368.5 l S
+n 138.8272 246 m 138.8272 368.5 l S
+n 156.8488 246 m 156.8488 368.5 l S
+n 174.8704 246 m 174.8704 368.5 l S
+n 192.892 246 m 192.892 368.5 l S
+n 210.9136 246 m 210.9136 368.5 l S
+n 228.9352 246 m 228.9352 368.5 l S
+n 246.9568 246 m 246.9568 368.5 l S
+n 264.9784 246 m 264.9784 368.5 l S
+n 283 246 m 283 368.5 l S
+n 102.784 258.25 m 283 258.25 l S
+n 102.784 270.5 m 283 270.5 l S
+n 102.784 282.75 m 283 282.75 l S
+n 102.784 295 m 283 295 l S
+n 102.784 307.25 m 283 307.25 l S
+n 102.784 319.5 m 283 319.5 l S
+n 102.784 331.75 m 283 331.75 l S
+n 102.784 344 m 283 344 l S
+n 102.784 356.25 m 283 356.25 l S
+n 102.784 368.5 m 283 368.5 l S
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1 w
+n 102.784 246 m 291 246 l S
+n 102.784 246 m 102.784 376.5 l S
+n 291 246 m 284 249 l 284 243 l h
+f*
+n 102.784 376.5 m 99.784 369.5 l 105.784 369.5 l h
+f*
+BT /F3 10 Tf 12 TL ET
+BT 1 0 0 1 293 242.6667 Tm (x) Tj T* ET
+BT 1 0 0 1 106.784 371 Tm (y) Tj T* ET
+q
+1 1 1 rg
+n 117.8596 234.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 118.8596 237 Tm (1) Tj T* ET
+q
+1 1 1 rg
+n 135.8812 234.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 136.8812 237 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 153.9028 234.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 154.9028 237 Tm (3) Tj T* ET
+q
+1 1 1 rg
+n 171.9244 234.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 172.9244 237 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 189.946 234.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 190.946 237 Tm (5) Tj T* ET
+q
+1 1 1 rg
+n 207.9676 234.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 208.9676 237 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 225.9892 234.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 226.9892 237 Tm (7) Tj T* ET
+q
+1 1 1 rg
+n 244.0108 234.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 245.0108 237 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 262.0324 234.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 263.0324 237 Tm (9) Tj T* ET
+q
+1 1 1 rg
+n 278.108 234.25 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 279.108 237 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 94.892 253.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 255.9167 Tm (1) Tj T* ET
+q
+1 1 1 rg
+n 94.892 265.4167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 268.1667 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 94.892 277.6667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 280.4167 Tm (3) Tj T* ET
+q
+1 1 1 rg
+n 94.892 289.9167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 292.6667 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 94.892 302.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 304.9167 Tm (5) Tj T* ET
+q
+1 1 1 rg
+n 94.892 314.4167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 317.1667 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 94.892 326.6667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 329.4167 Tm (7) Tj T* ET
+q
+1 1 1 rg
+n 94.892 338.9167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 341.6667 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 94.892 351.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 353.9167 Tm (9) Tj T* ET
+q
+1 1 1 rg
+n 91 363.4167 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 92 366.1667 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 94.892 234.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 237 Tm (0) Tj T* ET
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 158.362 383 Tm (Ana's Reading) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 159.992 225 Tm (Number of Months) Tj T* ET
+q
+0 1 -1 0 86 307.25 cm
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 -21.788 0 Tm (Books Read) Tj T* ET
+Q
+0 0 0 RG
+n
+141.4272 295 m
+141.4272 296.4359 140.2631 297.6 138.8272 297.6 c
+137.3913 297.6 136.2272 296.4359 136.2272 295 c
+136.2272 293.5641 137.3913 292.4 138.8272 292.4 c
+140.2631 292.4 141.4272 293.5641 141.4272 295 c
+f*
+n
+159.4488 319.5 m
+159.4488 320.9359 158.2847 322.1 156.8488 322.1 c
+155.4129 322.1 154.2488 320.9359 154.2488 319.5 c
+154.2488 318.0641 155.4129 316.9 156.8488 316.9 c
+158.2847 316.9 159.4488 318.0641 159.4488 319.5 c
+f*
+n
+195.492 368.5 m
+195.492 369.9359 194.3279 371.1 192.892 371.1 c
+191.4561 371.1 190.292 369.9359 190.292 368.5 c
+190.292 367.0641 191.4561 365.9 192.892 365.9 c
+194.3279 365.9 195.492 367.0641 195.492 368.5 c
+f*
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 197 Tm (A\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 197 Tm (4 books) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 197 Tm (B\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 356 197 Tm (3 books) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 166 Tm (C\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 166 Tm (2 books) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 166 Tm (D\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 356 166 Tm (6 books) Tj T* ET
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (5.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Each package has the same number of socks. The table shows the relationship between) Tj T* ET
+BT 1 0 0 1 78 663 Tm (the number of socks and the number of packages. How many socks are in each package?) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 120.7 643 Tm (Packages of Socks) Tj T* ET
+Q
+.929412 .94902 .968627 rg
+n 78 605 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 97 624 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 107.27 612 Tm (Socks) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 185 624 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 186.93 612 Tm (Packages) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 115.884 592 Tm (24) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 206.942 592 Tm (3) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 115.884 572 Tm (40) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 206.942 572 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 115.884 552 Tm (72) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 206.942 552 Tm (9) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 78 545 176 92 re S
+n 166 637 m 166 545 l S
+n 78 605 m 254 605 l S
+n 78 585 m 254 585 l S
+n 78 565 m 254 565 l S
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 519 Tm (A\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 519 Tm (2 socks) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 519 Tm (B\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 356 519 Tm (8 socks) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 488 Tm (C\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 104 488 Tm (16 socks) Tj T* ET
+0 0 0 rg
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 330 488 Tm (D\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 356 488 Tm (21 socks) Tj T* ET
+--- stream 4
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 708 Tm (B\) 8 socks; y = 8x) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 688 Tm (D\) $9.00; y = x ) Tj /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 9) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 668 Tm (A\) 12 cookies; y = x + 12) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 648 Tm (4.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 648 Tm (C\) 2 books; y = 2x) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 622 Tm (5.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 622 Tm (B\) 8 socks; y = ) Tj T* ET
+BT /F1 11.9 Tf 14.28 TL ET
+BT 1 0 0 1 181.2292 628.58 Tm (x) Tj T* ET
+BT 1 0 0 1 180.896 615.252 Tm (8) Tj T* ET
+n 179.496 626.2 m 188.9124 626.2 l S
+BT /F1 14 Tf 16.8 TL ET
+
+=== tiles_numbers_answer_key ===
+title: Numerical Patterns
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (The sale price of each book is the same amount less than the regular price. The table) Tj T* ET
+BT 1 0 0 1 78 663 Tm (shows the relationship between the sale price and the regular price. How much less than) Tj T* ET
+BT 1 0 0 1 78 648 Tm (the regular price is each sale price?) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 141.825 628 Tm (Book Sale) Tj T* ET
+Q
+.929412 .94902 .968627 rg
+n 78 602 176 20 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 90.595 609 Tm (Sale Price \($\)) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 170.265 609 Tm (Regular Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 111.297 589 Tm (4.50) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 199.297 589 Tm (7.80) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 111.297 569 Tm (6.00) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 199.297 569 Tm (9.30) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 108.239 549 Tm (10.00) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 196.239 549 Tm (13.30) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 78 542 176 80 re S
+n 166 622 m 166 542 l S
+n 78 602 m 254 602 l S
+n 78 582 m 254 582 l S
+n 78 562 m 254 562 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 514 Tm (2.) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 514 Tm (The sale price of each book is $2.50 less than the regular price. In the equation) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 499 Tm (y = x + 2.5, x is the sale price and y is the regular price.) Tj T* ET
+BT 1 0 0 1 78 484 Tm (Complete the table.) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 141.825 464 Tm (Book Sale) Tj T* ET
+Q
+.929412 .94902 .968627 rg
+n 78 426 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 85.035 439 Tm (Sale Price \($\), x) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 177.765 445 Tm (Regular Price) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 198.33 433 Tm (\($\), y) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 118.942 413 Tm (4) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 199.297 413 Tm (6.50) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 118.942 393 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 118.942 373 Tm (8) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 196.239 373 Tm (10.50) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 78 366 176 92 re S
+n 166 458 m 166 366 l S
+n 78 426 m 254 426 l S
+n 78 406 m 254 406 l S
+n 78 386 m 254 386 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 338 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 338 Tm (The sale price of each book is the same amount less than the regular price. The table) Tj T* ET
+BT 1 0 0 1 78 323 Tm (shows the relationship between the regular price and the sale price. How much less than) Tj T* ET
+BT 1 0 0 1 78 308 Tm (the regular price is each sale price?) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 159.825 288 Tm (Book Sale) Tj T* ET
+Q
+.929412 .94902 .968627 rg
+n 78 242 92 40 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 84.265 269 Tm (Regular Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 176.239 269 Tm (13.50) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 216.239 269 Tm (15.00) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 256.239 269 Tm (20.50) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 92.595 249 Tm (Sale Price \($\)) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 179.297 249 Tm (4.50) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 219.297 249 Tm (6.00) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 256.239 249 Tm (11.50) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 78 242 212 40 re S
+n 170 282 m 170 242 l S
+n 210 282 m 210 242 l S
+n 250 282 m 250 242 l S
+n 78 262 m 290 262 l S
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (4.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Ana reads the same number of books every month. The graph shows the relationship) Tj T* ET
+BT 1 0 0 1 78 663 Tm (between the number of months and the number of books Ana reads. How many books) Tj T* ET
+BT 1 0 0 1 78 648 Tm (does Ana read every month?) Tj T* ET
+.796078 .835294 .878431 RG
+.5 w
+n 120.8056 491 m 120.8056 613.5 l S
+n 138.8272 491 m 138.8272 613.5 l S
+n 156.8488 491 m 156.8488 613.5 l S
+n 174.8704 491 m 174.8704 613.5 l S
+n 192.892 491 m 192.892 613.5 l S
+n 210.9136 491 m 210.9136 613.5 l S
+n 228.9352 491 m 228.9352 613.5 l S
+n 246.9568 491 m 246.9568 613.5 l S
+n 264.9784 491 m 264.9784 613.5 l S
+n 283 491 m 283 613.5 l S
+n 102.784 503.25 m 283 503.25 l S
+n 102.784 515.5 m 283 515.5 l S
+n 102.784 527.75 m 283 527.75 l S
+n 102.784 540 m 283 540 l S
+n 102.784 552.25 m 283 552.25 l S
+n 102.784 564.5 m 283 564.5 l S
+n 102.784 576.75 m 283 576.75 l S
+n 102.784 589 m 283 589 l S
+n 102.784 601.25 m 283 601.25 l S
+n 102.784 613.5 m 283 613.5 l S
+.176471 .215686 .282353 RG
+.176471 .215686 .282353 rg
+1 w
+n 102.784 491 m 291 491 l S
+n 102.784 491 m 102.784 621.5 l S
+n 291 491 m 284 494 l 284 488 l h
+f*
+n 102.784 621.5 m 99.784 614.5 l 105.784 614.5 l h
+f*
+BT /F3 10 Tf 12 TL ET
+BT 1 0 0 1 293 487.6667 Tm (x) Tj T* ET
+BT 1 0 0 1 106.784 616 Tm (y) Tj T* ET
+q
+1 1 1 rg
+n 117.8596 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 118.8596 482 Tm (1) Tj T* ET
+q
+1 1 1 rg
+n 135.8812 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 136.8812 482 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 153.9028 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 154.9028 482 Tm (3) Tj T* ET
+q
+1 1 1 rg
+n 171.9244 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 172.9244 482 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 189.946 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 190.946 482 Tm (5) Tj T* ET
+q
+1 1 1 rg
+n 207.9676 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 208.9676 482 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 225.9892 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 226.9892 482 Tm (7) Tj T* ET
+q
+1 1 1 rg
+n 244.0108 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 245.0108 482 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 262.0324 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 263.0324 482 Tm (9) Tj T* ET
+q
+1 1 1 rg
+n 278.108 479.25 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 279.108 482 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 94.892 498.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 500.9167 Tm (1) Tj T* ET
+q
+1 1 1 rg
+n 94.892 510.4167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 513.1667 Tm (2) Tj T* ET
+q
+1 1 1 rg
+n 94.892 522.6667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 525.4167 Tm (3) Tj T* ET
+q
+1 1 1 rg
+n 94.892 534.9167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 537.6667 Tm (4) Tj T* ET
+q
+1 1 1 rg
+n 94.892 547.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 549.9167 Tm (5) Tj T* ET
+q
+1 1 1 rg
+n 94.892 559.4167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 562.1667 Tm (6) Tj T* ET
+q
+1 1 1 rg
+n 94.892 571.6667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 574.4167 Tm (7) Tj T* ET
+q
+1 1 1 rg
+n 94.892 583.9167 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 586.6667 Tm (8) Tj T* ET
+q
+1 1 1 rg
+n 94.892 596.1667 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 598.9167 Tm (9) Tj T* ET
+q
+1 1 1 rg
+n 91 608.4167 9.784 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 92 611.1667 Tm (10) Tj T* ET
+q
+1 1 1 rg
+n 94.892 479.25 5.892 9 re f*
+Q
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 95.892 482 Tm (0) Tj T* ET
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 158.362 628 Tm (Ana's Reading) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 159.992 470 Tm (Number of Months) Tj T* ET
+q
+0 1 -1 0 86 552.25 cm
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 -21.788 0 Tm (Books Read) Tj T* ET
+Q
+0 0 0 RG
+n
+141.4272 540 m
+141.4272 541.4359 140.2631 542.6 138.8272 542.6 c
+137.3913 542.6 136.2272 541.4359 136.2272 540 c
+136.2272 538.5641 137.3913 537.4 138.8272 537.4 c
+140.2631 537.4 141.4272 538.5641 141.4272 540 c
+f*
+n
+159.4488 564.5 m
+159.4488 565.9359 158.2847 567.1 156.8488 567.1 c
+155.4129 567.1 154.2488 565.9359 154.2488 564.5 c
+154.2488 563.0641 155.4129 561.9 156.8488 561.9 c
+158.2847 561.9 159.4488 563.0641 159.4488 564.5 c
+f*
+n
+195.492 613.5 m
+195.492 614.9359 194.3279 616.1 192.892 616.1 c
+191.4561 616.1 190.292 614.9359 190.292 613.5 c
+190.292 612.0641 191.4561 610.9 192.892 610.9 c
+194.3279 610.9 195.492 612.0641 195.492 613.5 c
+f*
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 440 Tm (5.) Tj T* ET
+BT 1 0 0 1 78 440 Tm (Each package has the same number of socks. The table shows the relationship between) Tj T* ET
+BT 1 0 0 1 78 425 Tm (the number of socks and the number of packages. How many socks are in each package?) Tj T* ET
+q
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 120.7 405 Tm (Packages of Socks) Tj T* ET
+Q
+.929412 .94902 .968627 rg
+n 78 367 176 32 re f*
+0 0 0 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 97 386 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 107.27 374 Tm (Socks) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 185 386 Tm (Number of) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 186.93 374 Tm (Packages) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 115.884 354 Tm (24) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 206.942 354 Tm (3) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 115.884 334 Tm (40) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 206.942 334 Tm (5) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 115.884 314 Tm (72) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 206.942 314 Tm (9) Tj T* ET
+.176471 .215686 .282353 RG
+1 w
+n 78 307 176 92 re S
+n 166 399 m 166 307 l S
+n 78 367 m 254 367 l S
+n 78 347 m 254 347 l S
+n 78 327 m 254 327 l S
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 678 Tm (Answer bank) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 662 Tm (Put each numbered tile in the slot whose letter matches the answer to its question. Shaded boxes are) Tj T* ET
+BT 1 0 0 1 54 649 Tm (not used.) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 54 578 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 91.668 626 Tm (A) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 138 578 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 175.668 626 Tm (B) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 222 578 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 259.668 626 Tm (C) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 306 578 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 343.668 626 Tm (D) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 390 578 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 427.552 595 Tm (8) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 427.998 626 Tm (E) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 474 578 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 512.334 626 Tm (F) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 54 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 91.552 551 Tm (2) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 91.332 520 Tm (G) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 138 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 168.88 551 Tm (3.3) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 175.668 520 Tm (H) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 222 534 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 262.332 520 Tm (I) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 306 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 336.88 551 Tm (7.5) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 344.664 520 Tm (J) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 390 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 427.552 551 Tm (9) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 427.668 520 Tm (K) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 474 534 84 44 re B*
+Q
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 512.334 520 Tm (L) Tj T* ET
+q
+1 1 1 rg
+n 318 432 40 40 re f*
+.941176 .745098 0 rg
+n 358 472 m 338 472 l 338 452 l 318 432 l 358 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 318 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 358 432 40 40 re f*
+.941176 .745098 0 rg
+n 358 472 m 378 472 l 378 452 l 398 432 l 358 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 358 432 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 398 432 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 398 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 438 432 40 40 re f*
+0 .235294 .784314 rg
+n 438 472 m 458 472 l 458 452 l 478 432 l 438 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 438 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 478 432 40 40 re f*
+.85098 .14902 .172549 rg
+n 518 472 m 498 472 l 498 452 l 478 432 l 518 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 478 432 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 518 432 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 518 432 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 318 392 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 318 392 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 358 392 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 358 392 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 398 392 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 398 392 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 438 392 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 438 392 40 40 re S
+Q
+q
+1 1 1 rg
+n 478 392 40 40 re f*
+.85098 .14902 .172549 rg
+n 518 392 m 498 392 l 498 412 l 478 432 l 518 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 478 392 40 40 re S
+Q
+q
+.85098 .85098 .85098 rg
+n 518 392 40 40 re f*
+.501961 .501961 .501961 RG
+.5 w
+n 518 392 40 40 re S
+Q
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 458 Tm (Close the case and flip it over. If every) Tj T* ET
+BT 1 0 0 1 54 443 Tm (answer is right, the back looks like this.) Tj T* ET
+--- stream 4
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Numerical Patterns: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 708 Tm ($3.30; y = x + 3.3    \(H\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 688 Tm (y = x + 2.5) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 668 Tm (x = 5, y = 7.50    \(J\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 648 Tm (3.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 648 Tm ($9.00; y = x ) Tj /F4 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 9    \(K\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 628 Tm (4.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 628 Tm (2 books; y = 2x    \(G\)) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 602 Tm (5.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 82 602 Tm (8 socks; y = ) Tj T* ET
+BT /F1 11.9 Tf 14.28 TL ET
+BT 1 0 0 1 163.3372 608.58 Tm (x) Tj T* ET
+BT 1 0 0 1 163.004 595.252 Tm (8) Tj T* ET
+n 161.604 606.2 m 171.0204 606.2 l S
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 172.4204 602 Tm (    \(E\)) Tj T* ET
 

@@ -244,40 +244,51 @@
 
   {% if pattern_fields %}
   <script type="module">
-    // The numerical patterns form, in one pass. Rule given as shows only while Tables or Graphs
-    // is ticked, and a rule given as a graph is for tables, so those boxes are greyed out without
-    // them. Pattern shown as shows only while Additive or multiplicative is ticked, its graphs
-    // greyed out with tiles, which leave a number out of a table. The table settings show only
-    // while a table is asked: Tables, or a pattern shown as a table. Missing numbers is for
-    // tables to complete, so it hides with multiple choice, and tiles grey out Every y-value;
-    // Answer bank is for tables
-    // and sentences to complete, so it hides with multiple choice and tiles. Any hundredths
-    // shows only while Hundredths is ticked, Division shown as only while y = x ÷ a is, which is
-    // greyed out while Whole numbers is unticked, as it divides by whole numbers. Greyed
-    // out or hidden, boxes aren't sent, and the defaults apply; their ticks come back with the
-    // others.
+    // The numerical patterns and finding a pattern's rule forms, in one pass. Each has two of the
+    // four question types and one of the two groups Rule given as and Pattern shown as, and a
+    // type or group that only the other form has counts as unticked here.
+    // Rule given as shows only while Tables or Graphs is ticked. A rule given as a graph is for
+    // tables, so those boxes are greyed out without them.
+    // Pattern shown as shows only while Additive or multiplicative or Find the rule's number is
+    // ticked. Finding a rule's number takes the two from a story, so alone it greys out the plain
+    // Table and Graph. Additive or multiplicative takes no graph with tiles, which leave a number
+    // out of its tables, so they grey out a graph that the other type doesn't take.
+    // The table settings show only while a table is asked: Tables, or a pattern shown as a table.
+    // Missing numbers is for tables to complete, which finding a rule's number has none of, so it
+    // hides with multiple choice, and tiles grey out Every y-value; Answer bank is for tables and
+    // sentences to complete, so it hides with multiple choice and tiles. Decimal x-values change
+    // nothing where the only tables ask for the number in y = ax or y = x ÷ a, so it hides then.
+    // Any hundredths shows only while Hundredths is ticked. Division shown as shows only while
+    // y = x ÷ a is, and, as finding a rule's number writes the rule in the answer key only, for
+    // that type alone only while the key is ticked. y = x ÷ a is greyed out while Whole numbers
+    // is unticked, as it divides by whole numbers. Greyed out or hidden, boxes aren't sent, and
+    // the defaults apply; their ticks come back with the others.
     const tiles = document.querySelector("input[name=self_check_tiles]");
     const form = tiles.form;
     const choices = form.elements.multiple_choice;
-    const type = (value) => form.querySelector(`input[name=question_types][value=${value}]`);
-    const [table, graph, kind] = ["table", "graph", "kind"].map(type);
     const hundredths = form.querySelector("input[name=rule_places][value=hundredths]");
-    const divide = form.querySelector("input[name=operations][value=divide]");
+    const operation = (value) => form.querySelector(`input[name=operations][value=${value}]`);
+    const [add, subtract, divide] = ["add", "subtract", "divide"].map(operation);
     const whole = form.querySelector("input[name=rule_places][value=whole]");
     const boxes = (name) => [...form.querySelectorAll(`input[name=${name}]`)];
     const isGraph = (box) => ["graph", "story_graph"].includes(box.value);
+    const isStory = (box) => ["story_table", "story_graph"].includes(box.value);
+    const types = boxes("question_types");
     const tableForms = boxes("forms");
     const blanks = boxes("blanks");
     const everyY = form.querySelector("input[name=blanks][value=every_y]");
     const givens = boxes("given");
     const shown = boxes("shown");
     const division = boxes("division");
+    const answerKey = form.elements.answer_key;
     const [bank, decimalX, anyHundredths] = ["number_bank", "decimal_x", "any_hundredths"].map(
       (name) => form.elements[name],
     );
     const live = (box) => box.checked && !box.disabled;
+    const asks = (type) => types.some((box) => box.value === type && live(box));
     // a group of boxes, or a single box with its label: shown or hidden and disabled
     function showGroup(group, show) {
+      if (group.length === 0) return;  // only the other form has it
       for (const box of group) box.disabled = !show;
       group[0].closest("[role=group]").style.display = show ? "" : "none";
     }
@@ -291,29 +302,38 @@
       if (updating) return;
       updating = true;
       divide.disabled = !whole.checked;
-      const tablesLive = live(table);
-      const kindLive = live(kind);
+      const tables = asks("table");
+      const graphs = asks("graph");
+      const kinds = asks("kind");
+      const ruleNumbers = asks("rule_number");
       const choose = live(choices);
       const tilesOn = live(tiles);
-      showGroup(givens, tablesLive || live(graph));
-      for (const box of givens.filter(isGraph)) box.disabled ||= !tablesLive;
-      showGroup(shown, kindLive);
-      for (const box of shown.filter(isGraph)) box.disabled ||= tilesOn;
-      const tablesAsked = tablesLive || shown.some((box) => live(box) && !isGraph(box));
+      showGroup(givens, tables || graphs);
+      for (const box of givens.filter(isGraph)) box.disabled ||= !tables;
+      showGroup(shown, kinds || ruleNumbers);
+      for (const box of shown) {
+        const forKinds = kinds && !(tilesOn && isGraph(box));
+        box.disabled = !(forKinds || (ruleNumbers && isStory(box)));
+      }
+      const tableShown = shown.some((box) => live(box) && !isGraph(box));
+      const toComplete = tables || (kinds && tableShown);
+      const tablesAsked = toComplete || tableShown;
       showGroup(tableForms, tablesAsked);
-      showGroup(blanks, tablesAsked && !choose);
-      if (tablesAsked && !choose) everyY.disabled = tilesOn;
-      showBox(bank, (tablesLive || kindLive) && !choose && !tilesOn);
-      showBox(decimalX, tablesAsked);
+      showGroup(blanks, toComplete && !choose);
+      if (toComplete && !choose) everyY.disabled = tilesOn;
+      showBox(bank, (tables || kinds) && !choose && !tilesOn);
+      showBox(decimalX, toComplete || (tableShown && (live(add) || live(subtract))));
       showBox(anyHundredths, tablesAsked && hundredths.checked);
-      showGroup(division, live(divide));
+      const ruleWritten = tables || graphs || kinds || live(answerKey);
+      showGroup(division, live(divide) && ruleWritten);
       // the checkboxes script counts only the boxes that aren't greyed out
       for (const box of [divide, ...givens, ...shown, ...tableForms, ...blanks, ...division]) {
         box.dispatchEvent(new Event("change"));
       }
       updating = false;
     }
-    for (const box of [tiles, choices, table, graph, kind, hundredths, whole, divide, ...shown]) {
+    const rules = [add, subtract, divide, whole, hundredths];
+    for (const box of [tiles, choices, answerKey, ...types, ...rules, ...shown]) {
       box.addEventListener("change", update);
     }
     // also when the browser restores the choices, going back to the page

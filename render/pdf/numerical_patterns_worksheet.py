@@ -4,8 +4,8 @@ PDF worksheets of numerical patterns, with an optional answer key page.
 Each problem has its number, the rule as the question gives it, and what to do, one under the
 other, then its pictures below:
 - a table to complete: the table or mapping diagram, beside the graph that gives its rule if
-  there is one, its empty cells or boxes for the numbers left out, then the number bank if it
-  has one;
+  there is one, or below the graph where the table is too wide to fit beside it, its empty cells
+  or boxes for the numbers left out, then the number bank if it has one;
 - a table to choose: the graph giving its rule if there is one, then four lettered tables or
   mapping diagrams, two to a row, or tables set out across the page one under
   another; a written last choice, such as "None of these", takes the next table's place;
@@ -14,14 +14,17 @@ other, then its pictures below:
 - a question on a pattern's kind: the table or graph showing the pattern, then the lettered
   statements one under another; or the sentence to complete, then its lettered completions two
   to a row or its answer bank; or the sentence to circle words in, then its answer bank; or
-  lines to write the kind and why on.
+  lines to write the kind and why on;
+- a question asking for a rule's number: the story's table, mapping diagram or graph, then a line
+  to write the amount on beside its unit, or four lettered amounts, two to a row.
 A table or graph to choose that names a kind instead of giving a rule has only what to do above
 it. A story's table has its title above it, and a story's graph its title above and what each
 axis counts beside it; tables or graphs to choose may each show a story of their own. A problem
 that would run past the bottom margin starts on the next page.
 
-A sheet for the self-check tiles case has tables to complete only, each leaving out one number,
-and ends with a page for the answer bank and pattern.
+A sheet for the self-check tiles case has only tables to complete, each leaving out one number,
+and questions asking for a rule's number, without the line to write on, and ends with a page for
+the answer bank and pattern.
 """
 
 from collections.abc import Callable, Sequence
@@ -39,6 +42,8 @@ from core.numerical_patterns.data import (
     PatternGraphQuestionData,
     PatternKindQuestion,
     PatternKindQuestionData,
+    PatternNumberQuestion,
+    PatternNumberQuestionData,
     PatternQuestion,
     PatternQuestionData,
     PatternTableQuestionData,
@@ -50,6 +55,8 @@ from core.numerical_patterns.representation import (
     ANSWER_BANK_HEADING,
     BANK_HEADING,
     CHOICE_BLANK,
+    LIST_HEADINGS,
+    amount_line,
     axis_titles,
     bank_texts,
     choice_data,
@@ -66,6 +73,13 @@ from core.numerical_patterns.representation import (
     kind_rows,
     kind_solution,
     kind_title,
+    number_choice_texts,
+    number_headings,
+    number_prompt,
+    number_rows,
+    number_solution_pieces,
+    number_tile_question,
+    number_title,
     numerical_patterns_tile_question,
     pair_texts,
     plot_prompt,
@@ -178,27 +192,32 @@ def render_numerical_patterns_worksheet(
 ) -> None:
     """
     Render numerical patterns problems, and the answer key if requested, to ``path``: tables to
-    complete or to choose, graphs to choose, points to plot and questions on a pattern's kind,
-    in any mix, each drawn as the module says. The answer key gives, for a lettered table or
-    graph, the correct letter and the rule's equation; for a table to complete, the equation and
-    each pair with a number left out, completed; for points to plot, the equation and its points
-    as examples; for a question on a pattern's kind, the true statement, after the correct
-    letter where there is one. ``path`` is a filename or a binary file-like object.
+    complete or to choose, graphs to choose, points to plot, questions on a pattern's kind and
+    questions asking for a rule's number, in any mix, each drawn as the module says. The answer
+    key gives, for a lettered table or graph, the correct letter and the rule's equation; for a
+    table to complete, the equation and each pair with a number left out, completed; for points
+    to plot, the equation and its points as examples; for a question on a pattern's kind, the
+    true statement, and for one asking for a rule's number, the amount and the rule's equation,
+    each after the correct letter where there is one. ``path`` is a filename or a binary
+    file-like object.
 
     With ``slot_of``, the sheet is for the self-check tiles case: the answer bank and pattern
     follow on a page of their own. Each question must be a table to complete leaving out one
-    number, and the numbers must be distinct. ``slot_of[i]`` is the slot of question i + 1's
-    answer, as in ``core.self_check_tiles``, so there are at most 12 questions. The answer key
-    adds each answer's slot letter.
+    number, or ask for a rule's number to write, which the sheet gives no line for, and the
+    numbers must be distinct. ``slot_of[i]`` is the slot of question i + 1's answer, as in
+    ``core.self_check_tiles``, so there are at most 12 questions. The answer key adds each
+    answer's slot letter.
 
-    Raises ``ValueError`` if ``slot_of`` is given with other than tables to complete.
+    Raises ``ValueError`` if ``slot_of`` is given with any other question.
     """
-    if slot_of is not None and not all(_completes_table(question) for question in questions):
-        raise ValueError("A self-check tiles sheet takes tables to complete only.")
+    if slot_of is not None and not all(_takes_tile(question) for question in questions):
+        raise ValueError(
+            "A self-check tiles sheet takes tables to complete and rules' numbers to find only."
+        )
     pdf = new_pdf(path, header.title)
     y = start_page(pdf, header)
     for number, question in enumerate(questions, start=1):
-        lines, rows = _problem(question)
+        lines, rows = _problem(question, tiles=slot_of is not None)
         y = _draw_problem(pdf, header, number, lines, rows, y)
 
     solutions: list[str | Pieces]
@@ -206,9 +225,11 @@ def render_numerical_patterns_worksheet(
         solutions = [_solution(question) for question in questions]
     else:
         tile_questions = [
-            numerical_patterns_tile_question(question.data)
+            number_tile_question(question.data)
+            if isinstance(question.data, PatternNumberQuestionData)
+            else numerical_patterns_tile_question(question.data)
             for question in questions
-            if isinstance(question.data, PatternTableQuestionData)
+            if isinstance(question.data, PatternTableQuestionData | PatternNumberQuestionData)
         ]
         draw_tiles_page(pdf, header, [tile.answer for tile in tile_questions], slot_of)
         solutions = tile_solutions(tile_questions, slot_of)
@@ -217,16 +238,22 @@ def render_numerical_patterns_worksheet(
     pdf.save()
 
 
-def _completes_table(question: PatternQuestion) -> bool:
-    """Return whether the question is a table to complete."""
-    return isinstance(question.data, PatternTableQuestionData) and not isinstance(
-        question.response, MultipleChoice
-    )
+def _takes_tile(question: PatternQuestion) -> bool:
+    """Return whether the question is a table to complete, or asks for a rule's number to write."""
+    return isinstance(
+        question.data, PatternTableQuestionData | PatternNumberQuestionData
+    ) and not isinstance(question.response, MultipleChoice)
 
 
 def _asks_kind(question: PatternQuestion) -> TypeIs[PatternKindQuestion]:
     """Return whether ``question`` asks a pattern's kind: only such a question holds kind data."""
     return isinstance(question.data, PatternKindQuestionData)
+
+
+def _asks_number(question: PatternQuestion) -> TypeIs[PatternNumberQuestion]:
+    """Return whether ``question`` asks for its rule's number: only such a question holds its
+    data."""
+    return isinstance(question.data, PatternNumberQuestionData)
 
 
 def _solution(question: PatternQuestion) -> str | Pieces:
@@ -235,6 +262,11 @@ def _solution(question: PatternQuestion) -> str | Pieces:
         if isinstance(question.response, MultipleChoice):
             return f"{correct_letters(question.response)}) {kind_solution(question.data)}"
         return kind_solution(question.data)
+    if _asks_number(question):
+        solution = number_solution_pieces(question.data)
+        if isinstance(question.response, MultipleChoice):
+            return merge_pieces((f"{correct_letters(question.response)}) ", *solution))
+        return solution
     data, response = question.data, question.response
     if isinstance(response, MultipleChoice):
         return merge_pieces((f"{correct_letters(response)}) ", *equation_pieces(data)))
@@ -243,10 +275,17 @@ def _solution(question: PatternQuestion) -> str | Pieces:
     return plot_solution_pieces(data)
 
 
-def _problem(question: PatternQuestion) -> tuple[Sequence[str | Pieces], list[_Row]]:
-    """Return a problem's lines of text and its rows of pictures, as the module says."""
+def _problem(
+    question: PatternQuestion, *, tiles: bool
+) -> tuple[Sequence[str | Pieces], list[_Row]]:
+    """
+    Return a problem's lines of text and its rows of pictures, as the module says, with
+    ``tiles`` as on a sheet for the self-check tiles case.
+    """
     if _asks_kind(question):
         return _kind_problem(question)
+    if _asks_number(question):
+        return _number_problem(question, tiles=tiles)
     data, response = question.data, question.response
     if isinstance(data, PatternGraphQuestionData):
         if isinstance(response, MultipleChoice):
@@ -288,10 +327,13 @@ def _problem(question: PatternQuestion) -> tuple[Sequence[str | Pieces], list[_R
 
     titled = data.given is RuleGiven.STORY
     table = _table(data, data.answer, data.blank_x, data.blank_y, titled=titled)
-    first: _Row = [(0, table)]
+    rows = [[(0, table)]]
     if given_graph is not None:
-        first = [(0, given_graph), (given_graph.width + SIDE_GAP, table)]
-    rows = [first]
+        beside = given_graph.width + SIDE_GAP
+        if beside + table.width <= BODY_WIDTH:
+            rows = [[(0, given_graph), (beside, table)]]
+        else:
+            rows = [[(0, given_graph)], [(0, table)]]
     if data.bank:
         rows.append([(0, _bank(BANK_HEADING, bank_texts(data)))])
     return _lines(data, complete_prompt(data)), rows
@@ -304,7 +346,7 @@ def _kind_problem(question: PatternKindQuestion) -> tuple[Sequence[str | Pieces]
     """
     data, response = question.data, question.response
     lettered = isinstance(response, MultipleChoice)
-    shown = _kind_graph(data) if data.grid is not None else _kind_table(data)
+    shown = _kind_graph(data, data.grid) if data.grid is not None else _kind_table(data)
     rows: list[_Row] = [[(0, shown)]]
     if isinstance(response, MultipleChoice):
         if data.form is KindForm.STATEMENT:
@@ -329,6 +371,36 @@ def _kind_problem(question: PatternKindQuestion) -> tuple[Sequence[str | Pieces]
     if data.bank:
         rows.append([(0, _bank(ANSWER_BANK_HEADING, kind_bank_texts(data)))])
     return _wrapped(kind_prompt(data, lettered)), rows
+
+
+def _number_problem(
+    question: PatternNumberQuestion, *, tiles: bool
+) -> tuple[Sequence[str | Pieces], list[_Row]]:
+    """
+    Return the lines of text and rows of pictures of a question asking for a rule's number, as
+    the module says, with ``tiles`` having no line to write the amount on.
+    """
+    data, response = question.data, question.response
+    heads, story_title = number_headings(data), number_title(data)
+    if data.grid is not None:
+        shown = _pattern_graph(data.pairs, data.grid, story_title, *heads)
+    else:
+        shown = _pattern_table(
+            heads, number_rows(data), data.table_form, story=True, table_title=story_title
+        )
+    rows: list[_Row] = [[(0, shown)]]
+    if isinstance(response, MultipleChoice):
+        amounts = [
+            _text(text, CHOICE_COLUMN - LETTER_WIDTH)
+            for text in number_choice_texts(data, response.options)
+        ]
+        rows += _choice_rows(amounts, columns=2)
+    elif not tiles:
+        rows.append([(0, _text(amount_line(data)))])
+    prompt = number_prompt(data)
+    for heading in LIST_HEADINGS:  # a mapping diagram's, never split between lines
+        prompt = prompt.replace(heading, heading.replace(" ", NO_BREAK_SPACE))
+    return _wrapped(prompt), rows
 
 
 def _lines(data: PatternQuestionData, prompt: str) -> list[str | Pieces]:
@@ -492,15 +564,38 @@ def _kind_table(data: PatternKindQuestionData) -> _Picture:
     Return the table showing a pattern whose kind is asked, as ``kind_headings`` heads it and
     ``kind_rows`` fills it, set out as ``data.table_form`` says, a story's title above it.
     """
-    if data.table_form is TableForm.LISTS:
-        return _lists(kind_headings(data), kind_rows(data))
-    return _grid(
+    return _pattern_table(
         kind_headings(data),
         kind_rows(data),
+        data.table_form,
         story=data.context is not None,
-        across=data.table_form is TableForm.ACROSS,
         table_title=kind_title(data),
         labelled=data.label_column is not None,
+    )
+
+
+def _pattern_table(
+    heads: Sequence[str],
+    rows: Sequence[Sequence[str]],
+    form: TableForm,
+    *,
+    story: bool,
+    table_title: str | None,
+    labelled: bool = False,
+) -> _Picture:
+    """
+    Return a pattern's table without its rule, set out as ``form`` says: a mapping diagram as
+    ``_lists`` draws it, without ``table_title``, or a table as ``_grid`` does.
+    """
+    if form is TableForm.LISTS:
+        return _lists(heads, rows)
+    return _grid(
+        heads,
+        rows,
+        story=story,
+        across=form is TableForm.ACROSS,
+        table_title=table_title,
+        labelled=labelled,
     )
 
 
@@ -701,22 +796,26 @@ def _titles(data: PatternQuestionData) -> tuple[str | None, str | None, str | No
     return title(data), *axis_titles(data)
 
 
-def _kind_graph(data: PatternKindQuestionData) -> _Picture:
+def _kind_graph(data: PatternKindQuestionData, grid: QuadrantGrid) -> _Picture:
     """
-    Return the graph showing a pattern whose kind is asked: its points on its grid, a story's
-    title above and its quantities beside the axes.
+    Return the graph showing a pattern whose kind is asked: its points on ``grid``, its own, a
+    story's title above and its quantities beside the axes.
     """
-    if data.grid is None:
-        raise ValueError("A pattern shown as a graph needs its grid.")
     x_title, y_title = kind_headings(data)[-2:] if data.context is not None else (None, None)
+    return _pattern_graph(data.pairs, grid, kind_title(data), x_title, y_title)
+
+
+def _pattern_graph(
+    points: NumberPairs,
+    grid: QuadrantGrid,
+    graph_title: str | None,
+    x_title: str | None,
+    y_title: str | None,
+) -> _Picture:
+    """Return a pattern's graph without its rule, as ``_graph`` draws it, as large as a graph
+    giving a rule."""
     return _graph(
-        data.pairs,
-        data.grid,
-        GIVEN_GRAPH_WIDTH,
-        GIVEN_GRAPH_HEIGHT,
-        kind_title(data),
-        x_title,
-        y_title,
+        points, grid, GIVEN_GRAPH_WIDTH, GIVEN_GRAPH_HEIGHT, graph_title, x_title, y_title
     )
 
 

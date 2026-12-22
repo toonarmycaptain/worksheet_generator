@@ -13,6 +13,7 @@ from core.numerical_patterns.data import (
     NumberPairs,
     PatternGraphQuestionData,
     PatternKindQuestionData,
+    PatternNumberQuestionData,
     PatternQuestion,
     PatternShown,
     PatternTableQuestionData,
@@ -98,6 +99,24 @@ GIFTS = TableContext(
     amount="{n} {n:gift|gifts}",
 )
 TABLE_CONTEXTS = {Operation.ADD: (SALE, GIFTS), Operation.MULTIPLY: (SOCKS, ORANGES, READING)}
+# A context whose larger quantity grows from a starting amount, told in two wordings
+PARTY = TableContext(
+    title="Class Party",
+    smaller="Students Who Have Arrived",
+    larger="Cookies at the Party",
+    smaller_noun="the number of students who have arrived",
+    larger_noun="the number of cookies at the party",
+    rule="A party had {n} {n:cookie|cookies} before students arrived with 1 cookie each.",
+    situations=(
+        "There were some cookies at a party before any students arrived. Each student brings the "
+        "same number of cookies.",
+        "There were some cookies at a party before any students arrived. Each student brings 1 "
+        "cookie.",
+    ),
+    question="How many cookies were there before any students arrived?",
+    amount="{n} {n:cookie|cookies}",
+    labelled=False,
+)
 
 # Contexts with comparisons: the quantities compared with the larger as subject, then the smaller
 GARDEN = TableContext(
@@ -359,6 +378,19 @@ STORY_GRAPH_TABLE = PatternTableQuestionData(
     context=READING,
     name="Ana",
     blank_x=(1,),
+    blank_y=(3,),
+    graph=pairs(("1", "2"), ("2", "4"), ("3", "6")),
+    grid=TEN_BY_TEN,
+)
+# The same story across the page with five pairs: too wide to fit beside its graph
+WIDE_STORY_GRAPH_TABLE = PatternTableQuestionData(
+    Operation.MULTIPLY,
+    Decimal("2"),
+    pairs(("4", "8"), ("5", "10"), ("7", "14"), ("9", "18"), ("10", "20")),
+    given=RuleGiven.STORY_GRAPH,
+    form=TableForm.ACROSS,
+    context=READING,
+    name="Ana",
     blank_y=(3,),
     graph=pairs(("1", "2"), ("2", "4"), ("3", "6")),
     grid=TEN_BY_TEN,
@@ -671,4 +703,88 @@ KIND_WHICH_GRAPH_QUESTION: PatternQuestion = Question(
         ),
         frozenset({0}),
     ),
+)
+
+# A rule's number to find, from a story's pairs: one question of each way of showing them
+NUMBER_TABLE = PatternNumberQuestionData(
+    Operation.MULTIPLY,
+    Decimal("8"),
+    pairs(("3", "24"), ("5", "40"), ("9", "72")),
+    SOCKS,
+    "Each package has the same number of socks.",
+)
+NUMBER_TABLE_QUESTION: PatternQuestion = Question(
+    NUMBER_TABLE,
+    MultipleChoice((Decimal(21), Decimal(8), Decimal(16), Decimal(6)), frozenset({1})),
+)
+# A money story's table across the page, x the larger quantity: a whole number beside cents
+NUMBER_ACROSS = PatternNumberQuestionData(
+    Operation.SUBTRACT,
+    Decimal("9"),
+    pairs(("13.5", "4.5"), ("15", "6"), ("20.5", "11.5")),
+    PATTERN_SALE,
+    "The sale price of each book is the same amount less than the regular price.",
+    table_form=TableForm.ACROSS,
+)
+NUMBER_ACROSS_QUESTION: PatternQuestion = Question(
+    NUMBER_ACROSS,
+    MultipleChoice((Decimal("13.5"), Decimal("1.5"), Decimal(7), Decimal(9)), frozenset({3})),
+)
+# A mapping diagram, the story in the second of its wordings
+NUMBER_LISTS = PatternNumberQuestionData(
+    Operation.ADD,
+    Decimal("12"),
+    pairs(("2", "14"), ("5", "17"), ("9", "21")),
+    PARTY,
+    "There were some cookies at a party before any students arrived. Each student brings 1 cookie.",
+    table_form=TableForm.LISTS,
+)
+NUMBER_LISTS_QUESTION: PatternQuestion = Question(
+    NUMBER_LISTS,
+    MultipleChoice((Decimal(12), Decimal(3), Decimal(7), Decimal(14)), frozenset({0})),
+)
+# The same in the first wording, whose text would break a line inside "List Y"
+NUMBER_LISTS_LONGER = PatternNumberQuestionData(
+    Operation.ADD,
+    Decimal("12"),
+    pairs(("2", "14"), ("5", "17"), ("9", "21")),
+    PARTY,
+    "There were some cookies at a party before any students arrived. Each student brings the "
+    "same number of cookies.",
+    table_form=TableForm.LISTS,
+)
+# A named story's graph
+NUMBER_GRAPH = PatternNumberQuestionData(
+    Operation.MULTIPLY,
+    Decimal("2"),
+    pairs(("2", "4"), ("3", "6"), ("5", "10")),
+    READING,
+    "{name} reads the same number of books every month.",
+    name="Ana",
+    grid=TEN_BY_TEN,
+)
+NUMBER_GRAPH_QUESTION: PatternQuestion = Question(
+    NUMBER_GRAPH,
+    MultipleChoice((Decimal(4), Decimal(3), Decimal(2), Decimal(6)), frozenset({2})),
+)
+# A division rule, written with a fraction bar in the answer key
+NUMBER_FRACTION_BAR = PatternNumberQuestionData(
+    Operation.DIVIDE,
+    Decimal("8"),
+    pairs(("24", "3"), ("40", "5"), ("72", "9")),
+    SOCKS,
+    "Each package has the same number of socks.",
+    fraction_bar=True,
+)
+NUMBER_FRACTION_BAR_QUESTION: PatternQuestion = Question(
+    NUMBER_FRACTION_BAR,
+    MultipleChoice((Decimal(2), Decimal(8), Decimal(16), Decimal(21)), frozenset({1})),
+)
+# An amount of money in tenths of a dollar: $3.30
+NUMBER_CENTS = PatternNumberQuestionData(
+    Operation.ADD,
+    Decimal("3.3"),
+    pairs(("4.5", "7.8"), ("6", "9.3"), ("10", "13.3")),
+    PATTERN_SALE,
+    "The sale price of each book is the same amount less than the regular price.",
 )

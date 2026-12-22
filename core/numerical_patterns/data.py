@@ -1,7 +1,8 @@
 """
 Data for numerical patterns: number pairs (x, y) made by a rule, y = x + a, y = x - a, y = ax or
-y = x / a; questions that give the rule and ask for its pairs; and questions that show the pairs
-and ask whether the pattern is additive or multiplicative.
+y = x / a; questions that give the rule and ask for its pairs; questions that show the pairs and
+ask whether the pattern is additive or multiplicative; and questions that show a story's pairs and
+ask for the number in its rule.
 """
 
 from dataclasses import dataclass
@@ -388,5 +389,7 @@ type PatternNumberQuestion = Question[
 ]
 
 # Any question on the sheet, and the data of a question with a rule, given or named by its kind
-type PatternQuestion = PatternTableQuestion | PatternGraphQuestion | PatternKindQuestion
+type PatternQuestion = (
+    PatternTableQuestion | PatternGraphQuestion | PatternKindQuestion | PatternNumberQuestion
+)
 type PatternQuestionData = PatternTableQuestionData | PatternGraphQuestionData

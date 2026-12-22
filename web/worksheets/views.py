@@ -43,7 +43,7 @@ from core.line_equations.representation import (
 )
 from core.naming_fractions.representation import NAMING_FRACTIONS_NAME
 from core.numerical_patterns.data import TILE_TYPES as NUMERICAL_PATTERNS_TILE_TYPES
-from core.numerical_patterns.representation import NUMERICAL_PATTERNS_NAME
+from core.numerical_patterns.representation import NUMERICAL_PATTERNS_NAME, PATTERN_RULES_NAME
 from core.odd_even.generator import MISSING_DIGIT_LARGEST
 from core.odd_even.representation import ODD_EVEN_NAME
 from core.order_of_operations.data import TILE_TYPES as ORDER_OF_OPERATIONS_TILE_TYPES
@@ -62,7 +62,7 @@ from core.word_problem_equations.data import TILE_TYPES as WORD_PROBLEM_EQUATION
 from core.word_problem_equations.representation import WORD_PROBLEM_EQUATIONS_NAME
 
 from .registry import CORE_KINDS, LEGACY_KINDS, CoreKind, Kind
-from .registry.numerical_patterns import QuestionTypeChoice as NumericalPatternsTypeChoice
+from .registry.numerical_patterns import NumericalPatternsTypeChoice
 from .registry.order_of_operations import GroupingChoice
 from .registry.word_problem_equations import OperationCountChoice, WordProblemEquationsTypeChoice
 
@@ -100,13 +100,15 @@ BUILDERS: list[dict[str, Any]] = [
         "title": "Algebra and Functions",
         "description": "Fill in tables of number pairs that follow a rule about a real "
         "situation, or choose the table that matches the rule. Make and choose tables and graphs "
-        "of number patterns from a rule, and tell additive patterns from multiplicative ones. "
-        "Find the slope and intercepts of a line from its equation, points, table or graph, "
-        "write its equation, or graph it. Find the value of an expression using the order of "
-        "operations. Write and solve equations for multi-step word problems.",
+        "of number patterns from a rule, tell additive patterns from multiplicative ones, and "
+        "find the number in a pattern's rule. Find the slope and intercepts of a line from its "
+        "equation, points, table or graph, write its equation, or graph it. Find the value of an "
+        "expression using the order of operations. Write and solve equations for multi-step word "
+        "problems.",
         "sheets": [
             "input_output_tables",
             "numerical_patterns",
+            "pattern_rules",
             "slope_and_intercepts",
             "writing_linear_equations",
             "graphing_linear_equations",
@@ -151,6 +153,7 @@ HEADINGS = {
     "data_graphs": "Read, Complete, Solve",
     "input_output_tables": INPUT_OUTPUT_TABLES_NAME,
     "numerical_patterns": NUMERICAL_PATTERNS_NAME,
+    "pattern_rules": PATTERN_RULES_NAME,
     "prime_composite": PRIME_COMPOSITE_NAME,
     "odd_even": ODD_EVEN_NAME,
     "naming_fractions": NAMING_FRACTIONS_NAME,
@@ -362,9 +365,10 @@ SCRIPT_DATA: dict[str, dict[str, Any]] = {
             for choice in NumericalPatternsTypeChoice
             if choice.core in NUMERICAL_PATTERNS_TILE_TYPES
         ],
-        # the page's own script shows the table settings only while tables are asked
+        # the two pattern pages' own script shows each setting only while a ticked type takes it
         "pattern_fields": True,
     },
+    "pattern_rules": {"pattern_fields": True},
     "prime_composite": {"tile_types": [question_type.value for question_type in TILE_TYPES]},
     # the smallest largest number that leaves room for missing digits
     "odd_even": {"missing_digit_largest": MISSING_DIGIT_LARGEST},

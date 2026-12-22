@@ -31,10 +31,11 @@ from core.numerical_patterns.data import (
     TableForm,
     Wording,
 )
+from core.numerical_patterns.dealing import Dealt
 from core.numerical_patterns.kinds import generate_pattern_kind_questions
 from core.numerical_patterns.representation import missing_numbers
 from core.question import FreeResponse, MultipleChoice, Question
-from core.table_contexts import TableContext
+from core.table_contexts import CONTEXTS, TableContext
 from tests.data import (
     FLOWERS,
     GARDEN,
@@ -50,6 +51,7 @@ from tests.helpers import (
     LAST,
     choice_returns,
     increasing,
+    numbers_from_mistakes,
     on_grid,
     pattern_limits,
     randint_returns_low,
@@ -90,7 +92,16 @@ RULE, GREATER, LESS, X_STEP, X_MULTIPLE = Reason
             (),
             # evenly spaced; Input and Output; the true statement and the third longer
             [0.1, 0.1, 0.1, 0.9, 0.1, 0.9],
-            [0, "statement", 4, 2, "decreasing", Wording.CREATE, (MULTIPLY, Decimal(4)), LAST],
+            [
+                (ADD, 0),
+                "statement",
+                4,
+                2,
+                "decreasing",
+                Wording.CREATE,
+                (MULTIPLY, Decimal(4)),
+                LAST,
+            ],
             [5, 2],
             [],
             Question(
@@ -124,7 +135,7 @@ RULE, GREATER, LESS, X_STEP, X_MULTIPLE = Reason
             (SOCKS,),
             [0.9, 0.9],
             [
-                0,
+                (MULTIPLY, 0),
                 "sentence",
                 3,
                 "labelled",
@@ -167,14 +178,14 @@ RULE, GREATER, LESS, X_STEP, X_MULTIPLE = Reason
         pytest.param(
             [SUBTRACT],
             [STORY_TABLE],
-            # the mapping diagram gives way to a table; days, as the story names a person; drawn
-            # in increasing order, the first two pairs change places
-            [LISTS, DOWN],
+            # days, as the story names a person; drawn in increasing order, the first two pairs
+            # change places
+            [DOWN],
             False,
             True,
             (GIFTS,),
             [0.9],
-            [DOWN, 0, "sentence", 3, "Maria", "labelled", Wording.CREATE],
+            [(SUBTRACT, 0), "sentence", 3, "Maria", "labelled", Wording.CREATE],
             [5],
             [
                 [2, 5, 9],
@@ -216,7 +227,7 @@ RULE, GREATER, LESS, X_STEP, X_MULTIPLE = Reason
             # y from 1; not evenly spaced
             [0.1, 0.9],
             # a diagram without a story keeps x increasing
-            [0, "circle", 3, "labelled", Wording.SUM_PRODUCT],
+            [(DIVIDE, 0), "circle", 3, "labelled", Wording.SUM_PRODUCT],
             [2],
             [
                 [1, 3, 5],
@@ -322,7 +333,7 @@ RULE, GREATER, LESS, X_STEP, X_MULTIPLE = Reason
             False,
             (),
             [0.9, 0.1],
-            [0, "table", Blanks.Y, True, 4, 1],
+            [(DIVIDE, 0), "table", Blanks.Y, True, 4, 1],
             [2, 0],
             [[1, 3]],
             Question(
@@ -347,7 +358,7 @@ RULE, GREATER, LESS, X_STEP, X_MULTIPLE = Reason
             (GIFTS,),
             [0.1],
             # a fraction bar is only for a division rule
-            [0, "table", Blanks.X, True, 4, 5, "Maria"],
+            [(ADD, 0), "table", Blanks.X, True, 4, 5, "Maria"],
             [2, 1],
             [[0, 2]],
             Question(
@@ -375,7 +386,7 @@ RULE, GREATER, LESS, X_STEP, X_MULTIPLE = Reason
             (),
             # no wrong table that follows no rule; no table evenly spaced
             [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
-            [0, "which", MULTIPLY, MULTIPLY, MULTIPLY, 3, LISTS],
+            [(ADD, 0), "which", MULTIPLY, MULTIPLY, MULTIPLY, 3],
             [3, 0, 1, 3],
             [
                 [1, 3, 6],
@@ -419,7 +430,7 @@ RULE, GREATER, LESS, X_STEP, X_MULTIPLE = Reason
             (SOCKS, ORANGES, READING, FLOWERS),
             [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
             [
-                0,
+                (MULTIPLY, 0),
                 "which",
                 MULTIPLY,
                 MULTIPLY,
@@ -429,7 +440,6 @@ RULE, GREATER, LESS, X_STEP, X_MULTIPLE = Reason
                 *[1, 1, Decimal(1), "off"],
                 *[1, -1, Decimal(1), "changing"],
                 *[1, 1, Decimal(10), "count on"],
-                DOWN,
             ],
             [2, 1, 3, 4],
             [
@@ -590,15 +600,16 @@ def test_a_question_of_each_form_is_made_as_drawn(
     expected: PatternQuestion,
 ) -> None:
     """
-    One question with a whole rule number is the whole question its draws describe, for each form,
-    each way of showing the pattern and each rule.
+    One question with a whole rule number, dealt the first of ``operations``, ``shown`` and
+    ``forms``, is the whole question its draws describe, for each form, each way of showing the
+    pattern and each rule.
 
     - ``generator.CONTEXTS``: ``contexts`` for both decks, taken from the last.
     - ``random.random``: for a table, under y = ax and y = x / a below 1/6 for the smaller quantity
       from 1, then below the even share for evenly spaced; for a table without a story, below 0.25
       for Input and Output; for each statement, below 1/3 for the longer wording; for tables or
       graphs to choose with both kinds ticked, first, below 0.25 for one that follows no rule.
-    - ``random.choice``: the decimal places or the kind of rule, the form, then each choice.
+    - ``random.choice``: the kind of rule, the form, then each choice.
     - ``random.randrange``: rule numbers, evenly spaced tables' starts, which of four graphs of
       one kind stays right, and the point to replace or miscompute, by index.
     - ``random.randint``: the lowest, so two numbers left out and graphs of their first points.
@@ -621,6 +632,7 @@ def test_a_question_of_each_form_is_made_as_drawn(
         multiple_choice=multiple_choice,
         number_bank=number_bank,
         fraction_bars=[False, True],
+        dealt=[Dealt(shown[0], operations[0], forms[0])],
     )
     assert questions == [expected]
 
@@ -988,6 +1000,136 @@ def test_tables_or_graphs_to_choose_that_cannot_be_drawn_ask_for_a_statement_ins
         for each in questions
     ]
     assert forms == [KindForm.STATEMENT] * 10
+
+
+@pytest.mark.parametrize(
+    ("operation", "number", "largest_number", "lowest", "wanted", "offered", "drawn", "expected"),
+    [
+        (
+            # every point of y = x + 7 up to 12, from x = 0
+            *(ADD, 7, 12, None, 3),
+            pairs(("0", "7"), ("1", "8"), ("2", "9"), ("3", "10"), ("4", "11"), ("5", "12")),
+            pairs(("0", "7"), ("1", "8"), ("3", "10")),
+            QuadrantGrid(x_step=1, x_lines=9, y_step=1, y_lines=10),
+        ),
+        (
+            # without (0, 7), which shows the 7
+            *(ADD, 7, 12, 1, 3),
+            pairs(("1", "8"), ("2", "9"), ("3", "10"), ("4", "11"), ("5", "12")),
+            pairs(("1", "8"), ("3", "10"), ("4", "11")),
+            QuadrantGrid(x_step=1, x_lines=9, y_step=1, y_lines=11),
+        ),
+        (
+            # y is the smaller quantity, so without (7, 0)
+            *(SUBTRACT, 7, 12, 1, 3),
+            pairs(("8", "1"), ("9", "2"), ("10", "3"), ("11", "4"), ("12", "5")),
+            pairs(("8", "1"), ("10", "3"), ("11", "4")),
+            QuadrantGrid(x_step=1, x_lines=11, y_step=1, y_lines=9),
+        ),
+        (
+            # y from 2 with or without a lowest of 2, so none is left out
+            *(DIVIDE, 2, 12, 2, 3),
+            pairs(("4", "2"), ("6", "3"), ("8", "4"), ("10", "5"), ("12", "6")),
+            pairs(("4", "2"), ("8", "4"), ("12", "6")),
+            QuadrantGrid(x_step=1, x_lines=12, y_step=1, y_lines=9),
+        ),
+        (
+            # six points drawn, but y = x + 8 up to 12 has five, four from x = 1
+            *(ADD, 8, 12, 1, 6),
+            pairs(("1", "9"), ("2", "10"), ("3", "11"), ("4", "12")),
+            pairs(("1", "9"), ("2", "10"), ("3", "11"), ("4", "12")),
+            QuadrantGrid(x_step=1, x_lines=9, y_step=1, y_lines=12),
+        ),
+    ],
+)
+def test_shown_graph_draws_from_the_points_on_a_grid_with_the_smaller_quantity_from_the_lowest(
+    monkeypatch: pytest.MonkeyPatch,
+    operation: Operation,
+    number: int,
+    largest_number: int,
+    lowest: int | None,
+    wanted: int,
+    offered: NumberPairs,
+    drawn: NumberPairs,
+    expected: QuadrantGrid,
+) -> None:
+    """
+    A pattern's graph shows as many of the rule's points as drawn, or all there are if fewer, from
+    those on a grid whose smaller quantity, y under y = x - a and y = x / a, is at least
+    ``lowest``, on the grid that fits them.
+
+    - ``random.choice``: how many points.
+    - ``random.sample``: the points, ``drawn``, from those ``offered``.
+    """
+    choice_returns(monkeypatch, [wanted])
+    populations = sample_returns(monkeypatch, [list(drawn)])
+    found = kinds._shown_graph(operation, Decimal(number), pattern_limits(largest_number), lowest)
+    assert (found, populations) == ((drawn, expected), [offered])
+
+
+@pytest.mark.parametrize(
+    ("context", "asked", "expected"),
+    [
+        (SOCKS, (), False),
+        # {name} in its title and nouns; in its title alone
+        (READING, (), True),
+        (GIFTS, (), True),
+        # in a text a question shows beside them
+        (SOCKS, ("Each package has the same number of socks.", "How many socks?"), False),
+        (SOCKS, ("Each package has the same number of socks.", "How many has {name}?"), True),
+    ],
+)
+def test_named_finds_a_name_in_a_story_s_title_headings_or_nouns_or_the_texts_asked_with_them(
+    context: TableContext, asked: tuple[str, ...], expected: bool
+) -> None:
+    """A story needs a name when any text a question shows has a slot for one."""
+    assert kinds._named(context, *asked) is expected
+
+
+def test_a_story_whose_quantity_grows_is_never_given_a_column_of_days_or_names(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    With a day or name wanted beside every table, each story in the bank told at least once, none
+    of those whose larger quantity grows through the story, such as the cookies as students
+    arrive, has one: its x-values increase, as its moments do.
+
+    - ``kinds.ROW_ORDERS``: rows in no order beside a day or a name, wherever a story allows it.
+    - ``kinds.WRITTEN_FORMS``: a kind to explain only.
+    """
+    growing = {
+        "Class Party",
+        "Food Drive",
+        "Potluck Dinner",
+        "{name}'s Money Jar",
+        "{name}'s Stickers",
+        "Filling a Tank",
+        "Basketball Game",
+        "An Aunt and Her Nephew",
+        "Car Odometer",
+        "{name}'s Book",
+        "Mountain Trail",
+        "{name}'s Reading",
+        "{name}'s Savings",
+    }
+    monkeypatch.setattr(kinds, "ROW_ORDERS", ("labelled",))
+    monkeypatch.setattr(kinds, "WRITTEN_FORMS", ("explain",))
+    questions = generate_pattern_kind_questions(
+        2 * max(len(stories) for stories in CONTEXTS.values()),
+        operations=[ADD, MULTIPLY],
+        rule_places=[0],
+        shown=[STORY_TABLE],
+    )
+    told = set()
+    broken = []
+    for each in questions:
+        data = each.data
+        assert isinstance(data, PatternKindQuestionData) and data.context is not None
+        if data.context.title in growing:
+            told.add(data.context.title)
+            if data.label_column is not None or not increasing([x for x, _ in data.pairs]):
+                broken.append(data)
+    assert (told, broken) == (growing, [])
 
 
 def test_grid_of_errors() -> None:
@@ -1514,7 +1656,7 @@ def test_four_different_statements_name_each_kind_twice_and_only_one_is_right(
 
 @pytest.mark.parametrize(("operations", "rule_places", "decimal_x", "largest_number"), RULES)
 @pytest.mark.parametrize("number_bank", [False, True])
-def test_a_sentence_s_bank_holds_two_rules_of_each_kind_and_a_circled_one_s_four_numbers(
+def test_a_sentence_s_bank_holds_two_rules_a_kind_and_a_circled_one_s_four_numbers_or_all_there_are(
     monkeypatch: pytest.MonkeyPatch,
     operations: list[Operation],
     rule_places: list[int],
@@ -1524,13 +1666,15 @@ def test_a_sentence_s_bank_holds_two_rules_of_each_kind_and_a_circled_one_s_four
 ) -> None:
     """
     With a bank, a sentence's holds four different rules, the right one among them, two of each
-    kind; a circled sentence's the right rule and three others, their numbers increasing, or two
-    others for a rule's number of 1 or less, which has fewer numbers near it. Without a bank,
-    neither has any, nor does a kind to explain ever.
+    kind; a circled sentence's the right rule and three others, their numbers increasing, or
+    fewer only where the rules fitting one pair and the numbers near the right one make fewer
+    different numbers, as 3 and 4 beside y = 2x for 2 → 4, 3 → 6 and 4 → 8. No rule's number is
+    0. Without a bank, neither has any, nor does a kind to explain ever.
 
     - ``kinds.WRITTEN_FORMS``: every form but a table to complete.
     """
     monkeypatch.setattr(kinds, "WRITTEN_FORMS", ("sentence", "circle", "explain"))
+    limits = pattern_limits(largest_number)
     broken = []
     for each in _drawn(operations, rule_places, decimal_x, largest_number, number_bank=number_bank):
         data = each.data
@@ -1540,9 +1684,16 @@ def test_a_sentence_s_bank_holds_two_rules_of_each_kind_and_a_circled_one_s_four
             fine = bank == ()
         else:
             fine = (data.operation, data.number) in bank
+            fine = fine and all(number > 0 for _, number in bank)
             if data.form is KindForm.CIRCLE:
-                sizes = {3, 4} if data.number <= 1 else {4}
-                fine = fine and len(bank) in sizes and increasing([number for _, number in bank])
+                rule = data.operation, data.number
+                one_pair = generator._one_pair_rules(*rule, data.pairs, limits)
+                nearby = kinds._usable(
+                    data.operation, generator._nearby_numbers(data.number), limits
+                )
+                numbers = {data.number, *nearby, *(number for _, number in one_pair)}
+                fine = fine and len(bank) == min(4, len(numbers))
+                fine = fine and increasing([number for _, number in bank])
             else:
                 additive = sum(operation in (ADD, SUBTRACT) for operation, _ in bank)
                 fine = fine and len(set(bank)) == 4 and additive == 2
@@ -1561,8 +1712,9 @@ def test_tables_naming_their_kind_keep_two_pairs_whole_and_stories_never_a_diagr
 ) -> None:
     """
     Each table to complete names its kind, follows its rule, leaves out a number in at least two
-    pairs and none in at least two; its bank holds those left out and 3 or 4 others; a story's
-    table suits its decimals and is set out down or across.
+    pairs and none in at least two; its bank holds those left out and 3 or 4 others, or fewer
+    only if they are all that mistakes make; a story's table suits its decimals and is set out
+    down or across.
 
     - ``kinds.WRITTEN_FORMS``: a table to complete, or for a graph, a kind to explain.
     """
@@ -1576,12 +1728,13 @@ def test_tables_naming_their_kind_keep_two_pairs_whole_and_stories_never_a_diagr
         found.add(data.given)
         left_out = {*data.blank_x, *data.blank_y}
         missing = set(missing_numbers(data))
+        wrong = set(data.bank) - missing
         if not (
             data.kind_named
             and _follows(data.operation, data.number, data.answer)
             and 2 <= len(left_out) <= len(data.answer) - 2
             and missing <= set(data.bank)
-            and len(data.bank) - len(missing) in (3, 4)
+            and (len(wrong) in (3, 4) or numbers_from_mistakes(data, largest_number) <= wrong)
             and _suits(data.context, data.operation, data.answer)
             and not (data.given is RuleGiven.STORY and data.form is LISTS)
         ):
@@ -1650,3 +1803,122 @@ def test_twelve_questions_share_the_rules_and_ways_of_showing_a_pattern_evenly(
     data = [each.data for each in questions if isinstance(each.data, PatternKindQuestionData)]
     shared = Counter(each.operation for each in data), Counter(each.shown for each in data)
     assert shared == (expected_operations, expected_shown)
+
+
+@pytest.mark.parametrize(
+    ("count", "shown", "forms", "multiple_choice", "tiles", "expected"),
+    [
+        # graphs take none
+        (
+            12,
+            [TABLE, STORY_TABLE, GRAPH, STORY_GRAPH],
+            [DOWN, ACROSS, LISTS],
+            False,
+            False,
+            {DOWN: 2, ACROSS: 2, LISTS: 2},
+        ),
+        # both tables without a story are diagrams
+        (
+            8,
+            [TABLE, STORY_TABLE, GRAPH, STORY_GRAPH],
+            [DOWN, LISTS],
+            False,
+            False,
+            {DOWN: 2, LISTS: 2},
+        ),
+        # one table without a story, to choose, to write or as a tile, is the diagram
+        (
+            3,
+            [STORY_TABLE, TABLE],
+            [DOWN, ACROSS, LISTS],
+            False,
+            False,
+            {DOWN: 1, ACROSS: 1, LISTS: 1},
+        ),
+        (
+            3,
+            [STORY_TABLE, TABLE],
+            [DOWN, ACROSS, LISTS],
+            True,
+            False,
+            {DOWN: 1, ACROSS: 1, LISTS: 1},
+        ),
+        (
+            3,
+            [STORY_TABLE, TABLE],
+            [DOWN, ACROSS, LISTS],
+            False,
+            True,
+            {DOWN: 1, ACROSS: 1, LISTS: 1},
+        ),
+        # stories take the other forms ticked
+        (6, [STORY_TABLE], [LISTS, ACROSS, DOWN], True, False, {ACROSS: 3, DOWN: 3}),
+        (4, [STORY_TABLE, GRAPH], [LISTS, DOWN], False, False, {DOWN: 2}),
+        (4, [TABLE, GRAPH], [LISTS], False, False, {LISTS: 2}),
+        (4, [GRAPH, STORY_GRAPH], [], False, False, {}),
+    ],
+)
+def test_ways_to_set_out_a_table_are_shared_among_the_tables_a_diagram_never_a_story_s(
+    count: int,
+    shown: list[PatternShown],
+    forms: list[TableForm],
+    multiple_choice: bool,
+    tiles: bool,
+    expected: dict[TableForm, int],
+) -> None:
+    """
+    However many questions show a graph, and whether a table is shown, to choose or to complete,
+    each way ticked to set out a table that some table can take is on the sheet where there are
+    as many tables as ways, as often as the others or one more or less. No story's table is a
+    mapping diagram.
+    """
+    questions = generate_pattern_kind_questions(
+        count,
+        operations=[ADD, MULTIPLY],
+        rule_places=[0],
+        shown=shown,
+        forms=forms,
+        multiple_choice=multiple_choice,
+        distinct_answers=tiles,
+    )
+    found: Counter[TableForm] = Counter()
+    of_stories = set()
+    for each in questions:
+        data = each.data
+        if isinstance(data, PatternTableQuestionData):
+            found[data.form] += 1
+            if data.context is not None or any(rule.context for rule in data.choice_rules):
+                of_stories.add(data.form)
+        elif isinstance(data, PatternKindQuestionData) and data.grid is None:
+            found[data.table_form] += 1
+            if data.context is not None:
+                of_stories.add(data.table_form)
+    assert found == expected and LISTS not in of_stories
+
+
+def test_a_tile_whose_operation_has_no_new_number_left_takes_another_operation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Two tables up to 12, one dealt each operation, with every number of y = x / 2 used already:
+    both add, each leaving out a number still left.
+
+    - ``generator.DISTINCT_TRIES``: 1, so the table dealt division soon runs short.
+    """
+    monkeypatch.setattr(generator, "DISTINCT_TRIES", 1)
+    questions = generate_pattern_kind_questions(
+        2,
+        operations=[DIVIDE, ADD],
+        rule_places=[0],
+        shown=[TABLE],
+        distinct_answers=True,
+        used={Decimal(number) for number in (1, 2, 3, 4, 5, 6, 8, 10, 12)},
+        largest_number=12,
+    )
+    tables = [each.data for each in questions if isinstance(each.data, PatternTableQuestionData)]
+    missing = {number for data in tables for number in missing_numbers(data)}
+    assert ([data.operation for data in tables], len(missing), missing <= {0, 7, 9, 11}) == (
+        [ADD, ADD],
+        2,
+        True,
+    )

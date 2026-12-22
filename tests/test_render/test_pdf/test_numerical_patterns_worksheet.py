@@ -38,11 +38,24 @@ from tests.data import (
     LISTS_TABLE,
     MONEY_TABLE,
     NOT_LISTS_QUESTION,
+    NUMBER_ACROSS,
+    NUMBER_ACROSS_QUESTION,
+    NUMBER_CENTS,
+    NUMBER_FRACTION_BAR,
+    NUMBER_FRACTION_BAR_QUESTION,
+    NUMBER_GRAPH,
+    NUMBER_GRAPH_QUESTION,
+    NUMBER_LISTS,
+    NUMBER_LISTS_LONGER,
+    NUMBER_LISTS_QUESTION,
+    NUMBER_TABLE,
+    NUMBER_TABLE_QUESTION,
     ONE_BLANK_TABLE,
     PLOT_GRAPH,
     STORY_GRAPH_TABLE,
     STORY_LISTS_TABLE,
     STORY_TABLE,
+    WIDE_STORY_GRAPH_TABLE,
 )
 from tests.helpers import GOLDENS, pdf_text, read_sections, render_numerical_patterns
 
@@ -86,6 +99,28 @@ TILES_KINDS: list[PatternQuestion] = [
     Question(FRACTION_BAR_TABLE, FreeResponse()),
     Question(KIND_NAMED_STORY_TABLE, FreeResponse()),
 ]
+# questions asking for a rule's number, with each way of showing the pairs
+WRITTEN_NUMBERS: list[PatternQuestion] = [
+    Question(NUMBER_TABLE, FreeResponse()),
+    Question(NUMBER_ACROSS, FreeResponse()),
+    Question(NUMBER_LISTS, FreeResponse()),
+    Question(NUMBER_GRAPH, FreeResponse()),
+    Question(NUMBER_FRACTION_BAR, FreeResponse()),
+]
+CHOICES_NUMBERS: list[PatternQuestion] = [
+    NUMBER_TABLE_QUESTION,
+    NUMBER_ACROSS_QUESTION,
+    NUMBER_LISTS_QUESTION,
+    NUMBER_GRAPH_QUESTION,
+    NUMBER_FRACTION_BAR_QUESTION,
+]
+TILES_NUMBERS: list[PatternQuestion] = [
+    Question(NUMBER_CENTS, FreeResponse()),
+    Question(MONEY_TABLE, FreeResponse()),
+    Question(NUMBER_ACROSS, FreeResponse()),
+    Question(NUMBER_GRAPH, FreeResponse()),
+    Question(NUMBER_FRACTION_BAR, FreeResponse()),
+]
 
 EXPECTED = GOLDENS / "numerical_patterns_pdf_expecteds.txt"
 
@@ -100,8 +135,21 @@ EXPECTED = GOLDENS / "numerical_patterns_pdf_expecteds.txt"
         ("written_kinds_answer_key", WRITTEN_KINDS, None, True),
         # a mapping diagram under its story's title
         ("story_diagram", [Question(STORY_LISTS_TABLE, FreeResponse())], None, False),
+        # a table across the page, below its graph as it doesn't fit beside it
+        ("wide_table", [Question(WIDE_STORY_GRAPH_TABLE, FreeResponse())], None, False),
         ("choices_kinds_answer_key", CHOICES_KINDS, None, True),
         ("tiles_kinds_answer_key", TILES_KINDS, (7, 9), True),
+        ("written_numbers_answer_key", WRITTEN_NUMBERS, None, True),
+        # "List Y" goes to the next line whole, where a break inside it would fit more
+        (
+            "list_name_at_a_line_end",
+            [Question(NUMBER_LISTS_LONGER, FreeResponse())],
+            None,
+            False,
+        ),
+        ("choices_numbers_answer_key", CHOICES_NUMBERS, None, True),
+        # beside a table to complete, with no lines to write on
+        ("tiles_numbers_answer_key", TILES_NUMBERS, (7, 9, 10, 6, 4), True),
     ],
 )
 def test_pdf_draws_the_expected_text(
@@ -114,8 +162,8 @@ def test_pdf_draws_the_expected_text(
     The decoded PDF matches this case's section of ``numerical_patterns_pdf_expecteds.txt``.
 
     One comparison covers each problem's rule, story or graph, its table, points or lettered
-    choices, its sentence to complete, circle or explain, its answer lines, the answer bank,
-    the answer key, the page breaks, and the title and label.
+    choices, its sentence to complete, circle or explain, its answer lines, or line beside a unit,
+    the answer bank, the answer key, the page breaks, and the title and label.
     """
     actual = pdf_text(
         render_numerical_patterns(questions, slot_of, answer_key, "Numerical Patterns", "Sheet A")
@@ -131,18 +179,29 @@ def test_pdf_draws_the_expected_text(
     ("questions", "message"),
     [
         # a lettered table
-        ([CHOOSE_TABLE_QUESTION], "A self-check tiles sheet takes tables to complete only."),
+        (
+            [CHOOSE_TABLE_QUESTION],
+            "A self-check tiles sheet takes tables to complete and rules' numbers to find only.",
+        ),
         # a graph
         (
             [Question(PLOT_GRAPH, FreeResponse())],
-            "A self-check tiles sheet takes tables to complete only.",
+            "A self-check tiles sheet takes tables to complete and rules' numbers to find only.",
         ),
         # a question on a pattern's kind
-        ([KIND_STATEMENT_QUESTION], "A self-check tiles sheet takes tables to complete only."),
+        (
+            [KIND_STATEMENT_QUESTION],
+            "A self-check tiles sheet takes tables to complete and rules' numbers to find only.",
+        ),
         # a kind written in
         (
             [Question(KIND_EXPLAIN, FreeResponse())],
-            "A self-check tiles sheet takes tables to complete only.",
+            "A self-check tiles sheet takes tables to complete and rules' numbers to find only.",
+        ),
+        # a rule's number to choose, beside one to write
+        (
+            [Question(NUMBER_LISTS, FreeResponse()), NUMBER_TABLE_QUESTION],
+            "A self-check tiles sheet takes tables to complete and rules' numbers to find only.",
         ),
     ],
 )

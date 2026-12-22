@@ -65,7 +65,7 @@ from core.input_output_tables.data import (
 from core.line_equations.data import LineAnswer, LineQuestionData, answer_of
 from core.naming_fractions.data import NamingFractionsQuestion
 from core.numerical_patterns import generator as patterns_generator
-from core.numerical_patterns.data import PatternQuestion, QuadrantGrid
+from core.numerical_patterns.data import PatternQuestion, PatternTableQuestionData, QuadrantGrid
 from core.odd_even.data import OddEvenQuestion
 from core.order_of_operations.data import OrderOfOperationsQuestion
 from core.placevalue.data import PlaceValueQuestionData
@@ -1014,6 +1014,28 @@ def pattern_limits(
     """Return the numerical patterns generators' limits for ``largest_number``, every other
     limit its default."""
     return patterns_generator._Limits(largest_number, 25, 12, 2, False, any_hundredths)
+
+
+def numbers_from_mistakes(
+    data: PatternTableQuestionData, largest_number: int, places: int = 2
+) -> set[Decimal]:
+    """
+    Return the numbers a table's bank could hold beside those left out: each that ``_wrong_ys``
+    and ``_wrong_xs`` list for one left out, from 0 to a quarter over ``largest_number``, with at
+    most ``places`` decimal places.
+    """
+    operation, number, table = data.operation, data.number, data.answer
+    shown_ys = [y for row, (_, y) in enumerate(table) if row not in data.blank_y]
+    made: set[Decimal] = set()
+    for row in data.blank_y:
+        made |= {*patterns_generator._wrong_ys(operation, number, table, row, shown_ys, places)}
+    for row in data.blank_x:
+        made |= {*patterns_generator._wrong_xs(operation, number, table[row])}
+    left_out = {table[row][0] for row in data.blank_x} | {table[row][1] for row in data.blank_y}
+    ceiling = largest_number * Decimal("1.25")
+    return {
+        value for value in made if 0 <= value <= ceiling and round(value, places) == value
+    } - left_out
 
 
 def decimal_places(value: Decimal) -> int:
