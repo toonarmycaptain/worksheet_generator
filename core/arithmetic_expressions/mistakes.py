@@ -154,6 +154,18 @@ def mistaken_steps(expression: Expression, mistake: Mistake) -> tuple[Expression
     return tuple(found)
 
 
+def without_group(expression: Expression, group: Path) -> Expression:
+    """
+    Return ``expression`` with the group at ``group`` written without its symbols, read by the
+    order of operations. The groups inside it keep theirs: [45 - (6 + 3)] x 27 without its
+    brackets is 45 - (6 + 3) x 27.
+    """
+    parent = next(
+        group[:end] for end in range(len(group) - 1, -1, -1) if _is_scope(expression, group[:end])
+    )
+    return _rebuilt(expression, parent, _parts(expression, parent, group.__eq__))
+
+
 def _groups_ignored_left_to_right_value(expression: Expression, scope: Path) -> NumberValue | None:
     """
     Return the value of ``expression`` with the scope at ``scope`` worked from left to right,
@@ -216,15 +228,7 @@ def _first_two_combined(
 
 def _each_group_ignored(expression: Expression) -> list[Expression]:
     """Return ``expression`` with each of its groups in turn written without its symbols."""
-    ignored: list[Expression] = []
-    for group in _scopes(expression)[1:]:
-        parent = next(
-            group[:end]
-            for end in range(len(group) - 1, -1, -1)
-            if _is_scope(expression, group[:end])
-        )
-        ignored.append(_rebuilt(expression, parent, _parts(expression, parent, group.__eq__)))
-    return ignored
+    return [without_group(expression, group) for group in _scopes(expression)[1:]]
 
 
 def _first_numbers_multiplied(expression: Expression) -> Iterable[Expression]:

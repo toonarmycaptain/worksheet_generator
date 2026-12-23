@@ -20,6 +20,7 @@ from typing import BinaryIO
 from reportlab.pdfgen.canvas import Canvas
 
 from core.order_of_operations.data import (
+    BracketsQuestionData,
     FindErrorQuestionData,
     FirstOperationQuestionData,
     FirstResultQuestionData,
@@ -71,6 +72,7 @@ NUMBER_WIDTH = 24  # from a problem's number to its text
 TEXT_WIDTH = CONTENT_WIDTH - NUMBER_WIDTH
 EXPRESSION_INDENT = 16  # the expression shown, past the question's text
 BELOW_GAP = 10  # from the question's last line down to the top of what is under it
+OPTIONS_GAP = 10  # more, from the lines shown down to the options under them
 PROBLEM_GAP = 26  # from the bottom of a problem down to the next problem's baseline
 
 LETTER_WIDTH = 24  # room for "A)" left of each choice
@@ -172,7 +174,9 @@ def _draw_problem(
     answer_lines = 0 if tiles or options else _answer_lines(each)
     shown_height = sum(_line_height(line) for line in shown)
     below = _options_height(options) + answer_lines * ANSWER_LINE_GAP
-    height = (len(lines) - 1) * QUESTION_LINE_HEIGHT + shown_height + BELOW_GAP + below
+    options_gap = OPTIONS_GAP if shown and options else 0
+    above = (len(lines) - 1) * QUESTION_LINE_HEIGHT + BELOW_GAP
+    height = above + shown_height + options_gap + below
     y = make_room(pdf, header, y, height)
     pdf.setFillColor("black")
     pdf.setFont(FONT, QUESTION_SIZE)
@@ -188,6 +192,7 @@ def _draw_problem(
         baseline = top - line_height + DESCENT + (FRACTION_ROOM if _stacked(pieces) else 0)
         _draw_pieces(pdf, left + EXPRESSION_INDENT, baseline, pieces, EXPRESSION_SIZE)
         top -= line_height
+    top -= options_gap
     if options:
         _draw_options(pdf, options, left, top, lettered=choices)
     for index in range(answer_lines):
@@ -198,7 +203,12 @@ def _draw_problem(
 
 def _answer_lines(each: OrderOfOperationsQuestion) -> int:
     """Return how many answer lines a written problem has: two to explain, else one."""
-    explained = (FirstOperationQuestionData, ParenthesesQuestionData, FindErrorQuestionData)
+    explained = (
+        FirstOperationQuestionData,
+        ParenthesesQuestionData,
+        BracketsQuestionData,
+        FindErrorQuestionData,
+    )
     return EXPLAIN_LINES if isinstance(each.data, explained) else 1
 
 

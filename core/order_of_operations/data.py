@@ -1,13 +1,12 @@
 """
 Data for order of operations questions: exams' ways of asking about simplifying an expression
 (its value, an equivalent step, which expression has a value, the first operation, what the
-parentheses indicate, where a worked simplification goes wrong), and forms of some of them whose
-answer is a number the question doesn't print, for self-check tiles.
+parentheses or brackets indicate, where a worked simplification goes wrong), and forms of some of
+them whose answer is a number the question doesn't print, for self-check tiles.
 """
 
 from dataclasses import dataclass
 from enum import StrEnum
-from fractions import Fraction
 
 from core.arithmetic_expressions.data import Expression, GroupSymbols, NumberValue
 from core.arithmetic_expressions.evaluation import Path
@@ -27,7 +26,7 @@ class QuestionType(StrEnum):
     NEXT_STEP = "next_step"  # an expression equivalent to it, one or two of them
     HAS_VALUE = "has_value"  # which expression has a value, or does not
     FIRST_OPERATION = "first_operation"  # the operation performed first, and why
-    PARENTHESES = "parentheses"  # what the parentheses indicate
+    PARENTHESES = "parentheses"  # what the parentheses, or the brackets, indicate
     FIND_ERROR = "find_error"  # the step where a worked simplification first goes wrong
 
 
@@ -71,17 +70,21 @@ class Pair:
 
 
 @dataclass(frozen=True)
-class Improper:
-    """A fraction written improper, 11/4, as exams write the wrong answer it comes from."""
+class NumberAndGroup:
+    """
+    A number and a group of two numbers, with the operation between them, such as 45 - (6 + 3):
+    one of ``left`` and ``right`` is the group. Like a ``Pair``, it needn't be one calculation
+    of the expression: (6 + 3) x 27 in [45 - (6 + 3)] x 27 is one across the brackets' edge.
+    """
 
-    value: Fraction
+    left: NumberValue | Pair
+    operation: Operation
+    right: NumberValue | Pair
 
 
 # A does-NOT question's last choices, said outright, since "None of these" would be a double
 # negative there: right when every expression shown has the value, or when none has it
 ALL_HAVE, NONE_HAVE = "All of them have this value", "None of them have this value"
-# A value as an option: written as a value is, or an improper fraction
-type ValueOption = NumberValue | Improper
 
 
 @dataclass(frozen=True)
@@ -207,21 +210,26 @@ class FirstResultQuestionData(QuestionData[NumberValue]):
 @dataclass(frozen=True)
 class Then:
     """
-    What is done after a first operation: ``operation`` with ``number``, the first result on its
-    left with ``result_left``. "multiplying by 4", "subtracting the sum from 72".
+    What is done after a first operation: ``operation`` with ``number``, a number or a group of
+    two, the first result on its left with ``result_left``. "multiplying by 4", "subtracting the
+    sum from 72", "subtracting the sum of 6 and 3".
+
+    ``names_result`` names the first result where it could go unsaid, "multiplying the sum by
+    4". "subtracting the sum from 72" names it either way.
     """
 
     operation: Operation
-    number: NumberValue
+    number: NumberValue | Pair
     result_left: bool
+    names_result: bool = False
 
 
 @dataclass(frozen=True)
 class Order:
     """A statement that ``first`` is done before ``then``: "Subtract 6 from 72 before ..."."""
 
-    first: Pair
-    then: Pair | Then
+    first: Pair | NumberAndGroup
+    then: Pair | NumberAndGroup | Then
 
 
 @dataclass(frozen=True)
@@ -249,6 +257,24 @@ class ParenthesesQuestionData(QuestionData[Statement]):
     expression: Expression
     brackets: bool
     answer: Statement
+
+
+@dataclass(frozen=True)
+class BracketsQuestionData(QuestionData[Order]):
+    """
+    Asks what the brackets in ``expression`` indicate: ``answer``. They hold a number and a group
+    of two numbers, the expression's only other group. With ``brackets`` off they are written as
+    parentheses, and the question asks about the outer parentheses.
+
+    With ``symbols``, each choice writes its first operation in symbols, "The brackets indicate
+    that 45 - (6 + 3) should be solved before multiplying by 27", else in words, "Subtract the
+    sum of 6 and 3 from 45 before multiplying by 27". A written question's answer is in words.
+    """
+
+    expression: Expression
+    brackets: bool
+    answer: Order
+    symbols: bool = False
 
 
 @dataclass(frozen=True)
@@ -282,7 +308,7 @@ class FindErrorQuestionData(QuestionData[ErrorChoice]):
 
 # Each kind of question as presented. The tile forms are always written.
 # A multiple-choice question can end in a written choice, such as "None of these".
-type ValueQuestion = Question[ValueQuestionData, FreeResponse | MultipleChoice[ValueOption | str]]
+type ValueQuestion = Question[ValueQuestionData, FreeResponse | MultipleChoice[NumberValue | str]]
 type NextStepQuestion = Question[
     NextStepQuestionData, FreeResponse | MultipleChoice[Expression | str]
 ]
@@ -295,6 +321,7 @@ type FirstOperationQuestion = Question[
 type ParenthesesQuestion = Question[
     ParenthesesQuestionData, FreeResponse | MultipleChoice[Statement | str]
 ]
+type BracketsQuestion = Question[BracketsQuestionData, FreeResponse | MultipleChoice[Order | str]]
 type FindErrorQuestion = Question[
     FindErrorQuestionData, FreeResponse | MultipleChoice[ErrorChoice | str]
 ]
@@ -309,6 +336,7 @@ type OrderOfOperationsQuestion = (
     | HasValueQuestion
     | FirstOperationQuestion
     | ParenthesesQuestion
+    | BracketsQuestion
     | FindErrorQuestion
     | StepBlankQuestion
     | ValueCountQuestion

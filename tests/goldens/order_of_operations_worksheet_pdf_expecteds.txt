@@ -47,35 +47,35 @@ BT 1 0 0 1 78 420 Tm (Circle the two expressions that are equivalent to the expr
 BT /F1 13 Tf 15.6 TL ET
 BT 1 0 0 1 94 395 Tm (28 + 7 \327 \(12 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 4\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 380 Tm (35 \327 8) Tj T* ET
+BT 1 0 0 1 102 370 Tm (35 \327 8) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 359 Tm (28 + 7 \327 8) Tj T* ET
+BT 1 0 0 1 102 349 Tm (28 + 7 \327 8) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 338 Tm (35 \327 12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
+BT 1 0 0 1 102 328 Tm (35 \327 12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 317 Tm (28 + 56) Tj T* ET
+BT 1 0 0 1 102 307 Tm (28 + 56) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 296 Tm (28 + 84 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
+BT 1 0 0 1 102 286 Tm (28 + 84 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 265 Tm (5.) Tj T* ET
-BT 1 0 0 1 78 265 Tm (Circle the expression that does NOT have a value of 24.) Tj T* ET
+BT 1 0 0 1 54 255 Tm (5.) Tj T* ET
+BT 1 0 0 1 78 255 Tm (Circle the expression that does NOT have a value of 24.) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 245 Tm (\(36 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 3\) \327 4) Tj T* ET
+BT 1 0 0 1 102 235 Tm (\(36 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 3\) \327 4) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 222 245 Tm (2 \327 \(8 + 4\)) Tj T* ET
+BT 1 0 0 1 222 235 Tm (2 \327 \(8 + 4\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 342 245 Tm (96 \367 \(12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 8\)) Tj T* ET
+BT 1 0 0 1 342 235 Tm (96 \367 \(12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 8\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 462 245 Tm (\(40 + 8\) \367 2) Tj T* ET
+BT 1 0 0 1 462 235 Tm (\(40 + 8\) \367 2) Tj T* ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 214 Tm (6.) Tj T* ET
-BT 1 0 0 1 78 214 Tm (Which operation should be performed first when simplifying this expression? Explain why.) Tj T* ET
+BT 1 0 0 1 54 204 Tm (6.) Tj T* ET
+BT 1 0 0 1 78 204 Tm (Which operation should be performed first when simplifying this expression? Explain why.) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 189 Tm (40 \367 \(5 + 3\) \327 8 + 1) Tj T* ET
-n 78 160 m 558 160 l S
-n 78 134 m 558 134 l S
+BT 1 0 0 1 94 179 Tm (40 \367 \(5 + 3\) \327 8 + 1) Tj T* ET
+n 78 150 m 558 150 l S
+n 78 124 m 558 124 l S
 --- stream 2
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
 0 0 0 rg
@@ -164,35 +164,35 @@ BT 1 0 0 1 78 420 Tm (Circle the two expressions that are equivalent to the expr
 BT /F1 13 Tf 15.6 TL ET
 BT 1 0 0 1 94 395 Tm (28 + 7 \327 \(12 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 4\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 380 Tm (35 \327 8) Tj T* ET
+BT 1 0 0 1 102 370 Tm (35 \327 8) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 359 Tm (28 + 7 \327 8) Tj T* ET
+BT 1 0 0 1 102 349 Tm (28 + 7 \327 8) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 338 Tm (35 \327 12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
+BT 1 0 0 1 102 328 Tm (35 \327 12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 317 Tm (28 + 56) Tj T* ET
+BT 1 0 0 1 102 307 Tm (28 + 56) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 296 Tm (28 + 84 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
+BT 1 0 0 1 102 286 Tm (28 + 84 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 265 Tm (5.) Tj T* ET
-BT 1 0 0 1 78 265 Tm (Circle the expression that does NOT have a value of 24.) Tj T* ET
+BT 1 0 0 1 54 255 Tm (5.) Tj T* ET
+BT 1 0 0 1 78 255 Tm (Circle the expression that does NOT have a value of 24.) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 245 Tm (\(36 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 3\) \327 4) Tj T* ET
+BT 1 0 0 1 102 235 Tm (\(36 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 3\) \327 4) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 222 245 Tm (2 \327 \(8 + 4\)) Tj T* ET
+BT 1 0 0 1 222 235 Tm (2 \327 \(8 + 4\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 342 245 Tm (96 \367 \(12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 8\)) Tj T* ET
+BT 1 0 0 1 342 235 Tm (96 \367 \(12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 8\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 462 245 Tm (\(40 + 8\) \367 2) Tj T* ET
+BT 1 0 0 1 462 235 Tm (\(40 + 8\) \367 2) Tj T* ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 214 Tm (6.) Tj T* ET
-BT 1 0 0 1 78 214 Tm (Which operation should be performed first when simplifying this expression? Explain why.) Tj T* ET
+BT 1 0 0 1 54 204 Tm (6.) Tj T* ET
+BT 1 0 0 1 78 204 Tm (Which operation should be performed first when simplifying this expression? Explain why.) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 189 Tm (40 \367 \(5 + 3\) \327 8 + 1) Tj T* ET
-n 78 160 m 558 160 l S
-n 78 134 m 558 134 l S
+BT 1 0 0 1 94 179 Tm (40 \367 \(5 + 3\) \327 8 + 1) Tj T* ET
+n 78 150 m 558 150 l S
+n 78 124 m 558 124 l S
 --- stream 2
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
 0 0 0 rg
@@ -269,7 +269,7 @@ BT 1 0 0 1 82 548 Tm (Step 2, because 2 + 8 should be simplified first. Step 2 s
 
 === choices_answer_key ===
 title: Order of Operations
-media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792; 0 0 612 792
 --- stream 1
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
 0 0 0 rg
@@ -290,157 +290,136 @@ BT 1 0 0 1 78 678 Tm (What is the value of this expression?) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
 BT 1 0 0 1 94 653 Tm ([45 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( \(6 + 3\)] \327 27) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 638 Tm (A\)) Tj T* ET
+BT 1 0 0 1 78 628 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 638 Tm (1,134) Tj T* ET
+BT 1 0 0 1 102 628 Tm (1,134) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 198 638 Tm (B\)) Tj T* ET
+BT 1 0 0 1 198 628 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 222 638 Tm (972) Tj T* ET
+BT 1 0 0 1 222 628 Tm (972) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 318 638 Tm (C\)) Tj T* ET
+BT 1 0 0 1 318 628 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 342 638 Tm (198) Tj T* ET
+BT 1 0 0 1 342 628 Tm (198) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 438 638 Tm (D\)) Tj T* ET
+BT 1 0 0 1 438 628 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 462 638 Tm (1,206) Tj T* ET
+BT 1 0 0 1 462 628 Tm (1,206) Tj T* ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 607 Tm (2.) Tj T* ET
-BT 1 0 0 1 78 607 Tm (What is the value of this expression?) Tj T* ET
+BT 1 0 0 1 54 597 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 597 Tm (What is the value of this expression?) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
 BT /F1 11.05 Tf 13.26 TL ET
-BT 1 0 0 1 96.6 582.11 Tm (1) Tj T* ET
-BT 1 0 0 1 96.6 569.734 Tm (4) Tj T* ET
-n 95.3 579.9 m 104.0438 579.9 l S
+BT 1 0 0 1 96.6 572.11 Tm (1) Tj T* ET
+BT 1 0 0 1 96.6 559.734 Tm (4) Tj T* ET
+n 95.3 569.9 m 104.0438 569.9 l S
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 105.3438 576 Tm ( + \(2 \327 5\)) Tj T* ET
+BT 1 0 0 1 105.3438 566 Tm ( + \(2 \327 5\)) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 549 Tm (A\)) Tj T* ET
+BT 1 0 0 1 78 529 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 549 Tm (10 ) Tj T* ET
+BT 1 0 0 1 102 529 Tm (10 ) Tj T* ET
 BT /F1 10.2 Tf 12.24 TL ET
-BT 1 0 0 1 121.08 554.64 Tm (1) Tj T* ET
-BT 1 0 0 1 121.08 543.216 Tm (4) Tj T* ET
-n 119.88 552.6 m 127.9512 552.6 l S
-BT /F1 12 Tf 14.4 TL ET
-BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 198 549 Tm (B\)) Tj T* ET
-BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 222 549 Tm (11 ) Tj T* ET
-BT /F1 10.2 Tf 12.24 TL ET
-BT 1 0 0 1 241.08 554.64 Tm (1) Tj T* ET
-BT 1 0 0 1 241.08 543.216 Tm (4) Tj T* ET
-n 239.88 552.6 m 247.9512 552.6 l S
+BT 1 0 0 1 121.08 534.64 Tm (1) Tj T* ET
+BT 1 0 0 1 121.08 523.216 Tm (4) Tj T* ET
+n 119.88 532.6 m 127.9512 532.6 l S
 BT /F1 12 Tf 14.4 TL ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 318 549 Tm (C\)) Tj T* ET
+BT 1 0 0 1 198 529 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 222 529 Tm (11 ) Tj T* ET
 BT /F1 10.2 Tf 12.24 TL ET
-BT 1 0 0 1 344.4 554.64 Tm (11) Tj T* ET
-BT 1 0 0 1 347.2356 543.216 Tm (4) Tj T* ET
-n 343.2 552.6 m 356.9424 552.6 l S
+BT 1 0 0 1 241.08 534.64 Tm (1) Tj T* ET
+BT 1 0 0 1 241.08 523.216 Tm (4) Tj T* ET
+n 239.88 532.6 m 247.9512 532.6 l S
 BT /F1 12 Tf 14.4 TL ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 438 549 Tm (D\)) Tj T* ET
+BT 1 0 0 1 318 529 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 462 549 Tm (3 ) Tj T* ET
+BT 1 0 0 1 342 529 Tm (2 ) Tj T* ET
 BT /F1 10.2 Tf 12.24 TL ET
-BT 1 0 0 1 474.408 554.64 Tm (3) Tj T* ET
-BT 1 0 0 1 474.408 543.216 Tm (4) Tj T* ET
-n 473.208 552.6 m 481.2792 552.6 l S
+BT 1 0 0 1 354.408 534.64 Tm (3) Tj T* ET
+BT 1 0 0 1 354.408 523.216 Tm (4) Tj T* ET
+n 353.208 532.6 m 361.2792 532.6 l S
+BT /F1 12 Tf 14.4 TL ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 438 529 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 462 529 Tm (3 ) Tj T* ET
+BT /F1 10.2 Tf 12.24 TL ET
+BT 1 0 0 1 474.408 534.64 Tm (3) Tj T* ET
+BT 1 0 0 1 474.408 523.216 Tm (4) Tj T* ET
+n 473.208 532.6 m 481.2792 532.6 l S
 BT /F1 12 Tf 14.4 TL ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 512 Tm (3.) Tj T* ET
-BT 1 0 0 1 78 512 Tm (Which expression is equivalent to the expression shown?) Tj T* ET
+BT 1 0 0 1 54 492 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 492 Tm (Which expression is equivalent to the expression shown?) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 487 Tm (6[2 + \(1.7 \327 2.3\)] + 39) Tj T* ET
+BT 1 0 0 1 94 467 Tm (6[2 + \(1.7 \327 2.3\)] + 39) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 472 Tm (A\)) Tj T* ET
+BT 1 0 0 1 78 442 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 472 Tm (6[2 + 3.91] + 39) Tj T* ET
+BT 1 0 0 1 102 442 Tm (6[2 + 3.91] + 39) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 451 Tm (B\)) Tj T* ET
+BT 1 0 0 1 78 421 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 451 Tm (12 + \(1.7 \327 2.3\) + 39) Tj T* ET
+BT 1 0 0 1 102 421 Tm (12 + \(1.7 \327 2.3\) + 39) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 430 Tm (C\)) Tj T* ET
+BT 1 0 0 1 78 400 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 430 Tm (6[2 + 1.7] \327 41.3) Tj T* ET
+BT 1 0 0 1 102 400 Tm (6[2 + 1.7] \327 41.3) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 409 Tm (D\)) Tj T* ET
+BT 1 0 0 1 78 379 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 409 Tm (6[3.7 \327 2.3] + 39) Tj T* ET
+BT 1 0 0 1 102 379 Tm (6[3.7 \327 2.3] + 39) Tj T* ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 378 Tm (4.) Tj T* ET
-BT 1 0 0 1 78 378 Tm (Which expressions are equivalent to the expression shown? Select TWO correct answers.) Tj T* ET
+BT 1 0 0 1 54 348 Tm (4.) Tj T* ET
+BT 1 0 0 1 78 348 Tm (Which expressions are equivalent to the expression shown? Select TWO correct answers.) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 353 Tm (28 + 7 \327 \(12 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 4\)) Tj T* ET
+BT 1 0 0 1 94 323 Tm (28 + 7 \327 \(12 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 4\)) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 338 Tm (A\)) Tj T* ET
+BT 1 0 0 1 78 298 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 338 Tm (35 \327 8) Tj T* ET
+BT 1 0 0 1 102 298 Tm (35 \327 8) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 317 Tm (B\)) Tj T* ET
+BT 1 0 0 1 78 277 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 317 Tm (28 + 7 \327 8) Tj T* ET
+BT 1 0 0 1 102 277 Tm (28 + 7 \327 8) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 296 Tm (C\)) Tj T* ET
+BT 1 0 0 1 78 256 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 296 Tm (35 \327 12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
+BT 1 0 0 1 102 256 Tm (35 \327 12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 275 Tm (D\)) Tj T* ET
+BT 1 0 0 1 78 235 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 275 Tm (28 + 56) Tj T* ET
+BT 1 0 0 1 102 235 Tm (28 + 56) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 254 Tm (E\)) Tj T* ET
+BT 1 0 0 1 78 214 Tm (E\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 254 Tm (28 + 84 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
+BT 1 0 0 1 102 214 Tm (28 + 84 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 4) Tj T* ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 223 Tm (5.) Tj T* ET
-BT 1 0 0 1 78 223 Tm (Which expression does NOT have a value of 24?) Tj T* ET
+BT 1 0 0 1 54 183 Tm (5.) Tj T* ET
+BT 1 0 0 1 78 183 Tm (Which expression does NOT have a value of 24?) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 203 Tm (A\)) Tj T* ET
+BT 1 0 0 1 78 163 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 203 Tm (\(36 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 3\) \327 4) Tj T* ET
+BT 1 0 0 1 102 163 Tm (\(36 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 3\) \327 4) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 198 203 Tm (B\)) Tj T* ET
+BT 1 0 0 1 198 163 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 222 203 Tm (2 \327 \(8 + 4\)) Tj T* ET
+BT 1 0 0 1 222 163 Tm (2 \327 \(8 + 4\)) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 318 203 Tm (C\)) Tj T* ET
+BT 1 0 0 1 318 163 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 342 203 Tm (96 \367 \(12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 8\)) Tj T* ET
+BT 1 0 0 1 342 163 Tm (96 \367 \(12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 8\)) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 438 203 Tm (D\)) Tj T* ET
+BT 1 0 0 1 438 163 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 462 203 Tm (\(40 + 8\) \367 2) Tj T* ET
-0 0 0 rg
-BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 172 Tm (6.) Tj T* ET
-BT 1 0 0 1 78 172 Tm (Which operation should be performed first when simplifying this expression?) Tj T* ET
-BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 147 Tm (40 \367 \(5 + 3\) \327 8 + 1) Tj T* ET
-BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 132 Tm (A\)) Tj T* ET
-BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 132 Tm (40 \367 5, because it is the first operation when reading left to right) Tj T* ET
-BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 111 Tm (B\)) Tj T* ET
-BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 111 Tm (5 + 3, because the operation in the parentheses should be performed first) Tj T* ET
-BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 90 Tm (C\)) Tj T* ET
-BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 90 Tm (3 \327 8, because multiplication should be performed before addition) Tj T* ET
-BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 69 Tm (D\)) Tj T* ET
-BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 69 Tm (8 + 1, because it is the first operation when reading right to left) Tj T* ET
+BT 1 0 0 1 462 163 Tm (\(40 + 8\) \367 2) Tj T* ET
 --- stream 2
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
 0 0 0 rg
@@ -456,79 +435,114 @@ BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
 0 0 0 rg
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 678 Tm (7.) Tj T* ET
-BT 1 0 0 1 78 678 Tm (What do these parentheses indicate in the expression?) Tj T* ET
+BT 1 0 0 1 54 678 Tm (6.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Which operation should be performed first when simplifying this expression?) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 653 Tm (10 \367 5 + 4\(72 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 6\)) Tj T* ET
+BT 1 0 0 1 94 653 Tm (40 \367 \(5 + 3\) \327 8 + 1) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 638 Tm (A\)) Tj T* ET
+BT 1 0 0 1 78 628 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 638 Tm (Divide 10 by 5 before adding 4) Tj T* ET
+BT 1 0 0 1 102 628 Tm (40 \367 5, because it is the first operation when reading left to right) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 617 Tm (B\)) Tj T* ET
+BT 1 0 0 1 78 607 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 617 Tm (Multiply 4 by 72 before subtracting 6) Tj T* ET
+BT 1 0 0 1 102 607 Tm (5 + 3, because the operation in the parentheses should be performed first) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 596 Tm (C\)) Tj T* ET
+BT 1 0 0 1 78 586 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 596 Tm (Add 5 and 4 before subtracting 6 from 72) Tj T* ET
+BT 1 0 0 1 102 586 Tm (3 \327 8, because multiplication should be performed before addition) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 575 Tm (D\)) Tj T* ET
+BT 1 0 0 1 78 565 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 575 Tm (Subtract 6 from 72 before multiplying by 4) Tj T* ET
+BT 1 0 0 1 102 565 Tm (8 + 1, because it is the first operation when reading right to left) Tj T* ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 544 Tm (8.) Tj T* ET
-BT 1 0 0 1 78 544 Tm (Which statement is true about the parentheses in this expression?) Tj T* ET
+BT 1 0 0 1 54 534 Tm (7.) Tj T* ET
+BT 1 0 0 1 78 534 Tm (What do these parentheses indicate in the expression?) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 519 Tm (3 \327 \(8 + 2\) \367 2) Tj T* ET
+BT 1 0 0 1 94 509 Tm (10 \367 5 + 4\(72 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 6\)) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 504 Tm (A\)) Tj T* ET
+BT 1 0 0 1 78 484 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 504 Tm (The parentheses indicate that 8 + 2 should be solved first.) Tj T* ET
+BT 1 0 0 1 102 484 Tm (Divide 10 by 5 before adding 4) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 483 Tm (B\)) Tj T* ET
+BT 1 0 0 1 78 463 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 483 Tm (The parentheses indicate that 8 + 2 should be solved last.) Tj T* ET
+BT 1 0 0 1 102 463 Tm (Multiply 4 by 72 before subtracting 6) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 462 Tm (C\)) Tj T* ET
+BT 1 0 0 1 78 442 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 462 Tm (The parentheses indicate that 2 \367 2 should be solved last.) Tj T* ET
+BT 1 0 0 1 102 442 Tm (Add 5 and 4 before subtracting 6 from 72) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 441 Tm (D\)) Tj T* ET
+BT 1 0 0 1 78 421 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 441 Tm (The parentheses indicate that 3 \327 8 should be solved first.) Tj T* ET
+BT 1 0 0 1 102 421 Tm (Subtract 6 from 72 before multiplying by 4) Tj T* ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 410 Tm (9.) Tj T* ET
-BT 1 0 0 1 78 410 Tm (An expression is incorrectly simplified as shown. In which step does the error first appear?) Tj T* ET
+BT 1 0 0 1 54 390 Tm (8.) Tj T* ET
+BT 1 0 0 1 78 390 Tm (Which statement is true about the parentheses in this expression?) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 385 Tm (Given: 60 \367 6[\(1 \327 2\) + \(4 \327 2\)]) Tj T* ET
-BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 365 Tm (Step 1: 60 \367 6[2 + 8]) Tj T* ET
-BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 345 Tm (Step 2: 60 \367 12 + 8) Tj T* ET
-BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 325 Tm (Step 3: 5 + 8) Tj T* ET
-BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 305 Tm (Step 4: 13) Tj T* ET
+BT 1 0 0 1 94 365 Tm (3 \327 \(8 + 2\) \367 2) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 290 Tm (A\)) Tj T* ET
+BT 1 0 0 1 78 340 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 290 Tm (Step 1, because 2 + 4 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 340 Tm (The parentheses indicate that 8 + 2 should be solved first.) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 269 Tm (B\)) Tj T* ET
+BT 1 0 0 1 78 319 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 269 Tm (Step 2, because 2 + 8 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 319 Tm (The parentheses indicate that 8 + 2 should be solved last.) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 248 Tm (C\)) Tj T* ET
+BT 1 0 0 1 78 298 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 248 Tm (Step 3, because 12 + 8 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 298 Tm (The parentheses indicate that 2 \367 2 should be solved last.) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 227 Tm (D\)) Tj T* ET
+BT 1 0 0 1 78 277 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 227 Tm (Step 4, because 5 + 8 = 12) Tj T* ET
+BT 1 0 0 1 102 277 Tm (The parentheses indicate that 3 \327 8 should be solved first.) Tj T* ET
 --- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Order of Operations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (9.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (An expression is incorrectly simplified as shown. In which step does the error first appear?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 653 Tm (Given: 60 \367 6[\(1 \327 2\) + \(4 \327 2\)]) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 633 Tm (Step 1: 60 \367 6[2 + 8]) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 613 Tm (Step 2: 60 \367 12 + 8) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 593 Tm (Step 3: 5 + 8) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 573 Tm (Step 4: 13) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 548 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 548 Tm (Step 1, because 2 + 4 should be simplified first) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 527 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 527 Tm (Step 2, because 2 + 8 should be simplified first) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 506 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 506 Tm (Step 3, because 12 + 8 should be simplified first) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 485 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 485 Tm (Step 4, because 5 + 8 = 12) Tj T* ET
+--- stream 4
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
 0 0 0 rg
 BT /F2 18 Tf 21.6 TL ET
@@ -1052,71 +1066,71 @@ BT 1 0 0 1 78 678 Tm (What is the value of this expression?) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
 BT 1 0 0 1 94 653 Tm ([45 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( \(6 + 3\)] \327 27) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 638 Tm (A\)) Tj T* ET
+BT 1 0 0 1 78 628 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 638 Tm (1,134) Tj T* ET
+BT 1 0 0 1 102 628 Tm (1,134) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 198 638 Tm (B\)) Tj T* ET
+BT 1 0 0 1 198 628 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 222 638 Tm (198) Tj T* ET
+BT 1 0 0 1 222 628 Tm (198) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 318 638 Tm (C\)) Tj T* ET
+BT 1 0 0 1 318 628 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 342 638 Tm (1,206) Tj T* ET
+BT 1 0 0 1 342 628 Tm (1,206) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 438 638 Tm (D\)) Tj T* ET
+BT 1 0 0 1 438 628 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 462 638 Tm (None of these) Tj T* ET
+BT 1 0 0 1 462 628 Tm (None of these) Tj T* ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 607 Tm (2.) Tj T* ET
-BT 1 0 0 1 78 607 Tm (Which expression does NOT have a value of 24?) Tj T* ET
+BT 1 0 0 1 54 597 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 597 Tm (Which expression does NOT have a value of 24?) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 587 Tm (A\)) Tj T* ET
+BT 1 0 0 1 78 577 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 587 Tm (2 \327 \(8 + 4\)) Tj T* ET
+BT 1 0 0 1 102 577 Tm (2 \327 \(8 + 4\)) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 566 Tm (B\)) Tj T* ET
+BT 1 0 0 1 78 556 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 566 Tm (96 \367 \(12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 8\)) Tj T* ET
+BT 1 0 0 1 102 556 Tm (96 \367 \(12 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 8\)) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 545 Tm (C\)) Tj T* ET
+BT 1 0 0 1 78 535 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 545 Tm (\(40 + 8\) \367 2) Tj T* ET
+BT 1 0 0 1 102 535 Tm (\(40 + 8\) \367 2) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 524 Tm (D\)) Tj T* ET
+BT 1 0 0 1 78 514 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 524 Tm (All of them have this value) Tj T* ET
+BT 1 0 0 1 102 514 Tm (All of them have this value) Tj T* ET
 0 0 0 rg
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 54 493 Tm (3.) Tj T* ET
-BT 1 0 0 1 78 493 Tm (An expression is incorrectly simplified as shown. In which step does the error first appear?) Tj T* ET
+BT 1 0 0 1 54 483 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 483 Tm (An expression is incorrectly simplified as shown. In which step does the error first appear?) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 468 Tm (Given: 60 \367 6[\(1 \327 2\) + \(4 \327 2\)]) Tj T* ET
+BT 1 0 0 1 94 458 Tm (Given: 60 \367 6[\(1 \327 2\) + \(4 \327 2\)]) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 448 Tm (Step 1: 60 \367 6[2 + 8]) Tj T* ET
+BT 1 0 0 1 94 438 Tm (Step 1: 60 \367 6[2 + 8]) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 428 Tm (Step 2: 60 \367 12 + 8) Tj T* ET
+BT 1 0 0 1 94 418 Tm (Step 2: 60 \367 12 + 8) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 408 Tm (Step 3: 5 + 8) Tj T* ET
+BT 1 0 0 1 94 398 Tm (Step 3: 5 + 8) Tj T* ET
 BT /F1 13 Tf 15.6 TL ET
-BT 1 0 0 1 94 388 Tm (Step 4: 13) Tj T* ET
+BT 1 0 0 1 94 378 Tm (Step 4: 13) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 373 Tm (A\)) Tj T* ET
+BT 1 0 0 1 78 353 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 373 Tm (Step 1, because 2 + 4 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 353 Tm (Step 1, because 2 + 4 should be simplified first) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 352 Tm (B\)) Tj T* ET
+BT 1 0 0 1 78 332 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 352 Tm (Step 2, because 2 + 8 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 332 Tm (Step 2, because 2 + 8 should be simplified first) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 331 Tm (C\)) Tj T* ET
+BT 1 0 0 1 78 311 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 331 Tm (Step 3, because 12 + 8 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 311 Tm (Step 3, because 12 + 8 should be simplified first) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
-BT 1 0 0 1 78 310 Tm (D\)) Tj T* ET
+BT 1 0 0 1 78 290 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 310 Tm (None of these) Tj T* ET
+BT 1 0 0 1 102 290 Tm (None of these) Tj T* ET
 --- stream 2
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
 0 0 0 rg
@@ -1137,4 +1151,201 @@ BT /F1 14 Tf 16.8 TL ET
 BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
 BT 1 0 0 1 82 668 Tm (B\) Step 2, because 2 + 8 should be simplified first. Step 2 should be 60 \367) Tj T* ET
 BT 1 0 0 1 82 648 Tm (6\(10\).) Tj T* ET
+
+=== brackets_answer_key ===
+title: Order of Operations
+media boxes: 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Order of Operations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (What do the brackets tell you to do in this expression?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 653 Tm ([45 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( \(6 + 3\)] \327 27) Tj T* ET
+n 78 624 m 558 624 l S
+n 78 598 m 558 598 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 570 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 570 Tm (What do the brackets indicate in the expression?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 545 Tm ([45 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( \(6 + 3\)] \327 27) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 520 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 520 Tm (Multiply the sum of 6 and 3 by 27 before subtracting the result from 45) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 499 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 499 Tm (Subtract the sum of 6 and 3 from 45 before multiplying by 27) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 478 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 478 Tm (Multiply 45 by 27 before subtracting the sum of 6 and 3) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 457 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 457 Tm (Add 6 and 3 before subtracting the sum from 45) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 426 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 426 Tm (What do the outer parentheses indicate in the expression?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 395 Tm (8\(\() Tj T* ET
+BT /F1 11.05 Tf 13.26 TL ET
+BT 1 0 0 1 112.486 401.11 Tm (2) Tj T* ET
+BT 1 0 0 1 112.486 388.734 Tm (3) Tj T* ET
+n 111.186 398.9 m 119.9298 398.9 l S
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 121.2298 395 Tm ( \327 11\) ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 6\)) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 364 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 364 Tm (The outer parentheses indicate that 8 \327 \(2/3 \327 11\) should be solved before) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 349 Tm (subtracting 6.) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 328 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 328 Tm (The outer parentheses indicate that 8 \327 6 should be solved before subtracting the) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 313 Tm (result from the product of 2/3 and 11.) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 292 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 292 Tm (The outer parentheses indicate that 2/3 \327 \(11 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 6\) should be solved before multiplying) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 277 Tm (by 8.) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 256 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 256 Tm (The outer parentheses indicate that \(2/3 \327 11\) ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 6 should be solved before multiplying) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 241 Tm (8 by the result.) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 210 Tm (4.) Tj T* ET
+BT 1 0 0 1 78 210 Tm (What do the brackets indicate in the expression?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 185 Tm ([45 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( \(6 + 3\)] \327 27) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 160 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 160 Tm (Multiply the sum of 6 and 3 by 27 before subtracting the result from 45) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 139 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 139 Tm (Multiply 45 by 27 before subtracting the sum of 6 and 3) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 118 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 118 Tm (Add 3 to the difference of 45 and 6 before multiplying by 27) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 97 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 97 Tm (None of these) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Order of Operations: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (Subtract the sum of 6 and 3 from 45 before multiplying by 27) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 688 Tm (B\) Subtract the sum of 6 and 3 from 45 before multiplying by 27) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 668 Tm (D\) The outer parentheses indicate that \(2/3 \327 11\) ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 6 should be solved) Tj T* ET
+BT 1 0 0 1 82 648 Tm (before multiplying 8 by the result.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 628 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 628 Tm (D\) Subtract the sum of 6 and 3 from 45 before multiplying by 27) Tj T* ET
+
+=== long_fraction_choices ===
+title: Order of Operations
+media boxes: 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Order of Operations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (Which expression is equivalent to the expression shown?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 647 Tm (6[2 + \() Tj T* ET
+BT /F1 11.05 Tf 13.26 TL ET
+BT 1 0 0 1 133.819 653.11 Tm (2) Tj T* ET
+BT 1 0 0 1 133.819 640.734 Tm (3) Tj T* ET
+n 132.519 650.9 m 141.2628 650.9 l S
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 142.5628 647 Tm ( \327 11\)] + 39) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 610 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 610 Tm (6[2 + 7 ) Tj T* ET
+BT /F1 10.2 Tf 12.24 TL ET
+BT 1 0 0 1 144.768 615.64 Tm (1) Tj T* ET
+BT 1 0 0 1 144.768 604.216 Tm (3) Tj T* ET
+n 143.568 613.6 m 151.6392 613.6 l S
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 152.8392 610 Tm (] + 39) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 577 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 577 Tm (12 + \() Tj T* ET
+BT /F1 10.2 Tf 12.24 TL ET
+BT 1 0 0 1 135.42 582.64 Tm (2) Tj T* ET
+BT 1 0 0 1 135.42 571.216 Tm (3) Tj T* ET
+n 134.22 580.6 m 142.2912 580.6 l S
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 143.4912 577 Tm ( \327 11\) + 39) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 544 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 544 Tm (6[2 + ) Tj T* ET
+BT /F1 10.2 Tf 12.24 TL ET
+BT 1 0 0 1 134.76 549.64 Tm (2) Tj T* ET
+BT 1 0 0 1 134.76 538.216 Tm (3) Tj T* ET
+n 133.56 547.6 m 141.6312 547.6 l S
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 142.8312 544 Tm (] \327 50) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 511 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 511 Tm (6[2 ) Tj T* ET
+BT /F1 10.2 Tf 12.24 TL ET
+BT 1 0 0 1 124.416 516.64 Tm (2) Tj T* ET
+BT 1 0 0 1 124.416 505.216 Tm (3) Tj T* ET
+n 123.216 514.6 m 131.2872 514.6 l S
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 132.4872 511 Tm ( \327 11] + 39) Tj T* ET
 

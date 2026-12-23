@@ -5,10 +5,17 @@ generator refuses.
 """
 
 from collections import Counter
+from dataclasses import replace
 
 import pytest
 
-from core.arithmetic_expressions.data import Calculation, Expression, Number, NumberValue
+from core.arithmetic_expressions.data import (
+    Calculation,
+    Expression,
+    GroupSymbols,
+    Number,
+    NumberValue,
+)
 from core.arithmetic_expressions.evaluation import allowed_paths, at, calculate, value
 from core.arithmetic_expressions.mistakes import Mistake, mistaken_values
 from core.arithmetic_expressions.random_expressions import (
@@ -18,19 +25,20 @@ from core.arithmetic_expressions.random_expressions import (
     numbers_in,
     written_levels,
 )
-from core.arithmetic_expressions.representation import is_grouped
+from core.arithmetic_expressions.representation import expression_text, is_grouped, parse
 from core.order_of_operations import generator
 from core.order_of_operations.data import (
     ALL_HAVE,
     NONE_HAVE,
     TILE_TYPES,
+    BracketsQuestionData,
     FindErrorQuestionData,
     FirstChoice,
     FirstOperationQuestionData,
     FirstResultQuestionData,
     HasValueQuestionData,
-    Improper,
     NextStepQuestionData,
+    NumberAndGroup,
     Order,
     OrderOfOperationsQuestion,
     Pair,
@@ -38,6 +46,7 @@ from core.order_of_operations.data import (
     QuestionType,
     SheetSettings,
     StepBlankQuestionData,
+    Then,
     Timing,
     ValueCountQuestionData,
     ValueQuestionData,
@@ -46,9 +55,26 @@ from core.order_of_operations.generator import (
     generate_order_of_operations_questions,
     tile_answers_limit,
 )
-from core.order_of_operations.representation import tile_answer
-from core.question import ALL_OF_THESE, NONE_OF_THESE, FreeResponse, MultipleChoice
-from tests.helpers import marks_right
+from core.order_of_operations.representation import option_pieces, question, tile_answer
+from core.question import (
+    ALL_OF_THESE,
+    NONE_OF_THESE,
+    FreeResponse,
+    MultipleChoice,
+    QuestionData,
+)
+from core.written_numbers import inline
+from tests.data import MINUS, TIMES
+from tests.helpers import (
+    choose_last,
+    marks_right,
+    randint_returns,
+    randint_returns_low,
+    random_always_returns,
+    random_returns,
+    reverse_shuffle,
+    sample_last,
+)
 
 DRAWS = 60  # questions of each type in each case
 LAST_CHOICE_DRAWS = 20  # each ending in a last choice, where one fits
@@ -58,15 +84,8 @@ SETTINGS = [
     SheetSettings(numbers=(NumberKind.FRACTION,)),
     SheetSettings(levels=(0,), largest_number=10, largest_multiplier=2),
 ]
-# Each type's data, as written or lettered, and in its tiles form
-DATA_TYPES = {
-    QuestionType.VALUE: (ValueQuestionData, ValueQuestionData),
-    QuestionType.NEXT_STEP: (NextStepQuestionData, StepBlankQuestionData),
-    QuestionType.HAS_VALUE: (HasValueQuestionData, ValueCountQuestionData),
-    QuestionType.FIRST_OPERATION: (FirstOperationQuestionData, FirstResultQuestionData),
-    QuestionType.PARENTHESES: (ParenthesesQuestionData, None),
-    QuestionType.FIND_ERROR: (FindErrorQuestionData, None),
-}
+WHOLE, DECIMAL, FRACTION = NumberKind
+NO_QUESTION = "No question of this type fits these settings."
 
 
 def _options(each: OrderOfOperationsQuestion) -> tuple[list[object], list[object]]:
@@ -80,19 +99,73 @@ def _options(each: OrderOfOperationsQuestion) -> tuple[list[object], list[object
 def _first_pair(expression: Expression) -> Pair:
     """Return the only operation that may be worked first in ``expression``, as a pair."""
     (path,) = allowed_paths(expression)
-    calculation = at(expression, path)
+    return _pair(at(expression, path))
+
+
+def _indicated(expression: Expression) -> Order:
+    """
+    Return what the outermost group in ``expression`` indicates: its operation before the one
+    beside it. The group is two numbers, or a number and the only other group, of two numbers.
+    """
+    group, *inner = [part for part in _parts(expression) if is_grouped(part)]
+    (parent,) = [
+        part
+        for part in _parts(expression)
+        if isinstance(part, Calculation) and (part.left is group or part.right is group)
+    ]
+    beside = parent.right if parent.left is group else parent.left
+    assert isinstance(group, Calculation) and isinstance(beside, Number)
+    first: Pair | NumberAndGroup
+    if not inner:
+        first = _pair(group)
+    elif group.left is inner[0]:
+        assert isinstance(group.right, Number)
+        first = NumberAndGroup(_pair(inner[0]), group.operation, group.right.value)
+    else:
+        assert isinstance(group.left, Number) and inner == [group.right]
+        first = NumberAndGroup(group.left.value, group.operation, _pair(inner[0]))
+    return Order(first, Then(parent.operation, beside.value, result_left=parent.left is group))
+
+
+def _inner_statement(expression: Expression) -> Order:
+    """Return what the group inside ``expression``'s brackets indicates on its own."""
+    brackets = _indicated(expression).first
+    if isinstance(brackets.left, Pair):
+        assert not isinstance(brackets.right, Pair)
+        return Order(brackets.left, Then(brackets.operation, brackets.right, result_left=True))
+    assert isinstance(brackets.right, Pair)
+    return Order(brackets.right, Then(brackets.operation, brackets.left, result_left=False))
+
+
+def _pair(calculation: Expression) -> Pair:
+    """Return ``calculation``, of two numbers, as a pair."""
     assert isinstance(calculation, Calculation)
     assert isinstance(calculation.left, Number) and isinstance(calculation.right, Number)
     return Pair(calculation.left.value, calculation.operation, calculation.right.value)
 
 
-def _only_group(expression: Expression) -> Pair:
-    """Return the only group in ``expression``, two numbers, as a pair."""
-    groups = [part for part in _parts(expression) if is_grouped(part)]
-    (group,) = groups
-    assert isinstance(group, Calculation)
-    assert isinstance(group.left, Number) and isinstance(group.right, Number)
-    return Pair(group.left.value, group.operation, group.right.value)
+def _unnamed[Choice](choice: Choice) -> Choice | Order:
+    """Return ``choice``, or a statement of an order without its first result named."""
+    if isinstance(choice, Order) and isinstance(choice.then, Then):
+        return replace(choice, then=replace(choice.then, names_result=False))
+    return choice
+
+
+def _said(each: OrderOfOperationsQuestion) -> list[str]:
+    """
+    Return what a question's lettered choices say, as written without a first result named: two
+    that differ only in that, "before adding 5" and "before adding 5 to the sum", say the same.
+    """
+    if not isinstance(each.response, MultipleChoice):
+        return []
+    return [inline(option_pieces(each.data, _unnamed(option))) for option in each.response.options]
+
+
+def _texts(each: OrderOfOperationsQuestion) -> list[str]:
+    """Return a question's lettered choices as written."""
+    if not isinstance(each.response, MultipleChoice):
+        return []
+    return [inline(option_pieces(each.data, option)) for option in each.response.options]
 
 
 def _parts(expression: Expression) -> list[Expression]:
@@ -112,13 +185,9 @@ def _right(each: OrderOfOperationsQuestion) -> bool:
     shown = [option for option in options if not isinstance(option, str)]
     match data:
         case ValueQuestionData():
-            values = [
-                option.value if isinstance(option, Improper) else option for option in options
-            ]
-            right = [each for each in values if each == data.answer]
+            right = [option for option in options if option == data.answer]
             return data.answer == value(data.expression) and (
-                not options
-                or marks_right([values[options.index(c)] for c in correct], right, shown)
+                not options or marks_right(correct, right, shown)
             )
         case NextStepQuestionData():
             same = [
@@ -173,14 +242,18 @@ def _right(each: OrderOfOperationsQuestion) -> bool:
                 first,
                 calculate(first.operation, first.left, first.right),
             )
-        case ParenthesesQuestionData():
-            inside = _only_group(data.expression)
-            right = [option for option in shown if option == data.answer]
-            if options and not marks_right(correct, right, shown):
-                return False
+        case ParenthesesQuestionData() | BracketsQuestionData():
+            indicated: Order | Timing = _indicated(data.expression)
             if isinstance(data.answer, Timing):
-                return data.answer == Timing(inside, first=True)
-            return isinstance(data.answer, Order) and data.answer.first == inside
+                assert isinstance(indicated.first, Pair)
+                indicated = Timing(indicated.first, first=True)
+            says = inline(option_pieces(data, indicated))
+            right = [
+                option for option, said in zip(options, _said(each), strict=True) if said == says
+            ]
+            return _unnamed(data.answer) == indicated and (
+                not options or marks_right(correct, right, shown)
+            )
         case FindErrorQuestionData():
             values = [value(line) for line in (data.expression, *data.steps)]
             changed = [step for step in range(1, len(values)) if values[step] != values[step - 1]]
@@ -302,12 +375,822 @@ def test_lettered_choices(question_type: QuestionType, expected: set[tuple[int, 
     assert shapes == expected
 
 
-def test_written_questions_have_no_choices() -> None:
-    """Without multiple choice, every question is written, each of its type's written form."""
-    questions = generate_order_of_operations_questions(12, list(QuestionType))
+@pytest.mark.parametrize(
+    ("level", "asks_about_groups"), [(1, ParenthesesQuestionData), (2, BracketsQuestionData)]
+)
+def test_written_questions_have_no_choices(
+    level: int, asks_about_groups: type[QuestionData[object]]
+) -> None:
+    """
+    Without multiple choice, every question is written, each of its type's written form: what the
+    groups show asks about the parentheses with one level of grouping, and the brackets with two.
+    """
+    questions = generate_order_of_operations_questions(
+        12, list(QuestionType), SheetSettings(levels=(level,))
+    )
     assert Counter(
         (type(each.data), isinstance(each.response, FreeResponse)) for each in questions
-    ) == {(written, True): 2 for written, _ in DATA_TYPES.values()}
+    ) == {
+        (ValueQuestionData, True): 2,
+        (NextStepQuestionData, True): 2,
+        (HasValueQuestionData, True): 2,
+        (FirstOperationQuestionData, True): 2,
+        (asks_about_groups, True): 2,
+        (FindErrorQuestionData, True): 2,
+    }
+
+
+@pytest.mark.parametrize(
+    ("level", "numbers"),
+    [(1, WHOLE), (1, DECIMAL), (1, FRACTION), (2, WHOLE), (2, DECIMAL), (2, FRACTION)],
+)
+@pytest.mark.parametrize("multiple_choice", [False, True])
+def test_the_groups_asked_about_change_the_value(
+    multiple_choice: bool, level: int, numbers: NumberKind
+) -> None:
+    """
+    Without the parentheses asked about, or without the brackets, the parentheses inside them
+    kept, the expression has a different value.
+    """
+    settings = SheetSettings(levels=(level,), numbers=(numbers,), implied=False)
+    questions = generate_order_of_operations_questions(
+        DRAWS, [QuestionType.PARENTHESES], settings, multiple_choice=multiple_choice
+    )
+    same = []
+    for each in questions:
+        assert isinstance(each.data, ParenthesesQuestionData | BracketsQuestionData)
+        text = expression_text(each.data.expression)
+        for symbol in "()" if level == 1 else "[]":
+            text = text.replace(symbol, "")
+        if value(parse(text)) == value(each.data.expression):
+            same.append(text)
+    assert same == []
+
+
+@pytest.mark.parametrize("settings", SETTINGS)
+def test_statements_differ_in_length_from_the_answer(settings: SheetSettings) -> None:
+    """
+    No two statements of an order say the same, and none is the length of the answer, so the
+    answer has a rank among them. In words, the answer about the brackets, which names three
+    numbers, is never the shortest.
+    """
+    questions = generate_order_of_operations_questions(
+        DRAWS, [QuestionType.PARENTHESES], settings, multiple_choice=True
+    )
+    broken = []
+    for each in questions:
+        data, texts = each.data, _texts(each)
+        assert isinstance(data, ParenthesesQuestionData | BracketsQuestionData)
+        if NONE_OF_THESE in texts or isinstance(data.answer, Timing):
+            continue
+        assert isinstance(each.response, MultipleChoice)
+        (right,) = each.response.correct_indexes
+        others = [len(text) for index, text in enumerate(texts) if index != right]
+        in_words = isinstance(data, BracketsQuestionData) and not data.symbols
+        if (
+            len(set(_said(each))) < 4
+            or len(texts[right]) in others
+            or (in_words and len(texts[right]) < min(others))
+        ):
+            broken.append(texts)
+    assert broken == []
+
+
+def _script_group_question(
+    monkeypatch: pytest.MonkeyPatch,
+    text: str,
+    symbols: bool,
+    shared: bool,
+    regroups: bool,
+    last: bool | None,
+    shorter: int,
+) -> None:
+    """
+    Make one lettered question about the parentheses or brackets from the expression ``text``:
+
+    - ``random_expression`` returns ``text``, and one try is made
+    - ``random.random`` puts it in symbols with ``symbols``, else in words
+    - a wrong choice has the answer's second operation with ``shared``, and has the parentheses
+      around the wrong two numbers with ``regroups``
+    - "None of these" is the last choice if ``last`` isn't ``None``, right if it's ``True``
+    - ``random.randint`` returns the error's step, not used here, and ``shorter``, how many wrong
+      choices are shorter than the answer
+    - ``random.choice`` and ``random.sample`` return the last items, and ``random.shuffle``
+      reverses, so the answer is the last statement
+    """
+    monkeypatch.setattr(generator, "random_expression", lambda limits: parse(text))
+    monkeypatch.setattr(generator, "STATEMENT_TRIES", 1)
+    random_always_returns(monkeypatch, 0.0 if symbols else 0.9)
+    monkeypatch.setattr(generator, "SHARED_SECOND_SHARE", 1.0 if shared else 0.0)
+    monkeypatch.setattr(generator, "REGROUPED_SHARE", 1.0 if regroups else 0.0)
+    monkeypatch.setattr("core.question.EVERY_SHARE", 0.0 if last is None else 1.0)
+    monkeypatch.setattr("core.question.EVERY_RIGHT_SHARE", 1.0 if last else 0.0)
+    randint_returns(monkeypatch, [1, shorter])
+    choose_last(monkeypatch)
+    sample_last(monkeypatch)
+    reverse_shuffle(monkeypatch)
+
+
+@pytest.mark.parametrize(
+    ("text", "numbers", "symbols", "regroups", "last", "shorter", "options", "right"),
+    [
+        # what the parentheses indicate, the parentheses around the wrong two numbers, the
+        # brackets ignored, and the answer
+        (
+            "[45 - (6 + 3)] * 27",
+            WHOLE,
+            False,
+            True,
+            None,
+            1,
+            [
+                "Add 6 and 3 before subtracting the sum from 45",
+                "Add 3 to the difference of 45 and 6 before multiplying the result by 27",
+                "Multiply the sum of 6 and 3 by 27 before subtracting the result from 45",
+                "Subtract the sum of 6 and 3 from 45 before multiplying by 27",
+            ],
+            3,
+        ),
+        # beside a right "None of these", only the brackets' number multiplied, not what the
+        # parentheses indicate
+        (
+            "[45 - (6 + 3)] * 27",
+            WHOLE,
+            False,
+            True,
+            True,
+            1,
+            [
+                "Multiply 45 by 27 before subtracting the sum of 6 and 3",
+                "Add 3 to the difference of 45 and 6 before multiplying the result by 27",
+                "Multiply the sum of 6 and 3 by 27 before subtracting the result from 45",
+                "None of these",
+            ],
+            3,
+        ),
+        # beside a wrong one, what the parentheses indicate may stay, and the brackets ignored
+        # always does
+        (
+            "[45 - (6 + 3)] * 27",
+            WHOLE,
+            False,
+            True,
+            False,
+            1,
+            [
+                "Add 6 and 3 before subtracting the sum from 45",
+                "Multiply the sum of 6 and 3 by 27 before subtracting the result from 45",
+                "Subtract the sum of 6 and 3 from 45 before multiplying by 27",
+                "None of these",
+            ],
+            2,
+        ),
+        # the parentheses ignored
+        (
+            "[45 - (6 + 3)] * 27",
+            WHOLE,
+            False,
+            False,
+            None,
+            2,
+            [
+                "Add 6 and 3 before subtracting the sum from 45",
+                "Subtract 6 from 45 before adding 3 to the difference",
+                "Multiply the sum of 6 and 3 by 27 before subtracting the result from 45",
+                "Subtract the sum of 6 and 3 from 45 before multiplying by 27",
+            ],
+            3,
+        ),
+        (
+            "[45 - (6 + 3)] * 27",
+            WHOLE,
+            False,
+            False,
+            True,
+            1,
+            [
+                "Subtract 6 from 45 before adding 3 to the difference",
+                "Multiply 45 by 27 before subtracting the sum of 6 and 3 from the product",
+                "Multiply the sum of 6 and 3 by 27 before subtracting the result from 45",
+                "None of these",
+            ],
+            3,
+        ),
+        # in symbols, the answer the second shortest, then naming its first result, the third
+        (
+            "[45 - (6 + 3)] * 27",
+            WHOLE,
+            True,
+            False,
+            None,
+            1,
+            [
+                "The brackets indicate that 6 + 3 should be solved before subtracting the sum "
+                "from 45.",
+                f"The brackets indicate that 45 {MINUS} 6 should be solved before adding 3.",
+                f"The brackets indicate that (6 + 3) {TIMES} 27 should be solved before "
+                "subtracting the result from 45.",
+                f"The brackets indicate that 45 {MINUS} (6 + 3) should be solved before "
+                "multiplying by 27.",
+            ],
+            3,
+        ),
+        (
+            "[45 - (6 + 3)] * 27",
+            WHOLE,
+            True,
+            False,
+            None,
+            2,
+            [
+                "The brackets indicate that 6 + 3 should be solved before subtracting the sum "
+                "from 45.",
+                f"The brackets indicate that 45 {MINUS} 6 should be solved before adding 3 to the "
+                "difference.",
+                f"The brackets indicate that (6 + 3) {TIMES} 27 should be solved before "
+                "subtracting the result from 45.",
+                f"The brackets indicate that 45 {MINUS} (6 + 3) should be solved before "
+                "multiplying the result by 27.",
+            ],
+            3,
+        ),
+        # brackets after the number beside them, their parentheses first
+        (
+            "5 * [(20 - 6) + 2]",
+            WHOLE,
+            False,
+            True,
+            None,
+            2,
+            [
+                "Subtract 6 from 20 before adding 2 to the difference",
+                "Subtract the sum of 6 and 2 from 20 before multiplying 5 by the result",
+                "Multiply 5 by the difference of 20 and 6 before adding 2",
+                "Add 2 to the difference of 20 and 6 before multiplying by 5",
+            ],
+            3,
+        ),
+        (
+            "5 * [(20 - 6) + 2]",
+            WHOLE,
+            False,
+            True,
+            None,
+            3,
+            [
+                "Subtract 6 from 20 before adding 2 to the difference",
+                "Subtract the sum of 6 and 2 from 20 before multiplying by 5",
+                "Multiply 5 by the difference of 20 and 6 before adding 2",
+                "Add 2 to the difference of 20 and 6 before multiplying 5 by the result",
+            ],
+            3,
+        ),
+        # a division by the brackets, which always names the result
+        (
+            "60 ÷ [(2 * 5) - 4]",
+            WHOLE,
+            False,
+            True,
+            None,
+            2,
+            [
+                "Multiply 2 by 5 before subtracting 4 from the product",
+                "Multiply 2 by the difference of 5 and 4 before dividing 60 by the result",
+                "Divide 60 by the product of 2 and 5 before subtracting 4",
+                "Subtract 4 from the product of 2 and 5 before dividing 60 by the result",
+            ],
+            3,
+        ),
+        # an operation outside the brackets first
+        (
+            "[45 - (6 + 3)] * 27 + 8",
+            WHOLE,
+            False,
+            False,
+            None,
+            2,
+            [
+                "Add 27 and 8 before subtracting the sum of 6 and 3 from 45",
+                "Add 6 and 3 before subtracting the sum from 45",
+                "Multiply the sum of 6 and 3 by 27 before subtracting the result from 45",
+                "Subtract the sum of 6 and 3 from 45 before multiplying by 27",
+            ],
+            3,
+        ),
+        # two products, so the first is "the result"
+        (
+            "[45 - (6 * 3)] * 27",
+            WHOLE,
+            False,
+            False,
+            None,
+            1,
+            [
+                "Multiply 6 by 3 before subtracting the product from 45",
+                "Multiply 45 by 27 before subtracting the product of 6 and 3 from the result",
+                "Multiply the product of 6 and 3 by 27 before subtracting the result from 45",
+                "Subtract the product of 6 and 3 from 45 before multiplying by 27",
+            ],
+            3,
+        ),
+        # not "3 + 4 should be solved before adding 2", which comes to the same value
+        (
+            "[3 + (4 + 2)] * 5",
+            WHOLE,
+            True,
+            False,
+            None,
+            2,
+            [
+                "The brackets indicate that 4 + 2 should be solved before adding 3 to the sum.",
+                f"The brackets indicate that 3 {TIMES} 5 should be solved before adding the sum "
+                "of 4 and 2 to the product.",
+                f"The brackets indicate that (4 + 2) {TIMES} 5 should be solved before adding 3 "
+                "to the result.",
+                "The brackets indicate that 3 + (4 + 2) should be solved before multiplying the "
+                "result by 5.",
+            ],
+            3,
+        ),
+        # 1.5 ÷ 2 = 0.75, two decimal places
+        (
+            "[7.5 - (1.2 + 0.3)] ÷ 2",
+            DECIMAL,
+            False,
+            True,
+            None,
+            1,
+            [
+                "Add 1.2 and 0.3 before subtracting the sum from 7.5",
+                "Add 0.3 to the difference of 7.5 and 1.2 before dividing the result by 2",
+                "Divide the sum of 1.2 and 0.3 by 2 before subtracting the result from 7.5",
+                "Subtract the sum of 1.2 and 0.3 from 7.5 before dividing by 2",
+            ],
+            3,
+        ),
+        # where all there is to offer is what the parentheses indicate, with no last choice
+        (
+            "30 ÷ [11 - (3 * 2)]",
+            WHOLE,
+            False,
+            True,
+            None,
+            1,
+            [
+                "Multiply 3 by 2 before subtracting the product from 11",
+                "Multiply the difference of 11 and 3 by 2 before dividing 30 by the result",
+                "Divide 30 by the product of 3 and 2 before subtracting the result from 11",
+                "Subtract the product of 3 and 2 from 11 before dividing 30 by the result",
+            ],
+            3,
+        ),
+    ],
+)
+def test_choices_about_the_brackets(
+    text: str,
+    numbers: NumberKind,
+    symbols: bool,
+    regroups: bool,
+    last: bool | None,
+    shorter: int,
+    options: list[str],
+    right: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    The lettered choices about an expression's brackets, as written, and the index of the right
+    one, with ``shorter`` of the wrong ones shorter than the answer: always the brackets ignored,
+    and with ``regroups`` the parentheses around the wrong two numbers. The draws are scripted
+    by ``_script_group_question``.
+    """
+    _script_group_question(monkeypatch, text, symbols, False, regroups, last, shorter)
+    (made,) = generate_order_of_operations_questions(
+        1,
+        [QuestionType.PARENTHESES],
+        SheetSettings(levels=(2,), numbers=(numbers,)),
+        multiple_choice=True,
+    )
+    assert isinstance(made.response, MultipleChoice)
+    assert (_texts(made), made.response.correct_indexes) == (options, {right})
+
+
+@pytest.mark.parametrize(
+    ("text", "numbers", "symbols", "shared", "shorter", "options"),
+    [
+        (
+            "10 ÷ 5 + 4(72 - 6)",
+            WHOLE,
+            False,
+            True,
+            0,
+            [
+                "Add 5 and 4 before multiplying the sum by 72",
+                "Divide 10 by 5 before subtracting 6 from 72",
+                "Divide 10 by 5 before adding 4 to the quotient",
+                "Subtract 6 from 72 before multiplying by 4",
+            ],
+        ),
+        (
+            "10 ÷ 5 + 4(72 - 6)",
+            WHOLE,
+            False,
+            True,
+            2,
+            [
+                "Add 5 and 4 before subtracting 6 from 72",
+                "Add 5 and 4 before multiplying by 72",
+                "Divide 10 by 5 before subtracting 6 from 72",
+                "Subtract 6 from 72 before multiplying by 4",
+            ],
+        ),
+        (
+            "10 ÷ 5 + 4(72 - 6)",
+            WHOLE,
+            False,
+            False,
+            2,
+            [
+                "Add 5 and 4 before subtracting 6 from 72",
+                "Divide 10 by 5 before subtracting 6 from 72",
+                "Divide 10 by 5 before adding 4",
+                "Subtract 6 from 72 before multiplying by 4",
+            ],
+        ),
+        # the longest, naming its first result
+        (
+            "10 ÷ 5 + 4(72 - 6)",
+            WHOLE,
+            False,
+            False,
+            3,
+            [
+                "Add 5 and 4 before subtracting 6 from 72",
+                "Divide 10 by 5 before subtracting 6 from 72",
+                "Divide 10 by 5 before adding 4 to the quotient",
+                "Subtract 6 from 72 before multiplying 4 by the difference",
+            ],
+        ),
+        # not both "Divide 20 by 5 before adding 20", with the 20 beside it, and "...adding 20 to
+        # the quotient", with the other 20
+        (
+            "20 ÷ 5 + (20 + 20) ÷ 5",
+            WHOLE,
+            False,
+            False,
+            3,
+            [
+                "Divide 20 by 5 before adding 20 and 20",
+                "Divide 20 by 5 before adding 20",
+                "Add 5 and 20 before adding 20 to the sum",
+                "Add 20 and 20 before dividing the sum by 5",
+            ],
+        ),
+        # nor "Add 5 and 6 before adding 5 and 6"
+        (
+            "(5 + 6) * 2 * 5 + 6",
+            WHOLE,
+            False,
+            False,
+            1,
+            [
+                "Multiply 2 by 5 before adding 5 and 6",
+                "Multiply 2 by 5 before adding 6 to the product",
+                "Multiply 6 by 2 before adding 5 to the product",
+                "Add 5 and 6 before multiplying the sum by 2",
+            ],
+        ),
+        # 6 ÷ 1.6 = 3.75, two decimal places
+        (
+            "5 + 6 ÷ (1.6 + 1.4)",
+            DECIMAL,
+            False,
+            True,
+            3,
+            [
+                "Add 5 and 6 before adding 1.6 and 1.4",
+                "Add 5 and 6 before dividing the sum by 1.6",
+                "Divide 6 by 1.6 before adding 1.4",
+                "Add 1.6 and 1.4 before dividing 6 by the sum",
+            ],
+        ),
+        # which statement is true, another pair first and last
+        (
+            "10 ÷ 5 + 4(72 - 6)",
+            WHOLE,
+            True,
+            False,
+            1,
+            [
+                "The parentheses indicate that 10 ÷ 5 should be solved first.",
+                "The parentheses indicate that 5 + 4 should be solved last.",
+                "The parentheses indicate that 5 + 4 should be solved first.",
+                f"The parentheses indicate that 72 {MINUS} 6 should be solved first.",
+            ],
+        ),
+        # 9 ÷ 1.6 has more than two decimal places, so 5 + 9 is the only other pair
+        (
+            "5 + 9 ÷ (1.6 + 1.4)",
+            DECIMAL,
+            True,
+            False,
+            1,
+            [
+                "The parentheses indicate that 1.6 + 1.4 should be solved last.",
+                "The parentheses indicate that 5 + 9 should be solved last.",
+                "The parentheses indicate that 5 + 9 should be solved first.",
+                "The parentheses indicate that 1.6 + 1.4 should be solved first.",
+            ],
+        ),
+    ],
+)
+def test_choices_about_the_parentheses(
+    text: str,
+    numbers: NumberKind,
+    symbols: bool,
+    shared: bool,
+    shorter: int,
+    options: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    The lettered choices about an expression's parentheses, as written, the right one last, with
+    ``shorter`` of the wrong ones shorter than it. With ``shared``, one has its second operation,
+    and otherwise none does. The draws are scripted by ``_script_group_question``.
+    """
+    _script_group_question(monkeypatch, text, symbols, shared, False, None, shorter)
+    (made,) = generate_order_of_operations_questions(
+        1,
+        [QuestionType.PARENTHESES],
+        SheetSettings(levels=(1,), numbers=(numbers,)),
+        multiple_choice=True,
+    )
+    assert isinstance(made.response, MultipleChoice)
+    assert (_texts(made), made.response.correct_indexes) == (options, {3})
+
+
+@pytest.mark.parametrize("shorter", [1, 2, 3])
+@pytest.mark.parametrize(
+    ("text", "level", "numbers", "symbols", "regroups", "last"),
+    [
+        # the brackets ignored: 9 ÷ 2 has a remainder, 5 - 7 is below 0, and 1.5 ÷ 8 has more
+        # than two decimal places
+        ("[45 - (6 + 3)] ÷ 2", 2, WHOLE, False, True, None),
+        ("5 - [10 - (4 + 3)]", 2, WHOLE, False, True, None),
+        ("[9.5 - (1.2 + 0.3)] ÷ 8", 2, DECIMAL, False, True, None),
+        # the parentheses around the wrong two numbers: the same value, (3 + 4) + 2, 10 - 12
+        # below 0, 12 ÷ (3 - 3), and 12 ÷ (3 + 5) with a remainder
+        ("[3 + (4 + 2)] * 5", 2, WHOLE, False, True, None),
+        ("[10 - (12 - 4)] * 3", 2, WHOLE, False, True, None),
+        ("[(12 ÷ 3) - 3] * 5", 2, WHOLE, False, True, None),
+        ("4 * [(12 ÷ 3) + 5]", 2, WHOLE, False, True, None),
+        # the brackets ignored reads as the answer does
+        ("28 ÷ [28 ÷ (20 ÷ 5)]", 2, WHOLE, False, False, None),
+        # beside a right "None of these", all that's left to offer is true of the parentheses,
+        # as 30 ÷ 11 has a remainder
+        ("30 ÷ [11 - (3 * 2)]", 2, WHOLE, False, True, True),
+        # 9 ÷ 1.6 has more than two decimal places, which leaves two wrong choices
+        ("5 + 9 ÷ (1.6 + 1.4)", 1, DECIMAL, False, False, None),
+        # the last 5 + 6 "before multiplying by 2" is as right as the answer, and nothing else
+        # shares its second operation
+        ("(5 + 6) * 2 * 5 + 6", 1, WHOLE, False, False, None),
+        # no other pair of numbers can be worked: 9 ÷ 5 has a remainder, and 2 - 3 is below 0
+        ("9 ÷ (5 - 2) - 3", 1, WHOLE, True, False, None),
+    ],
+)
+def test_expressions_without_the_choices_make_no_question(
+    text: str,
+    level: int,
+    numbers: NumberKind,
+    symbols: bool,
+    regroups: bool,
+    last: bool | None,
+    shorter: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    An expression without three wrong choices a student could work out, each meaning something
+    else, makes no lettered question, however many of them should be shorter than the answer.
+    The draws are scripted by ``_script_group_question``.
+    """
+    shared = level == 1
+    _script_group_question(monkeypatch, text, symbols, shared, regroups, last, shorter)
+    with pytest.raises(ValueError) as refused:
+        generate_order_of_operations_questions(
+            1,
+            [QuestionType.PARENTHESES],
+            SheetSettings(levels=(level,), numbers=(numbers,)),
+            multiple_choice=True,
+        )
+    assert str(refused.value) == NO_QUESTION
+
+
+@pytest.mark.parametrize(
+    ("level", "text"),
+    [
+        # brackets around two groups, or around a group of three numbers
+        (2, "6[(1 * 2) + (4 * 2)]"),
+        (2, "[45 - (6 + 3 + 1)] * 27"),
+        # two groups side by side, or a multiplication beside the brackets or inside them
+        (2, "(45 - 6) * (2 + 1)"),
+        (2, "4 * 3 ÷ [9 - (2 + 1)]"),
+        (2, "[45 - 2 * (6 + 3)] * 27"),
+        # no group inside
+        (2, "(45 - 6) * 27"),
+        # the same value without the brackets, though not without the parentheses
+        (2, "[24 ÷ (4 * 3)] + 30"),
+        # the same value without the parentheses
+        (1, "30 + (4 * 3) - 6"),
+    ],
+)
+def test_expressions_whose_groups_cannot_be_asked_about_make_no_question(
+    level: int, text: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    An expression whose groups aren't of the shape asked about, or don't change its value, makes
+    no question, here a written one, with ``random_expression`` returning only ``text``.
+    """
+    monkeypatch.setattr(generator, "random_expression", lambda limits: parse(text))
+    settings = SheetSettings(levels=(level,), numbers=(WHOLE,))
+    with pytest.raises(ValueError) as refused:
+        generate_order_of_operations_questions(1, [QuestionType.PARENTHESES], settings)
+    assert str(refused.value) == NO_QUESTION
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        SheetSettings(levels=(2,)),
+        SheetSettings(levels=(2,), numbers=(DECIMAL,)),
+        SheetSettings(levels=(2,), numbers=(FRACTION,)),
+        SheetSettings(levels=(2,), largest_number=10, largest_multiplier=2, implied=False),
+    ],
+)
+def test_a_right_none_of_these_is_never_beside_what_the_parentheses_indicate(
+    settings: SheetSettings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    When "None of these" is right about the brackets, as it is here in every question, no choice
+    says what the parentheses inside them indicate, which is true of the parentheses.
+    """
+    monkeypatch.setattr("core.question.EVERY_SHARE", 1.0)
+    monkeypatch.setattr("core.question.EVERY_RIGHT_SHARE", 1.0)
+    questions = generate_order_of_operations_questions(
+        DRAWS, [QuestionType.PARENTHESES], settings, multiple_choice=True
+    )
+    broken = []
+    for each in questions:
+        assert isinstance(each.data, BracketsQuestionData)
+        options, correct = _options(each)
+        true_inside = _inner_statement(each.data.expression)
+        if correct != [NONE_OF_THESE] or true_inside in map(_unnamed, options):
+            broken.append(_texts(each))
+    assert broken == []
+
+
+def test_a_right_none_of_these_stays_right_when_an_expression_is_drawn_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Whether "None of these" is right is drawn once for a question about the brackets, not again
+    for each expression, so it's no rarer for being harder to ask: 30 ÷ [11 - (3 x 2)] can't, and
+    the next expression drawn does.
+
+    - ``random_expression`` returns the two in turn
+    - ``random.random`` returns only one question's draws: in words, whether the parentheses
+      question's choices share an operation, not used here, the parentheses around the wrong two
+      numbers, a last choice, and that it's right
+    """
+    drawn = iter(["30 ÷ [11 - (3 * 2)]", "[45 - (6 + 3)] * 27"])
+    monkeypatch.setattr(generator, "random_expression", lambda limits: parse(next(drawn)))
+    random_returns(monkeypatch, [0.9, 0.9, 0.0, 0.0, 0.0])
+    randint_returns(monkeypatch, [1, 1])
+
+    (made,) = generate_order_of_operations_questions(
+        1,
+        [QuestionType.PARENTHESES],
+        SheetSettings(levels=(2,), numbers=(WHOLE,)),
+        multiple_choice=True,
+    )
+
+    assert isinstance(made.data, BracketsQuestionData)
+    assert (expression_text(made.data.expression), _options(made)[1]) == (
+        f"[45 {MINUS} (6 + 3)] {TIMES} 27",
+        [NONE_OF_THESE],
+    )
+
+
+@pytest.mark.parametrize(
+    ("symbols", "drawn", "expected"),
+    [
+        (GroupSymbols.BRACKETS, 0.9, "What do the brackets tell you to do in this expression?"),
+        (
+            GroupSymbols.PARENTHESES,
+            0.0,
+            "What do the outer parentheses tell you to do in this expression?",
+        ),
+        (GroupSymbols.MIXED, 0.0, "What do the brackets tell you to do in this expression?"),
+        (
+            GroupSymbols.MIXED,
+            0.9,
+            "What do the outer parentheses tell you to do in this expression?",
+        ),
+    ],
+)
+def test_the_question_names_the_symbols_the_settings_write(
+    symbols: GroupSymbols, drawn: float, expected: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    With two levels of grouping, the question asks about the brackets, or the outer parentheses
+    where the settings write those instead, half the time with both. ``random_expression``
+    returns one expression, and ``random.random`` ``drawn``.
+    """
+    monkeypatch.setattr(generator, "random_expression", lambda limits: parse("[45 - (6 + 3)] * 27"))
+    random_always_returns(monkeypatch, drawn)
+    (made,) = generate_order_of_operations_questions(
+        1,
+        [QuestionType.PARENTHESES],
+        SheetSettings(levels=(2,), numbers=(WHOLE,), symbols=symbols),
+    )
+    assert question(made.data, choices=False) == expected
+
+
+def test_a_simplification_misread_as_dividing_by_0_makes_no_question(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    A worked simplification that can't be worked with a multiplication without its sign misread,
+    left to right, makes no question: 30 ÷ [8 - 12 ÷ 3(1 + 1)] is 5, but misread, 30 ÷ [8 - 8].
+
+    - ``random_expression`` returns that expression
+    - ``random.choice`` returns the last item, so there are four steps, and ``random.randint``
+      the first of them for the error
+    """
+    monkeypatch.setattr(
+        generator, "random_expression", lambda limits: parse("30 ÷ [8 - 12 ÷ 3(1 + 1)]")
+    )
+    choose_last(monkeypatch)
+    randint_returns_low(monkeypatch)
+    settings = SheetSettings(levels=(2,), numbers=(WHOLE,))
+    with pytest.raises(ValueError) as refused:
+        generate_order_of_operations_questions(1, [QuestionType.FIND_ERROR], settings)
+    assert str(refused.value) == NO_QUESTION
+
+
+@pytest.mark.parametrize("total", [3, 4])
+def test_a_simplification_finished_before_its_error_makes_no_question(
+    total: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    A worked simplification that comes to a number before the step to hold the error, the last,
+    makes no question: (2 + 3) x (4 + 5) - 6 goes to 5 x 9 - 6, then 39.
+
+    - ``random_expression`` returns that expression
+    - there are ``total`` steps, and ``random.randint`` returns the last for the error
+    - a step works every operation that may be worked next, and finishes a line of two
+    """
+    monkeypatch.setattr(
+        generator, "random_expression", lambda limits: parse("(2 + 3) * (4 + 5) - 6")
+    )
+    monkeypatch.setattr(generator, "STEP_COUNTS", (total,))
+    randint_returns(monkeypatch, [total, 1])
+    monkeypatch.setattr(generator, "TOGETHER_SHARE", 1.0)
+    monkeypatch.setattr(generator, "FINISH_SHARE", 1.0)
+    settings = SheetSettings(levels=(1,), numbers=(WHOLE,))
+    with pytest.raises(ValueError) as refused:
+        generate_order_of_operations_questions(1, [QuestionType.FIND_ERROR], settings)
+    assert str(refused.value) == NO_QUESTION
+
+
+def test_a_worked_simplification_without_three_wrong_choices_makes_no_question(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    A worked simplification with only two wrong choices makes no lettered question. Here
+    (2 - 1) + [10 x (12 - 10)] goes wrong at (2 - 1) + [120 - 10], then 1 + [120 - 10], 111, and
+    steps 2 and 3 each have one pair that may not be worked first, 1 + 120.
+
+    - ``random_expression`` returns that expression, and ``random.choice`` the last mistake,
+      multiplying the first number of the group
+    - ``random.randint`` returns the error's step, the first of three
+    - a step works one operation, or finishes a line of two; a wrong reason is always a pair, and
+      never of the error's step
+    """
+    monkeypatch.setattr(
+        generator, "random_expression", lambda limits: parse("(2 - 1) + [10 * (12 - 10)]")
+    )
+    choose_last(monkeypatch)
+    randint_returns_low(monkeypatch)
+    monkeypatch.setattr(generator, "STEP_COUNTS", (3,))
+    monkeypatch.setattr(generator, "FINISH_SHARE", 1.0)
+    monkeypatch.setattr(generator, "TOGETHER_SHARE", 0.0)
+    monkeypatch.setattr(generator, "PAIR_CLAIM_SHARE", 1.0)
+    monkeypatch.setattr(generator, "RIGHT_STEP_WRONG_REASON_SHARE", 0.0)
+    settings = SheetSettings(levels=(2,), numbers=(WHOLE,), largest_number=200)
+    with pytest.raises(ValueError) as refused:
+        generate_order_of_operations_questions(
+            1, [QuestionType.FIND_ERROR], settings, multiple_choice=True
+        )
+    assert str(refused.value) == NO_QUESTION
 
 
 @pytest.mark.parametrize("settings", SETTINGS)
@@ -323,7 +1206,12 @@ def test_a_tiles_sheet_asks_tiles_forms_with_different_answers(settings: SheetSe
     forms = Counter(type(each.data) for each in questions)
     assert (len(answers), forms) == (
         12,
-        {DATA_TYPES[each][1]: 3 for each in TILE_TYPES},
+        {
+            ValueQuestionData: 3,
+            StepBlankQuestionData: 3,
+            ValueCountQuestionData: 3,
+            FirstResultQuestionData: 3,
+        },
     )
 
 
@@ -333,6 +1221,31 @@ def test_how_many_have_the_value_alone_counts_0_to_4() -> None:
         5, [QuestionType.HAS_VALUE], distinct_answers=True
     )
     assert sorted(tile_answer(each.data) for each in questions) == ["0", "1", "2", "3", "4"]
+
+
+def test_how_many_have_the_value_gives_its_place_to_the_next_type() -> None:
+    """
+    On a tiles sheet of 12, half to ask how many have the value, only 5 can, its counts 0 to 4,
+    and the other type asks the rest.
+    """
+    questions = generate_order_of_operations_questions(
+        12, [QuestionType.HAS_VALUE, QuestionType.VALUE], distinct_answers=True
+    )
+    assert Counter(type(each.data) for each in questions) == {
+        ValueCountQuestionData: 5,
+        ValueQuestionData: 7,
+    }
+
+
+def test_a_tiles_sheet_that_cannot_differ_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    A tiles sheet whose settings can't give different answers is refused: here
+    ``random_expression`` returns only one expression.
+    """
+    monkeypatch.setattr(generator, "random_expression", lambda limits: parse("2 + 3 * 4"))
+    with pytest.raises(ValueError) as refused:
+        generate_order_of_operations_questions(2, [QuestionType.VALUE], distinct_answers=True)
+    assert str(refused.value) == "Cannot make questions with different answers for these settings."
 
 
 @pytest.mark.parametrize("multiple_choice", [False, True])
@@ -388,6 +1301,28 @@ def test_a_sheet_repeats_no_question() -> None:
     """No two questions on a sheet are the same."""
     questions = generate_order_of_operations_questions(20, list(QuestionType))
     assert len({each.data for each in questions}) == 20
+
+
+@pytest.mark.parametrize(
+    ("drawn", "expected"),
+    [
+        (["2 + 3 * 4", "2 + 3 * 4", "5 + 6 * 2"], [14, 17]),
+        # the settings leave no other
+        (["2 + 3 * 4", "2 + 3 * 4", "2 + 3 * 4", "2 + 3 * 4"], [14, 14]),
+    ],
+)
+def test_a_repeated_question_is_drawn_again(
+    drawn: list[str], expected: list[int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    A question already on the sheet is drawn again, here up to twice, then kept.
+    ``random_expression`` returns ``drawn`` in turn.
+    """
+    expressions = iter(drawn)
+    monkeypatch.setattr(generator, "random_expression", lambda limits: parse(next(expressions)))
+    monkeypatch.setattr(generator, "DISTINCT_TRIES", 2)
+    questions = generate_order_of_operations_questions(2, [QuestionType.VALUE])
+    assert [each.data.answer for each in questions] == expected
 
 
 @pytest.mark.parametrize(

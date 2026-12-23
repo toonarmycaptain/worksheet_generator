@@ -1444,7 +1444,7 @@ def test_a_dropdown_sends_each_choice_s_id_and_shows_its_name(
                 (b"next_step", b" checked", b"Choose the next step"),
                 (b"has_value", b" checked", b"Which has the value?"),
                 (b"first_operation", b" checked", b"Which operation first?"),
-                (b"parentheses", b" checked", b"What the parentheses show"),
+                (b"parentheses", b" checked", b"What the parentheses and brackets show"),
                 (b"find_error", b" checked", b"Find the error"),
             ],
             True,

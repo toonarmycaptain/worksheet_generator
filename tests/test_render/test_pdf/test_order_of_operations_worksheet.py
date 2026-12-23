@@ -24,14 +24,15 @@ from core.arithmetic_expressions.representation import parse
 from core.basic_operations.data import Operation
 from core.order_of_operations.data import (
     ALL_HAVE,
+    BracketsQuestionData,
     ErrorChoice,
     FindErrorQuestionData,
     FirstChoice,
     FirstOperationQuestionData,
     FirstResultQuestionData,
     HasValueQuestionData,
-    Improper,
     NextStepQuestionData,
+    NumberAndGroup,
     Order,
     OrderOfOperationsQuestion,
     Pair,
@@ -91,14 +92,14 @@ WRITTEN: list[OrderOfOperationsQuestion] = [
     Question(FIND_ERROR, FreeResponse()),
 ]
 
-# One of each, as multiple choice: values and expressions in a row, an improper fraction, five
-# to select two from, and sentences one under another.
+# One of each, as multiple choice: values, mixed numbers and expressions in a row, five to
+# select two from, and sentences one under another.
 CHOICES: list[OrderOfOperationsQuestion] = [
     Question(VALUE, MultipleChoice((1134, 972, 198, 1206), frozenset({1}))),
     Question(
         FRACTION_VALUE,
         MultipleChoice(
-            (Fraction(41, 4), Fraction(45, 4), Improper(Fraction(11, 4)), Fraction(15, 4)),
+            (Fraction(41, 4), Fraction(45, 4), Fraction(11, 4), Fraction(15, 4)),
             frozenset({0}),
         ),
     ),
@@ -217,6 +218,84 @@ TILES: list[OrderOfOperationsQuestion] = [
 ]
 
 
+SIX_AND_THREE = Pair(6, ADD, 3)
+THIRDS = Pair(Fraction(2, 3), MULTIPLY, 11)
+BRACKETS_WORDS = BracketsQuestionData(
+    parse("[45 - (6 + 3)] * 27"),
+    True,
+    Order(NumberAndGroup(45, SUBTRACT, SIX_AND_THREE), Then(MULTIPLY, 27, True)),
+    symbols=False,
+)
+OUTER_SYMBOLS = BracketsQuestionData(
+    parse("8[(2/3 * 11) - 6]"),
+    False,
+    Order(NumberAndGroup(THIRDS, SUBTRACT, 6), Then(MULTIPLY, 8, False, names_result=True)),
+    symbols=True,
+)
+
+# What the brackets or outer parentheses show: written on two answer lines, then sentences as
+# choices, in words and in symbols with a stacked fraction, and "None of these" as a last choice
+BRACKETS: list[OrderOfOperationsQuestion] = [
+    Question(BRACKETS_WORDS, FreeResponse()),
+    Question(
+        BRACKETS_WORDS,
+        MultipleChoice(
+            (
+                Order(NumberAndGroup(SIX_AND_THREE, MULTIPLY, 27), Then(SUBTRACT, 45, False)),
+                BRACKETS_WORDS.answer,
+                Order(Pair(45, MULTIPLY, 27), Then(SUBTRACT, SIX_AND_THREE, True)),
+                Order(SIX_AND_THREE, Then(SUBTRACT, 45, False)),
+            ),
+            frozenset({1}),
+        ),
+    ),
+    Question(
+        OUTER_SYMBOLS,
+        MultipleChoice(
+            (
+                Order(NumberAndGroup(8, MULTIPLY, THIRDS), Then(SUBTRACT, 6, True)),
+                Order(Pair(8, MULTIPLY, 6), Then(SUBTRACT, THIRDS, False)),
+                Order(
+                    NumberAndGroup(Fraction(2, 3), MULTIPLY, Pair(11, SUBTRACT, 6)),
+                    Then(MULTIPLY, 8, False),
+                ),
+                OUTER_SYMBOLS.answer,
+            ),
+            frozenset({3}),
+        ),
+    ),
+    Question(
+        BRACKETS_WORDS,
+        MultipleChoice(
+            (
+                Order(NumberAndGroup(SIX_AND_THREE, MULTIPLY, 27), Then(SUBTRACT, 45, False)),
+                Order(Pair(45, MULTIPLY, 27), Then(SUBTRACT, SIX_AND_THREE, True)),
+                Order(NumberAndGroup(Pair(45, SUBTRACT, 6), ADD, 3), Then(MULTIPLY, 27, True)),
+                "None of these",
+            ),
+            frozenset({3}),
+        ),
+    ),
+]
+
+
+# Expressions with stacked fractions, too wide for a row, so one under another, unwrapped
+LONG_FRACTION_CHOICES: list[OrderOfOperationsQuestion] = [
+    Question(
+        NextStepQuestionData(parse("6[2 + (2/3 * 11)] + 39"), True, (parse("6[2 + 22/3] + 39"),)),
+        MultipleChoice(
+            (
+                parse("6[2 + 22/3] + 39"),
+                parse("12 + (2/3 * 11) + 39"),
+                parse("6[2 + 2/3] * 50"),
+                parse("6[8/3 * 11] + 39"),
+            ),
+            frozenset({0}),
+        ),
+    ),
+]
+
+
 EXPECTED = GOLDENS / "order_of_operations_worksheet_pdf_expecteds.txt"
 
 
@@ -227,6 +306,15 @@ EXPECTED = GOLDENS / "order_of_operations_worksheet_pdf_expecteds.txt"
         ("written_answer_key", WRITTEN, None, True, "Order of Operations", "Sheet A"),
         ("choices_answer_key", CHOICES, None, True, "Order of Operations", "Sheet A"),
         ("last_choices_answer_key", LAST_CHOICES, None, True, "Order of Operations", "Sheet A"),
+        ("brackets_answer_key", BRACKETS, None, True, "Order of Operations", "Sheet A"),
+        (
+            "long_fraction_choices",
+            LONG_FRACTION_CHOICES,
+            None,
+            False,
+            "Order of Operations",
+            "Sheet A",
+        ),
         ("tiles_answer_key", TILES, REAL_CASE_SLOTS, True, "Order of Operations", "Sheet A"),
         ("other_title_and_label", WRITTEN[:2], None, False, "Simplify", "Day 2"),
     ],

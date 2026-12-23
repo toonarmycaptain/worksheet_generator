@@ -20,14 +20,15 @@ from core.arithmetic_expressions.representation import expression_pieces, value_
 from core.basic_operations.data import Operation
 from core.basic_operations.representation import SYMBOLS
 from core.order_of_operations.data import (
+    BracketsQuestionData,
     ErrorChoice,
     FindErrorQuestionData,
     FirstChoice,
     FirstOperationQuestionData,
     FirstResultQuestionData,
     HasValueQuestionData,
-    Improper,
     NextStepQuestionData,
+    NumberAndGroup,
     Order,
     Pair,
     ParenthesesQuestionData,
@@ -37,7 +38,6 @@ from core.order_of_operations.data import (
     Then,
     Timing,
     ValueCountQuestionData,
-    ValueOption,
     ValueQuestionData,
     Why,
 )
@@ -51,7 +51,7 @@ QUESTION_TYPE_NAMES = {
     QuestionType.NEXT_STEP: "Choose the next step",
     QuestionType.HAS_VALUE: "Which has the value?",
     QuestionType.FIRST_OPERATION: "Which operation first?",
-    QuestionType.PARENTHESES: "What the parentheses show",
+    QuestionType.PARENTHESES: "What the parentheses and brackets show",
     QuestionType.FIND_ERROR: "Find the error",
 }
 # How deeply groups nest, by level, with what it looks like
@@ -77,6 +77,19 @@ RESULTS = {
     Operation.MULTIPLY: "product",
     Operation.DIVIDE: "quotient",
 }
+# Each operation as an instruction, and as done after something
+DO = {
+    Operation.ADD: "Add",
+    Operation.SUBTRACT: "Subtract",
+    Operation.MULTIPLY: "Multiply",
+    Operation.DIVIDE: "Divide",
+}
+DOING = {
+    Operation.ADD: "adding",
+    Operation.SUBTRACT: "subtracting",
+    Operation.MULTIPLY: "multiplying",
+    Operation.DIVIDE: "dividing",
+}
 REASONS = {
     Why.IN_PARENTHESES: "the operation in the parentheses should be performed first",
     Why.IN_BRACKETS: "the operation in the brackets should be performed first",
@@ -100,6 +113,7 @@ type OrderOfOperationsQuestionData = (
     | FirstOperationQuestionData
     | FirstResultQuestionData
     | ParenthesesQuestionData
+    | BracketsQuestionData
     | FindErrorQuestionData
 )
 # The data of the forms a self-check tiles sheet asks
@@ -107,7 +121,7 @@ type TileQuestionData = (
     ValueQuestionData | StepBlankQuestionData | ValueCountQuestionData | FirstResultQuestionData
 )
 # An option of any question
-type Option = ValueOption | Expression | FirstChoice | Statement | ErrorChoice | str
+type Option = NumberValue | Expression | FirstChoice | Statement | ErrorChoice | str
 
 
 def question(data: OrderOfOperationsQuestionData, choices: bool) -> str:
@@ -151,6 +165,10 @@ def question(data: OrderOfOperationsQuestionData, choices: bool) -> str:
             if isinstance(data.answer, Timing):
                 return "Which statement is true about the parentheses in this expression?"
             return "What do these parentheses indicate in the expression?"
+        case BracketsQuestionData():
+            if not choices:
+                return f"What do the {_outer_symbols(data)} tell you to do in this expression?"
+            return f"What do the {_outer_symbols(data)} indicate in the expression?"
         case FindErrorQuestionData():
             asked = (
                 "An expression is incorrectly simplified as shown. In which step does the error "
@@ -207,20 +225,20 @@ def circled(data: OrderOfOperationsQuestionData, choices: bool) -> list[Pieces]:
 
 def option_pieces(data: OrderOfOperationsQuestionData, option: Option) -> Pieces:
     """
-    Return a lettered choice as written: a value, an improper fraction as exams write the wrong
-    one it comes from, an expression in the question's symbols, or a sentence.
+    Return a lettered choice as written: a value, an expression in the question's symbols, or a
+    sentence.
     """
     match option:
         case str():  # a written last choice, such as "None of these"
             return (option,)
-        case Improper():
-            return (option.value,)
         case int() | Decimal() | Fraction():
             return value_pieces(option)
         case Number() | Variable() | Calculation():
             return _pieces(option, data.brackets)
         case FirstChoice():
             return (first_choice_text(option),)
+        case Order() if isinstance(data, BracketsQuestionData):
+            return (brackets_statement_text(data, option),)
         case Order() | Timing():
             return (statement_text(option),)
         case ErrorChoice():
@@ -232,9 +250,13 @@ def number_text(number: NumberValue) -> str:
     return inline(value_pieces(number))
 
 
-def pair_text(pair: Pair) -> str:
-    """Return a pair as written: "72 - 6", with the minus sign."""
-    return f"{number_text(pair.left)} {SYMBOLS[pair.operation]} {number_text(pair.right)}"
+def pair_text(pair: Pair | NumberAndGroup) -> str:
+    """Return a pair as written, with the minus sign: "72 - 6", "45 - (6 + 3)"."""
+    left, right = (
+        f"({pair_text(side)})" if isinstance(side, Pair) else number_text(side)
+        for side in (pair.left, pair.right)
+    )
+    return f"{left} {SYMBOLS[pair.operation]} {right}"
 
 
 def first_choice_text(choice: FirstChoice) -> str:
@@ -249,18 +271,30 @@ def first_choice_text(choice: FirstChoice) -> str:
 
 def statement_text(statement: Statement) -> str:
     """
-    Return a statement about the parentheses, as exams word them: "Subtract 6 from 72 before
+    Return a statement about a group, as exams word them: "Subtract 6 from 72 before
     multiplying by 4", or "The parentheses indicate that 8 + 2 should be solved first."
     """
     if isinstance(statement, Timing):
         when = "first" if statement.first else "last"
         return f"The parentheses indicate that {pair_text(statement.pair)} should be solved {when}."
     first = statement.first
-    if isinstance(statement.then, Pair):
-        after = _doing(statement.then)
-    else:
-        after = _doing_with_result(statement.then, first.operation)
-    return f"{_do(first)} before {after}"
+    return f"{_working_text(first, DO[first.operation])} before {_after(statement)}"
+
+
+def brackets_statement_text(data: BracketsQuestionData, statement: Order) -> str:
+    """
+    Return a statement about the brackets in ``data``'s expression, in words, as
+    ``statement_text`` returns it, or in symbols: "The brackets indicate that 45 - (6 + 3)
+    should be solved before multiplying by 27."
+    """
+    if not data.symbols:
+        return statement_text(statement)
+    then = statement.then
+    after = pair_text(then) if isinstance(then, NumberAndGroup) else _after(statement)
+    return (
+        f"The {_outer_symbols(data)} indicate that {pair_text(statement.first)} should be solved "
+        f"before {after}."
+    )
 
 
 def error_choice_text(choice: ErrorChoice) -> str:
@@ -303,6 +337,8 @@ def solution(data: OrderOfOperationsQuestionData) -> str:
             )
         case ParenthesesQuestionData():
             return statement_text(data.answer)
+        case BracketsQuestionData():
+            return brackets_statement_text(data, data.answer)
         case FindErrorQuestionData():
             index = data.answer.step - 1
             before = data.steps[index - 1] if index else data.expression
@@ -340,58 +376,75 @@ def order_of_operations_tile_question(data: TileQuestionData) -> TileQuestion:
     )
 
 
-def _do(pair: Pair) -> str:
-    """Return an instruction to work ``pair``: "Subtract 6 from 72", "Multiply 4 by 72"."""
-    left, right = number_text(pair.left), number_text(pair.right)
+def _outer_symbols(data: BracketsQuestionData) -> str:
+    """Return what the question calls the symbols around the outer group."""
+    return "brackets" if data.brackets else "outer parentheses"
+
+
+def _operand(side: NumberValue | Pair) -> str:
+    """Return one side of an operation in words: "45", or a group's result, "the sum of 6 and 3"."""
+    if isinstance(side, Pair):
+        left, right = number_text(side.left), number_text(side.right)
+        return f"the {RESULTS[side.operation]} of {left} and {right}"
+    return number_text(side)
+
+
+def _working_text(pair: Pair | NumberAndGroup, verb: str) -> str:
+    """
+    Return working ``pair``, in words after ``verb``, its operation in ``DO`` or ``DOING``:
+    "Subtract 6 from 72", "multiplying 4 by 72", "Subtract the sum of 6 and 3 from 45".
+    """
+    left, right = _operand(pair.left), _operand(pair.right)
     match pair.operation:
+        # not "Add 15 and the product of 5 and 2", which reads as three numbers added
+        case Operation.ADD if isinstance(pair.left, Pair):
+            return f"{verb} {right} to {left}"
+        case Operation.ADD if isinstance(pair.right, Pair):
+            return f"{verb} {left} to {right}"
         case Operation.ADD:
-            return f"Add {left} and {right}"
+            return f"{verb} {left} and {right}"
         case Operation.SUBTRACT:
-            return f"Subtract {right} from {left}"
-        case Operation.MULTIPLY:
-            return f"Multiply {left} by {right}"
-        case Operation.DIVIDE:
-            return f"Divide {left} by {right}"
+            return f"{verb} {right} from {left}"
+        case Operation.MULTIPLY | Operation.DIVIDE:
+            return f"{verb} {left} by {right}"
 
 
-def _doing(pair: Pair) -> str:
-    """Return working ``pair`` as done after something: "subtracting 6 from 72"."""
-    left, right = number_text(pair.left), number_text(pair.right)
-    match pair.operation:
+def _after(statement: Order) -> str:
+    """Return what a statement says is done second: "multiplying by 4", "adding 4 and 6"."""
+    then = statement.then
+    if isinstance(then, Then):
+        return _doing_with_result(then, statement.first)
+    return _working_text(then, DOING[then.operation])
+
+
+def _doing_with_result(then: Then, first: Pair | NumberAndGroup) -> str:
+    """
+    Return what's done with the result of ``first``: "multiplying by 4", "adding 4",
+    "subtracting 6", or with the result on the right, "subtracting the sum from 72", "dividing
+    40 by the sum". With ``then.names_result``, the others name it too: "multiplying the sum by
+    4", "adding 4 to the product".
+    """
+    number = _operand(then.number)
+    # not "Add 5 to the sum of 6 and 3 before multiplying the sum by 4", or "Multiply 45 by 27
+    # before subtracting the product of 6 and 3 from the product", which could be either one
+    same_noun = isinstance(then.number, Pair) and then.number.operation is first.operation
+    unclear = isinstance(first, NumberAndGroup) or same_noun
+    result = "the result" if unclear else f"the {RESULTS[first.operation]}"
+    if not then.names_result and (
+        then.result_left or then.operation in (Operation.ADD, Operation.MULTIPLY)
+    ):
+        by = " by" if then.operation in (Operation.MULTIPLY, Operation.DIVIDE) else ""
+        return f"{DOING[then.operation]}{by} {number}"
+    left, right = (result, number) if then.result_left else (number, result)
+    match then.operation:
         case Operation.ADD:
-            return f"adding {left} and {right}"
+            return f"adding {number} to {result}"
         case Operation.SUBTRACT:
             return f"subtracting {right} from {left}"
         case Operation.MULTIPLY:
             return f"multiplying {left} by {right}"
         case Operation.DIVIDE:
             return f"dividing {left} by {right}"
-
-
-def _doing_with_result(then: Then, first: Operation) -> str:
-    """
-    Return what's done with the first result: "multiplying by 4", "adding 4", "subtracting 6",
-    or with the result on the right, "subtracting the sum from 72", "dividing 40 by the sum".
-    """
-    number = number_text(then.number)
-    result = RESULTS[first]
-    match then.operation:
-        case Operation.ADD:
-            return f"adding {number}"
-        case Operation.SUBTRACT:
-            return (
-                f"subtracting {number}"
-                if then.result_left
-                else (f"subtracting the {result} from {number}")
-            )
-        case Operation.MULTIPLY:
-            return f"multiplying by {number}"
-        case Operation.DIVIDE:
-            return (
-                f"dividing by {number}"
-                if then.result_left
-                else (f"dividing {number} by the {result}")
-            )
 
 
 def _pieces(expression: Expression, brackets: bool) -> Pieces:

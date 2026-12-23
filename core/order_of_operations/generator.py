@@ -10,7 +10,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
-from itertools import pairwise
+from itertools import combinations, pairwise, product
 
 from core.arithmetic_expressions.data import (
     Calculation,
@@ -31,7 +31,12 @@ from core.arithmetic_expressions.evaluation import (
     value,
     worked,
 )
-from core.arithmetic_expressions.mistakes import Mistake, mistaken_steps, mistaken_values
+from core.arithmetic_expressions.mistakes import (
+    Mistake,
+    mistaken_steps,
+    mistaken_values,
+    without_group,
+)
 from core.arithmetic_expressions.random_expressions import (
     ExpressionLimits,
     NumberKind,
@@ -55,14 +60,15 @@ from core.order_of_operations.data import (
     ALL_HAVE,
     NONE_HAVE,
     TILE_TYPES,
+    BracketsQuestionData,
     ErrorChoice,
     FindErrorQuestionData,
     FirstChoice,
     FirstOperationQuestionData,
     FirstResultQuestionData,
     HasValueQuestionData,
-    Improper,
     NextStepQuestionData,
+    NumberAndGroup,
     Order,
     OrderOfOperationsQuestion,
     Pair,
@@ -74,11 +80,14 @@ from core.order_of_operations.data import (
     Then,
     Timing,
     ValueCountQuestionData,
-    ValueOption,
     ValueQuestionData,
     Why,
 )
-from core.order_of_operations.representation import tile_answer
+from core.order_of_operations.representation import (
+    brackets_statement_text,
+    statement_text,
+    tile_answer,
+)
 from core.question import FreeResponse, MultipleChoice, Question, with_every
 
 # How many operations an expression has, by how deeply its groups nest, as exams' do
@@ -88,6 +97,14 @@ HAS_VALUE_OPERATIONS = {1: range(2, 4), 2: range(3, 4)}
 # Enough for wrong first operations, three or four steps, or two equivalent expressions
 LONG_OPERATIONS = range(3, 6)
 PARENTHESES_OPERATIONS = range(3, 5)  # one group of two numbers, two operations or more outside
+BRACKETS_OPERATIONS = range(3, 5)  # two in the brackets, one operation or two outside
+# How often the parentheses around the wrong two numbers is a wrong choice about the brackets.
+# Without it, only two choices name a group first; with it always, the answer is too often the
+# choice most like the others
+REGROUPED_SHARE = 3 / 4
+# How often a wrong choice about the parentheses has the answer's second operation, which would
+# otherwise mostly be the only one of its kind
+SHARED_SECOND_SHARE = 5 / 6
 FRACTION_SHARE = 1 / 10  # the chance a problem has a fraction, when other kinds are ticked too
 DECIMAL_SHARE = 1 / 3  # the chance a problem has decimals, when whole numbers are ticked too
 WRONG_OPTIONS = 3  # beside each correct option
@@ -98,6 +115,9 @@ FINISH_SHARE = 1 / 2  # the chance a step works out a line of two operations at 
 RIGHT_STEP_WRONG_REASON_SHARE = 1 / 2  # a wrong choice naming the error's step, with a wrong reason
 PAIR_CLAIM_SHARE = 2 / 3  # a wrong reason says a pair should come first, else a pair's value
 TRIES = 300  # draws for a question that fits before giving up
+# The same for a question on what the parentheses or brackets show, as few as 1 expression in 60
+# having choices of the lengths asked for
+STATEMENT_TRIES = 1_000
 DISTINCT_TRIES = 50  # draws for a question that doesn't repeat one already on the sheet
 # shapes drawn for an expression with a given value before drawing another value, which may be
 # easier to reach
@@ -241,23 +261,40 @@ def _question(question_type: QuestionType, draw: _Draw, choices: bool) -> OrderO
     rank = random.randrange(WRONG_OPTIONS + 1)
     total = random.choice(STEP_COUNTS)
     error = random.randint(1, total)
+    asks_parentheses = draw.level(grouped=True) == 1
+    symbols = random.random() < 1 / 2
+    # in words, a statement naming only two numbers first is always shorter than the answer about
+    # the brackets
+    shorter = random.randint(0 if symbols or asks_parentheses else 1, WRONG_OPTIONS)
+    shared = random.random() < SHARED_SECOND_SHARE
+    regroups = random.random() < REGROUPED_SHARE
+    # where the choices about the brackets go, the answer 0 and ignoring the brackets 1; fewer
+    # expressions have choices for a right "None of these", so drawn per try it would be rarer
+    places = with_every(0, range(1, WRONG_OPTIONS + 1), kept=(1,))
     makers: dict[QuestionType, Callable[[], OrderOfOperationsQuestion | None]] = {
         QuestionType.VALUE: lambda: _value_question(draw, choices, rank),
         QuestionType.NEXT_STEP: lambda: _next_step_question(draw, choices),
         QuestionType.HAS_VALUE: lambda: _has_value_question(draw, choices),
         QuestionType.FIRST_OPERATION: lambda: _first_operation_question(draw, choices),
-        QuestionType.PARENTHESES: lambda: _parentheses_question(draw, choices),
+        QuestionType.PARENTHESES: lambda: (
+            _parentheses_question(draw, choices, symbols, shorter, shared)
+            if asks_parentheses
+            else _brackets_question(draw, choices, symbols, shorter, regroups, places)
+        ),
         QuestionType.FIND_ERROR: lambda: _find_error_question(draw, choices, total, error),
     }
-    return _first_made(makers[question_type])
+    tries = STATEMENT_TRIES if question_type is QuestionType.PARENTHESES else TRIES
+    return _first_made(makers[question_type], tries)
 
 
-def _first_made(make: Callable[[], OrderOfOperationsQuestion | None]) -> OrderOfOperationsQuestion:
+def _first_made(
+    make: Callable[[], OrderOfOperationsQuestion | None], tries: int = TRIES
+) -> OrderOfOperationsQuestion:
     """
-    Return the first question ``make`` makes in ``TRIES`` draws; it returns ``None`` when the
+    Return the first question ``make`` makes in ``tries`` draws; it returns ``None`` when the
     expression it drew can't ask its question. Raises ``ValueError`` if none is made.
     """
-    for _ in range(TRIES):
+    for _ in range(tries):
         question = make()
         if question is not None:
             return question
@@ -280,8 +317,8 @@ def _value_question(draw: _Draw, choices: bool, rank: int = 0) -> OrderOfOperati
     if not choices:
         return Question(data, FreeResponse())
     wrong = _wrong_values(expression, answer, limits.numbers)
-    below = [each for each in wrong if _option_value(each) < answer][:rank]
-    above = [each for each in wrong if _option_value(each) > answer][: WRONG_OPTIONS - rank]
+    below = [each for each in wrong if each < answer][:rank]
+    above = [each for each in wrong if each > answer][: WRONG_OPTIONS - rank]
     if len(below) + len(above) < WRONG_OPTIONS:
         return None
     return Question(data, with_every(answer, (*below, *above)))
@@ -542,20 +579,26 @@ def _touched_group(expression: Expression, first: Path, second: Path, brackets: 
     return None
 
 
-def _parentheses_question(draw: _Draw, choices: bool) -> OrderOfOperationsQuestion | None:
+def _parentheses_question(
+    draw: _Draw, choices: bool, timing: bool, shorter: int, shared: bool
+) -> OrderOfOperationsQuestion | None:
     """
     Make a question asking what the parentheses indicate, in an expression whose only group is
     two numbers, next to a number, with two operations or more outside it, and whose value the
     parentheses change, as exams' are.
 
-    With even chance, multiple choice asks "What do these parentheses indicate?", answered with
-    the group's operation before the one beside it ("Subtract 6 from 72 before multiplying by
-    4"), or "Which statement is true?", answered "...indicate that 72 - 6 should be solved
+    Multiple choice asks "What do these parentheses indicate?", answered with the group's
+    operation before the one beside it ("Subtract 6 from 72 before multiplying by 4"), or with
+    ``timing``, "Which statement is true?", answered "...indicate that 72 - 6 should be solved
     first". Written, it always asks the first. Wrong choices are exams' kinds: an operation
     across the group's edge first ("Multiply 4 by 72 before subtracting 6"), an operation
     outside it first ("Divide 10 by 5 before adding 4", or "...before subtracting 6 from 72"),
     and for the statements, the group last, and other pairs first and last, so no pair is named
     a different number of times from the rest.
+
+    Without ``timing``, ``shorter`` of the wrong choices are shorter than the answer, any choice
+    naming its first result to fit, and ``shared`` says whether one of them has the answer's
+    second operation, so neither gives the answer away. ``None`` if the expression's can't.
     """
     limits = draw.limits(1, PARENTHESES_OPERATIONS)
     expression = random_expression(limits)
@@ -591,44 +634,220 @@ def _parentheses_question(draw: _Draw, choices: bool) -> OrderOfOperationsQuesti
             across.append((index, pair))
         elif not any(inner):
             outside.append((index, pair))
-    answer: Statement
-    candidates: list[Statement]
-    if random.random() < 1 / 2:
-        answer = order
-        candidates = [
+    if not timing:
+        orders = [
             _across_first(pair, inside, numbers[index][0] in in_group) for index, pair in across
         ]
         for index, pair in outside:
-            candidates.append(Order(pair, _next_operation(pairs, numbers, index)))
-            candidates.append(Order(pair, inside))
-    else:
-        answer = Timing(inside, first=True)
-        others = [
-            pair
-            for _, pair in across + outside
-            if pair != inside and _statement_fits(Timing(pair, True), limits.numbers)
+            orders.append(Order(pair, _next_operation(pairs, numbers, index)))
+            if pair != inside:
+                orders.append(Order(pair, inside))
+        wrong = [
+            each
+            for each in dict.fromkeys(orders)
+            if each != order and _statement_fits(each, limits.numbers)
         ]
-        if not others:
+        sets = [
+            (order, *chosen)
+            for chosen in combinations(wrong, WRONG_OPTIONS)
+            if shared == any(each.then.operation is parent.operation for each in chosen)
+        ]
+        worded = _worded_to_fit(sets, statement_text, shorter)
+        if worded is None:
             return None
-        # another pair named twice, first and last, as the group's pair is, or the group's pair
-        # named once, as another is, so a pair named a different number of times isn't the key
-        named_twice = random.choice(others)
-        candidates = [Timing(named_twice, first=True), Timing(named_twice, first=False)]
-        remaining = [pair for pair in others if pair != named_twice]
-        if remaining and random.random() < 1 / 2:
-            candidates.append(Timing(random.choice(remaining), first=random.random() < 1 / 2))
-        else:
-            candidates.append(Timing(inside, first=False))
-    wrong = [
-        each
-        for each in dict.fromkeys(candidates)
-        if each != answer and _statement_fits(each, limits.numbers)
+        order, *rest = worded
+        return Question(ParenthesesQuestionData(expression, True, order), with_every(order, rest))
+    answer: Statement = Timing(inside, first=True)
+    others = [
+        pair
+        for _, pair in across + outside
+        if pair != inside and _statement_fits(Timing(pair, True), limits.numbers)
     ]
-    if len(wrong) < WRONG_OPTIONS:
+    if not others:
         return None
-    chosen = random.sample(wrong, WRONG_OPTIONS)
-    data = ParenthesesQuestionData(expression, True, answer)
-    return Question(data, with_every(answer, chosen))
+    # another pair named twice, first and last, as the group's pair is, or the group's pair
+    # named once, as another is, so a pair named a different number of times isn't the key
+    named_twice = random.choice(others)
+    statements: list[Statement] = [Timing(named_twice, True), Timing(named_twice, False)]
+    remaining = [pair for pair in others if pair != named_twice]
+    if remaining and random.random() < 1 / 2:
+        statements.append(Timing(random.choice(remaining), first=random.random() < 1 / 2))
+    else:
+        statements.append(Timing(inside, first=False))
+    return Question(
+        ParenthesesQuestionData(expression, True, answer), with_every(answer, statements)
+    )
+
+
+def _brackets_question(
+    draw: _Draw,
+    choices: bool,
+    symbols: bool,
+    shorter: int,
+    regroups: bool,
+    places: MultipleChoice[int | str],
+) -> OrderOfOperationsQuestion | None:
+    """
+    Make a question asking what the brackets indicate, in an expression whose brackets hold a
+    number and a group of two numbers, its only other group, next to a number, and whose value
+    changes without the brackets: [45 - (6 + 3)] x 27. The choices are in words, or with
+    ``symbols``, in symbols.
+
+    The answer is the brackets' operation before the one beside them: "Subtract the sum of 6 and
+    3 from 45 before multiplying by 27". One wrong choice is always ignoring the brackets,
+    "Multiply the sum of 6 and 3 by 27 before subtracting the result from 45", as only it names
+    the inner group in its first operation, as the answer does. With ``regroups``, another has
+    the parentheses around the wrong two numbers, "Add 3 to the difference of 45 and 6 before
+    multiplying by 27", and comes to a different value. The rest are: only the brackets' number
+    multiplied, "Multiply 45 by 27 before..."; what the inner group indicates, "Add 6 and 3
+    before subtracting the sum from 45"; where there is one, an operation outside the brackets
+    first; and without ``regroups``, an operation across the inner group's edge first, ignoring
+    it, "Subtract 6 from 45 before adding 3", unless that comes to the brackets' value.
+
+    ``shorter`` of the wrong choices are shorter than the answer, so its length doesn't give it
+    away: it mostly ends "multiplying by 27" where theirs end "adding 3", so it would be the
+    longest about half the time. Any choice may name its first result to fit, "multiplying the
+    result by 27".
+
+    ``places`` holds the lettered choices by number, with any last choice: 0 the answer, 1
+    ignoring the brackets, then the other wrong ones. Without 0, "None of these" is right, and
+    what the inner group indicates isn't offered: it's true of the inner group, and nothing
+    better is there. ``None`` if no wording of the expression's choices fits.
+    """
+    limits = draw.limits(2, BRACKETS_OPERATIONS)
+    expression = random_expression(limits)
+    groups = [path for path in _calculation_paths(expression) if is_grouped(at(expression, path))]
+    if len(groups) != 2 or _written_parentheses(expression) != 2:
+        return None
+    outer_path, inner_path = sorted(groups, key=len)
+    if not outer_path or inner_path[:-1] != outer_path:
+        return None
+    outer, inner = at(expression, outer_path), at(expression, inner_path)
+    parent = at(expression, outer_path[:-1])
+    assert isinstance(outer, Calculation) and isinstance(inner, Calculation)
+    assert isinstance(parent, Calculation)
+    inner_left, outer_left = inner_path[-1] == 0, outer_path[-1] == 0
+    number = outer.right if inner_left else outer.left
+    beside = parent.right if outer_left else parent.left
+    if not (
+        isinstance(inner.left, Number)
+        and isinstance(inner.right, Number)
+        and isinstance(number, Number)
+        and isinstance(beside, Number)
+        and value(without_group(expression, outer_path)) != value(expression)
+    ):
+        return None
+    inside = Pair(inner.left.value, inner.operation, inner.right.value)
+    group = (
+        NumberAndGroup(inside, outer.operation, number.value)
+        if inner_left
+        else NumberAndGroup(number.value, outer.operation, inside)
+    )
+    answer_then = Then(parent.operation, beside.value, result_left=outer_left)
+    answer = Order(group, answer_then)
+    data = BracketsQuestionData(expression, draw.brackets(), answer, symbols=choices and symbols)
+    if not choices:
+        return Question(data, FreeResponse())
+    # the number beside the brackets worked first with the inner group, then with the number
+    with_inner = Order(
+        NumberAndGroup(inside, parent.operation, beside.value)
+        if outer_left
+        else NumberAndGroup(beside.value, parent.operation, inside),
+        Then(outer.operation, number.value, result_left=inner_left),
+    )
+    with_number = Order(
+        Pair(number.value, parent.operation, beside.value)
+        if outer_left
+        else Pair(beside.value, parent.operation, number.value),
+        Then(outer.operation, inside, result_left=not inner_left),
+    )
+    across = (
+        Pair(inside.right, outer.operation, number.value)
+        if inner_left
+        else Pair(number.value, outer.operation, inside.left)
+    )
+    numbers = numbers_in(expression)
+    outside = [
+        pair
+        for index, (pair, _) in enumerate(_pairs(expression))
+        if all(path[: len(outer_path)] != outer_path for path, _ in numbers[index : index + 2])
+    ]
+    # the parentheses around the bracket's other two numbers: [(45 - 6) + 3] x 27
+    regrouped = Order(
+        NumberAndGroup(inside.left, inside.operation, across)
+        if inner_left
+        else NumberAndGroup(across, inside.operation, inside.right),
+        answer_then,
+    )
+    regrouped_fits = _statement_fits(
+        Order(across, answer_then), limits.numbers
+    ) and _statement_fits(regrouped, limits.numbers)
+    # as [(1 + 2) + 6] does for [1 + (2 + 6)]: working across the inner group's edge isn't wrong
+    comes_to_same = regrouped_fits and _first_value(regrouped) == _first_value(answer)
+    across_first = _across_first(across, inside, group_first=inner_left)
+    inner_first = Order(inside, Then(outer.operation, number.value, result_left=inner_left))
+    candidates = [
+        with_number,
+        *([] if comes_to_same else [across_first]),
+        *([inner_first] if 0 in places.options else []),
+        *(Order(pair, group) for pair in outside),
+    ]
+    if not _statement_fits(with_inner, limits.numbers):
+        return None
+    wrong = [each for each in candidates if _statement_fits(each, limits.numbers)]
+    pairs: Iterable[tuple[Order, ...]]
+    if regroups:
+        if not regrouped_fits or comes_to_same:
+            return None
+        # not beside across_first, the same misreading, which would make the answer too typical
+        pairs = [(regrouped, each) for each in wrong if each != across_first]
+    else:
+        pairs = combinations(wrong, WRONG_OPTIONS - 1)
+    worded = _worded_to_fit(
+        [(answer, with_inner, *pair) for pair in pairs],
+        lambda each: brackets_statement_text(data, each),
+        shorter,
+    )
+    if worded is None:
+        return None
+    options = tuple(each if isinstance(each, str) else worded[each] for each in places.options)
+    return Question(
+        replace(data, answer=worded[0]), MultipleChoice(options, places.correct_indexes)
+    )
+
+
+def _worded_to_fit(
+    sets: Sequence[tuple[Order, ...]], text: Callable[[Order], str], shorter: int
+) -> tuple[Order, ...] | None:
+    """
+    Return one of ``sets`` of choices, each with its answer first and no first result named,
+    worded so that ``shorter`` of the others are shorter than the answer, as ``text`` writes
+    them, and none is its length. A set with two choices that say the same is left out, before
+    naming a result could make them read differently: both 5 + 6 in (5 + 6) x 2 x 5 + 6 come
+    "before multiplying by 2". ``None`` if no wording of any set fits.
+    """
+    fitting: list[tuple[Order, ...]] = []
+    for choices in sets:
+        if len({text(each) for each in choices}) < len(choices):
+            continue
+        for worded in product(*map(_wordings, choices)):
+            length, *others = (len(text(each)) for each in worded)
+            if length not in others and shorter == sum(other < length for other in others):
+                fitting.append(worded)
+    return random.choice(fitting) if fitting else None
+
+
+def _wordings(statement: Order) -> list[Order]:
+    """
+    Return ``statement`` as given, and where its first result goes unsaid, naming it:
+    "...before adding 5" and "...before adding 5 to the product".
+    """
+    then = statement.then
+    if isinstance(then, Then) and (
+        then.result_left or then.operation in (Operation.ADD, Operation.MULTIPLY)
+    ):
+        return [statement, replace(statement, then=replace(then, names_result=True))]
+    return [statement]
 
 
 def _across_first(pair: Pair, inside: Pair, group_first: bool) -> Order:
@@ -659,20 +878,42 @@ def _next_operation(
 
 def _statement_fits(statement: Statement, kind: NumberKind) -> bool:
     """
-    Return whether every operation ``statement`` names can be done by a student of its numbers:
-    no subtraction below 0, and with whole numbers, no division with a remainder.
+    Return whether every operation ``statement`` names both sides of can be done by a student of
+    its numbers: no subtraction below 0, no division by 0, and no division with a remainder for
+    whole numbers, or with more than two decimal places for decimals, as the right statement
+    never has one. What is done next with a first result isn't checked: "Multiply the sum of 6
+    and 3 by 27 before subtracting the result from 45" fits, though 45 - 243 is below 0.
     """
-    pairs = [statement.pair] if isinstance(statement, Timing) else [statement.first]
-    if isinstance(statement, Order) and isinstance(statement.then, Pair):
+    pairs: list[Pair | NumberAndGroup] = [
+        statement.pair if isinstance(statement, Timing) else statement.first
+    ]
+    if isinstance(statement, Order) and not isinstance(statement.then, Then):
         pairs.append(statement.then)
     for pair in pairs:
-        if pair.operation is Operation.SUBTRACT and pair.left < pair.right:
+        left, right = _side_value(pair.left), _side_value(pair.right)
+        if pair.operation is Operation.SUBTRACT and left < right:
             return False
         if pair.operation is Operation.DIVIDE:
-            quotient = Fraction(pair.left) / Fraction(pair.right)
-            if kind is NumberKind.WHOLE and quotient.denominator != 1:
+            if right == 0:
+                return False
+            quotient = Fraction(left) / Fraction(right)
+            places = {NumberKind.WHOLE: 1, NumberKind.DECIMAL: 100}.get(kind)
+            if places is not None and (quotient * places).denominator != 1:
                 return False
     return True
+
+
+def _first_value(order: Order) -> NumberValue:
+    """Return the value of what ``order`` says is done first."""
+    first = order.first
+    return calculate(first.operation, _side_value(first.left), _side_value(first.right))
+
+
+def _side_value(side: NumberValue | Pair) -> NumberValue:
+    """Return the value of one side of an operation, a number or a group of two."""
+    if isinstance(side, Pair):
+        return calculate(side.operation, side.left, side.right)
+    return side
 
 
 def _find_error_question(
@@ -1002,40 +1243,22 @@ def _step_blank_question(draw: _Draw) -> OrderOfOperationsQuestion | None:
 
 def _wrong_values(
     expression: Expression, answer: NumberValue, kind: NumberKind
-) -> list[ValueOption]:
+) -> list[NumberValue]:
     """
     Return the values ``expression``'s mistakes come to, of the answer's kind, in an order that
-    takes one from each mistake, the mistakes in random order, before a second from any. A
-    whole number added to a fraction's numerator is written improper, as exams write it.
+    takes one from each mistake, the mistakes in random order, before a second from any.
     """
-    by_mistake: list[list[ValueOption]] = []
+    by_mistake: list[list[NumberValue]] = []
     for mistake in random.sample(list(Mistake), len(Mistake)):
-        found: list[ValueOption] = []
-        for each in mistaken_values(expression, mistake):
-            if not _like_answer(each, kind):
-                continue
-            if mistake is Mistake.WHOLE_NUMBER_IN_NUMERATOR and isinstance(each, Fraction):
-                found.append(Improper(each) if each > 1 else each)
-            else:
-                found.append(each)
+        found = [each for each in mistaken_values(expression, mistake) if _like_answer(each, kind)]
         random.shuffle(found)
         by_mistake.append(found)
-    chosen: list[ValueOption] = []
-    seen = {answer}
+    chosen: list[NumberValue] = []
     for index in range(max(map(len, by_mistake), default=0)):
         for found in by_mistake:
-            if index < len(found):
-                option = found[index]
-                number = _option_value(option)
-                if number not in seen:
-                    seen.add(number)
-                    chosen.append(option)
+            if index < len(found) and found[index] != answer and found[index] not in chosen:
+                chosen.append(found[index])
     return chosen
-
-
-def _option_value(option: ValueOption) -> NumberValue:
-    """Return the value a value option stands for."""
-    return option.value if isinstance(option, Improper) else option
 
 
 def _wrong_steps(

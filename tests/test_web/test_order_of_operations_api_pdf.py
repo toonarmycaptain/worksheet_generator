@@ -22,10 +22,16 @@ from django.test import Client
 from core.arithmetic_expressions.data import GroupSymbols
 from core.arithmetic_expressions.random_expressions import NumberKind
 from core.arithmetic_expressions.representation import parse
+from core.basic_operations.data import Operation
 from core.order_of_operations.data import (
+    BracketsQuestionData,
+    NumberAndGroup,
+    Order,
     OrderOfOperationsQuestion,
+    Pair,
     QuestionType,
     SheetSettings,
+    Then,
     ValueQuestionData,
 )
 from core.question import FreeResponse, MultipleChoice, Question
@@ -41,6 +47,20 @@ WHOLE, DECIMAL, FRACTION = NumberKind
 EVERY_TYPE = list(QuestionType)
 VALUE_972 = ValueQuestionData(parse("[45 - (6 + 3)] * 27"), True, 972)
 VALUE_144 = ValueQuestionData(parse("3(25 + 19) + 4(3)"), True, 144)
+ADD, SUBTRACT, MULTIPLY, DIVIDE = Operation
+SIX_AND_THREE = Pair(6, ADD, 3)
+BRACKETS_WORDS = BracketsQuestionData(
+    parse("[45 - (6 + 3)] * 27"),
+    True,
+    Order(NumberAndGroup(45, SUBTRACT, SIX_AND_THREE), Then(MULTIPLY, 27, True)),
+    symbols=False,
+)
+BRACKETS_CHOICES = (
+    Order(NumberAndGroup(SIX_AND_THREE, MULTIPLY, 27), Then(SUBTRACT, 45, False)),
+    BRACKETS_WORDS.answer,
+    Order(Pair(45, MULTIPLY, 27), Then(SUBTRACT, SIX_AND_THREE, True)),
+    Order(SIX_AND_THREE, Then(SUBTRACT, 45, False)),
+)
 
 
 @pytest.mark.parametrize(
@@ -104,6 +124,17 @@ VALUE_144 = ValueQuestionData(parse("3(25 + 19) + 4(3)"), True, 144)
             "order_of_operations-sheet-a.pdf",
         ),
         (
+            # what the brackets show, multiple choice, two levels only
+            "/api/worksheets/order_of_operations.pdf?question_types=parentheses&grouping=two"
+            "&multiple_choice=true&problems=1&sheet=1ab2c3",
+            [Question(BRACKETS_WORDS, MultipleChoice(BRACKETS_CHOICES, frozenset({1})))],
+            (1, [QuestionType.PARENTHESES], SheetSettings(levels=(2,)), True, False),
+            200,
+            None,
+            {"slot_of": None, "answer_key": False, "title": "Order of Operations"},
+            "order_of_operations-sheet-a.pdf",
+        ),
+        (
             "/api/worksheets/order_of_operations.pdf?self_check_tiles=true&multiple_choice=true",
             [],
             None,
@@ -120,8 +151,8 @@ VALUE_144 = ValueQuestionData(parse("3(25 + 19) + 4(3)"), True, 144)
             None,
             422,
             refused(
-                "question_types: What the parentheses show and Find the error can't be asked "
-                "with self-check tiles"
+                "question_types: What the parentheses and brackets show and Find the error "
+                "can't be asked with self-check tiles"
             ),
             None,
             None,

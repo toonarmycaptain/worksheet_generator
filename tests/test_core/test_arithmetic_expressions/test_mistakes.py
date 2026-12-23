@@ -10,7 +10,13 @@ from fractions import Fraction
 import pytest
 
 from core.arithmetic_expressions.data import NumberValue
-from core.arithmetic_expressions.mistakes import Mistake, mistaken_steps, mistaken_values
+from core.arithmetic_expressions.evaluation import Path
+from core.arithmetic_expressions.mistakes import (
+    Mistake,
+    mistaken_steps,
+    mistaken_values,
+    without_group,
+)
 from core.arithmetic_expressions.representation import expression_text, parse
 from tests.data import MINUS, TIMES
 
@@ -173,3 +179,21 @@ def test_mistaken_steps(
     result = mistaken_steps(parse(text), mistake)
     written = tuple(expression_text(wrong, money) for wrong in result)
     assert written == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "group", "expected"),
+    [
+        # the brackets, the group inside kept, then only that group
+        (f"[45 {MINUS} (6 + 3)] {TIMES} 27", (0,), f"45 {MINUS} (6 + 3) {TIMES} 27"),
+        (f"[45 {MINUS} (6 + 3)] {TIMES} 27", (0, 1), f"[45 {MINUS} 6 + 3] {TIMES} 27"),
+        # read by the order of operations, so 5 x 20 comes first
+        (f"5 {TIMES} [(20 {MINUS} 6) + 2]", (1,), f"5 {TIMES} (20 {MINUS} 6) + 2"),
+        (f"5 {TIMES} (20 {MINUS} 6)", (1,), f"5 {TIMES} 20 {MINUS} 6"),
+        # the other group kept
+        (f"(8 + 2) {TIMES} (9 {MINUS} 4)", (0,), f"8 + 2 {TIMES} (9 {MINUS} 4)"),
+    ],
+)
+def test_without_group(text: str, group: Path, expected: str) -> None:
+    """An expression without the symbols of the group at ``group``, equal to ``expected`` read."""
+    assert without_group(parse(text), group) == parse(expected)

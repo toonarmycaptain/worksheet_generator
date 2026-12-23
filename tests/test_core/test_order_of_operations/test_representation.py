@@ -12,14 +12,15 @@ from core.arithmetic_expressions.data import Number
 from core.arithmetic_expressions.representation import parse
 from core.basic_operations.data import Operation
 from core.order_of_operations.data import (
+    BracketsQuestionData,
     ErrorChoice,
     FindErrorQuestionData,
     FirstChoice,
     FirstOperationQuestionData,
     FirstResultQuestionData,
     HasValueQuestionData,
-    Improper,
     NextStepQuestionData,
+    NumberAndGroup,
     Order,
     Pair,
     ParenthesesQuestionData,
@@ -33,14 +34,17 @@ from core.order_of_operations.data import (
 from core.order_of_operations.representation import (
     Option,
     OrderOfOperationsQuestionData,
+    TileQuestionData,
     circled,
     option_pieces,
+    order_of_operations_tile_question,
     question,
     shown_lines,
     solution,
     tile_answer,
 )
 from core.question import BLANK
+from core.self_check_tiles import TileQuestion
 from core.written_numbers import inline
 from tests.data import MINUS, TIMES
 
@@ -78,6 +82,14 @@ INDICATE = ParenthesesQuestionData(
     parse("10 ÷ 5 + 4(72 - 6)"), True, Order(Pair(72, SUBTRACT, 6), Then(MULTIPLY, 4, False))
 )
 STATEMENT = ParenthesesQuestionData(parse("3 * (8 + 2) ÷ 2"), True, Timing(Pair(8, ADD, 2), True))
+BRACKETS_ANSWER = Order(NumberAndGroup(45, SUBTRACT, Pair(6, ADD, 3)), Then(MULTIPLY, 27, True))
+IN_WORDS = BracketsQuestionData(parse("[45 - (6 + 3)] * 27"), True, BRACKETS_ANSWER)
+IN_SYMBOLS = BracketsQuestionData(parse("[45 - (6 + 3)] * 27"), True, BRACKETS_ANSWER, symbols=True)
+# the group with a group inside in parentheses too
+OUTER_IN_WORDS = BracketsQuestionData(parse("[45 - (6 + 3)] * 27"), False, BRACKETS_ANSWER)
+OUTER_IN_SYMBOLS = BracketsQuestionData(
+    parse("[45 - (6 + 3)] * 27"), False, BRACKETS_ANSWER, symbols=True
+)
 FIND_ERROR = FindErrorQuestionData(
     parse("60 ÷ 6[(1 * 2) + (4 * 2)]"),
     ERROR_STEPS,
@@ -139,6 +151,16 @@ FIND_ERROR = FindErrorQuestionData(
             "Which statement is true about the parentheses in this expression?",
         ),
         (
+            IN_WORDS,
+            "What do the brackets tell you to do in this expression?",
+            "What do the brackets indicate in the expression?",
+        ),
+        (
+            OUTER_IN_WORDS,
+            "What do the outer parentheses tell you to do in this expression?",
+            "What do the outer parentheses indicate in the expression?",
+        ),
+        (
             FIND_ERROR,
             "An expression is incorrectly simplified as shown. In which step does the error "
             "first appear? Explain the error.",
@@ -166,6 +188,8 @@ def test_question(
             ValueQuestionData(parse("[45 - (6 + 3)] * 27"), False, 972),
             [f"(45 {MINUS} (6 + 3)) {TIMES} 27"],
         ),
+        (IN_WORDS, [f"[45 {MINUS} (6 + 3)] {TIMES} 27"]),
+        (OUTER_IN_WORDS, [f"(45 {MINUS} (6 + 3)) {TIMES} 27"]),
         (STEP_BLANK, [f"28 + 7 {TIMES} (12 {MINUS} 4) = 28 + {BLANK}"]),
         (
             FIND_ERROR,
@@ -227,8 +251,6 @@ def test_circled(data: OrderOfOperationsQuestionData, choices: bool, expected: l
         (VALUE, 1134, "1,134"),
         (VALUE, Decimal("8.4"), "8.4"),
         (VALUE, Fraction(41, 4), "10 1/4"),
-        # the whole number added to the numerator, written improper, as exams write it
-        (VALUE, Improper(Fraction(11, 4)), "11/4"),
         (NEXT_STEP, parse("28 + 84 - 4"), f"28 + 84 {MINUS} 4"),
         # an exam item's four choices
         (
@@ -299,6 +321,196 @@ def test_circled(data: OrderOfOperationsQuestionData, choices: bool, expected: l
             Order(Pair(8, ADD, 2), Then(DIVIDE, 2, True)),
             "Add 8 and 2 before dividing by 2",
         ),
+        # the first result named where it could go unsaid, on either side of each operation
+        (
+            INDICATE,
+            Order(Pair(10, DIVIDE, 5), Then(ADD, 4, True, names_result=True)),
+            "Divide 10 by 5 before adding 4 to the quotient",
+        ),
+        (
+            INDICATE,
+            Order(Pair(4, MULTIPLY, 72), Then(SUBTRACT, 6, True, names_result=True)),
+            "Multiply 4 by 72 before subtracting 6 from the product",
+        ),
+        (
+            INDICATE,
+            Order(Pair(5, ADD, 4), Then(MULTIPLY, 72, True, names_result=True)),
+            "Add 5 and 4 before multiplying the sum by 72",
+        ),
+        (
+            INDICATE,
+            Order(Pair(8, ADD, 2), Then(DIVIDE, 2, True, names_result=True)),
+            "Add 8 and 2 before dividing the sum by 2",
+        ),
+        (
+            INDICATE,
+            Order(Pair(72, SUBTRACT, 6), Then(ADD, 4, False, names_result=True)),
+            "Subtract 6 from 72 before adding 4 to the difference",
+        ),
+        (
+            INDICATE,
+            Order(Pair(72, SUBTRACT, 6), Then(MULTIPLY, 4, False, names_result=True)),
+            "Subtract 6 from 72 before multiplying 4 by the difference",
+        ),
+        # what the brackets indicate in words: the group inside on the right of each operation,
+        # its result "the result", since "the sum" could be either sum
+        (
+            IN_WORDS,
+            BRACKETS_ANSWER,
+            "Subtract the sum of 6 and 3 from 45 before multiplying by 27",
+        ),
+        (
+            IN_WORDS,
+            Order(
+                NumberAndGroup(45, SUBTRACT, Pair(6, ADD, 3)),
+                Then(MULTIPLY, 27, True, names_result=True),
+            ),
+            "Subtract the sum of 6 and 3 from 45 before multiplying the result by 27",
+        ),
+        (
+            IN_WORDS,
+            Order(NumberAndGroup(4, ADD, Pair(5, MULTIPLY, 2)), Then(DIVIDE, 7, True)),
+            "Add 4 to the product of 5 and 2 before dividing by 7",
+        ),
+        (
+            IN_WORDS,
+            Order(
+                NumberAndGroup(5, MULTIPLY, Pair(20, SUBTRACT, 6)),
+                Then(ADD, 2, True, names_result=True),
+            ),
+            "Multiply 5 by the difference of 20 and 6 before adding 2 to the result",
+        ),
+        (
+            IN_WORDS,
+            Order(NumberAndGroup(60, DIVIDE, Pair(12, DIVIDE, 3)), Then(SUBTRACT, 4, True)),
+            "Divide 60 by the quotient of 12 and 3 before subtracting 4",
+        ),
+        # and on the left
+        (
+            IN_WORDS,
+            Order(NumberAndGroup(Pair(20, SUBTRACT, 6), ADD, 2), Then(MULTIPLY, 5, False)),
+            "Add 2 to the difference of 20 and 6 before multiplying by 5",
+        ),
+        (
+            IN_WORDS,
+            Order(NumberAndGroup(Pair(2, MULTIPLY, 5), SUBTRACT, 4), Then(DIVIDE, 60, False)),
+            "Subtract 4 from the product of 2 and 5 before dividing 60 by the result",
+        ),
+        (
+            IN_WORDS,
+            Order(NumberAndGroup(Pair(6, ADD, 3), MULTIPLY, 27), Then(SUBTRACT, 45, False)),
+            "Multiply the sum of 6 and 3 by 27 before subtracting the result from 45",
+        ),
+        (
+            IN_WORDS,
+            Order(
+                NumberAndGroup(Pair(12, DIVIDE, 3), DIVIDE, 2),
+                Then(MULTIPLY, 5, False, names_result=True),
+            ),
+            "Divide the quotient of 12 and 3 by 2 before multiplying 5 by the result",
+        ),
+        # the group inside second
+        (
+            IN_WORDS,
+            Order(Pair(45, MULTIPLY, 27), Then(SUBTRACT, Pair(6, ADD, 3), True)),
+            "Multiply 45 by 27 before subtracting the sum of 6 and 3",
+        ),
+        (
+            IN_WORDS,
+            Order(Pair(45, MULTIPLY, 27), Then(SUBTRACT, Pair(6, ADD, 3), True, names_result=True)),
+            "Multiply 45 by 27 before subtracting the sum of 6 and 3 from the product",
+        ),
+        (
+            IN_WORDS,
+            Order(Pair(5, ADD, 4), Then(DIVIDE, Pair(20, MULTIPLY, 9), False)),
+            "Add 5 and 4 before dividing the product of 20 and 9 by the sum",
+        ),
+        (
+            IN_WORDS,
+            Order(Pair(27, ADD, 8), NumberAndGroup(45, SUBTRACT, Pair(6, ADD, 3))),
+            "Add 27 and 8 before subtracting the sum of 6 and 3 from 45",
+        ),
+        # two results with the same name, so the first is "the result"
+        (
+            IN_WORDS,
+            Order(
+                Pair(45, MULTIPLY, 27),
+                Then(SUBTRACT, Pair(6, MULTIPLY, 3), True, names_result=True),
+            ),
+            "Multiply 45 by 27 before subtracting the product of 6 and 3 from the result",
+        ),
+        (
+            IN_WORDS,
+            Order(Pair(45, MULTIPLY, 27), Then(SUBTRACT, Pair(6, MULTIPLY, 3), True)),
+            "Multiply 45 by 27 before subtracting the product of 6 and 3",
+        ),
+        (
+            IN_WORDS,
+            Order(Pair(5, ADD, 4), Then(DIVIDE, Pair(20, ADD, 7), False)),
+            "Add 5 and 4 before dividing the sum of 20 and 7 by the result",
+        ),
+        # in symbols, the group inside on the right and left, and each operation
+        (
+            IN_SYMBOLS,
+            BRACKETS_ANSWER,
+            f"The brackets indicate that 45 {MINUS} (6 + 3) should be solved before multiplying "
+            "by 27.",
+        ),
+        (
+            IN_SYMBOLS,
+            Order(
+                NumberAndGroup(45, SUBTRACT, Pair(6, ADD, 3)),
+                Then(MULTIPLY, 27, True, names_result=True),
+            ),
+            f"The brackets indicate that 45 {MINUS} (6 + 3) should be solved before multiplying "
+            "the result by 27.",
+        ),
+        (
+            IN_SYMBOLS,
+            Order(NumberAndGroup(Pair(6, ADD, 3), MULTIPLY, 27), Then(SUBTRACT, 45, False)),
+            f"The brackets indicate that (6 + 3) {TIMES} 27 should be solved before subtracting "
+            "the result from 45.",
+        ),
+        (
+            IN_SYMBOLS,
+            Order(NumberAndGroup(60, DIVIDE, Pair(12, DIVIDE, 3)), Then(SUBTRACT, 4, True)),
+            "The brackets indicate that 60 ÷ (12 ÷ 3) should be solved before subtracting 4.",
+        ),
+        (
+            IN_SYMBOLS,
+            Order(
+                NumberAndGroup(Pair(Decimal("7.5"), SUBTRACT, Fraction(1, 4)), ADD, 2),
+                Then(DIVIDE, 60, False),
+            ),
+            f"The brackets indicate that (7.5 {MINUS} 1/4) + 2 should be solved before dividing "
+            "60 by the result.",
+        ),
+        (
+            IN_SYMBOLS,
+            Order(Pair(6, ADD, 3), Then(SUBTRACT, 45, False)),
+            "The brackets indicate that 6 + 3 should be solved before subtracting the sum from 45.",
+        ),
+        (
+            IN_SYMBOLS,
+            Order(
+                Pair(45, MULTIPLY, 27),
+                Then(SUBTRACT, Pair(6, MULTIPLY, 3), True, names_result=True),
+            ),
+            f"The brackets indicate that 45 {TIMES} 27 should be solved before subtracting the "
+            "product of 6 and 3 from the result.",
+        ),
+        (
+            IN_SYMBOLS,
+            Order(Pair(27, ADD, 8), NumberAndGroup(45, SUBTRACT, Pair(6, ADD, 3))),
+            f"The brackets indicate that 27 + 8 should be solved before 45 {MINUS} (6 + 3).",
+        ),
+        (
+            OUTER_IN_SYMBOLS,
+            BRACKETS_ANSWER,
+            f"The outer parentheses indicate that 45 {MINUS} (6 + 3) should be solved before "
+            "multiplying by 27.",
+        ),
+        (IN_WORDS, "None of these", "None of these"),
         (
             STATEMENT,
             Timing(Pair(8, ADD, 2), True),
@@ -364,6 +576,13 @@ def test_option(data: OrderOfOperationsQuestionData, option: Option, expected: s
         (FIRST_RESULT, f"66: 72 {MINUS} 6 = 66"),
         (INDICATE, "Subtract 6 from 72 before multiplying by 4"),
         (STATEMENT, "The parentheses indicate that 8 + 2 should be solved first."),
+        (IN_WORDS, "Subtract the sum of 6 and 3 from 45 before multiplying by 27"),
+        (OUTER_IN_WORDS, "Subtract the sum of 6 and 3 from 45 before multiplying by 27"),
+        (
+            IN_SYMBOLS,
+            f"The brackets indicate that 45 {MINUS} (6 + 3) should be solved before multiplying "
+            "by 27.",
+        ),
         # the right step after the line before the error, written as the question writes it
         (
             FIND_ERROR,
@@ -400,6 +619,32 @@ def test_solution(data: OrderOfOperationsQuestionData, expected: str) -> None:
 def test_tile_answer(data: OrderOfOperationsQuestionData, expected: str) -> None:
     """The answer as the self-check tiles bank shows it."""
     assert tile_answer(data) == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (
+            VALUE_COUNT,
+            TileQuestion(
+                prompt="How many of these expressions have a value of 24?",
+                answer="3",
+                solution=f"3: {EXPRESSIONS_24_VALUES}",
+            ),
+        ),
+        (
+            FIRST_RESULT,
+            TileQuestion(
+                prompt="What number does the first operation give?",
+                answer="66",
+                solution=f"66: 72 {MINUS} 6 = 66",
+            ),
+        ),
+    ],
+)
+def test_tile_question(data: TileQuestionData, expected: TileQuestion) -> None:
+    """A tiles form as the tiles sheet asks it: its question, its answer and the key's entry."""
+    assert order_of_operations_tile_question(data) == expected
 
 
 def test_a_question_without_a_tiles_form_has_no_tile_answer() -> None:
