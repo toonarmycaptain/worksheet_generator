@@ -96,12 +96,19 @@ def test_combine_joins_terms_in_the_order_of_operations(
         # a fraction added; a fraction divided
         ("1/4 + (2 * 5)", FRACTION, 12, True),
         ("(1/4 + 1) ÷ 2", FRACTION, 12, False),
+        # a number in the expression, then a value in its working, past the largest value, 9,999
+        ("9,999 - 5", WHOLE, 12, True),
+        ("11,906 - 5", WHOLE, 12, False),
+        ("1,000 * 10 - 5", WHOLE, 12, False),
     ],
 )
 def test_within_checks_every_value_in_the_working(
     text: str, numbers: NumberKind, largest_multiplier: int, expected: bool
 ) -> None:
-    """Every value in the working is above 0, of its kind, and its operations within limits."""
+    """
+    Every value in the working is above 0, no larger than the largest value, and of its kind, and
+    its operations are within limits.
+    """
     limits = ExpressionLimits(1, range(1, 6), numbers, largest_multiplier=largest_multiplier)
     assert within(parse(text), limits) is expected
 

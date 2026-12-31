@@ -32,8 +32,14 @@ from core.arithmetic_expressions.evaluation import (
     steps,
     value,
 )
-from core.arithmetic_expressions.representation import expression_pieces, is_grouped
+from core.arithmetic_expressions.representation import (
+    expression_pieces,
+    is_grouped,
+    is_ungrouped,
+)
 from core.basic_operations.data import Operation
+
+_ADDING = (Operation.ADD, Operation.SUBTRACT)
 
 # A scope's parts: its numbers, variables and groups in the order written, each with its path,
 # and the signs between them, each with whether it is left out, as in 3(25 + 19)
@@ -87,7 +93,7 @@ def mistaken_values(expression: Expression, mistake: Mistake) -> tuple[NumberVal
             everything = _rebuilt(expression, (), _parts(expression, (), lambda _: True))
             candidates = [
                 _value_or_none(ignored)
-                for ignored in (everything, *_each_group_ignored(expression))
+                for ignored in (everything, *_each_broken_by_ignoring(expression))
             ]
         case Mistake.LEFT_TO_RIGHT:
             candidates = [_left_to_right_value(expression)]
@@ -124,7 +130,7 @@ def mistaken_steps(expression: Expression, mistake: Mistake) -> tuple[Expression
         case Mistake.GROUPS_IGNORED:
             candidates = [
                 step(ignored) if allowed_paths(ignored) else ignored
-                for ignored in _each_group_ignored(expression)
+                for ignored in _each_broken_by_ignoring(expression)
             ]
         case Mistake.LEFT_TO_RIGHT:
             candidates = [
@@ -132,7 +138,7 @@ def mistaken_steps(expression: Expression, mistake: Mistake) -> tuple[Expression
                 for scope in _scopes(expression)
             ]
         case Mistake.FIRST_NUMBER_MULTIPLIED:
-            candidates = list(_first_numbers_multiplied(expression))
+            candidates = [line for _, line in _first_numbers_multiplied(expression)]
         case Mistake.DECIMAL_PARTS_LEFT_OUT | Mistake.WHOLE_NUMBER_IN_NUMERATOR:
             candidates = list(_slips(expression, mistake))
         case Mistake.LAST_OPERATION_LEFT_OUT:
@@ -164,6 +170,208 @@ def without_group(expression: Expression, group: Path) -> Expression:
         group[:end] for end in range(len(group) - 1, -1, -1) if _is_scope(expression, group[:end])
     )
     return _rebuilt(expression, parent, _parts(expression, parent, group.__eq__))
+
+
+def broken_part(expression: Expression, wrong: Expression, mistake: Mistake) -> Path | None:
+    """
+    Return the path of the part of ``expression`` that has to be worked as a whole and that
+    ``mistake`` broke up to write ``wrong``: a next step, or a ``Number`` for the value the
+    mistake comes to. It's a group, 12 - 4 in 28 + 7 x (12 - 4) written 28 + 84 - 4, or a
+    multiplication or division without symbols, 4 x 6 in 3 + 4 x 6 written 7 x 6. The part beside
+    it, the other side of its calculation, was combined with some of it only.
+
+    ``None`` if ``mistake`` doesn't write ``wrong`` from ``expression``, or breaks up no part: a
+    slip, or something left out. ``None`` too if the first part broken up isn't the whole error, as
+    where two are: 28 + 7 x (12 - 4) written 35 x 12 - 4 breaks up 7 x (12 - 4), and 12 - 4.
+    """
+    match mistake:
+        case Mistake.GROUPS_IGNORED:
+            part = _broken_by_ignoring(expression, wrong)
+        case Mistake.FIRST_NUMBER_MULTIPLIED:
+            later = steps(expression)[:-1] if isinstance(wrong, Number) else ()
+            for state in (expression, *later):
+                for group, line in _first_numbers_multiplied(state):
+                    if (
+                        _is_broken(state, group)
+                        and _writes(line, wrong)
+                        and _breaks_only(state, group, wrong)
+                    ):
+                        return group
+            return None
+        case Mistake.LEFT_TO_RIGHT:
+            part = _broken_left_to_right(expression, wrong, lambda _: False)
+        case Mistake.GROUPS_IGNORED_LEFT_TO_RIGHT:
+            part = _broken_left_to_right(expression, wrong, lambda _: True)
+        case _:
+            return None
+    return part if part is not None and _breaks_only(expression, part, wrong) else None
+
+
+def distributed(expression: Expression, group: Path) -> Expression | None:
+    """
+    Return ``expression`` with the number beside the group at ``group`` multiplying each of the
+    group's terms, or dividing it, in place of the group: (2 + 5 x 2)39 + 19 as
+    2 x 39 + 5 x 2 x 39 + 19. ``None`` for a group of one term, for one that isn't multiplied or
+    divided by a number, and where the terms can't take its place without symbols, as in
+    10 - 3(4 + 5).
+    """
+    beside, whole = at(expression, group[:-1]), at(expression, group)
+    assert isinstance(beside, Calculation) and isinstance(whole, Calculation)
+    number_first = group[-1] == 1
+    number = beside.left if number_first else beside.right
+    if (
+        not isinstance(number, Number)
+        or whole.operation not in _ADDING
+        or beside.operation in _ADDING
+        or (beside.operation is Operation.DIVIDE and number_first)
+    ):
+        return None
+
+    def multiplied(term: Expression) -> Calculation:
+        # 5 x 36 ÷ 4, not 5 x (36 ÷ 4)
+        if is_ungrouped(term) and not term.implied:
+            return replace(term, left=multiplied(term.left))
+        return Calculation(Operation.MULTIPLY, number, term)
+
+    def spread(part: Expression) -> Calculation:
+        if is_ungrouped(part) and part.operation in _ADDING:
+            return replace(part, left=spread(part.left), right=spread(part.right))
+        return multiplied(part) if number_first else Calculation(beside.operation, part, number)
+
+    terms = replace(spread(replace(whole, grouping=Grouping.NONE)), grouping=beside.grouping)
+    line = replaced(expression, group[:-1], terms)
+    return line if _writable(line) else None
+
+
+def _breaks_only(expression: Expression, part: Path, wrong: Expression) -> bool:
+    """
+    Return whether the part of ``expression`` at ``part`` is the only one broken up in ``wrong``:
+    whether ``wrong`` has the value ``expression`` comes to with that part broken up and
+    everything else worked correctly. A part is broken up by dropping its symbols, or by combining
+    what's beside it with its first number alone. Groups whose dropped symbols don't matter to
+    the calculation they're in may be dropped with it: 5 + (16 ÷ 2)9 written 21 ÷ 2 x 9 breaks up
+    only (16 ÷ 2)9.
+    """
+    around = part[:-1]
+    beside = at(expression, around)
+    assert isinstance(beside, Calculation)
+    harmless = {group for group in _scopes(expression)[1:] if not _is_broken(expression, group)}
+    for dropped in (set[Path](), harmless):
+        opened = _parts(expression, around, ({part} | dropped).__contains__)
+        operands, signs = _parts(expression, part, dropped.__contains__)
+        first = operands[0][1]
+        left, right = (beside.left, first) if part[-1] else (first, beside.right)
+        combined = Calculation(beside.operation, left, right)
+        for scope, parts in (
+            (around, opened),
+            (part, ([((), combined), *operands[1:]], signs)),
+        ):
+            broken = at(_rebuilt(expression, scope, parts), scope)
+            if _value_or_none(replaced(expression, around, broken)) == value(wrong):
+                return True
+    return False
+
+
+def _broken_by_ignoring(expression: Expression, wrong: Expression) -> Path | None:
+    """
+    Return the group of ``expression`` whose dropped symbols write ``wrong``, or for a value
+    that takes dropping them all, the first that matters; ``None`` if there is none.
+    """
+    broken = [group for group in _scopes(expression)[1:] if _is_broken(expression, group)]
+    for group in broken:
+        ignored = without_group(expression, group)
+        if not isinstance(wrong, Number) and allowed_paths(ignored):
+            ignored = step(ignored)
+        if _writes(ignored, wrong):
+            return group
+    everything = _rebuilt(expression, (), _parts(expression, (), lambda _: True))
+    if broken and isinstance(wrong, Number) and _writes(everything, wrong):
+        return broken[0]
+    return None
+
+
+def _writes(line: Expression, wrong: Expression) -> bool:
+    """Return whether ``wrong`` is ``line``, or as a ``Number``, its value."""
+    if isinstance(wrong, Number):
+        return _value_or_none(line) == wrong.value
+    return line == wrong
+
+
+def _is_broken(expression: Expression, group: Path) -> bool:
+    """
+    Return whether dropping the symbols of the group at ``group`` changes the value of its
+    calculation, on it and the part beside it: 8 - (3 + 2) but not 8 + (3 x 2).
+    """
+    beside = at(expression, group[:-1])
+    return _value_or_none(without_group(beside, group[-1:])) != value(beside)
+
+
+def _broken_left_to_right(
+    expression: Expression, wrong: Expression, through: Callable[[Path], bool]
+) -> Path | None:
+    """
+    Return the part of ``expression`` broken up by working it, or one of its groups, from left
+    to right to write ``wrong``, seeing through the groups ``through`` picks, all or none;
+    ``None`` if that doesn't write it.
+    """
+    for scope in _scopes(expression):
+        if not isinstance(wrong, Number):
+            if _first_two_combined(expression, scope, through) == wrong:
+                return _broken_by_first_two(expression, scope, through)
+        elif through(scope):
+            if _groups_ignored_left_to_right_value(expression, scope) == wrong.value:
+                return _first_mistaken(expression, scope, _all_left_to_right_value)
+        elif _left_to_right_value(expression) == wrong.value:
+            return _first_mistaken(expression, (), _left_to_right_value)
+    return None
+
+
+def _all_left_to_right_value(expression: Expression) -> NumberValue | None:
+    """Return the value of ``expression`` worked from left to right, ignoring its groups."""
+    return _groups_ignored_left_to_right_value(expression, ())
+
+
+def _first_mistaken(
+    expression: Expression, path: Path, mistaken: Callable[[Expression], NumberValue | None]
+) -> Path | None:
+    """
+    Return the right side of the first calculation in the part of ``expression`` at ``path``
+    whose value ``mistaken``, a value worked from left to right, gets wrong; those inside a
+    calculation come before it. Its left side is worked first either way, so its right side is
+    what was broken up. ``None`` if there is none.
+    """
+    part = at(expression, path)
+    if not isinstance(part, Calculation):
+        return None
+    for side in (0, 1):
+        found = _first_mistaken(expression, (*path, side), mistaken)
+        if found is not None:
+            return found
+    return (*path, 1) if mistaken(part) != value(part) else None
+
+
+def _broken_by_first_two(
+    expression: Expression, scope: Path, through: Callable[[Path], bool]
+) -> Path | None:
+    """
+    Return the part broken up by combining the first two numbers of the scope at ``scope``,
+    seeing through the groups ``through`` picks: what the second number belongs to, where the
+    first can't be combined with it alone, or else the first group whose dropped symbols matter,
+    the brackets in [(8 + 2) x 3 - 4] ÷ 5 written 10 x 3 - 4 ÷ 5.
+    """
+    (first, _), (second, _) = _parts(expression, scope, through)[0][:2]
+    holder = first[:-1]
+    # opening only the groups the second number is in, so no other changes the value
+    combined = _first_two_combined(expression, holder, lambda path: path == second[: len(path)])
+    if combined is not None and _value_or_none(at(combined, holder)) != value(
+        at(expression, holder)
+    ):
+        return (*holder, 1)
+    for group in _scopes(expression):
+        inside = len(group) > len(scope) and group[: len(scope)] == scope
+        if inside and group != holder and through(group) and _is_broken(expression, group):
+            return group
+    return None
 
 
 def _groups_ignored_left_to_right_value(expression: Expression, scope: Path) -> NumberValue | None:
@@ -226,16 +434,16 @@ def _first_two_combined(
     return _rebuilt(expression, scope, ([((), combined), *operands[2:]], signs[1:]))
 
 
-def _each_group_ignored(expression: Expression) -> list[Expression]:
+def _each_broken_by_ignoring(expression: Expression) -> list[Expression]:
     """Return ``expression`` with each of its groups in turn written without its symbols."""
     return [without_group(expression, group) for group in _scopes(expression)[1:]]
 
 
-def _first_numbers_multiplied(expression: Expression) -> Iterable[Expression]:
+def _first_numbers_multiplied(expression: Expression) -> Iterable[tuple[Path, Expression]]:
     """
-    Yield ``expression`` with each number beside a group of additions or subtractions multiplied
-    by the group's first number only, the group's symbols dropped: 28 + 7 x (12 - 4) as
-    28 + 84 - 4, and [45 - (6 + 3)] x 27 as 1,215 - (6 + 3).
+    Yield each group of additions or subtractions beside a number that multiplies it, with
+    ``expression`` where the number multiplies the group's first number only, the group's symbols
+    dropped: 28 + 7 x (12 - 4) as 28 + 84 - 4, and [45 - (6 + 3)] x 27 as 1,215 - (6 + 3).
     """
     for scope in _scopes(expression):
         operands, signs = _parts(expression, scope, lambda _: False)
@@ -255,7 +463,7 @@ def _first_numbers_multiplied(expression: Expression) -> Iterable[Expression]:
             if not isinstance(first, Number):
                 continue
             product = ((), Number(calculate(Operation.MULTIPLY, number.value, first.value)))
-            yield _rebuilt(
+            line = _rebuilt(
                 expression,
                 scope,
                 (
@@ -263,6 +471,7 @@ def _first_numbers_multiplied(expression: Expression) -> Iterable[Expression]:
                     [*signs[:index], *group_signs, *signs[index + 1 :]],
                 ),
             )
+            yield group_path, line
 
 
 def _slips(expression: Expression, mistake: Mistake) -> Iterable[Expression]:
@@ -313,7 +522,7 @@ def _step_mistake_values(expression: Expression, mistake: Mistake) -> list[Numbe
     candidates: list[NumberValue | None] = []
     for state in (expression, *working[:-1]):
         if mistake is Mistake.FIRST_NUMBER_MULTIPLIED:
-            mistaken = list(_first_numbers_multiplied(state))
+            mistaken = [line for _, line in _first_numbers_multiplied(state)]
         else:
             mistaken = list(_slips(state, mistake))
         candidates.extend(_value_or_none(wrong) for wrong in mistaken)
@@ -447,7 +656,7 @@ def _is_scope(expression: Expression, path: Path) -> bool:
 
 def _is_sum_group(expression: Expression) -> bool:
     """Return whether ``expression`` is a group whose last operation is + or -."""
-    return is_grouped(expression) and expression.operation in (Operation.ADD, Operation.SUBTRACT)
+    return is_grouped(expression) and expression.operation in _ADDING
 
 
 def _value_or_none(expression: Expression) -> NumberValue | None:

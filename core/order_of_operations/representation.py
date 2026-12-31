@@ -10,6 +10,7 @@ from fractions import Fraction
 from core.arithmetic_expressions.data import (
     Calculation,
     Expression,
+    Grouping,
     Number,
     NumberValue,
     Variable,
@@ -26,11 +27,13 @@ from core.order_of_operations.data import (
     FirstChoice,
     FirstOperationQuestionData,
     FirstResultQuestionData,
+    GroupName,
     HasValueQuestionData,
     NextStepQuestionData,
     NumberAndGroup,
     Order,
     Pair,
+    PairValue,
     ParenthesesQuestionData,
     QuestionType,
     Statement,
@@ -39,6 +42,7 @@ from core.order_of_operations.data import (
     Timing,
     ValueCountQuestionData,
     ValueQuestionData,
+    WholeGroup,
     Why,
 )
 from core.question import BLANK
@@ -97,6 +101,12 @@ REASONS = {
     "and subtraction",
     Why.LEFT_TO_RIGHT: "it is the first operation when reading left to right",
     Why.RIGHT_TO_LEFT: "it is the first operation when reading right to left",
+}
+GROUP_NAMES = {
+    GroupName.PARENTHESES: "parentheses",
+    GroupName.BRACKETS: "brackets",
+    GroupName.OUTER_PARENTHESES: "outer parentheses",
+    GroupName.INNER_PARENTHESES: "inner parentheses",
 }
 EQUALS = " = "
 # Written where a step's box goes, then swapped for it: no number on a sheet has five decimal
@@ -251,11 +261,19 @@ def number_text(number: NumberValue) -> str:
 
 
 def pair_text(pair: Pair | NumberAndGroup) -> str:
-    """Return a pair as written, with the minus sign: "72 - 6", "45 - (6 + 3)"."""
+    """
+    Return a pair as written, with the minus sign: "72 - 6", "45 - (6 + 3)", "3 x [45 - 9]", or
+    ``implied``, "4(3)", "3(49 - 41)", "(2 + 10)39".
+    """
+    brackets = isinstance(pair, NumberAndGroup) and pair.symbols is Grouping.BRACKETS
+    opened, closed = "[]" if brackets else "()"
     left, right = (
-        f"({pair_text(side)})" if isinstance(side, Pair) else number_text(side)
+        f"{opened}{pair_text(side)}{closed}" if isinstance(side, Pair) else number_text(side)
         for side in (pair.left, pair.right)
     )
+    if pair.implied:
+        grouped = isinstance(pair.left, Pair) or isinstance(pair.right, Pair)
+        return f"{left}{right}" if grouped else f"{left}({right})"
     return f"{left} {SYMBOLS[pair.operation]} {right}"
 
 
@@ -299,14 +317,22 @@ def brackets_statement_text(data: BracketsQuestionData, statement: Order) -> str
 
 def error_choice_text(choice: ErrorChoice) -> str:
     """
-    Return a step said to hold the error, with its reason: "Step 2, because 2 + 8 should be
-    simplified first", or "Step 3, because 5 + 1.2 = 6.2".
+    Return a step said to hold the error, with its reason: "Step 1, because 4 x 6 should be
+    simplified before adding 3", "Step 2, because the whole expression in the parentheses needs
+    to be multiplied by 39", or "Step 3, because 5 + 1.2 = 6.2".
     """
-    if choice.equals is not None:
-        (pair,) = choice.pairs
-        return f"Step {choice.step}, because {pair_text(pair)} = {number_text(choice.equals)}"
-    pairs = " and ".join(pair_text(pair) for pair in choice.pairs)
-    return f"Step {choice.step}, because {pairs} should be simplified first"
+    return f"Step {choice.step}, because {error_reason_text(choice.reason)}"
+
+
+def error_reason_text(reason: Order | WholeGroup | PairValue) -> str:
+    """Return why a step is an error, as ``error_choice_text`` gives it after "because"."""
+    match reason:
+        case Order():
+            return f"{pair_text(reason.first)} should be simplified before {_after(reason)}"
+        case WholeGroup():
+            return _whole_group_text(reason)
+        case PairValue(pair, result):
+            return f"{pair_text(pair)} = {number_text(result)}"
 
 
 def solution(data: OrderOfOperationsQuestionData) -> str:
@@ -347,7 +373,8 @@ def solution(data: OrderOfOperationsQuestionData) -> str:
                 if isinstance(data.steps[index], Calculation)
                 else Number(value(before))
             )
-            should = _error_text(data, right)
+            versions = [right] if data.distributed is None else [data.distributed, right]
+            should = ", or ".join(_error_text(data, each) for each in versions)
             return f"{error_choice_text(data.answer)}. Step {data.answer.step} should be {should}."
 
 
@@ -445,6 +472,25 @@ def _doing_with_result(then: Then, first: Pair | NumberAndGroup) -> str:
             return f"multiplying {left} by {right}"
         case Operation.DIVIDE:
             return f"dividing {left} by {right}"
+
+
+def _whole_group_text(group: WholeGroup) -> str:
+    """
+    Return what the whole of a group is done with: "the whole expression in the brackets needs
+    to be subtracted from 14", "36 needs to be divided by the whole expression in the brackets".
+    """
+    whole, then = f"the whole expression in the {GROUP_NAMES[group.symbols]}", group.then
+    other = _operand(then.number)
+    left, right = (whole, other) if then.result_left else (other, whole)
+    match then.operation:
+        case Operation.ADD:
+            return f"{whole} needs to be added to {other}"
+        case Operation.SUBTRACT:
+            return f"{right} needs to be subtracted from {left}"
+        case Operation.MULTIPLY:
+            return f"{whole} needs to be multiplied by {other}"
+        case Operation.DIVIDE:
+            return f"{left} needs to be divided by {right}"
 
 
 def _pieces(expression: Expression, brackets: bool) -> Pieces:

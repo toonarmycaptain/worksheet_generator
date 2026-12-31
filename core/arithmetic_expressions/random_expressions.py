@@ -216,7 +216,8 @@ def within(expression: Expression, limits: ExpressionLimits) -> bool:
     """
     match expression:
         case Number():
-            return _fits_kind(expression.value, limits) and expression.value > 0
+            in_range = 0 < expression.value <= limits.largest_value
+            return in_range and _fits_kind(expression.value, limits)
         case Variable():
             return False
         case Calculation():

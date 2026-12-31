@@ -8,7 +8,7 @@ them whose answer is a number the question doesn't print, for self-check tiles.
 from dataclasses import dataclass
 from enum import StrEnum
 
-from core.arithmetic_expressions.data import Expression, GroupSymbols, NumberValue
+from core.arithmetic_expressions.data import Expression, Grouping, GroupSymbols, NumberValue
 from core.arithmetic_expressions.evaluation import Path
 from core.arithmetic_expressions.random_expressions import NumberKind
 from core.basic_operations.data import Operation
@@ -62,11 +62,13 @@ class Pair:
     """
     Two numbers and the operation between them, as written next to each other, such as 72 - 6.
     They needn't be one calculation of the expression: 2 + 4 in 6[(1 x 2) + (4 x 2)] is a pair.
+    ``implied`` writes a multiplication without its sign, as the expression does: 4(3).
     """
 
     left: NumberValue
     operation: Operation
     right: NumberValue
+    implied: bool = False
 
 
 @dataclass(frozen=True)
@@ -75,11 +77,15 @@ class NumberAndGroup:
     A number and a group of two numbers, with the operation between them, such as 45 - (6 + 3):
     one of ``left`` and ``right`` is the group. Like a ``Pair``, it needn't be one calculation
     of the expression: (6 + 3) x 27 in [45 - (6 + 3)] x 27 is one across the brackets' edge.
+    ``symbols`` are the group's as written, brackets for [45 - 9] once its inner group is worked,
+    and ``implied`` is as for a ``Pair``: 3(49 - 41).
     """
 
     left: NumberValue | Pair
     operation: Operation
     right: NumberValue | Pair
+    symbols: Grouping = Grouping.PARENTHESES
+    implied: bool = False
 
 
 # A does-NOT question's last choices, said outright, since "None of these" would be a double
@@ -277,17 +283,49 @@ class BracketsQuestionData(QuestionData[Order]):
     symbols: bool = False
 
 
+class GroupName(StrEnum):
+    """
+    What a sentence calls the symbols around a group. Values are stable identifiers for the API
+    and storage.
+    """
+
+    PARENTHESES = "parentheses"
+    BRACKETS = "brackets"
+    # Where a group with a group inside it is written in parentheses too
+    OUTER_PARENTHESES = "outer_parentheses"
+    INNER_PARENTHESES = "inner_parentheses"
+
+
+@dataclass(frozen=True)
+class WholeGroup:
+    """
+    A statement that the whole of the group in ``symbols`` is what ``then`` is done with: "the
+    whole expression in the parentheses needs to be multiplied by 39". With ``then.result_left``
+    off, the group is on the right: "36 needs to be divided by the whole expression in ...".
+    """
+
+    symbols: GroupName
+    then: Then
+
+
+@dataclass(frozen=True)
+class PairValue:
+    """A statement that ``pair`` comes to ``value``, which may be wrong: "5 + 1.2 = 6.2"."""
+
+    pair: Pair
+    value: NumberValue
+
+
 @dataclass(frozen=True)
 class ErrorChoice:
     """
-    A step said to hold the error, ``step``, counting from 1, and why: ``pairs`` should have
-    been simplified first, or with ``equals``, the one pair comes to ``equals``, which the step
-    doesn't show.
+    A step said to hold the error, ``step``, counting from 1, and why, ``reason``: an operation
+    that should be simplified before another, a group that should be worked with as a whole, or
+    what two numbers come to, which the step doesn't show.
     """
 
     step: int
-    pairs: tuple[Pair, ...]
-    equals: NumberValue | None = None
+    reason: Order | WholeGroup | PairValue
 
 
 @dataclass(frozen=True)
@@ -297,6 +335,10 @@ class FindErrorQuestionData(QuestionData[ErrorChoice]):
     error first appears, and why: ``answer``. The steps after it are worked correctly from the
     wrong line. ``sign_before_implied`` writes a x or ÷ just before a multiplication without its
     sign, as in 60 ÷ 6[2 + 8], which the answer doesn't depend on.
+
+    ``distributed`` is another right line for the wrong step, where it broke up a group that a
+    number multiplies or divides and there is one: the number with each of the group's terms, as
+    (2 + 5 x 2)39 is 78 + 5 x 2 x 39.
     """
 
     expression: Expression
@@ -304,6 +346,7 @@ class FindErrorQuestionData(QuestionData[ErrorChoice]):
     brackets: bool
     answer: ErrorChoice
     sign_before_implied: bool = False
+    distributed: Expression | None = None
 
 
 # Each kind of question as presented. The tile forms are always written.

@@ -8,7 +8,7 @@ from fractions import Fraction
 
 import pytest
 
-from core.arithmetic_expressions.data import Number
+from core.arithmetic_expressions.data import Grouping, Number
 from core.arithmetic_expressions.representation import parse
 from core.basic_operations.data import Operation
 from core.order_of_operations.data import (
@@ -18,17 +18,20 @@ from core.order_of_operations.data import (
     FirstChoice,
     FirstOperationQuestionData,
     FirstResultQuestionData,
+    GroupName,
     HasValueQuestionData,
     NextStepQuestionData,
     NumberAndGroup,
     Order,
     Pair,
+    PairValue,
     ParenthesesQuestionData,
     StepBlankQuestionData,
     Then,
     Timing,
     ValueCountQuestionData,
     ValueQuestionData,
+    WholeGroup,
     Why,
 )
 from core.order_of_operations.representation import (
@@ -94,7 +97,7 @@ FIND_ERROR = FindErrorQuestionData(
     parse("60 ÷ 6[(1 * 2) + (4 * 2)]"),
     ERROR_STEPS,
     True,
-    ErrorChoice(2, (Pair(2, ADD, 8),)),
+    ErrorChoice(2, WholeGroup(GroupName.BRACKETS, Then(MULTIPLY, 6, False))),
     sign_before_implied=True,
 )
 
@@ -521,20 +524,137 @@ def test_circled(data: OrderOfOperationsQuestionData, choices: bool, expected: l
             Timing(Pair(2, DIVIDE, 2), False),
             "The parentheses indicate that 2 ÷ 2 should be solved last.",
         ),
+        # what the whole of a group is multiplied by, on either side
         (
             FIND_ERROR,
-            ErrorChoice(2, (Pair(2, ADD, 8),)),
-            "Step 2, because 2 + 8 should be simplified first",
+            ErrorChoice(2, WholeGroup(GroupName.PARENTHESES, Then(MULTIPLY, 39, True))),
+            "Step 2, because the whole expression in the parentheses needs to be multiplied by 39",
         ),
         (
             FIND_ERROR,
-            ErrorChoice(1, (Pair(9, SUBTRACT, 5), Pair(3, ADD, 7))),
-            f"Step 1, because 9 {MINUS} 5 and 3 + 7 should be simplified first",
+            ErrorChoice(1, WholeGroup(GroupName.BRACKETS, Then(MULTIPLY, Decimal("2.5"), False))),
+            "Step 1, because the whole expression in the brackets needs to be multiplied by 2.5",
+        ),
+        # divided by a number, and a number divided by it, where a group inside a group is in
+        # parentheses too
+        (
+            FIND_ERROR,
+            ErrorChoice(1, WholeGroup(GroupName.OUTER_PARENTHESES, Then(DIVIDE, 4, True))),
+            "Step 1, because the whole expression in the outer parentheses needs to be divided by "
+            "4",
         ),
         (
             FIND_ERROR,
-            ErrorChoice(3, (Pair(5, ADD, Decimal("1.2")),), Decimal("6.2")),
+            ErrorChoice(1, WholeGroup(GroupName.INNER_PARENTHESES, Then(DIVIDE, 36, False))),
+            "Step 1, because 36 needs to be divided by the whole expression in the inner "
+            "parentheses",
+        ),
+        # subtracted from two numbers, in words, and a number subtracted from it
+        (
+            FIND_ERROR,
+            ErrorChoice(
+                1, WholeGroup(GroupName.PARENTHESES, Then(SUBTRACT, Pair(14, ADD, 3), False))
+            ),
+            "Step 1, because the whole expression in the parentheses needs to be subtracted from "
+            "the sum of 14 and 3",
+        ),
+        (
+            FIND_ERROR,
+            ErrorChoice(1, WholeGroup(GroupName.PARENTHESES, Then(SUBTRACT, 3, True))),
+            "Step 1, because 3 needs to be subtracted from the whole expression in the parentheses",
+        ),
+        # added, on either side
+        (
+            FIND_ERROR,
+            ErrorChoice(1, WholeGroup(GroupName.PARENTHESES, Then(ADD, 5, False))),
+            "Step 1, because the whole expression in the parentheses needs to be added to 5",
+        ),
+        (
+            FIND_ERROR,
+            ErrorChoice(1, WholeGroup(GroupName.PARENTHESES, Then(ADD, 5, True))),
+            "Step 1, because the whole expression in the parentheses needs to be added to 5",
+        ),
+        # an operation before another, on either side of it
+        (
+            FIND_ERROR,
+            ErrorChoice(1, Order(Pair(4, MULTIPLY, 6), Then(ADD, 3, False))),
+            f"Step 1, because 4 {TIMES} 6 should be simplified before adding 3",
+        ),
+        (
+            FIND_ERROR,
+            ErrorChoice(3, Order(Pair(60, DIVIDE, 12), Then(SUBTRACT, 1, True))),
+            "Step 3, because 60 ÷ 12 should be simplified before subtracting 1",
+        ),
+        (
+            FIND_ERROR,
+            ErrorChoice(1, Order(Pair(5, MULTIPLY, 2), Then(SUBTRACT, 14, False))),
+            f"Step 1, because 5 {TIMES} 2 should be simplified before subtracting the product "
+            "from 14",
+        ),
+        # on a group, in the symbols the line writes
+        (
+            FIND_ERROR,
+            ErrorChoice(
+                2,
+                Order(
+                    NumberAndGroup(3, MULTIPLY, Pair(45, SUBTRACT, 9), Grouping.BRACKETS),
+                    Then(ADD, 28, False),
+                ),
+            ),
+            f"Step 2, because 3 {TIMES} [45 {MINUS} 9] should be simplified before adding 28",
+        ),
+        (
+            FIND_ERROR,
+            ErrorChoice(
+                1,
+                Order(NumberAndGroup(7, MULTIPLY, Pair(12, SUBTRACT, 4)), Then(ADD, 28, False)),
+            ),
+            f"Step 1, because 7 {TIMES} (12 {MINUS} 4) should be simplified before adding 28",
+        ),
+        # a multiplication without its sign: two numbers, and a group on either side
+        (
+            FIND_ERROR,
+            ErrorChoice(3, Order(Pair(4, MULTIPLY, 2, implied=True), Then(DIVIDE, 60, False))),
+            "Step 3, because 4(2) should be simplified before dividing 60 by the product",
+        ),
+        (
+            FIND_ERROR,
+            ErrorChoice(
+                2,
+                Order(
+                    NumberAndGroup(3, MULTIPLY, Pair(49, SUBTRACT, 41), implied=True),
+                    Then(SUBTRACT, 27, False),
+                ),
+            ),
+            f"Step 2, because 3(49 {MINUS} 41) should be simplified before subtracting the result "
+            "from 27",
+        ),
+        (
+            FIND_ERROR,
+            ErrorChoice(
+                2,
+                Order(
+                    NumberAndGroup(Pair(2, ADD, 10), MULTIPLY, 39, implied=True),
+                    Then(ADD, 19, True),
+                ),
+            ),
+            "Step 2, because (2 + 10)39 should be simplified before adding 19",
+        ),
+        (
+            FIND_ERROR,
+            ErrorChoice(4, PairValue(Pair(8, MULTIPLY, 2, implied=True), 17)),
+            "Step 4, because 8(2) = 17",
+        ),
+        # what two numbers come to
+        (
+            FIND_ERROR,
+            ErrorChoice(3, PairValue(Pair(5, ADD, Decimal("1.2")), Decimal("6.2"))),
             "Step 3, because 5 + 1.2 = 6.2",
+        ),
+        (
+            FIND_ERROR,
+            ErrorChoice(1, PairValue(Pair(Fraction(1, 4), ADD, 10), Fraction(41, 4))),
+            "Step 1, because 1/4 + 10 = 10 1/4",
         ),
         # a written last choice, as it is
         (FIND_ERROR, "None of these", "None of these"),
@@ -586,17 +706,31 @@ def test_option(data: OrderOfOperationsQuestionData, option: Option, expected: s
         # the right step after the line before the error, written as the question writes it
         (
             FIND_ERROR,
-            "Step 2, because 2 + 8 should be simplified first. Step 2 should be 60 ÷ 6(10).",
+            "Step 2, because the whole expression in the brackets needs to be multiplied by 6. "
+            "Step 2 should be 60 ÷ 6(10).",
         ),
         # an error in the last step: the value
         (
             FindErrorQuestionData(
-                parse("(5 + 8) * 2 + 1"),
-                (parse("13 * 2 + 1"), Number(16)),
+                parse("(9 - 6) + 4 * 6"),
+                (parse("3 + 4 * 6"), Number(42)),
                 True,
-                ErrorChoice(2, (Pair(13, MULTIPLY, 2),)),
+                ErrorChoice(2, Order(Pair(4, MULTIPLY, 6), Then(ADD, 3, False))),
             ),
-            f"Step 2, because 13 {TIMES} 2 should be simplified first. Step 2 should be 27.",
+            f"Step 2, because 4 {TIMES} 6 should be simplified before adding 3. Step 2 should be "
+            "27.",
+        ),
+        # two right lines: each term multiplied, or the group worked
+        (
+            FindErrorQuestionData(
+                parse("(2 + 25 ÷ 5 * 2)39 + 19"),
+                (parse("(2 + 5 * 2)39 + 19"), parse("78 + 5 * 2 + 19"), Number(107)),
+                True,
+                ErrorChoice(2, WholeGroup(GroupName.PARENTHESES, Then(MULTIPLY, 39, True))),
+                distributed=parse("78 + 5 * 2 * 39 + 19"),
+            ),
+            "Step 2, because the whole expression in the parentheses needs to be multiplied by "
+            f"39. Step 2 should be 78 + 5 {TIMES} 2 {TIMES} 39 + 19, or (2 + 10)39 + 19.",
         ),
     ],
 )

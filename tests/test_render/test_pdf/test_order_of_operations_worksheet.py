@@ -30,18 +30,21 @@ from core.order_of_operations.data import (
     FirstChoice,
     FirstOperationQuestionData,
     FirstResultQuestionData,
+    GroupName,
     HasValueQuestionData,
     NextStepQuestionData,
     NumberAndGroup,
     Order,
     OrderOfOperationsQuestion,
     Pair,
+    PairValue,
     ParenthesesQuestionData,
     StepBlankQuestionData,
     Then,
     Timing,
     ValueCountQuestionData,
     ValueQuestionData,
+    WholeGroup,
     Why,
 )
 from core.question import FreeResponse, MultipleChoice, Question
@@ -75,7 +78,7 @@ FIND_ERROR = FindErrorQuestionData(
     parse("60 ÷ 6[(1 * 2) + (4 * 2)]"),
     (parse("60 ÷ 6[2 + 8]"), parse("60 ÷ 12 + 8"), parse("5 + 8"), Number(13)),
     True,
-    ErrorChoice(2, (Pair(2, ADD, 8),)),
+    ErrorChoice(2, WholeGroup(GroupName.BRACKETS, Then(MULTIPLY, 6, False))),
     sign_before_implied=True,
 )
 
@@ -157,10 +160,10 @@ CHOICES: list[OrderOfOperationsQuestion] = [
         FIND_ERROR,
         MultipleChoice(
             (
-                ErrorChoice(1, (Pair(2, ADD, 4),)),
-                ErrorChoice(2, (Pair(2, ADD, 8),)),
-                ErrorChoice(3, (Pair(12, ADD, 8),)),
-                ErrorChoice(4, (Pair(5, ADD, 8),), 12),
+                ErrorChoice(1, WholeGroup(GroupName.BRACKETS, Then(MULTIPLY, 6, False))),
+                FIND_ERROR.answer,
+                ErrorChoice(3, Order(Pair(60, DIVIDE, 12), Then(ADD, 8, True))),
+                ErrorChoice(4, PairValue(Pair(5, ADD, 8), 12)),
             ),
             frozenset({1}),
         ),
@@ -179,9 +182,9 @@ LAST_CHOICES: list[OrderOfOperationsQuestion] = [
         FIND_ERROR,
         MultipleChoice(
             (
-                ErrorChoice(1, (Pair(2, ADD, 4),)),
-                ErrorChoice(2, (Pair(2, ADD, 8),)),
-                ErrorChoice(3, (Pair(12, ADD, 8),)),
+                ErrorChoice(1, WholeGroup(GroupName.BRACKETS, Then(MULTIPLY, 6, False))),
+                FIND_ERROR.answer,
+                ErrorChoice(3, Order(Pair(60, DIVIDE, 12), Then(ADD, 8, True))),
                 "None of these",
             ),
             frozenset({1}),
@@ -279,6 +282,71 @@ BRACKETS: list[OrderOfOperationsQuestion] = [
 ]
 
 
+SPREAD = FindErrorQuestionData(
+    parse("(2 + 25 ÷ 5 * 2)39 + 19"),
+    (parse("(2 + 5 * 2)39 + 19"), parse("78 + 5 * 2 + 19"), parse("78 + 10 + 19"), Number(107)),
+    True,
+    ErrorChoice(2, WholeGroup(GroupName.PARENTHESES, Then(MULTIPLY, 39, True))),
+    distributed=parse("78 + 5 * 2 * 39 + 19"),
+)
+OUTER = FindErrorQuestionData(
+    parse("5[36 ÷ (2 * 2) + 7]"),
+    (parse("5 * 36 ÷ 4 + 7"), parse("180 ÷ 4 + 7"), Number(52)),
+    False,
+    ErrorChoice(1, WholeGroup(GroupName.OUTER_PARENTHESES, Then(MULTIPLY, 5, False))),
+    distributed=parse("5 * 36 ÷ 4 + 5 * 7"),
+)
+SLIP = FindErrorQuestionData(
+    parse("(1/4 + 10) * 2 - 3"),
+    (parse("11/4 * 2 - 3"), parse("11/2 - 3"), Number(Fraction(5, 2))),
+    True,
+    ErrorChoice(1, PairValue(Pair(Fraction(1, 4), ADD, 10), Fraction(41, 4))),
+)
+
+# A wrong step with two right versions, both in its key entry, written and lettered; the outer
+# parentheses named where a group with a group inside has no brackets; and mixed numbers in the
+# reasons
+FIND_ERRORS: list[OrderOfOperationsQuestion] = [
+    Question(SPREAD, FreeResponse()),
+    Question(
+        SPREAD,
+        MultipleChoice(
+            (
+                ErrorChoice(1, WholeGroup(GroupName.PARENTHESES, Then(MULTIPLY, 39, True))),
+                SPREAD.answer,
+                ErrorChoice(2, Order(Pair(2, ADD, 5), Then(MULTIPLY, 2, True))),
+                ErrorChoice(3, Order(Pair(5, MULTIPLY, 2), Then(ADD, 78, False))),
+            ),
+            frozenset({1}),
+        ),
+    ),
+    Question(
+        OUTER,
+        MultipleChoice(
+            (
+                ErrorChoice(3, Order(Pair(180, DIVIDE, 4), Then(ADD, 7, True))),
+                ErrorChoice(2, Order(Pair(5, MULTIPLY, 36), Then(DIVIDE, 4, True))),
+                ErrorChoice(2, Order(Pair(4, ADD, 7), Then(DIVIDE, 36, False))),
+                OUTER.answer,
+            ),
+            frozenset({3}),
+        ),
+    ),
+    Question(
+        SLIP,
+        MultipleChoice(
+            (
+                SLIP.answer,
+                ErrorChoice(2, PairValue(Pair(Fraction(11, 4), MULTIPLY, 2), Fraction(11, 2))),
+                ErrorChoice(2, PairValue(Pair(Fraction(11, 4), MULTIPLY, 2), Fraction(13, 2))),
+                ErrorChoice(3, PairValue(Pair(Fraction(11, 2), SUBTRACT, 3), Fraction(5, 2))),
+            ),
+            frozenset({0}),
+        ),
+    ),
+]
+
+
 # Expressions with stacked fractions, too wide for a row, so one under another, unwrapped
 LONG_FRACTION_CHOICES: list[OrderOfOperationsQuestion] = [
     Question(
@@ -307,6 +375,7 @@ EXPECTED = GOLDENS / "order_of_operations_worksheet_pdf_expecteds.txt"
         ("choices_answer_key", CHOICES, None, True, "Order of Operations", "Sheet A"),
         ("last_choices_answer_key", LAST_CHOICES, None, True, "Order of Operations", "Sheet A"),
         ("brackets_answer_key", BRACKETS, None, True, "Order of Operations", "Sheet A"),
+        ("find_error_answer_key", FIND_ERRORS, None, True, "Order of Operations", "Sheet A"),
         (
             "long_fraction_choices",
             LONG_FRACTION_CHOICES,

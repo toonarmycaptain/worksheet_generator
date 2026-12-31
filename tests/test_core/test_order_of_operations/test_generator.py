@@ -32,6 +32,7 @@ from core.order_of_operations.data import (
     NONE_HAVE,
     TILE_TYPES,
     BracketsQuestionData,
+    ErrorChoice,
     FindErrorQuestionData,
     FirstChoice,
     FirstOperationQuestionData,
@@ -42,6 +43,7 @@ from core.order_of_operations.data import (
     Order,
     OrderOfOperationsQuestion,
     Pair,
+    PairValue,
     ParenthesesQuestionData,
     QuestionType,
     SheetSettings,
@@ -50,12 +52,13 @@ from core.order_of_operations.data import (
     Timing,
     ValueCountQuestionData,
     ValueQuestionData,
+    WholeGroup,
 )
 from core.order_of_operations.generator import (
     generate_order_of_operations_questions,
     tile_answers_limit,
 )
-from core.order_of_operations.representation import option_pieces, question, tile_answer
+from core.order_of_operations.representation import option_pieces, question, solution, tile_answer
 from core.question import (
     ALL_OF_THESE,
     NONE_OF_THESE,
@@ -479,7 +482,7 @@ def _script_group_question(
       reverses, so the answer is the last statement
     """
     monkeypatch.setattr(generator, "random_expression", lambda limits: parse(text))
-    monkeypatch.setattr(generator, "STATEMENT_TRIES", 1)
+    monkeypatch.setattr(generator, "RARE_TRIES", 1)
     random_always_returns(monkeypatch, 0.0 if symbols else 0.9)
     monkeypatch.setattr(generator, "SHARED_SECOND_SHARE", 1.0 if shared else 0.0)
     monkeypatch.setattr(generator, "REGROUPED_SHARE", 1.0 if regroups else 0.0)
@@ -1161,36 +1164,421 @@ def test_a_simplification_finished_before_its_error_makes_no_question(
     assert str(refused.value) == NO_QUESTION
 
 
-def test_a_worked_simplification_without_three_wrong_choices_makes_no_question(
+def _script_find_error(
+    monkeypatch: pytest.MonkeyPatch, texts: list[str], total: int, error: int
+) -> None:
+    """
+    Script a worked simplification in ``total`` steps, ``error`` the wrong one.
+
+    - ``random_expression`` returns ``texts`` in turn, one a try
+    - ``random.randint`` returns the error's step, then a number another type uses
+    - ``random.choice`` returns the last item, so the last mistake, and the last reason offered
+    - each right step works one operation
+    """
+    drawn = iter(texts)
+    monkeypatch.setattr(generator, "random_expression", lambda limits: parse(next(drawn)))
+    monkeypatch.setattr(generator, "RARE_TRIES", len(texts))
+    monkeypatch.setattr(generator, "STEP_COUNTS", (total,))
+    randint_returns(monkeypatch, [error, 1])
+    choose_last(monkeypatch)
+    monkeypatch.setattr(generator, "FINISH_SHARE", 0.0)
+    monkeypatch.setattr(generator, "TOGETHER_SHARE", 0.0)
+
+
+@pytest.mark.parametrize(
+    ("text", "symbols", "total", "error", "expected"),
+    [
+        # a group multiplied: 180 ÷ (2 x 2) + 7, with a group inside it, in brackets or not
+        (
+            "5[36 ÷ (2 * 2) + 7]",
+            GroupSymbols.BRACKETS,
+            4,
+            1,
+            "Step 1, because the whole expression in the brackets needs to be multiplied by 5. "
+            f"Step 1 should be 5 {TIMES} 36 ÷ 4 + 5 {TIMES} 7, or 5[36 ÷ 4 + 7].",
+        ),
+        (
+            "5[36 ÷ (2 * 2) + 7]",
+            GroupSymbols.PARENTHESES,
+            4,
+            1,
+            "Step 1, because the whole expression in the outer parentheses needs to be multiplied "
+            f"by 5. Step 1 should be 5 {TIMES} 36 ÷ 4 + 5 {TIMES} 7, or 5(36 ÷ 4 + 7).",
+        ),
+        # the group inside, divided by: [9 + 5 + 2] ÷ 2
+        (
+            "[36 ÷ (4 + 5) + 2] ÷ 2",
+            GroupSymbols.PARENTHESES,
+            4,
+            1,
+            "Step 1, because 36 needs to be divided by the whole expression in the inner "
+            "parentheses. Step 1 should be (36 ÷ 9 + 2) ÷ 2.",
+        ),
+        # 28 + 84 - 4; its terms multiplied would need symbols if 28 were taken from
+        (
+            "28 + 7 * (12 - 4)",
+            GroupSymbols.BRACKETS,
+            3,
+            1,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by 7. "
+            f"Step 1 should be 28 + 7 {TIMES} 8.",
+        ),
+        # divided: 12 + 2 + 1; the only group, so neither outer nor inner
+        (
+            "(12 + 8) ÷ 4 + 1",
+            GroupSymbols.PARENTHESES,
+            3,
+            1,
+            "Step 1, because the whole expression in the parentheses needs to be divided by 4. "
+            "Step 1 should be 3 + 8 ÷ 4 + 1, or 20 ÷ 4 + 1.",
+        ),
+        # taken from a number: 30 - 9 + 6 + 8
+        (
+            "30 - (9 + 6) + 4 * 2",
+            GroupSymbols.BRACKETS,
+            4,
+            1,
+            "Step 1, because the whole expression in the parentheses needs to be subtracted from "
+            f"30. Step 1 should be 30 {MINUS} 15 + 4 {TIMES} 2.",
+        ),
+        # beside another group, named in words: 15 ÷ 3 + 2
+        (
+            "(9 + 6) ÷ (3 + 2)",
+            GroupSymbols.BRACKETS,
+            3,
+            1,
+            "Step 1, because the sum of 9 and 6 needs to be divided by the whole expression in "
+            "the parentheses. Step 1 should be 15 ÷ (3 + 2).",
+        ),
+        # no group: 7 x 6 - 5, then the first x of a row, 7 x 6 ÷ 2
+        (
+            "3 + 4 * 6 - 5",
+            GroupSymbols.BRACKETS,
+            3,
+            1,
+            f"Step 1, because 4 {TIMES} 6 should be simplified before adding 3. Step 1 should be "
+            f"3 + 24 {MINUS} 5.",
+        ),
+        (
+            "3 + 4 * 6 ÷ 2",
+            GroupSymbols.BRACKETS,
+            3,
+            1,
+            f"Step 1, because 4 {TIMES} 6 should be simplified before adding 3. Step 1 should be "
+            "3 + 24 ÷ 2.",
+        ),
+        # a x on a group, kept whole: 35 x (3 x 4)
+        (
+            "28 + 7 * (3 * 4)",
+            GroupSymbols.BRACKETS,
+            3,
+            1,
+            f"Step 1, because 7 {TIMES} (3 {TIMES} 4) should be simplified before adding 28. "
+            f"Step 1 should be 28 + 7 {TIMES} 12.",
+        ),
+        # the x left out, as in the line: 24(49 - 41)
+        (
+            "27 - 3(49 - 41)",
+            GroupSymbols.BRACKETS,
+            3,
+            1,
+            f"Step 1, because 3(49 {MINUS} 41) should be simplified before subtracting the result "
+            f"from 27. Step 1 should be 27 {MINUS} 3(8).",
+        ),
+        # the last step, from 3 + 12 x 2 to 30
+        (
+            "3 + 4 * (5 - 2) * 2",
+            GroupSymbols.BRACKETS,
+            3,
+            3,
+            f"Step 3, because 12 {TIMES} 2 should be simplified before adding 3. Step 3 should be "
+            "27.",
+        ),
+    ],
+)
+def test_the_reason_is_the_part_the_step_broke_up(
+    text: str,
+    symbols: GroupSymbols,
+    total: int,
+    error: int,
+    expected: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
-    A worked simplification with only two wrong choices makes no lettered question. Here
-    (2 - 1) + [10 x (12 - 10)] goes wrong at (2 - 1) + [120 - 10], then 1 + [120 - 10], 111, and
-    steps 2 and 3 each have one pair that may not be worked first, 1 + 120.
-
-    - ``random_expression`` returns that expression, and ``random.choice`` the last mistake,
-      multiplying the first number of the group
-    - ``random.randint`` returns the error's step, the first of three
-    - a step works one operation, or finishes a line of two; a wrong reason is always a pair, and
-      never of the error's step
+    The answer key names the group that should have been worked with as a whole, or the x or ÷
+    that should have come first, then the step's right versions. Scripted by
+    ``_script_find_error``.
     """
-    monkeypatch.setattr(
-        generator, "random_expression", lambda limits: parse("(2 - 1) + [10 * (12 - 10)]")
+    _script_find_error(monkeypatch, [text], total, error)
+    (made,) = generate_order_of_operations_questions(
+        1,
+        [QuestionType.FIND_ERROR],
+        SheetSettings(numbers=(WHOLE,), largest_number=200, largest_multiplier=50, symbols=symbols),
     )
-    choose_last(monkeypatch)
-    randint_returns_low(monkeypatch)
-    monkeypatch.setattr(generator, "STEP_COUNTS", (3,))
-    monkeypatch.setattr(generator, "FINISH_SHARE", 1.0)
-    monkeypatch.setattr(generator, "TOGETHER_SHARE", 0.0)
-    monkeypatch.setattr(generator, "PAIR_CLAIM_SHARE", 1.0)
-    monkeypatch.setattr(generator, "RIGHT_STEP_WRONG_REASON_SHARE", 0.0)
-    settings = SheetSettings(levels=(2,), numbers=(WHOLE,), largest_number=200)
+    assert solution(made.data) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "numbers", "total", "error", "right_step_twice", "gives_values", "expected"),
+    [
+        # the third choice at the error's step, false of 28 + 7 x 8; step 3, from 35 x 8, has no
+        # reason of its own and takes step 1's
+        (
+            "28 + 7 * (12 - 4)",
+            WHOLE,
+            3,
+            2,
+            1.0,
+            1.0,
+            [
+                "Step 3, because the whole expression in the parentheses needs to be multiplied "
+                "by 7",
+                "Step 1, because the whole expression in the parentheses needs to be multiplied "
+                "by 7",
+                "Step 2, because 28 + 7 should be simplified before multiplying by 8",
+                f"Step 2, because 7 {TIMES} 8 should be simplified before adding 28",
+            ],
+        ),
+        # at step 3 instead, which takes step 1's and the answer's
+        (
+            "28 + 7 * (12 - 4)",
+            WHOLE,
+            3,
+            2,
+            0.0,
+            1.0,
+            [
+                f"Step 3, because 7 {TIMES} 8 should be simplified before adding 28",
+                "Step 3, because the whole expression in the parentheses needs to be multiplied "
+                "by 7",
+                "Step 1, because the whole expression in the parentheses needs to be multiplied "
+                "by 7",
+                f"Step 2, because 7 {TIMES} 8 should be simplified before adding 28",
+            ],
+        ),
+        # steps 3 and 4, 88 + 19 and 107, have none; with the answer's given twice, a wrong value
+        (
+            "(2 + 5 * 2)39 + 19",
+            WHOLE,
+            4,
+            1,
+            0.0,
+            1.0,
+            [
+                "Step 3, because 88 + 19 = 97",
+                "Step 4, because 88 + 19 = 97",
+                "Step 4, because the whole expression in the parentheses needs to be multiplied "
+                "by 39",
+                "Step 1, because the whole expression in the parentheses needs to be multiplied "
+                "by 39",
+            ],
+        ),
+        # the x left out in each reason whose line leaves it out: 7(6) - 5
+        (
+            "3 + 4(6) - 5",
+            WHOLE,
+            3,
+            1,
+            1.0,
+            1.0,
+            [
+                "Step 3, because 7(6) should be simplified before subtracting 5",
+                "Step 2, because 7(6) should be simplified before subtracting 5",
+                f"Step 1, because 6 {MINUS} 5 should be simplified before multiplying by 4",
+                "Step 1, because 4(6) should be simplified before adding 3",
+            ],
+        ),
+        # a slip: at its step, a value the pair doesn't come to, or an operation's order
+        (
+            "8 * (3.8 + 13.2) - 6",
+            DECIMAL,
+            3,
+            1,
+            1.0,
+            1.0,
+            [
+                f"Step 3, because 8 {TIMES} 16 should be simplified before subtracting 6",
+                f"Step 2, because 8 {TIMES} 16 should be simplified before subtracting 6",
+                "Step 1, because 3.8 + 13.2 = 16",
+                "Step 1, because 3.8 + 13.2 = 17",
+            ],
+        ),
+        (
+            "8 * (3.8 + 13.2) - 6",
+            DECIMAL,
+            3,
+            1,
+            1.0,
+            0.0,
+            [
+                f"Step 3, because 8 {TIMES} 16 should be simplified before subtracting 6",
+                f"Step 2, because 8 {TIMES} 16 should be simplified before subtracting 6",
+                f"Step 1, because 8 {TIMES} 3.8 should be simplified before adding 13.2",
+                "Step 1, because 3.8 + 13.2 = 17",
+            ],
+        ),
+    ],
+)
+def test_wrong_reasons_for_an_error(
+    text: str,
+    numbers: NumberKind,
+    total: int,
+    error: int,
+    right_step_twice: float,
+    gives_values: float,
+    expected: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Two wrong choices name other steps, with a reason true of the line before, and the third
+    names one of the three steps again, with a reason false of its line. The answer is last.
+
+    - the simplification is scripted by ``_script_find_error``
+    - the shares are 0 or 1, and there is no written last choice
+    - ``random.shuffle`` reverses
+    """
+    _script_find_error(monkeypatch, [text], total, error)
+    monkeypatch.setattr(generator, "RIGHT_STEP_TWICE_SHARE", right_step_twice)
+    monkeypatch.setattr(generator, "VALUE_CLAIM_SHARE", gives_values)
+    monkeypatch.setattr("core.question.EVERY_SHARE", 0.0)
+    reverse_shuffle(monkeypatch)
+    (made,) = generate_order_of_operations_questions(
+        1,
+        [QuestionType.FIND_ERROR],
+        SheetSettings(numbers=(numbers,), largest_number=200, largest_multiplier=50),
+        multiple_choice=True,
+    )
+    assert (_texts(made), _options(made)[1]) == (expected, [made.data.answer])
+
+
+def test_reasons_that_read_the_same_are_not_given_three_times(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    4 x 6 before adding the 4 on its right, true of the first line of 8 ÷ 2 + 4 x 6 + 4, reads
+    the same as the answer, 4 x 6 before adding the 4 on its left. So step 4, which has no reason
+    of its own, takes neither, but a value its pair doesn't come to.
+
+    - the simplification is scripted by ``_script_find_error``: 4 + 4 x 6 + 4, 8 x 6 + 4, 48 + 4
+    - ``random.shuffle`` moves the last item to the front, so the steps named are 4 and 1
+    """
+    _script_find_error(monkeypatch, ["8 ÷ 2 + 4 * 6 + 4"], total=4, error=2)
+    monkeypatch.setattr(generator, "RIGHT_STEP_TWICE_SHARE", 0.0)
+    monkeypatch.setattr("core.question.EVERY_SHARE", 0.0)
+    monkeypatch.setattr("random.shuffle", lambda items: items.insert(0, items.pop()))
+    (made,) = generate_order_of_operations_questions(
+        1, [QuestionType.FIND_ERROR], SheetSettings(numbers=(WHOLE,)), multiple_choice=True
+    )
+    assert _texts(made) == [
+        "Step 4, because 48 + 4 = 62",
+        f"Step 2, because 4 {TIMES} 6 should be simplified before adding 4",
+        f"Step 1, because 4 {TIMES} 6 should be simplified before adding 4",
+        "Step 4, because 48 + 4 = 42",
+    ]
+
+
+@pytest.mark.parametrize("settings", SETTINGS)
+def test_reasons_for_an_error_keep_the_rules(
+    settings: SheetSettings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Of the four choices, two name the same step, and no reason is given three times. At the
+    error's step, no wrong choice says a group should be worked with as a whole, or gives a
+    pair's right value. A slip's answer is its pair's value, and a second right version of the
+    step has the value of the line before it. There is no written last choice.
+    """
+    monkeypatch.setattr("core.question.EVERY_SHARE", 0.0)
+    broken = []
+    for each in generate_order_of_operations_questions(
+        DRAWS, [QuestionType.FIND_ERROR], settings, multiple_choice=True
+    ):
+        data = each.data
+        assert isinstance(data, FindErrorQuestionData)
+        answer, choices = data.answer, _options(each)[0]
+        wrong = [choice for choice in choices if choice != answer]
+        assert all(isinstance(choice, ErrorChoice) for choice in choices)
+        beside = [
+            choice.reason
+            for choice in wrong
+            if isinstance(choice, ErrorChoice) and choice.step == answer.step
+        ]
+        texts = _texts(each)
+        steps_named = Counter(text.split(", because ")[0] for text in texts)
+        reasons = Counter(text.split(", because ")[1] for text in texts)
+        before = (data.expression, *data.steps)[answer.step - 1]
+        if not (
+            sorted(steps_named.values()) == [1, 1, 2]
+            and max(reasons.values()) <= 2
+            and not any(isinstance(reason, WholeGroup) or _is_true(reason) for reason in beside)
+            and (not isinstance(answer.reason, PairValue) or _is_true(answer.reason))
+            and (data.distributed is None or value(data.distributed) == value(before))
+        ):
+            broken.append(texts)
+    assert broken == []
+
+
+def _is_true(reason: Order | WholeGroup | PairValue) -> bool:
+    """Return whether ``reason`` gives the value its pair comes to."""
+    return isinstance(reason, PairValue) and reason.value == calculate(
+        reason.pair.operation, reason.pair.left, reason.pair.right
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "total", "error"),
+    [
+        # (6 + 2 + 1) x 4 + 5: the group beside 4 + 5 has three numbers
+        ("(6 + 2 + 1) * (4 + 5)", 4, 1),
+        # 7 x (5 x 6 x 2): so has the group that 4 multiplies
+        ("3 + 4 * (5 * 6 * 2)", 4, 1),
+        # 26 x 3 x 2 + 1: 4 x 3 comes first, but isn't what's subtracted from 30
+        ("30 - 4 * 3 * 2 + 1", 4, 1),
+        # 18(3)(2) + 1: nor is 2 x 3 what 36 is divided by
+        ("36 ÷ 2(3)(2) + 1", 4, 1),
+        # 6 + 24 ÷ 2(2)(2), 6 + 24 ÷ 4(2), 15: misread from left to right, the second changes the
+        # value too, 54 to 18, so the error would first appear there
+        ("6 + 24 ÷ 2(1 + 1)(2)", 3, 3),
+        # two errors in the step: 90 - 42 + 3 is missing 2 x 3, and that it is subtracted
+        ("90 - 2(21 + 3)", 3, 1),
+        # 9 + 5 x 2: 36 divided by the 4 only, and the 5 only multiplied by 2
+        ("36 ÷ (4 + 5) * 2", 3, 1),
+        # 50, from left to right: 2 + 3 before the first x, and + 5 before the second
+        ("2 + 3 * 4 + 5 * 2", 1, 1),
+    ],
+)
+def test_an_error_that_cannot_be_explained_makes_no_question(
+    text: str, total: int, error: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    A step whose error can't be put as one operation before another, with a number or two on each
+    side, makes no question. Nor does a step with two errors, or a simplification whose error is
+    in another step with its multiplications without their signs misread. Scripted by
+    ``_script_find_error``.
+    """
+    _script_find_error(monkeypatch, [text], total, error)
     with pytest.raises(ValueError) as refused:
         generate_order_of_operations_questions(
-            1, [QuestionType.FIND_ERROR], settings, multiple_choice=True
+            1, [QuestionType.FIND_ERROR], SheetSettings(numbers=(WHOLE,), largest_multiplier=50)
         )
     assert str(refused.value) == NO_QUESTION
+
+
+def test_an_error_only_1_expression_in_1000_fits_is_still_found(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    The 1,000th expression drawn still makes a question, after 999 worked before their error's
+    step, the third: 2 + 3 comes to 5 in the first. Scripted by ``_script_find_error``, but with
+    the tries left as they are.
+    """
+    tries = generator.RARE_TRIES
+    _script_find_error(monkeypatch, [*["2 + 3"] * 999, "3 + 4 * (5 - 2) * 2"], total=3, error=3)
+    monkeypatch.setattr(generator, "RARE_TRIES", tries)
+    (made,) = generate_order_of_operations_questions(
+        1, [QuestionType.FIND_ERROR], SheetSettings(numbers=(WHOLE,))
+    )
+    assert isinstance(made.data, FindErrorQuestionData)
+    assert expression_text(made.data.expression) == f"3 + 4 {TIMES} (5 {MINUS} 2) {TIMES} 2"
 
 
 @pytest.mark.parametrize("settings", SETTINGS)

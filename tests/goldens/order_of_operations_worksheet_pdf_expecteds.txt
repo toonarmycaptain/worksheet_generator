@@ -265,7 +265,8 @@ BT 1 0 0 1 54 568 Tm (7.) Tj T* ET
 BT 1 0 0 1 82 568 Tm (Subtract 6 from 72 before multiplying by 4) Tj T* ET
 BT /F1 14 Tf 16.8 TL ET
 BT 1 0 0 1 54 548 Tm (8.) Tj T* ET
-BT 1 0 0 1 82 548 Tm (Step 2, because 2 + 8 should be simplified first. Step 2 should be 60 \367 6\(10\).) Tj T* ET
+BT 1 0 0 1 82 548 Tm (Step 2, because the whole expression in the brackets needs to be multiplied) Tj T* ET
+BT 1 0 0 1 82 528 Tm (by 6. Step 2 should be 60 \367 6\(10\).) Tj T* ET
 
 === choices_answer_key ===
 title: Order of Operations
@@ -529,15 +530,15 @@ BT 1 0 0 1 94 573 Tm (Step 4: 13) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
 BT 1 0 0 1 78 548 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 548 Tm (Step 1, because 2 + 4 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 548 Tm (Step 1, because the whole expression in the brackets needs to be multiplied by 6) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
 BT 1 0 0 1 78 527 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 527 Tm (Step 2, because 2 + 8 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 527 Tm (Step 2, because the whole expression in the brackets needs to be multiplied by 6) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
 BT 1 0 0 1 78 506 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 506 Tm (Step 3, because 12 + 8 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 506 Tm (Step 3, because 60 \367 12 should be simplified before adding 8) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
 BT 1 0 0 1 78 485 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
@@ -579,8 +580,8 @@ BT 1 0 0 1 54 548 Tm (8.) Tj T* ET
 BT 1 0 0 1 82 548 Tm (A\) The parentheses indicate that 8 + 2 should be solved first.) Tj T* ET
 BT /F1 14 Tf 16.8 TL ET
 BT 1 0 0 1 54 528 Tm (9.) Tj T* ET
-BT 1 0 0 1 82 528 Tm (B\) Step 2, because 2 + 8 should be simplified first. Step 2 should be 60 \367) Tj T* ET
-BT 1 0 0 1 82 508 Tm (6\(10\).) Tj T* ET
+BT 1 0 0 1 82 528 Tm (B\) Step 2, because the whole expression in the brackets needs to be) Tj T* ET
+BT 1 0 0 1 82 508 Tm (multiplied by 6. Step 2 should be 60 \367 6\(10\).) Tj T* ET
 
 === tiles_answer_key ===
 title: Order of Operations
@@ -1118,15 +1119,15 @@ BT 1 0 0 1 94 378 Tm (Step 4: 13) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
 BT 1 0 0 1 78 353 Tm (A\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 353 Tm (Step 1, because 2 + 4 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 353 Tm (Step 1, because the whole expression in the brackets needs to be multiplied by 6) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
 BT 1 0 0 1 78 332 Tm (B\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 332 Tm (Step 2, because 2 + 8 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 332 Tm (Step 2, because the whole expression in the brackets needs to be multiplied by 6) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
 BT 1 0 0 1 78 311 Tm (C\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
-BT 1 0 0 1 102 311 Tm (Step 3, because 12 + 8 should be simplified first) Tj T* ET
+BT 1 0 0 1 102 311 Tm (Step 3, because 60 \367 12 should be simplified before adding 8) Tj T* ET
 BT /F2 12 Tf 14.4 TL ET
 BT 1 0 0 1 78 290 Tm (D\)) Tj T* ET
 BT /F1 12 Tf 14.4 TL ET
@@ -1149,8 +1150,8 @@ BT 1 0 0 1 54 688 Tm (2.) Tj T* ET
 BT 1 0 0 1 82 688 Tm (D\) \(36 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 3\) \327 4. 2 \327 \(8 + 4\) = 24; 96 \367 \(12 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 8\) = 24; \(40 + 8\) \367 2 = 24) Tj T* ET
 BT /F1 14 Tf 16.8 TL ET
 BT 1 0 0 1 54 668 Tm (3.) Tj T* ET
-BT 1 0 0 1 82 668 Tm (B\) Step 2, because 2 + 8 should be simplified first. Step 2 should be 60 \367) Tj T* ET
-BT 1 0 0 1 82 648 Tm (6\(10\).) Tj T* ET
+BT 1 0 0 1 82 668 Tm (B\) Step 2, because the whole expression in the brackets needs to be) Tj T* ET
+BT 1 0 0 1 82 648 Tm (multiplied by 6. Step 2 should be 60 \367 6\(10\).) Tj T* ET
 
 === brackets_answer_key ===
 title: Order of Operations
@@ -1348,4 +1349,191 @@ BT 1 0 0 1 124.416 505.216 Tm (3) Tj T* ET
 n 123.216 514.6 m 131.2872 514.6 l S
 BT /F1 12 Tf 14.4 TL ET
 BT 1 0 0 1 132.4872 511 Tm ( \327 11] + 39) Tj T* ET
+
+=== find_error_answer_key ===
+title: Order of Operations
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Order of Operations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (An expression is incorrectly simplified as shown. In which step does the error first appear?) Tj T* ET
+BT 1 0 0 1 78 663 Tm (Explain the error.) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 638 Tm (Given: \(2 + 25 \367 5 \327 2\)39 + 19) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 618 Tm (Step 1: \(2 + 5 \327 2\)39 + 19) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 598 Tm (Step 2: 78 + 5 \327 2 + 19) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 578 Tm (Step 3: 78 + 10 + 19) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 558 Tm (Step 4: 107) Tj T* ET
+n 78 529 m 558 529 l S
+n 78 503 m 558 503 l S
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 475 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 475 Tm (An expression is incorrectly simplified as shown. In which step does the error first appear?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 450 Tm (Given: \(2 + 25 \367 5 \327 2\)39 + 19) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 430 Tm (Step 1: \(2 + 5 \327 2\)39 + 19) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 410 Tm (Step 2: 78 + 5 \327 2 + 19) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 390 Tm (Step 3: 78 + 10 + 19) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 370 Tm (Step 4: 107) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 345 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 345 Tm (Step 1, because the whole expression in the parentheses needs to be multiplied by) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 330 Tm (39) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 309 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 309 Tm (Step 2, because the whole expression in the parentheses needs to be multiplied by) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 294 Tm (39) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 273 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 273 Tm (Step 2, because 2 + 5 should be simplified before multiplying by 2) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 252 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 252 Tm (Step 3, because 5 \327 2 should be simplified before adding 78) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Order of Operations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (An expression is incorrectly simplified as shown. In which step does the error first appear?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 653 Tm (Given: 5\(36 \367 \(2 \327 2\) + 7\)) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 633 Tm (Step 1: 5 \327 36 \367 4 + 7) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 613 Tm (Step 2: 180 \367 4 + 7) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 593 Tm (Step 3: 52) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 568 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 568 Tm (Step 3, because 180 \367 4 should be simplified before adding 7) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 547 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 547 Tm (Step 2, because 5 \327 36 should be simplified before dividing by 4) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 526 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 526 Tm (Step 2, because 4 + 7 should be simplified before dividing 36 by the sum) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 505 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 505 Tm (Step 1, because the whole expression in the outer parentheses needs to be multiplied) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 490 Tm (by 5) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 459 Tm (4.) Tj T* ET
+BT 1 0 0 1 78 459 Tm (An expression is incorrectly simplified as shown. In which step does the error first appear?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 428 Tm (Given: \() Tj T* ET
+BT /F1 11.05 Tf 13.26 TL ET
+BT 1 0 0 1 142.113 434.11 Tm (1) Tj T* ET
+BT 1 0 0 1 142.113 421.734 Tm (4) Tj T* ET
+n 140.813 431.9 m 149.5568 431.9 l S
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 150.8568 428 Tm ( + 10\) \327 2 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 3) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 396 Tm (Step 1: 2 ) Tj T* ET
+BT /F1 11.05 Tf 13.26 TL ET
+BT 1 0 0 1 152.253 402.11 Tm (3) Tj T* ET
+BT 1 0 0 1 152.253 389.734 Tm (4) Tj T* ET
+n 150.953 399.9 m 159.6968 399.9 l S
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 160.9968 396 Tm ( \327 2 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 3) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 364 Tm (Step 2: 5 ) Tj T* ET
+BT /F1 11.05 Tf 13.26 TL ET
+BT 1 0 0 1 152.253 370.11 Tm (1) Tj T* ET
+BT 1 0 0 1 152.253 357.734 Tm (2) Tj T* ET
+n 150.953 367.9 m 159.6968 367.9 l S
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 160.9968 364 Tm ( ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 3) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 332 Tm (Step 3: 2 ) Tj T* ET
+BT /F1 11.05 Tf 13.26 TL ET
+BT 1 0 0 1 152.253 338.11 Tm (1) Tj T* ET
+BT 1 0 0 1 152.253 325.734 Tm (2) Tj T* ET
+n 150.953 335.9 m 159.6968 335.9 l S
+BT /F1 13 Tf 15.6 TL ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 301 Tm (A\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 301 Tm (Step 1, because 1/4 + 10 = 10 1/4) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 280 Tm (B\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 280 Tm (Step 2, because 2 3/4 \327 2 = 5 1/2) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 259 Tm (C\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 259 Tm (Step 2, because 2 3/4 \327 2 = 6 1/2) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 78 238 Tm (D\)) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 102 238 Tm (Step 3, because 5 1/2 ) Tj /F3 12 Tf 14.4 TL (-) Tj /F1 12 Tf 14.4 TL ( 3 = 2 1/2) Tj T* ET
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Order of Operations: Answer Key) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (1.) Tj T* ET
+BT 1 0 0 1 82 708 Tm (Step 2, because the whole expression in the parentheses needs to be) Tj T* ET
+BT 1 0 0 1 82 688 Tm (multiplied by 39. Step 2 should be 78 + 5 \327 2 \327 39 + 19, or \(2 + 10\)39 + 19.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 668 Tm (2.) Tj T* ET
+BT 1 0 0 1 82 668 Tm (B\) Step 2, because the whole expression in the parentheses needs to be) Tj T* ET
+BT 1 0 0 1 82 648 Tm (multiplied by 39. Step 2 should be 78 + 5 \327 2 \327 39 + 19, or \(2 + 10\)39 + 19.) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 628 Tm (3.) Tj T* ET
+BT 1 0 0 1 82 628 Tm (D\) Step 1, because the whole expression in the outer parentheses needs to) Tj T* ET
+BT 1 0 0 1 82 608 Tm (be multiplied by 5. Step 1 should be 5 \327 36 \367 4 + 5 \327 7, or 5\(36 \367 4 + 7\).) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 588 Tm (4.) Tj T* ET
+BT 1 0 0 1 82 588 Tm (A\) Step 1, because 1/4 + 10 = 10 1/4. Step 1 should be 10 1/4 \327 2 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 3.) Tj T* ET
 
