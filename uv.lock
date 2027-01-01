@@ -1416,11 +1416,11 @@ wheels = [
 
 [[package]]
 name = "types-reportlab"
-version = "5.1.0.20261122"
+version = "5.1.3.20261229"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/06/0f/84f4d613743dcf5c896b0426d9e712e5542f5d5776b84c63add3cfcd9aab/types_reportlab-5.1.0.20261122.tar.gz", hash = "sha256:78237a2ac7d3458315f61cce242f74eae3d8fb8afc6204aef2dac0b2561a29aa", size = 73916, upload-time = "2026-11-22T08:58:42.556Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/65/69/57618a1c8ae16f5fb9da53b2d83943ff904529f03a70c13efd949fcef271/types_reportlab-5.1.3.20261229.tar.gz", hash = "sha256:ffcce01bfd54d5cb0e757493a01f6de499dc898b7ec57eb83692a2bdc981afca", size = 74838, upload-time = "2026-12-29T08:54:57.906Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7d/a3/cd2692e34e3b85134bd3f313d7b018609dd24ba6b166d9faba584db8debc/types_reportlab-5.1.0.20261122-py3-none-any.whl", hash = "sha256:648577b042c7008df45763bcc2c74d2e74ed83c41c8e1dcfb5da5ed11015b484", size = 113997, upload-time = "2026-11-22T08:58:41.558Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/46/73746991652a6f11ce9114456c3bdf20ca21686e0d3a8fa3e38c5b557423/types_reportlab-5.1.3.20261229-py3-none-any.whl", hash = "sha256:097d46d8e2e98121e6a45a9bd35f3b8f19c6e5ec51135e982c77ece450986e87", size = 114900, upload-time = "2026-12-29T08:54:56.838Z" },
 ]
 
 [[package]]
@@ -1558,7 +1558,7 @@ dev = [
     { name = "pytest-django", specifier = ">=4.14.0" },
     { name = "pytest-mypy", specifier = "==1.1.0" },
     { name = "ruff", specifier = ">=0.17.6" },
-    { name = "types-reportlab", specifier = ">=5.1.0.20261122" },
+    { name = "types-reportlab", specifier = ">=5.1.3.20261229" },
 ]
 
 [[package]]
