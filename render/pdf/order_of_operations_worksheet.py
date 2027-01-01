@@ -9,10 +9,10 @@ on:
 - expressions to circle, or to count, without letters, laid out as choices are;
 - answer lines: one, or two to explain.
 
-Expressions are drawn with their fractions stacked. An expression equal to a step that is wider
-than its line breaks before the =. A sheet for the self-check tiles case has no choices or answer
-lines, and ends with a page for the answer bank and pattern. A problem that would run past the
-bottom margin starts on the next page.
+Expressions are drawn with their fractions stacked, and a small gap between a box and a bracket
+beside it. An expression equal to a step that is wider than its line breaks before the =. A sheet
+for the self-check tiles case has no choices or answer lines, and ends with a page for the answer
+bank and pattern. A problem that would run past the bottom margin starts on the next page.
 """
 
 import re
@@ -43,8 +43,8 @@ from core.order_of_operations.representation import (
     solution,
     tile_answer_pieces,
 )
-from core.question import FreeResponse, MultipleChoice
-from core.written_numbers import Pieces
+from core.question import BLANK, FreeResponse, MultipleChoice
+from core.written_numbers import Piece, Pieces
 from render.pdf.page import (
     BOLD_FONT,
     CONTENT_WIDTH,
@@ -56,11 +56,10 @@ from render.pdf.page import (
     choice_label,
     correct_letters,
     draw_answer_key,
-    draw_fraction,
-    draw_text,
-    fraction_width,
+    draw_pieces,
     make_room,
     new_pdf,
+    pieces_width,
     start_page,
     text_width,
     wrap,
@@ -78,6 +77,7 @@ DESCENT = 5  # from a line's baseline down to the bottom of its space
 NUMBER_WIDTH = 24  # from a problem's number to its text
 TEXT_WIDTH = CONTENT_WIDTH - NUMBER_WIDTH
 EXPRESSION_INDENT = 16  # the expression shown, past the question's text
+BOX_GAP = 2  # between a step's box and a bracket beside it, which would touch
 BELOW_GAP = 10  # from the question's last line down to the top of what is under it
 OPTIONS_GAP = 10  # more, from the lines shown down to the options under them
 PROBLEM_GAP = 26  # from the bottom of a problem down to the next problem's baseline
@@ -94,6 +94,8 @@ EXPLAIN_LINES = 2  # to give an operation, a statement or a step and say why
 # and between an answer and its working, "14: 2 + 12 = 14"
 _SIGN = f"[{''.join(SYMBOLS.values())}=]"
 _JOINING_SPACE = re.compile(rf" (?={_SIGN} )|(?<={_SIGN}) |(?<=\d) (?=\d+/\d)|(?<=:) ")
+# Where a box and a bracket touch, as on each side of the box in "7(□)"
+_BOX_EDGE = re.compile(rf"(?<=[()\[\]])(?={BLANK})|(?<={BLANK})(?=[()\[\]])")
 
 
 def render_order_of_operations_worksheet(
@@ -223,7 +225,9 @@ def _draw_problem(
     for pieces in shown:
         line_height = _line_height(pieces)
         baseline = top - line_height + DESCENT + (FRACTION_ROOM if _stacked(pieces) else 0)
-        _draw_pieces(pdf, left + EXPRESSION_INDENT, baseline, pieces, EXPRESSION_SIZE)
+        x: float = left + EXPRESSION_INDENT
+        for part in _box_parts(pieces):
+            x = draw_pieces(pdf, x, baseline, part, EXPRESSION_SIZE) + BOX_GAP
         top -= line_height
     top -= options_gap
     if options:
@@ -261,7 +265,21 @@ def _expression_lines(shown: Pieces) -> list[Pieces]:
         else piece
         for piece in shown
     )
-    return wrap_pieces(joined, EXPRESSION_SIZE, TEXT_WIDTH - EXPRESSION_INDENT)
+    gaps = (len(_box_parts(shown)) - 1) * BOX_GAP
+    return wrap_pieces(joined, EXPRESSION_SIZE, TEXT_WIDTH - EXPRESSION_INDENT - gaps)
+
+
+def _box_parts(line: Pieces) -> list[list[Piece]]:
+    """
+    Return ``line`` split wherever a box and a bracket touch, to draw with ``BOX_GAP`` between
+    the parts: one part, the whole line, where none do.
+    """
+    parts: list[list[Piece]] = [[]]
+    for piece in line:
+        first, *rest = _BOX_EDGE.split(piece) if isinstance(piece, str) else [piece]
+        parts[-1].append(first)
+        parts += [[each] for each in rest]
+    return parts
 
 
 def _line_height(pieces: Pieces) -> float:
@@ -269,34 +287,11 @@ def _line_height(pieces: Pieces) -> float:
     return EXPRESSION_LINE_HEIGHT + (2 * FRACTION_ROOM if _stacked(pieces) else 0)
 
 
-def _pieces_width(pieces: Pieces, size: float) -> float:
-    """Return the width ``_draw_pieces`` takes for ``pieces`` at ``size``."""
-    return sum(
-        text_width(piece, size) if isinstance(piece, str) else fraction_width(piece, size)
-        for piece in pieces
-    )
-
-
-def _draw_pieces(pdf: Canvas, x: float, y: float, pieces: Pieces, size: float) -> float:
-    """
-    Draw ``pieces`` from ``x`` on baseline ``y`` at ``size``: text with each ``BLANK`` as a box,
-    and fractions stacked. Return the x after them.
-    """
-    pdf.setFont(FONT, size)
-    for piece in pieces:
-        if isinstance(piece, str):
-            draw_text(pdf, x, y, piece, size)
-            x += text_width(piece, size)
-        else:
-            x = draw_fraction(pdf, x, y, piece, size)
-    return x
-
-
 def _in_a_row(options: Sequence[Pieces]) -> bool:
     """Return whether every option fits its share of the width, beside its letter."""
     share = TEXT_WIDTH / len(options)
     room = share - LETTER_WIDTH - CHOICE_MARGIN
-    return all(_pieces_width(option, QUESTION_SIZE) <= room for option in options)
+    return all(pieces_width(option, QUESTION_SIZE) <= room for option in options)
 
 
 def _option_lines(option: Pieces) -> list[Pieces]:
@@ -343,7 +338,7 @@ def _draw_options(
             if lettered:
                 pdf.setFont(BOLD_FONT, QUESTION_SIZE)
                 pdf.drawString(x, baseline, choice_label(index))
-            _draw_pieces(pdf, x + LETTER_WIDTH, baseline, option, QUESTION_SIZE)
+            draw_pieces(pdf, x + LETTER_WIDTH, baseline, option, QUESTION_SIZE)
         return
     y = top
     for index, option in enumerate(options):
@@ -353,6 +348,6 @@ def _draw_options(
             if lettered and line_index == 0:
                 pdf.setFont(BOLD_FONT, QUESTION_SIZE)
                 pdf.drawString(left, baseline, choice_label(index))
-            _draw_pieces(pdf, left + LETTER_WIDTH, baseline, line, QUESTION_SIZE)
+            draw_pieces(pdf, left + LETTER_WIDTH, baseline, line, QUESTION_SIZE)
             y -= height
         y -= CHOICE_GAP

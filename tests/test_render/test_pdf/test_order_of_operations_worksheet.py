@@ -271,6 +271,42 @@ WIDE_STEPS: list[OrderOfOperationsQuestion] = [
     *TILES[8:10],
 ]
 
+# A tiles sheet's steps with a box against a bracket, a small gap between them: a bracket after
+# it, one before it, one each side, one it multiplies, and one that multiplies it. The last would
+# fit its line with one gap, but not with its two, so it breaks before the =.
+BOXES_BESIDE_BRACKETS: list[OrderOfOperationsQuestion] = [
+    Question(
+        StepBlankQuestionData(parse("[32 ÷ (32 - 24)]7"), True, parse("[32 ÷ 8]7"), (0, 1), 8),
+        FreeResponse(),
+    ),
+    Question(
+        StepBlankQuestionData(parse("(2 * 3 + 7) * 4"), True, parse("(6 + 7) * 4"), (0, 0), 6),
+        FreeResponse(),
+    ),
+    Question(
+        StepBlankQuestionData(parse("7(24 ÷ 6)"), True, parse("7(4)"), (1,), 4),
+        FreeResponse(),
+    ),
+    Question(
+        StepBlankQuestionData(parse("[12 ÷ (2 * 3)]7(9)"), True, parse("2(7)(9)"), (0, 0), 2),
+        FreeResponse(),
+    ),
+    Question(
+        StepBlankQuestionData(parse("(9 - 4)(2 * 5)"), True, parse("(9 - 4)10"), (1,), 10),
+        FreeResponse(),
+    ),
+    Question(
+        StepBlankQuestionData(
+            parse("[24.4(565 - 471.8)] - [(50 * 15.11) - 580.5]"),
+            True,
+            parse("[24.4(93.2)] - [(50 * 15.11) - 580.5]"),
+            (0, 1),
+            Decimal("93.2"),
+        ),
+        FreeResponse(),
+    ),
+]
+
 
 SIX_AND_THREE = Pair(6, ADD, 3)
 THIRDS = Pair(Fraction(2, 3), MULTIPLY, 11)
@@ -664,6 +700,14 @@ EXPECTED = GOLDENS / "order_of_operations_worksheet_pdf_expecteds.txt"
         ),
         ("tiles_answer_key", TILES, REAL_CASE_SLOTS, True, "Order of Operations", "Sheet A"),
         ("wide_steps", WIDE_STEPS, REAL_CASE_SLOTS, False, "Order of Operations", "Sheet A"),
+        (
+            "boxes_beside_brackets",
+            BOXES_BESIDE_BRACKETS,
+            REAL_CASE_SLOTS[:6],
+            False,
+            "Order of Operations",
+            "Sheet A",
+        ),
         ("other_title_and_label", WRITTEN[:2], None, False, "Simplify", "Day 2"),
     ],
 )
