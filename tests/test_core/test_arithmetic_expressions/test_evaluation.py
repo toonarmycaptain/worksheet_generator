@@ -8,13 +8,18 @@ from fractions import Fraction
 
 import pytest
 
-from core.arithmetic_expressions.data import Number, NumberValue
+from core.arithmetic_expressions.data import Expression, Number, NumberValue
 from core.arithmetic_expressions.evaluation import (
+    Path,
+    at,
     calculate,
+    calculation_paths,
     next_operations,
+    replaced,
     step,
     steps,
     value,
+    worked,
 )
 from core.arithmetic_expressions.representation import expression_text, parse
 from core.basic_operations.data import Operation
@@ -125,6 +130,27 @@ def test_next_operations(text: str, operations: tuple[str, ...]) -> None:
 
 
 @pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # by the place of each sign: 28 + 7 before 7 x (12 - 4), though it's worked last
+        ("28 + 7 * (12 - 4)", [(), (1,), (1, 1)]),
+        ("[45 - (6 + 3)] * 27", [(0,), (0, 1), ()]),
+        ("(9 - 5) * (3 + 7)", [(0,), (), (1,)]),
+        # several in a row, each on the left of the next
+        ("2 + 3 * 4 - 5", [(0,), (0, 1), ()]),
+        # a multiplication without its sign, on the right of the ÷ waiting for it
+        ("60 ÷ 6[2 + 8]", [(), (1,), (1, 1)]),
+        # those on a variable too
+        ("3 * p - 10", [(0,), ()]),
+        ("17", []),
+    ],
+)
+def test_calculation_paths(text: str, expected: list[Path]) -> None:
+    """The path of every calculation in an expression, in the order their signs are written."""
+    assert calculation_paths(parse(text)) == expected
+
+
+@pytest.mark.parametrize(
     ("text", "together", "money", "expected"),
     [
         (f"28 + 7 {TIMES} (12 {MINUS} 4)", False, False, (f"28 + 7 {TIMES} 8", "28 + 56", "84")),
@@ -199,3 +225,34 @@ def test_step_errors() -> None:
     with pytest.raises(ValueError) as error:
         step(Number(17))
     assert str(error.value) == "No operation in this expression can be worked out."
+
+
+@pytest.mark.parametrize(
+    ("expression", "message"),
+    [
+        (Number(17), "No calculation is at ()."),
+        (
+            parse(f"28 + 7 {TIMES} (12 {MINUS} 4)"),
+            "Only a calculation on two numbers can be worked out.",
+        ),
+    ],
+)
+def test_worked_errors(expression: Expression, message: str) -> None:
+    """The whole expression can be worked in one operation only if it's two numbers."""
+    with pytest.raises(ValueError) as error:
+        worked(expression, ())
+    assert str(error.value) == message
+
+
+def test_at_errors() -> None:
+    """A number has no sides."""
+    with pytest.raises(ValueError) as error:
+        at(Number(17), (0,))
+    assert str(error.value) == "No part of the expression is at (0,)."
+
+
+def test_replaced_errors() -> None:
+    """A number has no side to replace."""
+    with pytest.raises(ValueError) as error:
+        replaced(Number(17), (0,), Number(5))
+    assert str(error.value) == "No part of the expression is at (0,)."

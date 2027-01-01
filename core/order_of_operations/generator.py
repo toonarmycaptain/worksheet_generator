@@ -25,6 +25,7 @@ from core.arithmetic_expressions.evaluation import (
     allowed_paths,
     at,
     calculate,
+    calculation_paths,
     replaced,
     step,
     steps,
@@ -32,8 +33,9 @@ from core.arithmetic_expressions.evaluation import (
     worked,
 )
 from core.arithmetic_expressions.mistakes import (
+    BrokenPart,
     Mistake,
-    broken_part,
+    broken_parts,
     distributed,
     mistaken_steps,
     mistaken_values,
@@ -62,8 +64,10 @@ from core.order_of_operations.data import (
     ALL_HAVE,
     NONE_HAVE,
     TILE_TYPES,
+    BothReasons,
     BracketsQuestionData,
     ErrorChoice,
+    ErrorReason,
     FindErrorQuestionData,
     FirstChoice,
     FirstOperationQuestionData,
@@ -124,6 +128,13 @@ RIGHT_STEP_TWICE_SHARE = 2 / 5
 # How often a wrong choice says what a pair comes to, not what should come first, where a right one
 # could say either
 VALUE_CLAIM_SHARE = 1 / 2
+# How often a wrong choice names two errors, where a line has a reason that does: beside an answer
+# that names two, which would otherwise be the only one, and beside one that names one
+TWO_BESIDE_TWO_SHARE = 9 / 10
+TWO_BESIDE_ONE_SHARE = 1 / 7
+# How often that wrong choice takes two sentences where a line could give either, near how often an
+# answer naming two errors does
+TWO_SENTENCES_SHARE = 1 / 4
 TRIES = 300  # draws for a question that fits before giving up
 # The same for a question that as few as 1 expression in 60 fit: on what the parentheses or brackets
 # show, with choices of the lengths asked for, or an error in a certain step, under large limits
@@ -613,7 +624,7 @@ def _parentheses_question(
     """
     limits = draw.limits(1, PARENTHESES_OPERATIONS)
     expression = random_expression(limits)
-    groups = [path for path in _calculation_paths(expression) if is_grouped(at(expression, path))]
+    groups = [path for path in calculation_paths(expression) if is_grouped(at(expression, path))]
     if len(groups) != 1 or not groups[0]:
         return None
     group_path = groups[0]
@@ -727,7 +738,7 @@ def _brackets_question(
     """
     limits = draw.limits(2, BRACKETS_OPERATIONS)
     expression = random_expression(limits)
-    groups = [path for path in _calculation_paths(expression) if is_grouped(at(expression, path))]
+    groups = [path for path in calculation_paths(expression) if is_grouped(at(expression, path))]
     if len(groups) != 2 or _written_parentheses(expression) != 2:
         return None
     outer_path, inner_path = sorted(groups, key=len)
@@ -939,8 +950,9 @@ def _find_error_question(
     it are worked correctly from the wrong line. A step works one operation, every one that may
     be worked next, or a line of two at once. The reason is the part the mistake broke up: a
     group, which should have been multiplied, say, as a whole, or a x or ÷, which should have
-    come before the operation beside it. A step that broke up two would need both, so it makes no
-    question. For a slip in a calculation's numbers, the reason is the value.
+    come before the operation beside it. A step that broke up two or more gives them all
+    (``_broken_reason``). For a slip in a calculation's numbers, the reason is the value. The right
+    step works an operation in what the reason names, or names first (``_corrected``).
 
     Where a x or ÷ comes just before a multiplication without its sign, as in 60 ÷ 6[2 + 8],
     the steps are kept only if the step holding the error is the same read either way.
@@ -960,16 +972,16 @@ def _find_error_question(
     made = _wrong_working(expression, limits, total, error, brackets)
     if made is None:
         return None
-    lines, answer, other_right = made
+    lines, answer, corrected = made
     shown = (expression, *lines)
     if not _same_error_either_way(shown, error):
         return None
     sign_before_implied = any(
         written_levels(line, replace(limits, sign_before_implied=False)) is None
-        for line in (*shown, *([other_right] if other_right else []))
+        for line in (*shown, *corrected)
     )
     data = FindErrorQuestionData(
-        expression, lines, brackets, answer, sign_before_implied, other_right
+        expression, lines, brackets, answer, corrected, sign_before_implied
     )
     if not choices:
         return Question(data, FreeResponse())
@@ -979,11 +991,11 @@ def _find_error_question(
 
 def _wrong_working(
     expression: Expression, limits: ExpressionLimits, total: int, error: int, brackets: bool
-) -> tuple[tuple[Expression, ...], ErrorChoice, Expression | None] | None:
+) -> tuple[tuple[Expression, ...], ErrorChoice, tuple[Expression, ...]] | None:
     """
     Return ``total`` lines simplifying ``expression`` with the error in line ``error``, as
-    ``_find_error_question`` describes, the right choice, and the wrong step's other right line,
-    ``distributed``, where it has one; ``None`` if this expression can't have its error there.
+    ``_find_error_question`` describes, the right choice, and what line ``error`` should be, in
+    one version or two; ``None`` if this expression can't have its error there.
     """
     line = expression
     lines: list[Expression] = []
@@ -1024,42 +1036,142 @@ def _wrong_working(
         slipped = _slipped(before, wrong)
         if slipped is None:
             return None
-        right = calculate(slipped.operation, slipped.left, slipped.right)
-        return tuple(lines), ErrorChoice(error, PairValue(slipped, right)), None
-    part = broken_part(before, wrong, mistake)
-    reason = _broken_reason(before, part, brackets) if part is not None else None
-    if part is None or reason is None:
+        pair = _pair_at(before, slipped)
+        slip = PairValue(pair, calculate(pair.operation, pair.left, pair.right))
+        return tuple(lines), ErrorChoice(error, slip), (_worked_in(before, slipped),)
+    parts = broken_parts(before, wrong, mistake)
+    found_reason = _broken_reason(before, parts, brackets)
+    if found_reason is None:
         return None
-    other_right = None
-    if isinstance(reason, WholeGroup) and not last:
-        spread = distributed(before, part)
-        if spread is not None and _shows(spread, limits):
-            other_right = step(spread)
-    return tuple(lines), ErrorChoice(error, reason), other_right
+    reason, named = found_reason
+    if last:
+        corrected: tuple[Expression, ...] = (Number(value(before)),)
+    else:
+        corrected = _corrected(before, named, parts, limits)
+    return tuple(lines), ErrorChoice(error, reason), corrected
 
 
-def _broken_reason(line: Expression, part: Path, brackets: bool) -> Order | WholeGroup | None:
+def _corrected(
+    line: Expression, named: Path, parts: Sequence[BrokenPart], limits: ExpressionLimits
+) -> tuple[Expression, ...]:
     """
-    Return why breaking up the part of ``line`` at ``part`` is an error: a group is worked with
-    as a whole, and a x or ÷ without symbols comes before the operation beside it. Of several in
-    a row, 4 x 6 ÷ 2 in 3 + 4 x 6 ÷ 2, that's the first. ``None`` if an operation in it has a
-    side that isn't a number or two, or if a row is subtracted or divided by, as in
-    30 - 4 x 3 x 2: "before subtracting the product from 30" would be the wrong product.
+    Return what the step after ``line`` that broke up ``parts`` should be: an operation worked in
+    the part at ``named``, which its reason names first. Before it, where the first group broken
+    up can be ``distributed``, comes that version, with an operation worked in the group's terms.
+    A group the reason names second, 5 + 3 in 3 + 4 x 6 + [2(5 + 3)], has its terms left, and the
+    first thing named worked: 3 + 24 + [2 x 5 + 2 x 3].
     """
-    beside, broken = at(line, part[:-1]), at(line, part)
-    assert isinstance(beside, Calculation) and isinstance(broken, Calculation)
-    other = _number_or_pair(beside.left if part[-1] else beside.right)
-    if other is None:
+    corrected = (_worked_in(line, named),)
+    groups = [part.path for part in parts if is_grouped(at(line, part.path))]
+    spread = distributed(line, groups[0]) if groups else None
+    if spread is None or not _shows(spread, limits):
+        return corrected
+    named_first = groups[0][: len(named)] == named
+    return _worked_in(spread, groups[0][:-1] if named_first else named), *corrected
+
+
+def _worked_in(line: Expression, part: Path) -> Expression:
+    """Return ``line`` with the first operation of its part at ``part`` worked."""
+    return replaced(line, part, step(at(line, part)))
+
+
+def _broken_reason(
+    line: Expression, parts: Sequence[BrokenPart], brackets: bool
+) -> tuple[Order | WholeGroup | BothReasons, Path] | None:
+    """
+    Return why breaking up ``parts`` of ``line``, each after those inside it, is an error, and
+    the path of the group or operation it names first: each part's own reason
+    (``_part_reason``), the outer part's first.
+
+    A x or ÷ around a group already named takes no reason of its own, as what's done next with
+    the group's result says it: in 900 - 2(21 + 3) written 900 - 42 + 3, the group "needs to be
+    multiplied by 2 and subtracted from 900". It does take one where what's before it was combined
+    too early, since the order is an error of its own there: in 28 + 7 x (12 - 4) written
+    35 x 12 - 4, 7 x (12 - 4) comes before adding 28. A + or - around a group always does: in
+    100 - [4 - (3 - 2)], it isn't 3 - 2 that's subtracted from 100.
+
+    Two groups in the same symbols, as in (25 - 10)(2 + 7), are each named by what's in them;
+    where that says the same of both, one reason is given.
+
+    ``None`` if there are no parts, if more than two reasons are left, or if one can't be given.
+    """
+    # each with the path it reaches, and the path of what it names
+    given: list[tuple[Path, Order | WholeGroup, Path]] = []
+    for part in parts:
+        path, whole = part.path, at(line, part.path)
+        assert isinstance(whole, Calculation)
+        own = _part_reason(line, path, brackets)
+        inside, group, named = given[-1] if given else ((), None, ())
+        if (
+            isinstance(group, WholeGroup)
+            and inside[:-1] == path
+            and whole.operation in _FIRST
+            and (own is None or not part.too_early)
+        ):
+            then = _then(line, path)
+            if then is None:
+                return None
+            given[-1] = (path, replace(group, later=(*group.later, then)), named)
+        elif own is None:
+            return None
+        else:
+            given.append((path, *own))
+    match sorted(given, key=lambda each: each[0]):
+        case [(_, reason, named)]:
+            return reason, named
+        case [(_, WholeGroup() as first, named), (_, WholeGroup() as second, other)] if (
+            first.symbols is second.symbols
+        ):
+            one, two = at(line, named), at(line, other)
+            assert isinstance(one, Calculation) and isinstance(two, Calculation)
+            first_named = replace(first, expression=one)
+            second_named = replace(second, expression=two)
+            # the same sentence says both of (1 + 2) + (1 + 2)
+            if error_reason_text(first_named) == error_reason_text(second_named):
+                return first, named
+            return BothReasons(first_named, second_named), named
+        case [(_, first, named), (_, second, _)]:
+            return BothReasons(first, second), named
+    return None
+
+
+def _part_reason(
+    line: Expression, part: Path, brackets: bool
+) -> tuple[Order | WholeGroup, Path] | None:
+    """
+    Return why breaking up the part of ``line`` at ``part`` is an error, and the path of what that
+    names: a group is worked with as a whole, and a x or ÷ without symbols comes before the
+    operation beside it. Of several in a row, 4 x 6 ÷ 2 in 3 + 4 x 6 ÷ 2, that's the first.
+    ``None`` if an operation in it has a side that isn't a number or two, or if a row is
+    subtracted or divided by, as in 30 - 4 x 3 x 2: "before subtracting the product from 30" would
+    be the wrong product. Also for a product that's multiplied, as 5 x (8 - 6)3 may be multiplied
+    in any order.
+    """
+    then, broken = _then(line, part), at(line, part)
+    assert isinstance(broken, Calculation)
+    if then is None:
         return None
-    then = Then(beside.operation, other, result_left=part[-1] == 0)
     if is_grouped(broken):
-        return WholeGroup(_group_name(line, part, brackets), then)
-    if is_ungrouped(broken.left) and beside.operation in (Operation.SUBTRACT, Operation.DIVIDE):
+        return WholeGroup(_group_name(line, part, brackets), then), part
+    if is_ungrouped(broken.left) and then.operation in (Operation.SUBTRACT, Operation.DIVIDE):
+        return None
+    if broken.operation is then.operation is Operation.MULTIPLY:
         return None
     while is_ungrouped(broken.left):
-        broken = broken.left
+        broken, part = broken.left, (*part, 0)
     first = _pair_or_group(broken, brackets)
-    return None if first is None else Order(first, then)
+    return None if first is None else (Order(first, then), part)
+
+
+def _then(line: Expression, part: Path) -> Then | None:
+    """
+    Return what is done with the part of ``line`` at ``part``, the operation on it and the part
+    beside it; ``None`` if that part isn't a number or two.
+    """
+    beside = at(line, part[:-1])
+    assert isinstance(beside, Calculation)
+    other = _number_or_pair(beside.left if part[-1] else beside.right)
+    return None if other is None else Then(beside.operation, other, result_left=part[-1] == 0)
 
 
 def _number_or_pair(expression: Expression) -> NumberValue | Pair | None:
@@ -1102,7 +1214,7 @@ def _group_name(line: Expression, group: Path, brackets: bool) -> GroupName:
     if brackets:
         in_brackets = whole.grouping is Grouping.BRACKETS
         return GroupName.BRACKETS if in_brackets else GroupName.PARENTHESES
-    if any(path and is_grouped(at(whole, path)) for path in _calculation_paths(whole)):
+    if any(path and is_grouped(at(whole, path)) for path in calculation_paths(whole)):
         return GroupName.OUTER_PARENTHESES
     if any(is_grouped(at(line, group[:end])) for end in range(len(group))):
         return GroupName.INNER_PARENTHESES
@@ -1133,12 +1245,15 @@ def _working_to_number(start: Expression, count: int) -> tuple[Expression, ...] 
     return None
 
 
-def _slipped(before: Expression, wrong: Expression) -> Pair | None:
-    """Return the pair worked with a slip from ``before`` to ``wrong``, or ``None`` if none was."""
+def _slipped(before: Expression, wrong: Expression) -> Path | None:
+    """
+    Return the path of the pair worked with a slip from ``before`` to ``wrong``, or ``None`` if
+    none was.
+    """
     for path in allowed_paths(before):
         part = at(wrong, path) if _has_path(wrong, path) else None
         if isinstance(part, Number) and replaced(before, path, part) == wrong:
-            return _pair_at(before, path)
+            return path
     return None
 
 
@@ -1195,7 +1310,8 @@ def _wrong_error_choices(
     Two name other steps than the error's, with a reason that's true of the line before the
     step (``_true_reasons``), as the answer's is, but that the step didn't break. The third
     names one of those steps, or the error's, a second time, with a reason that's false of its
-    line (``_false_reasons``), so the error's step never has two true ones.
+    line (``_false_reasons``), so the error's step never has two true ones. One of the two may
+    name two errors (``_two_error_reasons``), as an answer can.
 
     Another step whose line gives no such reason takes another choice's, the answer's as often
     as a wrong one's, so a reason given twice says nothing; if they're used up, a value its pair
@@ -1205,14 +1321,26 @@ def _wrong_error_choices(
     last = len(shown) - 1
     others = [number for number in range(1, len(shown)) if number != error]
     random.shuffle(others)
+    share = TWO_BESIDE_TWO_SHARE if _names_two_errors(answer.reason) else TWO_BESIDE_ONE_SHARE
+    two: dict[int, Sequence[ErrorReason]] = {}
+    if random.random() < share:
+        for number in others:
+            two[number] = _two_error_reasons(shown[number - 1], brackets)
+    with_two = next((number for number, reasons in two.items() if reasons), None)
+    if with_two is not None:  # one of the two steps named, either one
+        others.remove(with_two)
+        others.insert(random.randrange(2), with_two)
     twice, false = error, _false_reasons(shown[error - 1], kind, last=error == last)
     if not false or random.random() >= RIGHT_STEP_TWICE_SHARE:
         twice = others[0]
         false = _false_reasons(shown[twice - 1], kind, last=twice == last)
     named = [(twice, false)]
     for number in others[:2]:
-        true = _true_reasons(shown[number - 1], kind, number == last, brackets)
-        named.append((number, true))
+        if number == with_two:
+            named.append((number, two[number]))
+        else:
+            true = _true_reasons(shown[number - 1], kind, number == last, brackets)
+            named.append((number, true))
     choices = [answer]
     # steps with no reason of their own come last, when there are more choices to take one from
     for number, own in sorted(named, key=lambda each: not each[1]):
@@ -1237,7 +1365,7 @@ def _wrong_error_choices(
 
 def _true_reasons(
     line: Expression, kind: NumberKind, last: bool, brackets: bool
-) -> Sequence[Order | WholeGroup | PairValue]:
+) -> Sequence[ErrorReason]:
     """
     Return reasons a step after ``line`` could be wrong for, all of one kind: that a group
     should be worked with as a whole, or in a line without groups, that an operation should come
@@ -1245,11 +1373,11 @@ def _true_reasons(
     step's error is never a slip.
     """
     groups = [
-        _broken_reason(line, path, brackets)
-        for path in _calculation_paths(line)
+        _part_reason(line, path, brackets)
+        for path in calculation_paths(line)
         if path and is_grouped(at(line, path))
     ]
-    whole = [reason for reason in groups if reason is not None]
+    whole = [reason for reason, _ in filter(None, groups)]
     if whole:
         return whole
     slipped = [
@@ -1257,17 +1385,61 @@ def _true_reasons(
         for mistake in (() if last else SLIPS)
         for wrong in mistaken_steps(line, mistake)
     ]
-    values = [
-        PairValue(pair, calculate(pair.operation, pair.left, pair.right))
-        for pair in slipped
-        if pair is not None
-    ]
+    pairs = [_pair_at(line, path) for path in slipped if path is not None]
+    values = [PairValue(pair, calculate(pair.operation, pair.left, pair.right)) for pair in pairs]
     return _orders_or_values(_order_claims(line, kind, true=True), values)
 
 
-def _false_reasons(
-    line: Expression, kind: NumberKind, last: bool
-) -> Sequence[Order | WholeGroup | PairValue]:
+def _names_two_errors(reason: ErrorReason) -> bool:
+    """Return whether ``reason`` names two errors or more, in one sentence or two."""
+    return isinstance(reason, BothReasons) or (
+        isinstance(reason, WholeGroup) and bool(reason.later)
+    )
+
+
+def _two_error_reasons(line: Expression, brackets: bool) -> list[ErrorReason]:
+    """
+    Return reasons naming two errors that a step after ``line`` could have made, all in one
+    sentence or, with ``TWO_SENTENCES_SHARE`` chance where there are both, all in two. They are as
+    ``_broken_reason`` gives them, for each group and another part of ``line`` that a mistake can
+    break up with it, a group or a x or ÷ before a + or -. The x or ÷ around a group, on the right
+    of a + or -, gives two: the group "needs to be multiplied by 7 and added to 28", or with the
+    order an error of its own, "7 x (12 - 4) should be simplified before adding 28, and ...".
+    """
+    groups: list[BrokenPart] = []
+    others: list[BrokenPart] = []
+    for path in calculation_paths(line):
+        if not path:
+            continue
+        part, around = at(line, path), at(line, path[:-1])
+        assert isinstance(part, Calculation) and isinstance(around, Calculation)
+        if is_grouped(part):
+            groups.append(BrokenPart(path, too_early=False))
+        elif part.operation in _FIRST:
+            others.append(BrokenPart(path, too_early=False))
+            if path[-1] and around.operation in _ADDING:
+                others.append(BrokenPart(path, too_early=True))
+    in_one: list[ErrorReason] = []
+    in_two: list[ErrorReason] = []
+    for one, other in (*combinations(groups, 2), *product(groups, others)):
+        beside = one.path[:-1] == other.path
+        if other in others and not beside and not other.too_early:
+            continue  # "4 x 6 should be simplified before multiplying by 2" isn't an error
+        parts = sorted((one, other), key=lambda part: (*part.path, 2))
+        found = _broken_reason(line, parts, brackets)
+        if found is None:
+            continue
+        reason, _ = found
+        if isinstance(reason, BothReasons):
+            in_two.append(reason)
+        elif _names_two_errors(reason):
+            in_one.append(reason)
+    if in_two and (not in_one or random.random() < TWO_SENTENCES_SHARE):
+        return in_two
+    return in_one
+
+
+def _false_reasons(line: Expression, kind: NumberKind, last: bool) -> Sequence[ErrorReason]:
     """
     Return reasons for an error in the step after ``line`` that are false of ``line``, all of
     one kind: that an operation worked second should come first, or a value a pair doesn't come
@@ -1594,20 +1766,9 @@ def _left_to_right(
     return expression
 
 
-def _calculation_paths(expression: Expression, path: Path = ()) -> list[Path]:
-    """Return the paths of ``expression``'s calculations, in the order written."""
-    if not isinstance(expression, Calculation):
-        return []
-    return [
-        *_calculation_paths(expression.left, (*path, 0)),
-        path,
-        *_calculation_paths(expression.right, (*path, 1)),
-    ]
-
-
 def _operation_count(expression: Expression) -> int:
     """Return how many operations ``expression`` has."""
-    return len(_calculation_paths(expression))
+    return len(calculation_paths(expression))
 
 
 def _written_parentheses(expression: Expression) -> int:

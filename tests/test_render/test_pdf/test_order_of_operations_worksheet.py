@@ -19,11 +19,12 @@ from fractions import Fraction
 
 import pytest
 
-from core.arithmetic_expressions.data import Number
+from core.arithmetic_expressions.data import Calculation, Grouping, Number
 from core.arithmetic_expressions.representation import parse
 from core.basic_operations.data import Operation
 from core.order_of_operations.data import (
     ALL_HAVE,
+    BothReasons,
     BracketsQuestionData,
     ErrorChoice,
     FindErrorQuestionData,
@@ -79,6 +80,7 @@ FIND_ERROR = FindErrorQuestionData(
     (parse("60 ÷ 6[2 + 8]"), parse("60 ÷ 12 + 8"), parse("5 + 8"), Number(13)),
     True,
     ErrorChoice(2, WholeGroup(GroupName.BRACKETS, Then(MULTIPLY, 6, False))),
+    corrected=(parse("60 ÷ 6(10)"),),
     sign_before_implied=True,
 )
 
@@ -287,20 +289,21 @@ SPREAD = FindErrorQuestionData(
     (parse("(2 + 5 * 2)39 + 19"), parse("78 + 5 * 2 + 19"), parse("78 + 10 + 19"), Number(107)),
     True,
     ErrorChoice(2, WholeGroup(GroupName.PARENTHESES, Then(MULTIPLY, 39, True))),
-    distributed=parse("78 + 5 * 2 * 39 + 19"),
+    corrected=(parse("78 + 5 * 2 * 39 + 19"), parse("(2 + 10)39 + 19")),
 )
 OUTER = FindErrorQuestionData(
     parse("5[36 ÷ (2 * 2) + 7]"),
     (parse("5 * 36 ÷ 4 + 7"), parse("180 ÷ 4 + 7"), Number(52)),
     False,
     ErrorChoice(1, WholeGroup(GroupName.OUTER_PARENTHESES, Then(MULTIPLY, 5, False))),
-    distributed=parse("5 * 36 ÷ 4 + 5 * 7"),
+    corrected=(parse("5 * 36 ÷ 4 + 5 * 7"), parse("5[36 ÷ 4 + 7]")),
 )
 SLIP = FindErrorQuestionData(
     parse("(1/4 + 10) * 2 - 3"),
     (parse("11/4 * 2 - 3"), parse("11/2 - 3"), Number(Fraction(5, 2))),
     True,
     ErrorChoice(1, PairValue(Pair(Fraction(1, 4), ADD, 10), Fraction(41, 4))),
+    corrected=(parse("41/4 * 2 - 3"),),
 )
 
 # A wrong step with two right versions, both in its key entry, written and lettered; the outer
@@ -347,6 +350,230 @@ FIND_ERRORS: list[OrderOfOperationsQuestion] = [
 ]
 
 
+ONE_SENTENCE = FindErrorQuestionData(
+    parse("[400 - (14.2 + 5.8)(12.5 - 9.5)] - 0.7 * 10"),
+    (
+        parse("[400 - 20(12.5 - 9.5)] - 0.7 * 10"),
+        parse("[400 - 250 - 9.5] - 0.7 * 10"),
+        parse("140.5 - 7"),
+        Number(Decimal("133.5")),
+    ),
+    False,
+    ErrorChoice(
+        2,
+        WholeGroup(
+            GroupName.INNER_PARENTHESES,
+            Then(MULTIPLY, 20, False),
+            later=(Then(SUBTRACT, 400, False),),
+        ),
+    ),
+    corrected=(parse("[400 - 20(3)] - 0.7 * 10"),),
+)
+DIVIDED_BY_GROUP = FindErrorQuestionData(
+    parse("36 ÷ (4 + 5) * 2"),
+    (parse("9 + 5 * 2"), parse("9 + 10"), Number(19)),
+    True,
+    ErrorChoice(
+        1,
+        WholeGroup(
+            GroupName.PARENTHESES, Then(DIVIDE, 36, False), later=(Then(MULTIPLY, 2, True),)
+        ),
+    ),
+    corrected=(parse("36 ÷ 9 * 2"),),
+)
+TWO_SENTENCES = FindErrorQuestionData(
+    parse("28 + 7 * (12 - 4)"),
+    (parse("35 * 12 - 4"), parse("420 - 4"), Number(416)),
+    True,
+    ErrorChoice(
+        1,
+        BothReasons(
+            Order(NumberAndGroup(7, MULTIPLY, Pair(12, SUBTRACT, 4)), Then(ADD, 28, False)),
+            WholeGroup(GroupName.PARENTHESES, Then(MULTIPLY, 7, False)),
+        ),
+    ),
+    corrected=(parse("28 + 7 * 8"),),
+)
+NAMED_GROUPS = FindErrorQuestionData(
+    parse("(25 - 10)(2 + 7)"),
+    (Number(12),),
+    True,
+    ErrorChoice(
+        1,
+        BothReasons(
+            WholeGroup(
+                GroupName.PARENTHESES,
+                Then(MULTIPLY, Pair(2, ADD, 7), True),
+                expression=Calculation(SUBTRACT, Number(25), Number(10), Grouping.PARENTHESES),
+            ),
+            WholeGroup(
+                GroupName.PARENTHESES,
+                Then(MULTIPLY, Pair(25, SUBTRACT, 10), False),
+                expression=Calculation(ADD, Number(2), Number(7), Grouping.PARENTHESES),
+            ),
+        ),
+    ),
+    corrected=(Number(135),),
+)
+
+# Steps that make two errors, both in their key entries, in one sentence and in two; the first
+# choice of the first is about as long as a choice gets
+TWO_ERRORS: list[OrderOfOperationsQuestion] = [
+    Question(
+        ONE_SENTENCE,
+        MultipleChoice(
+            (
+                ErrorChoice(
+                    1,
+                    BothReasons(
+                        WholeGroup(
+                            GroupName.OUTER_PARENTHESES,
+                            Then(SUBTRACT, Pair(Decimal("0.7"), MULTIPLY, 10), True),
+                        ),
+                        WholeGroup(
+                            GroupName.INNER_PARENTHESES,
+                            Then(MULTIPLY, Pair(Decimal("12.5"), SUBTRACT, Decimal("9.5")), True),
+                        ),
+                    ),
+                ),
+                ONE_SENTENCE.answer,
+                ErrorChoice(
+                    1,
+                    Order(
+                        Pair(Decimal("5.8"), MULTIPLY, Decimal("12.5")),
+                        Then(ADD, Decimal("14.2"), False),
+                    ),
+                ),
+                ErrorChoice(
+                    3, Order(Pair(250, SUBTRACT, Decimal("9.5")), Then(SUBTRACT, 400, False))
+                ),
+            ),
+            frozenset({1}),
+        ),
+    ),
+    Question(
+        TWO_SENTENCES,
+        MultipleChoice(
+            (
+                ErrorChoice(3, WholeGroup(GroupName.PARENTHESES, Then(MULTIPLY, 7, False))),
+                ErrorChoice(2, Order(Pair(35, MULTIPLY, 12), Then(SUBTRACT, 4, True))),
+                TWO_SENTENCES.answer,
+                ErrorChoice(1, Order(Pair(7, MULTIPLY, 12), Then(SUBTRACT, 4, True))),
+            ),
+            frozenset({2}),
+        ),
+    ),
+    Question(NAMED_GROUPS, FreeResponse()),
+    Question(DIVIDED_BY_GROUP, FreeResponse()),
+]
+
+
+AFTER_FACTORS = FindErrorQuestionData(
+    parse("3 * 4 * (3 + 4)41"),
+    (parse("3 * 4 * 123 + 4"), parse("12 * 123 + 4"), Number(1480)),
+    True,
+    ErrorChoice(
+        1,
+        WholeGroup(
+            GroupName.PARENTHESES,
+            Then(MULTIPLY, 41, True),
+            later=(Then(MULTIPLY, Pair(3, MULTIPLY, 4), False),),
+        ),
+    ),
+    corrected=(parse("3 * 4 * 7(41)"),),
+    sign_before_implied=True,
+)
+NO_SIGN = FindErrorQuestionData(
+    parse("(2 + 2.6 + 1.4)55"),
+    (parse("110 + 2.6 + 1.4"), parse("112.6 + 1.4"), Number(114)),
+    True,
+    ErrorChoice(1, WholeGroup(GroupName.PARENTHESES, Then(MULTIPLY, 55, True))),
+    corrected=(parse("110 + 2.6 * 55 + 1.4 * 55"), parse("(4.6 + 1.4)55")),
+)
+MIXED_NUMBER = FindErrorQuestionData(
+    parse("9 + [10(29 - 21 - 13/2)]"),
+    (parse("9 + [290 - 21 - 13/2]"), parse("9 + [269 - 13/2]"), Number(Fraction(543, 2))),
+    True,
+    ErrorChoice(1, WholeGroup(GroupName.PARENTHESES, Then(MULTIPLY, 10, False))),
+    corrected=(parse("9 + [10(8 - 13/2)]"),),
+)
+TOO_WIDE = FindErrorQuestionData(
+    parse("(1,200 + 3,400 + 5,600 + 7,800 + 9,100 + 2,300 + 8,700) * 12"),
+    (parse("14,400 + 3,400 + 5,600 + 7,800 + 9,100 + 2,300 + 8,700"), Number(51_300)),
+    True,
+    ErrorChoice(1, WholeGroup(GroupName.PARENTHESES, Then(MULTIPLY, 12, True))),
+    corrected=(
+        parse(
+            "14,400 + 3,400 * 12 + 5,600 * 12 + 7,800 * 12 + 9,100 * 12 + 2,300 * 12 + 8,700 * 12"
+        ),
+        parse("(4,600 + 5,600 + 7,800 + 9,100 + 2,300 + 8,700) * 12"),
+    ),
+)
+
+WORKING = ValueQuestionData(parse("(35 + 2) - 38 ÷ [10 ÷ (35 ÷ 7)]"), True, 18)
+EQUATIONS = HasValueQuestionData(
+    (
+        parse("34[(6 * 2) ÷ 6]"),
+        parse("[10(7 - 4)] ÷ 2"),
+        parse("6 * [(8 + 41) - 21]"),
+        parse("[7 * (2 + 11)] + 43"),
+    ),
+    68,
+    True,
+    True,
+    parse("34[(6 * 2) ÷ 6]"),
+)
+ONE_LINE = StepBlankQuestionData(
+    parse("[(45.25 + 12.75) ÷ 29] * (17.5 - 9.5) + 26"),
+    True,
+    parse("[58 ÷ 29] * (17.5 - 9.5) + 26"),
+    (0, 0, 0),
+    58,
+)
+WIDER_WITH_ANSWER = StepBlankQuestionData(
+    parse("[(45.25 + 12.75) ÷ 29] * (17.5 - 9.5) + 126"),
+    True,
+    parse("[58 ÷ 29] * (17.5 - 9.5) + 126"),
+    (0, 0, 0),
+    58,
+)
+
+# Expressions a line would otherwise end inside: the corrected step's at a sign, and between a
+# group and the number beside it; and a choice's at a sign, and in a mixed number. The fourth
+# question's first version is wider than the line, so it breaks. Then working, which breaks only
+# before an =; equations, each on one line; an equation that fits beside its answer; and one that
+# fits a line only without it, which breaks before its =, not after the answer.
+UNBROKEN: list[OrderOfOperationsQuestion] = [
+    Question(AFTER_FACTORS, FreeResponse()),
+    Question(NO_SIGN, FreeResponse()),
+    Question(
+        MIXED_NUMBER,
+        MultipleChoice(
+            (
+                ErrorChoice(
+                    2,
+                    BothReasons(
+                        WholeGroup(GroupName.BRACKETS, Then(ADD, 9, False)),
+                        Order(Pair(2, MULTIPLY, 31), Then(ADD, 42, False)),
+                    ),
+                ),
+                MIXED_NUMBER.answer,
+                ErrorChoice(
+                    1, WholeGroup(GroupName.PARENTHESES, Then(MULTIPLY, Fraction(15, 2), False))
+                ),
+                ErrorChoice(3, PairValue(Pair(269, SUBTRACT, Fraction(13, 2)), Fraction(525, 2))),
+            ),
+            frozenset({1}),
+        ),
+    ),
+    Question(TOO_WIDE, FreeResponse()),
+    Question(WORKING, FreeResponse()),
+    Question(EQUATIONS, FreeResponse()),
+    Question(ONE_LINE, FreeResponse()),
+    Question(WIDER_WITH_ANSWER, FreeResponse()),
+]
+
+
 # Expressions with stacked fractions, too wide for a row, so one under another, unwrapped
 LONG_FRACTION_CHOICES: list[OrderOfOperationsQuestion] = [
     Question(
@@ -376,6 +603,8 @@ EXPECTED = GOLDENS / "order_of_operations_worksheet_pdf_expecteds.txt"
         ("last_choices_answer_key", LAST_CHOICES, None, True, "Order of Operations", "Sheet A"),
         ("brackets_answer_key", BRACKETS, None, True, "Order of Operations", "Sheet A"),
         ("find_error_answer_key", FIND_ERRORS, None, True, "Order of Operations", "Sheet A"),
+        ("two_errors_answer_key", TWO_ERRORS, None, True, "Order of Operations", "Sheet A"),
+        ("unbroken_answer_key", UNBROKEN, None, True, "Order of Operations", "Sheet A"),
         (
             "long_fraction_choices",
             LONG_FRACTION_CHOICES,

@@ -129,6 +129,17 @@ def allowed_paths(expression: Expression) -> list[Path]:
     return allowed
 
 
+def calculation_paths(expression: Expression, path: Path = ()) -> list[Path]:
+    """Return the paths of ``expression``'s calculations, in the order written."""
+    if not isinstance(expression, Calculation):
+        return []
+    return [
+        *calculation_paths(expression.left, (*path, 0)),
+        path,
+        *calculation_paths(expression.right, (*path, 1)),
+    ]
+
+
 def worked(expression: Expression, path: Path) -> Expression:
     """Return ``expression`` with the calculation at ``path``, on two numbers, worked out."""
     calculation = _calculation_at(expression, path)

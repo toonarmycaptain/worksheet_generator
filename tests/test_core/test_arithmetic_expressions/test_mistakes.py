@@ -13,7 +13,7 @@ from core.arithmetic_expressions.data import NumberValue
 from core.arithmetic_expressions.evaluation import Path
 from core.arithmetic_expressions.mistakes import (
     Mistake,
-    broken_part,
+    broken_parts,
     distributed,
     mistaken_steps,
     mistaken_values,
@@ -53,6 +53,7 @@ NAKITA = f"[2(3.50 {MINUS} 0.80) + 4.85 + 2.40] {MINUS} 3.00"
         ),  # 25 chosen most
         (f"[45 {MINUS} (6 + 3)] {TIMES} 27", GROUPS_IGNORED_LEFT_TO_RIGHT, (1134,)),  # 4%
         ("1,368 ÷ 18 + 1", GROUPS_IGNORED_LEFT_TO_RIGHT, ()),
+        ("8 ÷ (0 + 2)", GROUPS_IGNORED_LEFT_TO_RIGHT, ()),  # 8 ÷ 0
         # every group, then each one, ignored
         (f"8 {TIMES} (3.8 + 13.2) {MINUS} 6", GROUPS_IGNORED, (Decimal("37.6"),)),  # 14%
         (
@@ -69,6 +70,9 @@ NAKITA = f"[2(3.50 {MINUS} 0.80) + 4.85 + 2.40] {MINUS} 3.00"
         (f"4[4.5 {MINUS} 2(1.2)]", LEFT_TO_RIGHT, (12,)),  # 15%
         # the misreading of a multiplication without its sign
         ("60 ÷ 6[2 + 8]", LEFT_TO_RIGHT, (100,)),
+        # 12 ÷ 0, as 4 - 4 comes first in the group: the whole expression, then inside another
+        (f"12 ÷ (4 {MINUS} 4 ÷ 2)", LEFT_TO_RIGHT, ()),
+        (f"[12 ÷ (4 {MINUS} 4 ÷ 2)] + 1", LEFT_TO_RIGHT, ()),
         # at any step of the working
         (f"4[4.5 {MINUS} 2(1.2)]", FIRST_NUMBER_MULTIPLIED, (Decimal("15.6"),)),  # 16%
         ("10[3 + (7 + 5) ÷ 3]", FIRST_NUMBER_MULTIPLIED, (34,)),  # 13%
@@ -79,6 +83,7 @@ NAKITA = f"[2(3.50 {MINUS} 0.80) + 4.85 + 2.40] {MINUS} 3.00"
         (NAKITA, LAST_OPERATION_LEFT_OUT, (Decimal("12.65"),)),  # 11%
         ("1,368 ÷ 18 + 1", LAST_OPERATION_LEFT_OUT, (76,)),  # 19%
         ("3(25 + 19) + 4(3)", LAST_OPERATION_LEFT_OUT, (132, 12)),
+        ("17", LAST_OPERATION_LEFT_OUT, ()),
         # each number that multiplies
         (
             KASSIDY,
@@ -123,6 +128,7 @@ def test_mistaken_values(text: str, mistake: Mistake, values: tuple[NumberValue,
             False,
             (f"25.9 {TIMES} 3 {TIMES} 5 + 1.2", f"[25.9 {TIMES} 3] {TIMES} (5 + 1.2)"),
         ),
+        ("8 ÷ (0 + 2)", GROUPS_IGNORED_LEFT_TO_RIGHT, False, ()),  # 8 ÷ 0
         # a group's symbols dropped, then the next operation
         (f"28 + 7 {TIMES} (12 {MINUS} 4)", GROUPS_IGNORED, False, (f"28 + 84 {MINUS} 4",)),
         (
@@ -134,6 +140,7 @@ def test_mistaken_values(text: str, mistake: Mistake, values: tuple[NumberValue,
         # an exam's 35 x 8, a step before
         (f"28 + 7 {TIMES} (12 {MINUS} 4)", LEFT_TO_RIGHT, False, (f"35 {TIMES} (12 {MINUS} 4)",)),
         (f"4[4.5 {MINUS} 2(1.2)]", LEFT_TO_RIGHT, False, ("4[2.5(1.2)]",)),
+        ("17", LEFT_TO_RIGHT, False, ()),
         # an exam's 28 + 84 - 4 and 12 + (1.7 x 2.3) + 39
         (f"28 + 7 {TIMES} (12 {MINUS} 4)", FIRST_NUMBER_MULTIPLIED, False, (f"28 + 84 {MINUS} 4",)),
         (
@@ -205,75 +212,144 @@ def test_without_group(text: str, group: Path, expected: str) -> None:
     ("text", "mistake", "wrong", "expected"),
     [
         # a group's symbols dropped: a step, then a value
-        ("8 * (3.8 + 13.2) - 6", GROUPS_IGNORED, "30.4 + 13.2 - 6", (0, 1)),
-        ("8 * (3.8 + 13.2) - 6", GROUPS_IGNORED, "37.6", (0, 1)),
-        ("36 ÷ (4 + 5)", GROUPS_IGNORED, "9 + 5", (1,)),
-        ("14 - (7 - 2)", GROUPS_IGNORED, "5", (1,)),
+        ("8 * (3.8 + 13.2) - 6", GROUPS_IGNORED, "30.4 + 13.2 - 6", [((0, 1), False)]),
+        ("8 * (3.8 + 13.2) - 6", GROUPS_IGNORED, "37.6", [((0, 1), False)]),
+        ("36 ÷ (4 + 5)", GROUPS_IGNORED, "9 + 5", [((1,), False)]),
+        ("14 - (7 - 2)", GROUPS_IGNORED, "5", [((1,), False)]),
         # the brackets, then the group inside them
-        ("5[36 ÷ (2 * 2) + 7]", GROUPS_IGNORED, "5 * 36 ÷ 4 + 7", (1,)),
-        ("5[36 ÷ (2 * 2) + 7]", GROUPS_IGNORED, "5[18 * 2 + 7]", (1, 0, 1)),
+        ("5[36 ÷ (2 * 2) + 7]", GROUPS_IGNORED, "5 * 36 ÷ 4 + 7", [((1,), False)]),
+        ("5[36 ÷ (2 * 2) + 7]", GROUPS_IGNORED, "5[18 * 2 + 7]", [((1, 0, 1), False)]),
         # every group's symbols dropped, 41 + 29 - 6 ÷ 8, and only the brackets matter
-        ("[(8.2 * 5) + (29 - 6)] ÷ 8", GROUPS_IGNORED, "69.25", (0,)),
+        ("[(8.2 * 5) + (29 - 6)] ÷ 8", GROUPS_IGNORED, "69.25", [((0,), False)]),
         # only the group's first number multiplied: a step, a value, and a value it comes to only
         # at the next step, 5 x [6 + 4]
-        ("28 + 7 * (12 - 4)", FIRST_NUMBER_MULTIPLIED, "28 + 84 - 4", (1, 1)),
-        ("28 + 7 * (12 - 4)", FIRST_NUMBER_MULTIPLIED, "108", (1, 1)),
-        ("(2 + 5 * 2)39 + 19", FIRST_NUMBER_MULTIPLIED, "78 + 5 * 2 + 19", (0, 0)),
-        ("5 * [(2 * 3) + 4]", FIRST_NUMBER_MULTIPLIED, "34", (1,)),
+        ("28 + 7 * (12 - 4)", FIRST_NUMBER_MULTIPLIED, "28 + 84 - 4", [((1, 1), False)]),
+        ("28 + 7 * (12 - 4)", FIRST_NUMBER_MULTIPLIED, "108", [((1, 1), False)]),
+        ("(2 + 5 * 2)39 + 19", FIRST_NUMBER_MULTIPLIED, "78 + 5 * 2 + 19", [((0, 0), False)]),
+        ("5 * [(2 * 3) + 4]", FIRST_NUMBER_MULTIPLIED, "34", [((1,), False)]),
         # left to right: the x or ÷ that comes first, all of it where there are several in a row
-        ("3 + 4 * 6", LEFT_TO_RIGHT, "7 * 6", (1,)),
-        ("3 + 4 * 6", LEFT_TO_RIGHT, "42", (1,)),
-        ("3 + 4 * 6 ÷ 2", LEFT_TO_RIGHT, "7 * 6 ÷ 2", (1,)),
-        ("28 + 7 * (12 - 4)", LEFT_TO_RIGHT, "35 * (12 - 4)", (1,)),
-        ("2 + 3 * 4 - 5", LEFT_TO_RIGHT, "15", (0, 1)),
+        ("3 + 4 * 6", LEFT_TO_RIGHT, "7 * 6", [((1,), True)]),
+        ("3 + 4 * 6", LEFT_TO_RIGHT, "42", [((1,), True)]),
+        ("3 + 4 * 6 ÷ 2", LEFT_TO_RIGHT, "7 * 6 ÷ 2", [((1,), True)]),
+        ("28 + 7 * (12 - 4)", LEFT_TO_RIGHT, "35 * (12 - 4)", [((1,), True)]),
+        ("2 + 3 * 4 - 5", LEFT_TO_RIGHT, "15", [((0, 1), True)]),
         # inside a group
-        ("(2 + 5 * 2)39 + 19", LEFT_TO_RIGHT, "(7 * 2)39 + 19", (0, 0, 1)),
-        ("10[3 + (7 + 5) ÷ 3]", LEFT_TO_RIGHT, "50", (1, 1)),
+        ("(2 + 5 * 2)39 + 19", LEFT_TO_RIGHT, "(7 * 2)39 + 19", [((0, 0, 1), True)]),
+        ("10[3 + (7 + 5) ÷ 3]", LEFT_TO_RIGHT, "50", [((1, 1), True)]),
         # left to right through the groups: the group the second number is in
-        ("5 + (3 * 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "8 * 4", (1,)),
-        ("5 + (3 * 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "32", (1,)),
-        ("36 ÷ (4 + 5)", GROUPS_IGNORED_LEFT_TO_RIGHT, "9 + 5", (1,)),
+        ("5 + (3 * 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "8 * 4", [((1,), True)]),
+        ("5 + (3 * 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "32", [((1,), True)]),
+        ("36 ÷ (4 + 5)", GROUPS_IGNORED_LEFT_TO_RIGHT, "9 + 5", [((1,), True)]),
         # the groups inside it dropped too, which don't matter: 16 ÷ 2 x 9 is (16 ÷ 2)9
-        ("5 + (16 ÷ 2)9", GROUPS_IGNORED_LEFT_TO_RIGHT, "21 ÷ 2 * 9", (1,)),
-        ("50[(43 - 38) + (4 + 1)]", GROUPS_IGNORED_LEFT_TO_RIGHT, "2150 - 38 + 4 + 1", (1,)),
+        ("5 + (16 ÷ 2)9", GROUPS_IGNORED_LEFT_TO_RIGHT, "21 ÷ 2 * 9", [((1,), True)]),
+        (
+            "50[(43 - 38) + (4 + 1)]",
+            GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "2150 - 38 + 4 + 1",
+            [((1,), True)],
+        ),
         # 8 + 2 is right, so the brackets dropped after it
-        ("[(8 + 2) * 3 - 4] ÷ 5", GROUPS_IGNORED_LEFT_TO_RIGHT, "10 * 3 - 4 ÷ 5", (0,)),
+        (
+            "[(8 + 2) * 3 - 4] ÷ 5",
+            GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "10 * 3 - 4 ÷ 5",
+            [((0,), False)],
+        ),
         # a value: the smallest calculation that goes wrong, 20 ÷ (5 x 2) as 20 ÷ 5 x 2
-        ("30 - [20 ÷ (5 * 2)]", GROUPS_IGNORED_LEFT_TO_RIGHT, "22", (1, 1)),
-        # two broken up: both groups, 2 x 3 + 4 x 5 + 6
-        ("2 * (3 + 4) * (5 + 6)", GROUPS_IGNORED, "32", None),
+        ("30 - [20 ÷ (5 * 2)]", GROUPS_IGNORED_LEFT_TO_RIGHT, "22", [((1, 1), True)]),
+        # several broken up, each after those inside it: both groups and the first x's product,
+        # 2 x 3 + 4 x 5 + 6
+        (
+            "2 * (3 + 4) * (5 + 6)",
+            GROUPS_IGNORED,
+            "32",
+            [((0, 1), False), ((0,), False), ((1,), False)],
+        ),
         # 3 x 4 and 5 x 2
-        ("2 + 3 * 4 - 5 * 2", LEFT_TO_RIGHT, "30", None),
-        # 7 x (12 - 4) and the group in it
-        ("28 + 7 * (12 - 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "35 * 12 - 4", None),
-        ("28 + 7 * (12 - 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "416", None),
+        ("2 + 3 * 4 - 5 * 2", LEFT_TO_RIGHT, "30", [((0, 1), True), ((1,), True)]),
+        # the group and 7 x (12 - 4): a step combines only 28 + 7 too early, a value 7 x 12 too
+        (
+            "28 + 7 * (12 - 4)",
+            GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "35 * 12 - 4",
+            [((1, 1), False), ((1,), True)],
+        ),
+        (
+            "28 + 7 * (12 - 4)",
+            GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "416",
+            [((1, 1), True), ((1,), True)],
+        ),
         # the group, and its product, subtracted from 900 as a whole: 900 - (42 + 6)
-        ("900 - 2(21 + 3)", FIRST_NUMBER_MULTIPLIED, "900 - 42 + 3", None),
-        ("900 - 2(21 + 3)", GROUPS_IGNORED, "861", None),
+        (
+            "900 - 2(21 + 3)",
+            FIRST_NUMBER_MULTIPLIED,
+            "900 - 42 + 3",
+            [((1, 1), False), ((1,), False)],
+        ),
+        ("900 - 2(21 + 3)", GROUPS_IGNORED, "861", [((1, 1), False), ((1,), False)]),
         # the group multiplied by 14, and then all of it by 8
-        ("(5.9 + 0.6) * 14 * 8", GROUPS_IGNORED, "5.9 + 8.4 * 8", None),
-        # the first broken up isn't the error: 18.2 + (9.9 - 2.1) ÷ 6 may start 18.2 + 9.9, but
-        # the 9.9 isn't divided by 6
-        ("18.2 + (9.9 - 2.1) ÷ 6", GROUPS_IGNORED_LEFT_TO_RIGHT, "28.1 - 2.1 ÷ 6", None),
+        (
+            "(5.9 + 0.6) * 14 * 8",
+            GROUPS_IGNORED,
+            "5.9 + 8.4 * 8",
+            [((0, 0), False), ((0,), False)],
+        ),
+        # 18.2 + (9.9 - 2.1) ÷ 6 may start 18.2 + 9.9, but the 9.9 isn't divided by 6
+        (
+            "18.2 + (9.9 - 2.1) ÷ 6",
+            GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "28.1 - 2.1 ÷ 6",
+            [((1, 0), False)],
+        ),
+        # the 14s cancel, so 1,460.1 is right for the brackets with these numbers only
+        (
+            "47.1[31 - (14 + 14)]",
+            GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "1460.1 - 14 + 14",
+            [((1, 1), False), ((1,), True)],
+        ),
+        # the group's product is divided by 2 as a whole too
+        (
+            "28 + 7 * (12 - 4) ÷ 2",
+            GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "35 * 12 - 4 ÷ 2",
+            [((1, 0, 1), False), ((1, 0), False), ((1,), True)],
+        ),
+        # 36 divided by the 4 only, and only the 5 multiplied by 2
+        (
+            "36 ÷ (4 + 5) * 2",
+            GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "9 + 5 * 2",
+            [((0, 1), True), ((0,), False)],
+        ),
+        # two groups side by side, 25 - 10 x 2 + 7
+        ("(25 - 10)(2 + 7)", GROUPS_IGNORED, "12", [((0,), False), ((1,), False)]),
         # nothing broken up: 5 + 3 may come first
-        ("5 + (3 + 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "8 + 4", None),
+        ("5 + (3 + 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "8 + 4", []),
         # a slip, or something left out
-        ("5 + 1.2 - 2", DECIMAL_PARTS_LEFT_OUT, "6 - 2", None),
-        ("1/4 + 10", WHOLE_NUMBER_IN_NUMERATOR, "11/4", None),
-        ("3 + 4 * 6", FACTOR_LEFT_OUT, "3 + 6", None),
-        ("[36 + (3 * 2)] ÷ 6", LAST_OPERATION_LEFT_OUT, "42", None),
+        ("5 + 1.2 - 2", DECIMAL_PARTS_LEFT_OUT, "6 - 2", []),
+        ("1/4 + 10", WHOLE_NUMBER_IN_NUMERATOR, "11/4", []),
+        ("3 + 4 * 6", FACTOR_LEFT_OUT, "3 + 6", []),
+        ("[36 + (3 * 2)] ÷ 6", LAST_OPERATION_LEFT_OUT, "42", []),
         # not what the mistake writes: a step, then a value
-        ("28 + 7 * (12 - 4)", GROUPS_IGNORED, "35 * 8", None),
-        ("28 + 7 * (12 - 4)", GROUPS_IGNORED, "99", None),
-        ("28 + 7 * (12 - 4)", FIRST_NUMBER_MULTIPLIED, "99", None),
-        ("28 + 7 * (12 - 4)", LEFT_TO_RIGHT, "99", None),
-        ("28 + 7 * (12 - 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "28 + 56", None),
-        ("28 + 7 * (12 - 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "99", None),
+        ("28 + 7 * (12 - 4)", GROUPS_IGNORED, "35 * 8", []),
+        ("28 + 7 * (12 - 4)", GROUPS_IGNORED, "99", []),
+        ("28 + 7 * (12 - 4)", FIRST_NUMBER_MULTIPLIED, "99", []),
+        ("28 + 7 * (12 - 4)", LEFT_TO_RIGHT, "99", []),
+        ("28 + 7 * (12 - 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "28 + 56", []),
+        ("28 + 7 * (12 - 4)", GROUPS_IGNORED_LEFT_TO_RIGHT, "99", []),
     ],
 )
-def test_broken_part(text: str, mistake: Mistake, wrong: str, expected: Path | None) -> None:
-    """The part of an expression that ``mistake`` broke up to write a step or come to a value."""
-    assert broken_part(parse(text), parse(wrong), mistake) == expected
+def test_broken_parts(
+    text: str, mistake: Mistake, wrong: str, expected: list[tuple[Path, bool]]
+) -> None:
+    """
+    Every part of an expression that ``mistake`` broke up to write a step or come to a value, a
+    part after those inside it, each with whether the part beside it was combined too early.
+    """
+    parts = broken_parts(parse(text), parse(wrong), mistake)
+    assert [(part.path, part.too_early) for part in parts] == expected
 
 
 @pytest.mark.parametrize(
@@ -298,6 +374,8 @@ def test_broken_part(text: str, mistake: Mistake, wrong: str, expected: Path | N
         ("(2 + 3) * (4 + 5)", (0,), None),
         # where the terms would need symbols of their own: 10 - (12 + 15)
         ("10 - 3(4 + 5)", (1, 1), None),
+        # and after a plus, where 14 + 175 - 155 reads left to right
+        ("14 + 5 * (35 - 31)", (1, 1), None),
         ("60 ÷ 6[2 + 8]", (1, 1), None),
     ],
 )

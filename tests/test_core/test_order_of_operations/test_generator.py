@@ -15,8 +15,18 @@ from core.arithmetic_expressions.data import (
     GroupSymbols,
     Number,
     NumberValue,
+    Variable,
 )
-from core.arithmetic_expressions.evaluation import allowed_paths, at, calculate, value
+from core.arithmetic_expressions.evaluation import (
+    Path,
+    allowed_paths,
+    at,
+    calculate,
+    calculation_paths,
+    replaced,
+    value,
+    worked,
+)
 from core.arithmetic_expressions.mistakes import Mistake, mistaken_values
 from core.arithmetic_expressions.random_expressions import (
     SHAPE_TRIES,
@@ -31,8 +41,10 @@ from core.order_of_operations.data import (
     ALL_HAVE,
     NONE_HAVE,
     TILE_TYPES,
+    BothReasons,
     BracketsQuestionData,
     ErrorChoice,
+    ErrorReason,
     FindErrorQuestionData,
     FirstChoice,
     FirstOperationQuestionData,
@@ -1185,6 +1197,21 @@ def _script_find_error(
     monkeypatch.setattr(generator, "TOGETHER_SHARE", 0.0)
 
 
+def _script_mistake(monkeypatch: pytest.MonkeyPatch, mistake: Mistake, wrong: str) -> None:
+    """
+    Script the wrong step as ``wrong``, or for a last step, its value, written with ``mistake``.
+
+    - ``mistake`` is the only one, among the order mistakes or the slips
+    - ``mistaken_steps`` returns ``wrong``, and ``mistaken_values`` its value
+    """
+    line = parse(wrong)
+    is_slip = mistake is Mistake.DECIMAL_PARTS_LEFT_OUT
+    monkeypatch.setattr(generator, "ORDER_MISTAKES", () if is_slip else (mistake,))
+    monkeypatch.setattr(generator, "SLIPS", (mistake,) if is_slip else ())
+    monkeypatch.setattr(generator, "mistaken_steps", lambda before, by: (line,))
+    monkeypatch.setattr(generator, "mistaken_values", lambda before, by: (value(line),))
+
+
 @pytest.mark.parametrize(
     ("text", "symbols", "total", "error", "expected"),
     [
@@ -1248,7 +1275,7 @@ def _script_find_error(
             3,
             1,
             "Step 1, because the sum of 9 and 6 needs to be divided by the whole expression in "
-            "the parentheses. Step 1 should be 15 ÷ (3 + 2).",
+            "the parentheses. Step 1 should be (9 + 6) ÷ 5.",
         ),
         # no group: 7 x 6 - 5, then the first x of a row, 7 x 6 ÷ 2
         (
@@ -1315,6 +1342,357 @@ def test_the_reason_is_the_part_the_step_broke_up(
         [QuestionType.FIND_ERROR],
         SheetSettings(numbers=(WHOLE,), largest_number=200, largest_multiplier=50, symbols=symbols),
     )
+    assert solution(made.data) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "numbers", "symbols", "mistake", "wrong", "total", "expected"),
+    [
+        # one group, and what's done with its product too: 900 - (42 + 6)
+        (
+            "900 - 2(21 + 3)",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.FIRST_NUMBER_MULTIPLIED,
+            "900 - 42 + 3",
+            3,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by 2 "
+            f"and subtracted from 900. Step 1 should be 900 {MINUS} 2(24).",
+        ),
+        # the same thing done twice, and three times
+        (
+            "(5.9 + 0.6) * 14 * 8",
+            DECIMAL,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED,
+            "5.9 + 8.4 * 8",
+            3,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by 14 "
+            f"and by 8. Step 1 should be 6.5 {TIMES} 14 {TIMES} 8.",
+        ),
+        (
+            "(1 + 4) * 19 * 3 * 8",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.FIRST_NUMBER_MULTIPLIED,
+            "19 + 4 * 3 * 8",
+            4,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by 19, "
+            f"by 3, and by 8. Step 1 should be 5 {TIMES} 19 {TIMES} 3 {TIMES} 8.",
+        ),
+        # by 3 without its sign, and by 5: a product comes to the same in any order, so the order
+        # isn't an error though the 5 is multiplied first, 5 x 8 - 6 x 3
+        (
+            "5 * (8 - 6)3",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "40 - 6 * 3",
+            3,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by 3 "
+            f"and by 5. Step 1 should be 5 {TIMES} 2(3).",
+        ),
+        # three different things
+        (
+            "38 - 7 * (4 + 6) ÷ 2",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED,
+            "38 - 28 + 6 ÷ 2",
+            4,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by 7, "
+            f"divided by 2, and subtracted from 38. Step 1 should be 38 {MINUS} 7 {TIMES} 10 ÷ 2.",
+        ),
+        # a number divided by the group's product, and by the group, then multiplied
+        (
+            "48 ÷ 2(4 + 2) + 1",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.FIRST_NUMBER_MULTIPLIED,
+            "48 ÷ 8 + 2 + 1",
+            4,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by 2, "
+            "and 48 needs to be divided by the result. Step 1 should be 48 ÷ 2(6) + 1.",
+        ),
+        (
+            "36 ÷ (4 + 5) * 2",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED,
+            "9 + 5 * 2",
+            3,
+            "Step 1, because 36 needs to be divided by the whole expression in the parentheses "
+            f"and then multiplied by 2. Step 1 should be 36 ÷ 9 {TIMES} 2.",
+        ),
+        (
+            "50 - 36 ÷ (4 + 5) * 2",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED,
+            "50 - 9 + 5 * 2",
+            4,
+            "Step 1, because 36 needs to be divided by the whole expression in the parentheses, "
+            f"then multiplied by 2, and then subtracted from 50. Step 1 should be 50 {MINUS} 36 ÷ "
+            f"9 {TIMES} 2.",
+        ),
+        (
+            "48 ÷ 2(4 + 2) * 5",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.FIRST_NUMBER_MULTIPLIED,
+            "48 ÷ 8 + 2 * 5",
+            4,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by 2, "
+            "and 48 needs to be divided by the result and then multiplied by 5. Step 1 should be "
+            f"48 ÷ 2(6) {TIMES} 5.",
+        ),
+        # what's before the product added too early, so the order is an error of its own
+        (
+            "28 + 7 * (12 - 4)",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "35 * 12 - 4",
+            3,
+            f"Step 1, because 7 {TIMES} (12 {MINUS} 4) should be simplified before adding 28, and "
+            "the whole expression in the parentheses needs to be multiplied by 7. Step 1 should be "
+            f"28 + 7 {TIMES} 8.",
+        ),
+        (
+            "28 + 7 * (12 - 4) ÷ 2",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "35 * 12 - 4 ÷ 2",
+            4,
+            f"Step 1, because 7 {TIMES} (12 {MINUS} 4) should be simplified before adding 28, and "
+            "the whole expression in the parentheses needs to be multiplied by 7 and divided by 2. "
+            f"Step 1 should be 28 + 7 {TIMES} 8 ÷ 2.",
+        ),
+        # the group and an order inside it, with the group's two right versions
+        (
+            "(2 + 5 * 3 + 6) * 4",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "7 * 3 + 6 * 4",
+            4,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by 4, "
+            f"and 5 {TIMES} 3 should be simplified before adding 2. Step 1 should be "
+            f"8 + 5 {TIMES} 3 {TIMES} 4 + 6 {TIMES} 4, or (2 + 15 + 6) {TIMES} 4.",
+        ),
+        # two groups in the same symbols, each named by what's in it: 25 - 10 x 2 + 7
+        (
+            "(25 - 10)(2 + 7)",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED,
+            "12",
+            1,
+            f"Step 1, because the whole expression 25 {MINUS} 10 needs to be multiplied by the sum "
+            "of 2 and 7, and the whole expression 2 + 7 needs to be multiplied by the difference "
+            "of 25 and 10. Step 1 should be 135.",
+        ),
+        # where that says the same of both, only one reason
+        (
+            "(1 + 2)(1 + 2)",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED,
+            "5",
+            1,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by the "
+            "sum of 1 and 2. Step 1 should be 9.",
+        ),
+        # two groups in different symbols, or one inside the other: 100 - 4 - 3 - 2
+        (
+            "100 - [4 - (3 - 2)]",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED,
+            "91",
+            1,
+            "Step 1, because the whole expression in the brackets needs to be subtracted from 100, "
+            "and the whole expression in the parentheses needs to be subtracted from 4. Step 1 "
+            "should be 97.",
+        ),
+        (
+            "100 - [4 - (3 - 2)]",
+            WHOLE,
+            GroupSymbols.PARENTHESES,
+            Mistake.GROUPS_IGNORED,
+            "91",
+            1,
+            "Step 1, because the whole expression in the outer parentheses needs to be subtracted "
+            "from 100, and the whole expression in the inner parentheses needs to be subtracted "
+            "from 4. Step 1 should be 97.",
+        ),
+        # the 14s cancel, so the wrong step has the value of one error, but makes two
+        (
+            "47.1[31 - (14 + 14)]",
+            DECIMAL,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "1460.1 - 14 + 14",
+            3,
+            "Step 1, because the whole expression in the brackets needs to be multiplied by 47.1, "
+            "and the whole expression in the parentheses needs to be subtracted from 31. Step 1 "
+            f"should be 47.1[31 {MINUS} 28].",
+        ),
+        # a slip: its pair is worked, first in the line or not
+        (
+            "(5 + 1.2) * 2 + 3",
+            DECIMAL,
+            GroupSymbols.BRACKETS,
+            Mistake.DECIMAL_PARTS_LEFT_OUT,
+            "6 * 2 + 3",
+            3,
+            f"Step 1, because 5 + 1.2 = 6.2. Step 1 should be 6.2 {TIMES} 2 + 3.",
+        ),
+        (
+            "(37 + 17.5) - (16.8 + 2.2)",
+            DECIMAL,
+            GroupSymbols.BRACKETS,
+            Mistake.DECIMAL_PARTS_LEFT_OUT,
+            "(37 + 17.5) - 18",
+            3,
+            f"Step 1, because 16.8 + 2.2 = 19. Step 1 should be (37 + 17.5) {MINUS} 19.",
+        ),
+        # an order: the operation named is worked, not a group before it or after it
+        (
+            "(4 + 5) + (7 + 2 * 3)",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.LEFT_TO_RIGHT,
+            "(4 + 5) + (9 * 3)",
+            4,
+            f"Step 1, because 2 {TIMES} 3 should be simplified before adding 7. Step 1 should be "
+            "(4 + 5) + (7 + 6).",
+        ),
+        (
+            "3 + 4 * 6 ÷ (5 - 3)",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.LEFT_TO_RIGHT,
+            "7 * 6 ÷ (5 - 3)",
+            4,
+            f"Step 1, because 4 {TIMES} 6 should be simplified before adding 3. Step 1 should be "
+            f"3 + 24 ÷ (5 {MINUS} 3).",
+        ),
+        # a group: worked itself, though another comes before it
+        (
+            "(2 + 2)(22 + 35)",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED,
+            "4 * 22 + 35",
+            3,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by the "
+            "sum of 2 and 2. Step 1 should be (2 + 2)57.",
+        ),
+        # in two versions, both at the group, though another comes after it or before it
+        (
+            "(50 - 20) ÷ 5 + (48 ÷ 12)",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED,
+            "50 - 20 ÷ 5 + 4",
+            4,
+            "Step 1, because the whole expression in the parentheses needs to be divided by 5. "
+            f"Step 1 should be 10 {MINUS} 20 ÷ 5 + (48 ÷ 12), or 30 ÷ 5 + (48 ÷ 12).",
+        ),
+        (
+            "(37 - 35) + [15 * (2 + 2)]",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.FIRST_NUMBER_MULTIPLIED,
+            "(37 - 35) + [30 + 2]",
+            4,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by 15. "
+            f"Step 1 should be (37 {MINUS} 35) + [30 + 15 {TIMES} 2], or (37 {MINUS} 35) + "
+            f"[15 {TIMES} 4].",
+        ),
+        # the same with two errors in one sentence, in one version and in two
+        (
+            "(6 * 21) - (20 + 48) ÷ 2",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED,
+            "126 - 20 + 48 ÷ 2",
+            4,
+            "Step 1, because the whole expression in the parentheses needs to be divided by 2 and "
+            "subtracted from the product of 6 and 21. Step 1 should be "
+            f"(6 {TIMES} 21) {MINUS} 68 ÷ 2.",
+        ),
+        (
+            "(47 * 7) - [(46 - 33)2]",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "329 - 46 - 33 * 2",
+            4,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by 2 "
+            f"and subtracted from the product of 47 and 7. Step 1 should be (47 {TIMES} 7) {MINUS} "
+            f"[92 {MINUS} 33 {TIMES} 2], or (47 {TIMES} 7) {MINUS} [13(2)].",
+        ),
+        # the second group of a row
+        (
+            "(5 + 1) * (3 + 4) * 5",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "6 * 3 + 4 * 5",
+            4,
+            "Step 1, because the whole expression in the parentheses needs to be multiplied by the "
+            f"sum of 5 and 1 and by 5. Step 1 should be (5 + 1) {TIMES} 7 {TIMES} 5.",
+        ),
+        # two errors in two sentences: the order is named first, so it's worked in both versions
+        (
+            "3 + 4 * 6 ÷ (2 + 4)",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "7 * 6 ÷ 2 + 4",
+            4,
+            f"Step 1, because 4 {TIMES} 6 should be simplified before adding 3, and the product of "
+            "4 and 6 needs to be divided by the whole expression in the parentheses. Step 1 should "
+            "be 3 + 24 ÷ (2 + 4).",
+        ),
+        (
+            "3 + 4 * 6 + [2(5 + 3)]",
+            WHOLE,
+            GroupSymbols.BRACKETS,
+            Mistake.GROUPS_IGNORED_LEFT_TO_RIGHT,
+            "7 * 6 + 2 * 5 + 3",
+            5,
+            f"Step 1, because 4 {TIMES} 6 should be simplified before adding 3, and the whole "
+            "expression in the parentheses needs to be multiplied by 2. Step 1 should be "
+            f"3 + 24 + [2 {TIMES} 5 + 2 {TIMES} 3], or 3 + 24 + [2(5 + 3)].",
+        ),
+    ],
+)
+def test_the_key_names_every_error_and_works_the_first(
+    text: str,
+    numbers: NumberKind,
+    symbols: GroupSymbols,
+    mistake: Mistake,
+    wrong: str,
+    total: int,
+    expected: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    The answer key for a wrong first step: all that needs to be done with one group in one
+    sentence, or two reasons where it makes two errors, then the step's right versions, each with
+    an operation worked in what's named first, wherever that is in the line. Scripted by
+    ``_script_find_error`` and ``_script_mistake``.
+    """
+    _script_find_error(monkeypatch, [text], total, error=1)
+    _script_mistake(monkeypatch, mistake, wrong)
+    settings = SheetSettings(
+        numbers=(numbers,), largest_number=2000, largest_multiplier=100, symbols=symbols
+    )
+    (made,) = generate_order_of_operations_questions(1, [QuestionType.FIND_ERROR], settings)
     assert solution(made.data) == expected
 
 
@@ -1434,18 +1812,199 @@ def test_wrong_reasons_for_an_error(
     names one of the three steps again, with a reason false of its line. The answer is last.
 
     - the simplification is scripted by ``_script_find_error``
-    - the shares are 0 or 1, and there is no written last choice
+    - the shares are 0 or 1, that of a wrong choice naming two errors 0, and there is no written
+      last choice
     - ``random.shuffle`` reverses
     """
     _script_find_error(monkeypatch, [text], total, error)
     monkeypatch.setattr(generator, "RIGHT_STEP_TWICE_SHARE", right_step_twice)
     monkeypatch.setattr(generator, "VALUE_CLAIM_SHARE", gives_values)
+    monkeypatch.setattr(generator, "TWO_BESIDE_ONE_SHARE", 0.0)
     monkeypatch.setattr("core.question.EVERY_SHARE", 0.0)
     reverse_shuffle(monkeypatch)
     (made,) = generate_order_of_operations_questions(
         1,
         [QuestionType.FIND_ERROR],
         SheetSettings(numbers=(numbers,), largest_number=200, largest_multiplier=50),
+        multiple_choice=True,
+    )
+    assert (_texts(made), _options(made)[1]) == (expected, [made.data.answer])
+
+
+@pytest.mark.parametrize(
+    ("text", "mistake", "wrong", "total", "error", "right_step_twice", "two_sentences", "expected"),
+    [
+        # beside an answer naming two, the first line's, 900 - 42 + 3 being the second: in one
+        # sentence, then in two
+        (
+            "(880 + 20) - 2(21 + 3)",
+            Mistake.FIRST_NUMBER_MULTIPLIED,
+            "900 - 42 + 3",
+            4,
+            2,
+            0.0,
+            0.0,
+            [
+                "Step 4, because the whole expression in the parentheses needs to be multiplied "
+                "by 2 and subtracted from the sum of 880 and 20",
+                "Step 1, because the whole expression in the parentheses needs to be multiplied "
+                "by 2 and subtracted from the sum of 880 and 20",
+                f"Step 1, because 2 {TIMES} 21 should be simplified before adding 3",
+                "Step 2, because the whole expression in the parentheses needs to be multiplied "
+                "by 2 and subtracted from 900",
+            ],
+        ),
+        (
+            "(880 + 20) - 2(21 + 3)",
+            Mistake.FIRST_NUMBER_MULTIPLIED,
+            "900 - 42 + 3",
+            4,
+            2,
+            0.0,
+            1.0,
+            [
+                "Step 4, because 2(21 + 3) should be simplified before subtracting the result from "
+                "the sum of 880 and 20, and the whole expression in the parentheses needs to be "
+                "multiplied by 2",
+                "Step 1, because 2(21 + 3) should be simplified before subtracting the result from "
+                "the sum of 880 and 20, and the whole expression in the parentheses needs to be "
+                "multiplied by 2",
+                f"Step 1, because 2 {TIMES} 21 should be simplified before adding 3",
+                "Step 2, because the whole expression in the parentheses needs to be multiplied "
+                "by 2 and subtracted from 900",
+            ],
+        ),
+        # beside an answer naming one: 35 x 8
+        (
+            "28 + 7 * (12 - 4)",
+            Mistake.LEFT_TO_RIGHT,
+            "35 * 8",
+            3,
+            2,
+            0.0,
+            0.0,
+            [
+                "Step 3, because the whole expression in the parentheses needs to be multiplied "
+                "by 7 and added to 28",
+                "Step 1, because the whole expression in the parentheses needs to be multiplied "
+                "by 7 and added to 28",
+                f"Step 1, because 7 {TIMES} 12 should be simplified before subtracting 4",
+                f"Step 2, because 7 {TIMES} 8 should be simplified before adding 28",
+            ],
+        ),
+        (
+            "28 + 7 * (12 - 4)",
+            Mistake.LEFT_TO_RIGHT,
+            "35 * 8",
+            3,
+            2,
+            0.0,
+            1.0,
+            [
+                f"Step 3, because 7 {TIMES} (12 {MINUS} 4) should be simplified before adding 28, "
+                "and the whole expression in the parentheses needs to be multiplied by 7",
+                f"Step 1, because 7 {TIMES} (12 {MINUS} 4) should be simplified before adding 28, "
+                "and the whole expression in the parentheses needs to be multiplied by 7",
+                f"Step 1, because 7 {TIMES} 12 should be simplified before subtracting 4",
+                f"Step 2, because 7 {TIMES} 8 should be simplified before adding 28",
+            ],
+        ),
+        # a line whose two errors can only be put in two sentences, whichever is asked for
+        (
+            "(25 - 10)(2 + 7)",
+            Mistake.FIRST_NUMBER_MULTIPLIED,
+            "30 + 7",
+            3,
+            2,
+            0.0,
+            0.0,
+            [
+                f"Step 3, because the whole expression 25 {MINUS} 10 needs to be multiplied by the "
+                "sum of 2 and 7, and the whole expression 2 + 7 needs to be multiplied by the "
+                "difference of 25 and 10",
+                f"Step 1, because the whole expression 25 {MINUS} 10 needs to be multiplied by the "
+                "sum of 2 and 7, and the whole expression 2 + 7 needs to be multiplied by the "
+                "difference of 25 and 10",
+                f"Step 1, because 10 {TIMES} 2 should be simplified before adding 7",
+                "Step 2, because the whole expression in the parentheses needs to be multiplied "
+                "by 15",
+            ],
+        ),
+        # a line that gives none, as both groups read the same
+        (
+            "(9 - 1)(9 - 1)",
+            Mistake.FIRST_NUMBER_MULTIPLIED,
+            "72 - 1",
+            3,
+            2,
+            0.0,
+            1.0,
+            [
+                "Step 3, because the whole expression in the parentheses needs to be multiplied "
+                "by 8",
+                "Step 3, because the whole expression in the parentheses needs to be multiplied "
+                "by the difference of 9 and 1",
+                "Step 1, because the whole expression in the parentheses needs to be multiplied "
+                "by the difference of 9 and 1",
+                "Step 2, because the whole expression in the parentheses needs to be multiplied "
+                "by 8",
+            ],
+        ),
+        # the error in the only line with groups: its own step gives only a false reason
+        (
+            "900 - 2(21 + 3)",
+            Mistake.FIRST_NUMBER_MULTIPLIED,
+            "900 - 42 + 3",
+            3,
+            1,
+            1.0,
+            0.0,
+            [
+                f"Step 3, because 900 {MINUS} 42 should be simplified before adding 3",
+                f"Step 2, because 900 {MINUS} 42 should be simplified before adding 3",
+                f"Step 1, because 2 {TIMES} 21 should be simplified before adding 3",
+                "Step 1, because the whole expression in the parentheses needs to be multiplied "
+                "by 2 and subtracted from 900",
+            ],
+        ),
+    ],
+)
+def test_a_wrong_reason_for_an_error_can_name_two(
+    text: str,
+    mistake: Mistake,
+    wrong: str,
+    total: int,
+    error: int,
+    right_step_twice: float,
+    two_sentences: float,
+    expected: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    One of the two wrong choices naming other steps than the error's names two errors, where its
+    line has two that a mistake could make together, in one sentence or in two. A step with no
+    reason of its own takes the same one. The answer is last.
+
+    - the simplification is scripted by ``_script_find_error`` and ``_script_mistake``
+    - a wrong choice names two errors whenever it can, and the other shares are 0 or 1, with no
+      written last choice
+    - ``random.randrange`` returns 0, so it's the first of the two
+    - ``random.shuffle`` reverses
+    """
+    _script_find_error(monkeypatch, [text], total, error)
+    _script_mistake(monkeypatch, mistake, wrong)
+    monkeypatch.setattr(generator, "RIGHT_STEP_TWICE_SHARE", right_step_twice)
+    monkeypatch.setattr(generator, "VALUE_CLAIM_SHARE", 0.0)
+    monkeypatch.setattr(generator, "TWO_BESIDE_TWO_SHARE", 1.0)
+    monkeypatch.setattr(generator, "TWO_BESIDE_ONE_SHARE", 1.0)
+    monkeypatch.setattr(generator, "TWO_SENTENCES_SHARE", two_sentences)
+    monkeypatch.setattr("core.question.EVERY_SHARE", 0.0)
+    monkeypatch.setattr("random.randrange", lambda stop: 0)
+    reverse_shuffle(monkeypatch)
+    (made,) = generate_order_of_operations_questions(
+        1,
+        [QuestionType.FIND_ERROR],
+        SheetSettings(numbers=(WHOLE,), largest_number=2000, largest_multiplier=100),
         multiple_choice=True,
     )
     assert (_texts(made), _options(made)[1]) == (expected, [made.data.answer])
@@ -1483,9 +2042,9 @@ def test_reasons_for_an_error_keep_the_rules(
 ) -> None:
     """
     Of the four choices, two name the same step, and no reason is given three times. At the
-    error's step, no wrong choice says a group should be worked with as a whole, or gives a
-    pair's right value. A slip's answer is its pair's value, and a second right version of the
-    step has the value of the line before it. There is no written last choice.
+    error's step, no wrong choice says a group should be worked with as a whole, names two
+    errors, or gives a pair's right value. A slip's answer is its pair's value. There is no written
+    last choice.
     """
     monkeypatch.setattr("core.question.EVERY_SHARE", 0.0)
     broken = []
@@ -1505,19 +2064,98 @@ def test_reasons_for_an_error_keep_the_rules(
         texts = _texts(each)
         steps_named = Counter(text.split(", because ")[0] for text in texts)
         reasons = Counter(text.split(", because ")[1] for text in texts)
-        before = (data.expression, *data.steps)[answer.step - 1]
         if not (
             sorted(steps_named.values()) == [1, 1, 2]
             and max(reasons.values()) <= 2
-            and not any(isinstance(reason, WholeGroup) or _is_true(reason) for reason in beside)
+            and not any(
+                isinstance(reason, WholeGroup | BothReasons) or _is_true(reason)
+                for reason in beside
+            )
             and (not isinstance(answer.reason, PairValue) or _is_true(answer.reason))
-            and (data.distributed is None or value(data.distributed) == value(before))
         ):
             broken.append(texts)
     assert broken == []
 
 
-def _is_true(reason: Order | WholeGroup | PairValue) -> bool:
+@pytest.mark.parametrize("settings", [*SETTINGS, SheetSettings(levels=(2,))])
+def test_the_corrected_step_works_what_the_reason_names_first(settings: SheetSettings) -> None:
+    """
+    Each right version of a wrong step has the value of the line before it. The last version is
+    that line with one operation on two numbers worked, inside what the reason names first, or in
+    the last step, its value. The first of two changes only that group and the number beside it,
+    unless an order is named before the group.
+    """
+    broken = []
+    for each in generate_order_of_operations_questions(
+        2 * DRAWS, [QuestionType.FIND_ERROR], settings
+    ):
+        data = each.data
+        assert isinstance(data, FindErrorQuestionData)
+        reason = data.answer.reason
+        order_first = isinstance(reason, BothReasons) and isinstance(reason.first, Order)
+        before = (data.expression, *data.steps)[data.answer.step - 1]
+        named = _named_first(reason, before)
+        *spread, right = data.corrected
+        works_named = any(
+            worked(before, path) == right
+            for path in calculation_paths(before)
+            if len(numbers_in(at(before, path))) == 2
+            and any(path[: len(part)] == part for part in named)
+        )
+        others_kept = any(
+            all(_without(line, part[:-1]) == _without(before, part[:-1]) for line in spread)
+            for part in named
+        )
+        if not (
+            all(value(line) == value(before) for line in data.corrected)
+            and (isinstance(right, Number) if data.answer.step == len(data.steps) else works_named)
+            and (others_kept or order_first)
+        ):
+            broken.append(solution(data))
+    assert broken == []
+
+
+def _named_first(reason: ErrorReason, line: Expression) -> list[Path]:
+    """
+    Return the paths in ``line`` of what ``reason`` names first: a calculation on the numbers it
+    gives, or a group with that operation and those numbers beside it.
+    """
+    first = reason.first if isinstance(reason, BothReasons) else reason
+    found: list[Path] = []
+    for path in calculation_paths(line):
+        part = at(line, path)
+        assert isinstance(part, Calculation)
+        if isinstance(first, WholeGroup):
+            if not path or not is_grouped(part):
+                continue
+            around, other = at(line, path[:-1]), at(line, (*path[:-1], 1 - path[-1]))
+            assert isinstance(around, Calculation)
+            said = (first.then.operation, _numbers(first.then.number), first.then.result_left)
+            if said == (around.operation, _numbers(other), path[-1] == 0):
+                found.append(path)
+        else:
+            pair = first.first if isinstance(first, Order) else first.pair
+            if (pair.operation, _numbers(pair)) == (part.operation, _numbers(part)):
+                found.append(path)
+    return found
+
+
+def _numbers(part: Expression | NumberValue | Pair | NumberAndGroup) -> list[NumberValue]:
+    """Return the numbers of a part of a line, or of what a reason says of it, as written."""
+    assert not isinstance(part, Variable)
+    if isinstance(part, Number | Calculation):
+        return [number.value for _, number in numbers_in(part)]
+    if isinstance(part, Pair | NumberAndGroup):
+        return [*_numbers(part.left), *_numbers(part.right)]
+    return [part]
+
+
+def _without(line: Expression, part: Path) -> Expression:
+    """Return ``line`` with 1 in place of its part at ``part``."""
+    return replaced(line, part, Number(1))
+
+
+def _is_true(reason: ErrorReason) -> bool:
     """Return whether ``reason`` gives the value its pair comes to."""
     return isinstance(reason, PairValue) and reason.value == calculate(
         reason.pair.operation, reason.pair.left, reason.pair.right
@@ -1525,37 +2163,48 @@ def _is_true(reason: Order | WholeGroup | PairValue) -> bool:
 
 
 @pytest.mark.parametrize(
-    ("text", "total", "error"),
+    ("text", "mistake", "wrong", "total", "error"),
     [
-        # (6 + 2 + 1) x 4 + 5: the group beside 4 + 5 has three numbers
-        ("(6 + 2 + 1) * (4 + 5)", 4, 1),
-        # 7 x (5 x 6 x 2): so has the group that 4 multiplies
-        ("3 + 4 * (5 * 6 * 2)", 4, 1),
-        # 26 x 3 x 2 + 1: 4 x 3 comes first, but isn't what's subtracted from 30
-        ("30 - 4 * 3 * 2 + 1", 4, 1),
-        # 18(3)(2) + 1: nor is 2 x 3 what 36 is divided by
-        ("36 ÷ 2(3)(2) + 1", 4, 1),
+        # the group beside 4 + 5 has three numbers
+        ("(6 + 2 + 1) * (4 + 5)", Mistake.GROUPS_IGNORED, "(8 + 1) * 4 + 5", 4, 1),
+        # so has the group that 4 multiplies
+        ("3 + 4 * (5 * 6 * 2)", Mistake.LEFT_TO_RIGHT, "7 * (5 * 6 * 2)", 4, 1),
+        # 4 x 3 comes first, but isn't what's subtracted from 30
+        ("30 - 4 * 3 * 2 + 1", Mistake.LEFT_TO_RIGHT, "26 * 3 * 2 + 1", 4, 1),
+        # nor is 2 x 3 what 36 is divided by
+        ("36 ÷ 2(3)(2) + 1", Mistake.LEFT_TO_RIGHT, "18(3)(2) + 1", 4, 1),
         # 6 + 24 ÷ 2(2)(2), 6 + 24 ÷ 4(2), 15: misread from left to right, the second changes the
         # value too, 54 to 18, so the error would first appear there
-        ("6 + 24 ÷ 2(1 + 1)(2)", 3, 3),
-        # two errors in the step: 90 - 42 + 3 is missing 2 x 3, and that it is subtracted
-        ("90 - 2(21 + 3)", 3, 1),
-        # 9 + 5 x 2: 36 divided by the 4 only, and the 5 only multiplied by 2
-        ("36 ÷ (4 + 5) * 2", 3, 1),
-        # 50, from left to right: 2 + 3 before the first x, and + 5 before the second
-        ("2 + 3 * 4 + 5 * 2", 1, 1),
+        ("6 + 24 ÷ 2(1 + 1)(2)", Mistake.LEFT_TO_RIGHT, "15", 3, 3),
+        # two errors, one of them that 5 x 2 comes after what's before it, 2 + 3 x 4
+        ("2 + 3 * 4 + 5 * 2", Mistake.LEFT_TO_RIGHT, "50", 1, 1),
+        # 2 x 3 + 4 x 5 + 6: the group 5 + 6 is multiplied by 2 x (3 + 4)
+        ("2 * (3 + 4) * (5 + 6)", Mistake.GROUPS_IGNORED, "32", 1, 1),
+        # (5 x 8 - 6) x 3 from left to right: only that 5 multiplies 8 - 6 is broken, not an order
+        ("5 * (8 - 6)3", Mistake.GROUPS_IGNORED_LEFT_TO_RIGHT, "102", 1, 1),
+        # 6 x 18 ÷ 9(2): nor is it one that 6 x 2 comes before the last x
+        ("6[18 ÷ 9](2)", Mistake.GROUPS_IGNORED, "6", 1, 1),
+        # 40 - 6 - 2 + 30 - 5 - 1: three errors or more, a sentence for each of the four groups
+        ("2[20 - (6 - 2)] + 3[10 - (5 - 1)]", Mistake.GROUPS_IGNORED, "56", 1, 1),
     ],
 )
 def test_an_error_that_cannot_be_explained_makes_no_question(
-    text: str, total: int, error: int, monkeypatch: pytest.MonkeyPatch
+    text: str,
+    mistake: Mistake,
+    wrong: str,
+    total: int,
+    error: int,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
-    A step whose error can't be put as one operation before another, with a number or two on each
-    side, makes no question. Nor does a step with two errors, or a simplification whose error is
-    in another step with its multiplications without their signs misread. Scripted by
-    ``_script_find_error``.
+    A step with an error that can't be put as one operation before another, or as what a group
+    needs, with a number or two on each side, makes no question, nor does one with errors that
+    need three reasons, or a simplification whose error is in another step with its
+    multiplications without their signs misread. Scripted by ``_script_find_error`` and
+    ``_script_mistake``.
     """
     _script_find_error(monkeypatch, [text], total, error)
+    _script_mistake(monkeypatch, mistake, wrong)
     with pytest.raises(ValueError) as refused:
         generate_order_of_operations_questions(
             1, [QuestionType.FIND_ERROR], SheetSettings(numbers=(WHOLE,), largest_multiplier=50)
@@ -1655,6 +2304,21 @@ def test_wrong_expressions_reach_the_value_by_a_mistake(multiple_choice: bool) -
         if value(each) != target
     ]
     assert all(misled)
+
+
+def test_a_wrong_next_step_that_cannot_be_written_is_not_offered(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    4(18 ÷ 2)(3) + 5 without its parentheses is 72 ÷ 2(3) + 5, a ÷ just before a multiplication
+    without its sign, so the wrong choices are other mistakes' steps.
+    """
+    monkeypatch.setattr(generator, "random_expression", lambda limits: parse("4(18 ÷ 2)(3) + 5"))
+    [asked] = generate_order_of_operations_questions(
+        1, [QuestionType.NEXT_STEP], SheetSettings(numbers=(WHOLE,)), multiple_choice=True
+    )
+    assert isinstance(asked.response, MultipleChoice)
+    assert parse("72 ÷ 2(3) + 5") not in asked.response.options
 
 
 @pytest.mark.parametrize("settings", SETTINGS)

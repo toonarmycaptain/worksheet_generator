@@ -141,6 +141,27 @@ def test_fit_font(width: float, size: float) -> None:
         # a square is measured as drawn, 67.088 for the whole equation: measured as the □
         # glyph, 58.142, it would fit on one line
         (f"{BLANK} ÷ 4 = 7", 60, [f"{BLANK} ÷ 4 =", "7"]),
+        # a bracketed term is one word with the factors touching it: (2 x 6) alone, or 5(2,
+        # would fit after "is"
+        (f"is (2 {TIMES} 6)29(10).", 90, ["is", f"(2 {TIMES} 6)29(10)."]),
+        (f"is 5(2 {TIMES} 10)39", 80, ["is", f"5(2 {TIMES} 10)39"]),
+        # two that are wider than the line together break where they touch
+        (f"is (2 {TIMES} 6)(29 {TIMES} 10)", 70, [f"is (2 {TIMES} 6)", f"(29 {TIMES} 10)"]),
+        # and one wider than the line breaks at its spaces after a factor touching its front
+        (f"5(2 {TIMES} 10)39", 40, [f"5(2 {TIMES}", "10)39"]),
+        # spaces that never break keep an expression, 72.4 wide, on one line
+        (
+            f"is 7\u00a0{TIMES}\u00a0(12\u00a0+\u00a04)",
+            85,
+            ["is", f"7\u00a0{TIMES}\u00a0(12\u00a0+\u00a04)"],
+        ),
+        # wider than the line, it breaks at them, in brackets too, from the line "is" is on
+        (
+            f"is 7\u00a0{TIMES}\u00a0(12\u00a0+\u00a04)",
+            60,
+            [f"is 7\u00a0{TIMES}\u00a0(12", "+\u00a04)"],
+        ),
+        ("(100\u00a0+\u00a0200\u00a0+\u00a0300)", 60, ["(100\u00a0+", "200\u00a0+", "300)"]),
     ],
 )
 def test_wrap(text: str, width: float, expected: list[str]) -> None:

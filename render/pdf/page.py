@@ -60,9 +60,13 @@ SLANTED_BOX_SCALE = 0.75  # the same, of a slanted fraction
 # A fraction as ``draw_fraction`` draws it
 type WrittenFraction = Fraction | UnreducedFraction | FractionBlank | VariableFraction
 
-# A word with its preceding whitespace. A bracketed term, such as (3 x 10,000), is one word.
-NO_BREAK_SPACE = "\u00a0"  # a space that ``wrap`` never breaks at, as inside "y = x + 10"
-_WORD = re.compile(r"([^\S\u00a0]*)(\([^)]*\)|[\S\u00a0]+)")
+NO_BREAK_SPACE = "\u00a0"  # a space that ``wrap`` keeps on one line, as inside "y = x + 10"
+# A word with its preceding whitespace. A bracketed term, such as (3 x 10,000), is one word with
+# what touches it, such as (2 x 6)29(10).
+_WORD = re.compile(r"([^\S\u00a0]*)((?:\([^)]*\)|[\S\u00a0])+)")
+# A part of a word too wide for a line, with its preceding whitespace: a bracketed term without a
+# ``NO_BREAK_SPACE``, or else what comes before the next space
+_PART = re.compile(r"(\s*)(\([^)\u00a0]*\)|\S+)")
 _SPACES = re.compile(r"([^\S\u00a0]+)")  # where ``wrap_pieces`` may break a line
 _BLANKS = re.compile(f"({BLANK}|{CIRCLE})")  # an empty square or circle to write in
 
@@ -319,8 +323,11 @@ def wrap(text: str, size: float, width: float, sums: bool = True) -> list[str]:
     each line ends with its "+" and every term stays whole; without, a "+" is a word like any
     other, for text such as "2 + 8 should be simplified first". A term too long for a line,
     such as a number in word form before an "=", breaks between words, as does text that is not
-    a sum. A bracketed term, such as (3 x 10,000), counts as one word, as do words joined by
-    ``NO_BREAK_SPACE``. Lines are measured as drawn, including any trailing "+", and spacing
+    a sum. A bracketed term with no other inside it, such as (3 x 10,000), counts as one word with
+    what touches it, as in (2 x 6)29(10), as do words joined by ``NO_BREAK_SPACE``. Where one of
+    these is wider than a line it breaks too, at its spaces or after a bracketed term. A bracketed
+    term with none of those spaces stays whole even then, unless something touches the front of
+    it, as in 5(2 x 10). Lines are measured as drawn, including any trailing "+", and spacing
     within a line is preserved.
     """
 
@@ -344,8 +351,15 @@ def wrap(text: str, size: float, width: float, sums: bool = True) -> list[str]:
 
 
 def _wrap_words(text: str, fits: Callable[[str], bool]) -> list[str]:
-    """Split ``text`` between words, fitting as many words on each line as ``fits`` allows."""
-    (_, first), *rest = _WORD.findall(text)
+    """
+    Split ``text`` between words, fitting as many words on each line as ``fits`` allows. A word
+    too wide for a line of its own is split into its parts.
+    """
+    words: list[tuple[str, str]] = []
+    for space, word in _WORD.findall(text):
+        (_, start), *parts = [("", word)] if fits(word) else _PART.findall(word)
+        words += [(space, start), *parts]
+    (_, first), *rest = words
     lines = [first]
     for space, word in rest:
         if fits(lines[-1] + space + word):

@@ -14,11 +14,13 @@ choices or answer lines, and ends with a page for the answer bank and pattern. A
 would run past the bottom margin starts on the next page.
 """
 
+import re
 from collections.abc import Sequence
 from typing import BinaryIO
 
 from reportlab.pdfgen.canvas import Canvas
 
+from core.basic_operations.representation import SYMBOLS
 from core.order_of_operations.data import (
     BracketsQuestionData,
     FindErrorQuestionData,
@@ -48,6 +50,7 @@ from render.pdf.page import (
     FONT,
     FRACTION_ROOM,
     MARGIN,
+    NO_BREAK_SPACE,
     Header,
     choice_label,
     correct_letters,
@@ -61,6 +64,8 @@ from render.pdf.page import (
     text_width,
     wrap,
 )
+from render.pdf.page import TEXT_SIZE as KEY_SIZE
+from render.pdf.page import TEXT_WIDTH as KEY_WIDTH
 from render.pdf.tiles import draw_tiles_page, tile_solutions
 
 QUESTION_SIZE = 12  # every problem's text and its choices
@@ -82,6 +87,11 @@ CHOICE_GAP = 6  # between two choices one under another
 ANSWER_LINE_DROP = 24  # from the top of an answer line's space down to the line
 ANSWER_LINE_GAP = 26  # between two answer lines
 EXPLAIN_LINES = 2  # to give an operation, a statement or a step and say why
+
+# The spaces a key entry or a choice doesn't break at: either side of a sign, in a mixed number,
+# and between an answer and its working, "14: 2 + 12 = 14"
+_SIGN = f"[{''.join(SYMBOLS.values())}=]"
+_JOINING_SPACE = re.compile(rf" (?={_SIGN} )|(?<={_SIGN}) |(?<=\d) (?=\d+/\d)|(?<=:) ")
 
 
 def render_order_of_operations_worksheet(
@@ -118,8 +128,12 @@ def render_order_of_operations_worksheet(
         tile_questions = [order_of_operations_tile_question(data) for data in tile_data]
         solutions = tile_solutions(tile_questions, slot_of)
     if answer_key:
+        unbroken = [
+            _unbroken(entry, KEY_SIZE, KEY_WIDTH) if isinstance(entry, str) else entry
+            for entry in solutions
+        ]
         # expressions and sentences, not sums to break after each +
-        draw_answer_key(pdf, header, solutions, sums=False)
+        draw_answer_key(pdf, header, unbroken, sums=False)
 
     pdf.save()
 
@@ -147,6 +161,23 @@ def _solution(each: OrderOfOperationsQuestion) -> str:
     if isinstance(each.response, MultipleChoice):
         return f"{correct_letters(each.response)}) {entry}"
     return entry
+
+
+def _unbroken(text: str, size: float, width: float) -> str:
+    """
+    Return ``text`` with each expression and equation in it joined by ``NO_BREAK_SPACE``, so that
+    it wraps before or after one, not inside it: "Step 1 should be 14 + 5 x 4."
+
+    Working, with more than one =, can break before each =, as can an equation that with any
+    answer before it, "14: ", is wider than a line of ``width`` at ``size``.
+    """
+    words = _JOINING_SPACE.sub(NO_BREAK_SPACE, text).split(" ")
+    return " ".join(
+        word
+        if word.count("=") < 2 and text_width(word, size) <= width
+        else word.replace(f"{NO_BREAK_SPACE}=", " =")
+        for word in words
+    )
 
 
 def _draw_problem(
@@ -256,7 +287,8 @@ def _option_lines(option: Pieces) -> list[Pieces]:
     """Return an option's lines one under another: a sentence wrapped, else one line."""
     if len(option) == 1 and isinstance(option[0], str):
         width = TEXT_WIDTH - LETTER_WIDTH
-        return [(line,) for line in wrap(option[0], QUESTION_SIZE, width, sums=False)]
+        text = _unbroken(option[0], QUESTION_SIZE, width)
+        return [(line,) for line in wrap(text, QUESTION_SIZE, width, sums=False)]
     return [option]
 
 

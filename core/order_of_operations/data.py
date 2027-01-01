@@ -8,7 +8,13 @@ them whose answer is a number the question doesn't print, for self-check tiles.
 from dataclasses import dataclass
 from enum import StrEnum
 
-from core.arithmetic_expressions.data import Expression, Grouping, GroupSymbols, NumberValue
+from core.arithmetic_expressions.data import (
+    Calculation,
+    Expression,
+    Grouping,
+    GroupSymbols,
+    NumberValue,
+)
 from core.arithmetic_expressions.evaluation import Path
 from core.arithmetic_expressions.random_expressions import NumberKind
 from core.basic_operations.data import Operation
@@ -302,10 +308,29 @@ class WholeGroup:
     A statement that the whole of the group in ``symbols`` is what ``then`` is done with: "the
     whole expression in the parentheses needs to be multiplied by 39". With ``then.result_left``
     off, the group is on the right: "36 needs to be divided by the whole expression in ...".
+
+    ``later`` is what is done next with the result, in order, where that takes the whole of it
+    too: "... needs to be multiplied by 2 and subtracted from 900".
+
+    ``expression`` is the group itself, given where another group in the same symbols is named
+    beside it, to name each by what's in it: "the whole expression 25 - 10 needs to be ...".
     """
 
     symbols: GroupName
     then: Then
+    later: tuple[Then, ...] = ()
+    expression: Calculation | None = None
+
+
+@dataclass(frozen=True)
+class BothReasons:
+    """
+    Two reasons that together say why one step is wrong: "7 x (12 - 4) should be simplified before
+    adding 28, and the whole expression in the parentheses needs to be multiplied by 7".
+    """
+
+    first: Order | WholeGroup
+    second: Order | WholeGroup
 
 
 @dataclass(frozen=True)
@@ -316,16 +341,19 @@ class PairValue:
     value: NumberValue
 
 
+type ErrorReason = Order | WholeGroup | BothReasons | PairValue
+
+
 @dataclass(frozen=True)
 class ErrorChoice:
     """
     A step said to hold the error, ``step``, counting from 1, and why, ``reason``: an operation
-    that should be simplified before another, a group that should be worked with as a whole, or
-    what two numbers come to, which the step doesn't show.
+    that should be simplified before another, a group that should be worked with as a whole, two
+    of these, or what two numbers come to, which the step doesn't show.
     """
 
     step: int
-    reason: Order | WholeGroup | PairValue
+    reason: ErrorReason
 
 
 @dataclass(frozen=True)
@@ -336,17 +364,20 @@ class FindErrorQuestionData(QuestionData[ErrorChoice]):
     wrong line. ``sign_before_implied`` writes a x or ÷ just before a multiplication without its
     sign, as in 60 ÷ 6[2 + 8], which the answer doesn't depend on.
 
-    ``distributed`` is another right line for the wrong step, where it broke up a group that a
-    number multiplies or divides and there is one: the number with each of the group's terms, as
-    (2 + 5 x 2)39 is 78 + 5 x 2 x 39.
+    ``corrected`` is what the wrong step should be: the line before it with an operation worked in
+    what the answer's reason names, or names first, or for the last step, that line's value. Where
+    the step broke up a group that a number multiplies or divides, there may be two versions, the
+    first with the number given to each of the group's terms: (2 + 5 x 2)39 + 19 is
+    78 + 5 x 2 x 39 + 19, or (2 + 10)39 + 19. After a + or -, there is only the one that keeps
+    the group: 14 + 5 x (35 - 31) is 14 + 5 x 4.
     """
 
     expression: Expression
     steps: tuple[Expression, ...]
     brackets: bool
     answer: ErrorChoice
+    corrected: tuple[Expression, ...]
     sign_before_implied: bool = False
-    distributed: Expression | None = None
 
 
 # Each kind of question as presented. The tile forms are always written.

@@ -4,6 +4,8 @@ the wording of its options, the answer key's entry, and on a self-check tiles sh
 as the bank shows it. Expressions are pieces, so a PDF can stack their fractions.
 """
 
+from collections.abc import Sequence
+from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 
@@ -15,14 +17,20 @@ from core.arithmetic_expressions.data import (
     NumberValue,
     Variable,
 )
-from core.arithmetic_expressions.evaluation import replaced, step, steps, value
+from core.arithmetic_expressions.evaluation import replaced, steps, value
 from core.arithmetic_expressions.random_expressions import NumberKind
-from core.arithmetic_expressions.representation import expression_pieces, value_pieces
+from core.arithmetic_expressions.representation import (
+    expression_pieces,
+    expression_text,
+    value_pieces,
+)
 from core.basic_operations.data import Operation
 from core.basic_operations.representation import SYMBOLS
 from core.order_of_operations.data import (
+    BothReasons,
     BracketsQuestionData,
     ErrorChoice,
+    ErrorReason,
     FindErrorQuestionData,
     FirstChoice,
     FirstOperationQuestionData,
@@ -93,6 +101,13 @@ DOING = {
     Operation.SUBTRACT: "subtracting",
     Operation.MULTIPLY: "multiplying",
     Operation.DIVIDE: "dividing",
+}
+# What a part needs to have done to it, and the word before the other number
+NEEDS = {
+    Operation.ADD: ("added", "to"),
+    Operation.SUBTRACT: ("subtracted", "from"),
+    Operation.MULTIPLY: ("multiplied", "by"),
+    Operation.DIVIDE: ("divided", "by"),
 }
 REASONS = {
     Why.IN_PARENTHESES: "the operation in the parentheses should be performed first",
@@ -324,13 +339,15 @@ def error_choice_text(choice: ErrorChoice) -> str:
     return f"Step {choice.step}, because {error_reason_text(choice.reason)}"
 
 
-def error_reason_text(reason: Order | WholeGroup | PairValue) -> str:
+def error_reason_text(reason: ErrorReason) -> str:
     """Return why a step is an error, as ``error_choice_text`` gives it after "because"."""
     match reason:
         case Order():
             return f"{pair_text(reason.first)} should be simplified before {_after(reason)}"
         case WholeGroup():
             return _whole_group_text(reason)
+        case BothReasons(first, second):
+            return f"{error_reason_text(first)}, and {error_reason_text(second)}"
         case PairValue(pair, result):
             return f"{pair_text(pair)} = {number_text(result)}"
 
@@ -366,15 +383,7 @@ def solution(data: OrderOfOperationsQuestionData) -> str:
         case BracketsQuestionData():
             return brackets_statement_text(data, data.answer)
         case FindErrorQuestionData():
-            index = data.answer.step - 1
-            before = data.steps[index - 1] if index else data.expression
-            right = (
-                step(before)
-                if isinstance(data.steps[index], Calculation)
-                else Number(value(before))
-            )
-            versions = [right] if data.distributed is None else [data.distributed, right]
-            should = ", or ".join(_error_text(data, each) for each in versions)
+            should = ", or ".join(_error_text(data, each) for each in data.corrected)
             return f"{error_choice_text(data.answer)}. Step {data.answer.step} should be {should}."
 
 
@@ -478,19 +487,61 @@ def _whole_group_text(group: WholeGroup) -> str:
     """
     Return what the whole of a group is done with: "the whole expression in the brackets needs
     to be subtracted from 14", "36 needs to be divided by the whole expression in the brackets".
+    What's done next follows it: "... needs to be multiplied by 2 and subtracted from 900", or
+    where the other number is what's divided or subtracted, "..., and 48 needs to be divided by
+    the result".
+
+    What's done after the other number is divided follows with "then": "36 needs to be divided by
+    the whole expression in the parentheses and then multiplied by 2", as with "and" alone it could
+    be the parentheses that are multiplied. Nothing follows a subtraction (``_broken_reason``), of
+    which "then" would say the wrong thing.
+
+    A group with its ``expression`` is named by that: "the whole expression 25 - 10 needs to be
+    multiplied by the sum of 2 and 7".
     """
-    whole, then = f"the whole expression in the {GROUP_NAMES[group.symbols]}", group.then
-    other = _operand(then.number)
-    left, right = (whole, other) if then.result_left else (other, whole)
-    match then.operation:
-        case Operation.ADD:
-            return f"{whole} needs to be added to {other}"
-        case Operation.SUBTRACT:
-            return f"{right} needs to be subtracted from {left}"
-        case Operation.MULTIPLY:
-            return f"{whole} needs to be multiplied by {other}"
-        case Operation.DIVIDE:
-            return f"{left} needs to be divided by {right}"
+    if group.expression is None:
+        result = f"the whole expression in the {GROUP_NAMES[group.symbols]}"
+    else:
+        inside = replace(group.expression, grouping=Grouping.NONE)
+        result = f"the whole expression {expression_text(inside, sign_before_implied=True)}"
+    # what each clause is about, whether that's the other number, and what is done to it:
+    # "multiplied", "by 2"
+    clauses: list[tuple[str, bool, list[tuple[str, str]]]] = []
+    for then in (group.then, *group.later):
+        done, joined = NEEDS[then.operation]
+        other = _operand(then.number)
+        # "36 needs to be divided by" the group, and "3 needs to be subtracted from" it
+        about_other = (then.operation is Operation.DIVIDE and not then.result_left) or (
+            then.operation is Operation.SUBTRACT and then.result_left
+        )
+        if about_other or not clauses:
+            clauses.append((other if about_other else result, about_other, []))
+        clauses[-1][2].append((done, f"{joined} {result if about_other else other}"))
+        result = "the result"
+    return ", and ".join(
+        f"{about} needs to be {_done_text(done, in_turn)}" for about, in_turn, done in clauses
+    )
+
+
+def _done_text(done: Sequence[tuple[str, str]], in_turn: bool) -> str:
+    """
+    Return what is done to something, in order: "multiplied by 2 and subtracted from 900", or
+    where it's one thing each time, "multiplied by 14 and by 8". With ``in_turn``, each is said to
+    follow the one before: "divided by the result, then multiplied by 2, and then subtracted from
+    50".
+    """
+    if in_turn:
+        *before, last = [f"{verb} {what}" for verb, what in done]
+        if not before:
+            return last
+        return f"{', then '.join(before)}{',' if len(before) > 1 else ''} and then {last}"
+    same = len({verb for verb, _ in done}) == 1
+    items = [
+        what if same and index else f"{verb} {what}" for index, (verb, what) in enumerate(done)
+    ]
+    if len(items) <= 2:
+        return " and ".join(items)
+    return f"{', '.join(items[:-1])}, and {items[-1]}"
 
 
 def _pieces(expression: Expression, brackets: bool) -> Pieces:
