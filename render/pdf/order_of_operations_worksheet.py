@@ -9,9 +9,10 @@ on:
 - expressions to circle, or to count, without letters, laid out as choices are;
 - answer lines: one, or two to explain.
 
-Expressions are drawn with their fractions stacked. A sheet for the self-check tiles case has no
-choices or answer lines, and ends with a page for the answer bank and pattern. A problem that
-would run past the bottom margin starts on the next page.
+Expressions are drawn with their fractions stacked. An expression equal to a step that is wider
+than its line breaks before the =. A sheet for the self-check tiles case has no choices or answer
+lines, and ends with a page for the answer bank and pattern. A problem that would run past the
+bottom margin starts on the next page.
 """
 
 import re
@@ -63,6 +64,7 @@ from render.pdf.page import (
     start_page,
     text_width,
     wrap,
+    wrap_pieces,
 )
 from render.pdf.page import TEXT_SIZE as KEY_SIZE
 from render.pdf.page import TEXT_WIDTH as KEY_WIDTH
@@ -196,7 +198,7 @@ def _draw_problem(
     response = each.response
     choices = isinstance(response, MultipleChoice)
     lines = wrap(question(data, choices), QUESTION_SIZE, TEXT_WIDTH, sums=False)
-    shown = shown_lines(data)
+    shown = [line for pieces in shown_lines(data) for line in _expression_lines(pieces)]
     options = (
         [option_pieces(data, option) for option in response.options]
         if isinstance(response, MultipleChoice)
@@ -246,6 +248,20 @@ def _answer_lines(each: OrderOfOperationsQuestion) -> int:
 def _stacked(pieces: Pieces) -> bool:
     """Return whether ``pieces`` has a stacked fraction."""
     return not all(isinstance(piece, str) for piece in pieces)
+
+
+def _expression_lines(shown: Pieces) -> list[Pieces]:
+    """
+    Return the lines ``shown``, one of ``shown_lines``, is drawn on: one, or two where it is an
+    expression equal to a step and is wider than a line, the second starting with the =.
+    """
+    joined = tuple(
+        piece.replace(" ", NO_BREAK_SPACE).replace(f"{NO_BREAK_SPACE}=", " =")
+        if isinstance(piece, str)
+        else piece
+        for piece in shown
+    )
+    return wrap_pieces(joined, EXPRESSION_SIZE, TEXT_WIDTH - EXPRESSION_INDENT)
 
 
 def _line_height(pieces: Pieces) -> float:

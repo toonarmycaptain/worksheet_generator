@@ -222,6 +222,55 @@ TILES: list[OrderOfOperationsQuestion] = [
     Question(ValueQuestionData(parse("2 * [30 - 20 ÷ (5 * 2)]"), True, 56), FreeResponse()),
 ]
 
+# A tiles sheet's steps with a box: the first just fits its line; the second and third are wider
+# than theirs, so each breaks before the =, the third with a stacked fraction on both lines. The
+# tenth has room at the foot of the page for one line but not for its two, so it starts the next.
+WIDE_STEPS: list[OrderOfOperationsQuestion] = [
+    Question(
+        StepBlankQuestionData(
+            parse("(63 - 45) + 567 - [(81.57 - 68.57) + 15.3]"),
+            True,
+            parse("18 + 567 - [(81.57 - 68.57) + 15.3]"),
+            (0, 0),
+            18,
+        ),
+        FreeResponse(),
+    ),
+    Question(
+        StepBlankQuestionData(
+            parse("(863 - 405) + 567 - [(815.71 - 685.71) + 158.34]"),
+            True,
+            parse("458 + 567 - [(815.71 - 685.71) + 158.34]"),
+            (0, 0),
+            458,
+        ),
+        FreeResponse(),
+    ),
+    Question(
+        StepBlankQuestionData(
+            parse("[(300 + 429) - 238] + [(551/2 - 275) * 558]"),
+            True,
+            parse("[729 - 238] + [(551/2 - 275) * 558]"),
+            (0, 0),
+            729,
+        ),
+        FreeResponse(),
+    ),
+    *TILES[:5],
+    TILES[7],
+    Question(
+        StepBlankQuestionData(
+            parse("658 * [413.5 ÷ (913.66 - 911.66) - (668.75 - 471)]"),
+            True,
+            parse("658 * [413.5 ÷ 2 - (668.75 - 471)]"),
+            (1, 0, 1),
+            2,
+        ),
+        FreeResponse(),
+    ),
+    *TILES[8:10],
+]
+
 
 SIX_AND_THREE = Pair(6, ADD, 3)
 THIRDS = Pair(Fraction(2, 3), MULTIPLY, 11)
@@ -614,6 +663,7 @@ EXPECTED = GOLDENS / "order_of_operations_worksheet_pdf_expecteds.txt"
             "Sheet A",
         ),
         ("tiles_answer_key", TILES, REAL_CASE_SLOTS, True, "Order of Operations", "Sheet A"),
+        ("wide_steps", WIDE_STEPS, REAL_CASE_SLOTS, False, "Order of Operations", "Sheet A"),
         ("other_title_and_label", WRITTEN[:2], None, False, "Simplify", "Day 2"),
     ],
 )

@@ -1915,3 +1915,393 @@ BT 1 0 0 1 54 368 Tm (8.) Tj T* ET
 BT 1 0 0 1 82 368 Tm (58: [\(45.25 + 12.75\) \367 29] \327 \(17.5 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 9.5\) + 126) Tj T* ET
 BT 1 0 0 1 82 348 Tm (= [58 \367 29] \327 \(17.5 ) Tj /F3 14 Tf 16.8 TL (-) Tj /F1 14 Tf 16.8 TL ( 9.5\) + 126) Tj T* ET
 
+=== wide_steps ===
+title: Order of Operations
+media boxes: 0 0 612 792; 0 0 612 792; 0 0 612 792
+--- stream 1
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Order of Operations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (1.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (What number goes in the box?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 653 Tm (\(63 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 45\) + 567 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( [\(81.57 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 68.57\) + 15.3] = ) Tj T* ET
+n 347.045 648.45 18.2 18.2 re S
+BT 1 0 0 1 365.245 653 Tm ( + 567 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( [\(81.57 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 68.57\) + 15.3]) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 622 Tm (2.) Tj T* ET
+BT 1 0 0 1 78 622 Tm (What number goes in the box?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 597 Tm (\(863 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 405\) + 567 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( [\(815.71 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 685.71\) + 158.34]) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 577 Tm (= ) Tj T* ET
+n 105.206 572.45 18.2 18.2 re S
+BT 1 0 0 1 123.406 577 Tm ( + 567 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( [\(815.71 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 685.71\) + 158.34]) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 546 Tm (3.) Tj T* ET
+BT 1 0 0 1 78 546 Tm (What number goes in the box?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 515 Tm ([\(300 + 429\) ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 238] + [\(275 ) Tj T* ET
+BT /F1 11.05 Tf 13.26 TL ET
+BT 1 0 0 1 254.784 521.11 Tm (1) Tj T* ET
+BT 1 0 0 1 254.784 508.734 Tm (2) Tj T* ET
+n 253.484 518.9 m 262.2278 518.9 l S
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 263.5278 515 Tm ( ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 275\) \327 558]) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 483 Tm (= [) Tj T* ET
+n 108.82 478.45 18.2 18.2 re S
+BT 1 0 0 1 127.02 483 Tm ( ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 238] + [\(275 ) Tj T* ET
+BT /F1 11.05 Tf 13.26 TL ET
+BT 1 0 0 1 217.344 489.11 Tm (1) Tj T* ET
+BT 1 0 0 1 217.344 476.734 Tm (2) Tj T* ET
+n 216.044 486.9 m 224.7878 486.9 l S
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 226.0878 483 Tm ( ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 275\) \327 558]) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 446 Tm (4.) Tj T* ET
+BT 1 0 0 1 78 446 Tm (What is the value of this expression?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 421 Tm ([45 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( \(6 + 3\)] \327 27) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 390 Tm (5.) Tj T* ET
+BT 1 0 0 1 78 390 Tm (What is the value of this expression?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT /F1 11.05 Tf 13.26 TL ET
+BT 1 0 0 1 96.6 365.11 Tm (1) Tj T* ET
+BT 1 0 0 1 96.6 352.734 Tm (4) Tj T* ET
+n 95.3 362.9 m 104.0438 362.9 l S
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 105.3438 359 Tm ( + \(2 \327 5\)) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 322 Tm (6.) Tj T* ET
+BT 1 0 0 1 78 322 Tm (What is the value of this expression?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 297 Tm (4[4.5 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 2\(1.2\)]) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 266 Tm (7.) Tj T* ET
+BT 1 0 0 1 78 266 Tm (What number goes in the box?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 241 Tm (28 + 7 \327 \(12 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 4\) = 28 + ) Tj T* ET
+n 234.127 236.45 18.2 18.2 re S
+BT 1 0 0 1 252.327 241 Tm  T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 210 Tm (8.) Tj T* ET
+BT 1 0 0 1 78 210 Tm (What number goes in the box?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 185 Tm (28 + 7 \327 \(12 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 4\) = 28 + 7 \327 ) Tj T* ET
+n 256.175 180.45 18.2 18.2 re S
+BT 1 0 0 1 274.375 185 Tm  T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 154 Tm (9.) Tj T* ET
+BT 1 0 0 1 78 154 Tm (What number does the first operation give?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 129 Tm (10 \367 5 + 4\(72 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 6\)) Tj T* ET
+--- stream 2
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Order of Operations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 678 Tm (10.) Tj T* ET
+BT 1 0 0 1 78 678 Tm (What number goes in the box?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 653 Tm (658 \327 [413.5 \367 \(913.66 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 911.66\) ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( \(668.75 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 471\)]) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 633 Tm (= 658 \327 [413.5 \367 ) Tj T* ET
+n 192.67 628.45 18.2 18.2 re S
+BT 1 0 0 1 210.87 633 Tm ( ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( \(668.75 ) Tj /F3 13 Tf 15.6 TL (-) Tj /F1 13 Tf 15.6 TL ( 471\)]) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 602 Tm (11.) Tj T* ET
+BT 1 0 0 1 78 602 Tm (What number does the first operation give?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 577 Tm ([36 + \(3 \327 2\)] \367 6) Tj T* ET
+0 0 0 rg
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 546 Tm (12.) Tj T* ET
+BT 1 0 0 1 78 546 Tm (What is the value of this expression?) Tj T* ET
+BT /F1 13 Tf 15.6 TL ET
+BT 1 0 0 1 94 521 Tm (3\(25 + 19\) + 4\(3\)) Tj T* ET
+--- stream 3
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 0 0 rg
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 738 Tm (Order of Operations) Tj T* ET
+BT /F1 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 708 Tm (Name: ____________________________) Tj T* ET
+BT 1 0 0 1 346 708 Tm (Date: ________________) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.501961 .501961 .501961 rg
+BT 1 0 0 1 54 27 Tm (Sheet A) Tj T* ET
+BT 1 0 0 1 440.316 27 Tm (\251 YEAR toonarmycaptain.com) Tj T* ET
+0 0 0 rg
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 54 678 Tm (Answer bank) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 662 Tm (Put each numbered tile in the slot whose letter matches the answer to its question.) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 54 578 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 87.104 595 Tm (56) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 91.668 626 Tm (A) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 138 578 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 175.552 595 Tm (2) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 175.668 626 Tm (B) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 222 578 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 250.656 595 Tm (144) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 259.668 626 Tm (C) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 306 578 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 343.552 595 Tm (8) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 343.668 626 Tm (D) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 390 578 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 413.8992 595 Tm (10 ) Tj T* ET
+BT /F1 13.6 Tf 16.32 TL ET
+BT 1 0 0 1 439.3392 602.52 Tm (1) Tj T* ET
+BT 1 0 0 1 439.3392 587.288 Tm (4) Tj T* ET
+n 437.7392 599.8 m 448.5008 599.8 l S
+BT /F1 16 Tf 19.2 TL ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 427.998 626 Tm (E) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 474 578 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 511.552 595 Tm (6) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 512.334 626 Tm (F) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 54 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 82.656 551 Tm (972) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 91.332 520 Tm (G) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 138 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 171.104 551 Tm (18) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 175.668 520 Tm (H) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 222 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 252.88 551 Tm (8.4) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 262.332 520 Tm (I) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 306 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 334.656 551 Tm (458) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 344.664 520 Tm (J) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 390 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 418.656 551 Tm (729) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 427.668 520 Tm (K) Tj T* ET
+q
+.85098 .85098 .85098 rg
+n 474 534 84 44 re S
+Q
+BT /F1 16 Tf 19.2 TL ET
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 507.104 551 Tm (66) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 512.334 520 Tm (L) Tj T* ET
+q
+1 1 1 rg
+n 318 432 40 40 re f*
+.941176 .745098 0 rg
+n 358 472 m 338 472 l 338 452 l 318 432 l 358 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 318 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 358 432 40 40 re f*
+.941176 .745098 0 rg
+n 358 472 m 378 472 l 378 452 l 398 432 l 358 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 358 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 398 432 40 40 re f*
+0 .235294 .784314 rg
+n 438 472 m 418 472 l 418 452 l 398 432 l 438 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 398 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 438 432 40 40 re f*
+0 .235294 .784314 rg
+n 438 472 m 458 472 l 458 452 l 478 432 l 438 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 438 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 478 432 40 40 re f*
+.85098 .14902 .172549 rg
+n 518 472 m 498 472 l 498 452 l 478 432 l 518 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 478 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 518 432 40 40 re f*
+.85098 .14902 .172549 rg
+n 518 472 m 538 472 l 538 452 l 558 432 l 518 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 518 432 40 40 re S
+Q
+q
+1 1 1 rg
+n 318 392 40 40 re f*
+.941176 .745098 0 rg
+n 358 392 m 338 392 l 338 412 l 318 432 l 358 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 318 392 40 40 re S
+Q
+q
+1 1 1 rg
+n 358 392 40 40 re f*
+.941176 .745098 0 rg
+n 358 392 m 378 392 l 378 412 l 398 432 l 358 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 358 392 40 40 re S
+Q
+q
+1 1 1 rg
+n 398 392 40 40 re f*
+0 .235294 .784314 rg
+n 438 392 m 418 392 l 418 412 l 398 432 l 438 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 398 392 40 40 re S
+Q
+q
+1 1 1 rg
+n 438 392 40 40 re f*
+0 .235294 .784314 rg
+n 438 392 m 458 392 l 458 412 l 478 432 l 438 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 438 392 40 40 re S
+Q
+q
+1 1 1 rg
+n 478 392 40 40 re f*
+.85098 .14902 .172549 rg
+n 518 392 m 498 392 l 498 412 l 478 432 l 518 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 478 392 40 40 re S
+Q
+q
+1 1 1 rg
+n 518 392 40 40 re f*
+.85098 .14902 .172549 rg
+n 518 392 m 538 392 l 538 412 l 558 432 l 518 432 l h
+f*
+.501961 .501961 .501961 RG
+.5 w
+n 518 392 40 40 re S
+Q
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 458 Tm (Close the case and flip it over. If every) Tj T* ET
+BT 1 0 0 1 54 443 Tm (answer is right, the back looks like this.) Tj T* ET
+
