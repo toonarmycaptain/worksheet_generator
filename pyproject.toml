@@ -24,7 +24,7 @@ module-root = ""
 dev = [
     "coverage==7.18.0",
     "django-stubs>=6.1.2",
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "padeploy>=0.6.0",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
